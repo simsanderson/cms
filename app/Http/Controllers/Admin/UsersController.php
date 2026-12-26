@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\Role;
+use App\Mail\SiteNotice;
 use App\Models\Circle;
 use App\Models\ConnectedSite;
 use App\Models\MemberLevel;
@@ -15,8 +16,10 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
+use Throwable;
 
 class UsersController extends ListController
 {
@@ -36,12 +39,16 @@ class UsersController extends ListController
 
     protected function columns(): array
     {
-        return ['name' => __('Name'), 'email' => __('Email'), 'role' => __('Role'), 'level' => __('Member level')];
+        return ['name' => __('Name'), 'email' => __('Email'), 'role' => __('Role'), 'level' => __('Member level'), 'status' => __('Status')];
     }
 
     protected function cells(Model $user): array
     {
-        return ['name' => $user->name, 'email' => $user->email, 'role' => $user->role->label(), 'level' => $user->memberLevel?->name];
+        return ['name' => $user->name, 'email' => $user->email, 'role' => $user->role->label(), 'level' => $user->memberLevel?->name, 'status' => match ($user->pending) {
+            'approval' => __('Waiting for approval'),
+            'email' => __('Email not confirmed'),
+            default => __('Active'),
+        }];
     }
 
     protected function headerActions(): array
@@ -55,6 +62,7 @@ class UsersController extends ListController
         $mayChange = $this->mayChange($user);
 
         return [
+            $user->pending === 'approval' ? Act::send(__('Approve'), "/admin/users/{$user->id}/approve") : null,
             // The owner already reaches everything; only admins can use connected sites at all.
             $mine->can('owner-sites') && $user->role === Role::Admin ? Act::form(__('Site access'), "/admin/users/{$user->id}/site-access", [
                 Field::make('all_sites', __('Every connected site'), 'toggle'),
@@ -95,6 +103,23 @@ class UsersController extends ListController
         abort_unless($this->mayChange($user) && ! $user->is(auth()->user()), 403);
         $user->delete();
         Notice::success(__('Deleted'));
+
+        return back();
+    }
+
+    public function approve(User $user)
+    {
+        abort_unless($user->pending === 'approval', 404);
+        $user->forceFill(['pending' => null])->save();
+
+        try {
+            Mail::to($user->email, $user->name)->send(new SiteNotice(__('Your account is approved'),
+                __('You can now sign in at :site.', ['site' => config('app.name')]), route('login')));
+            Notice::success(__('Approved'));
+        } catch (Throwable $e) {
+            report($e);
+            Notice::error(__('Approved, but the email to them was not sent'), $e->getMessage());
+        }
 
         return back();
     }

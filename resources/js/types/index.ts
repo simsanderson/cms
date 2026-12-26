@@ -23,6 +23,7 @@ export type MenuGroup = { label: string | null; items: { label: string; url: str
 
 export type Shared = {
     appName: string;
+    canRegister: boolean;
     user: { name: string; email: string; twoStep: boolean } | null;
     menu: MenuGroup[];
     sites: { name: string; url: string }[];

@@ -19,6 +19,7 @@ type Color = { key: string; name: string; hex: string };
 
 // Stands for "Sign in" to visitors and "Sign out" to those signed in.
 const ACCOUNT = '#account';
+const REGISTER = '#register';
 
 let next = 0;
 const keyed = (items: Stored[]): Item[] => items.map((item) => ({ ...item, key: 'item-' + next++ }));
@@ -52,25 +53,26 @@ function Line({ item, name, note, flat, canIndent, onEdit, onRemove, onDepth }: 
 function LinkForm({ item, pages, posts, colors, button, onClose, onSave }: {
     item: Item | null; pages: Target[]; posts: Target[]; colors: Color[]; button: boolean; onClose: () => void; onSave: (item: Item) => void;
 }) {
-    const [type, setType] = useState(item?.post_id ? 'post' : item?.url === ACCOUNT ? 'account' : item && !item.page_id ? 'url' : 'page');
+    const [type, setType] = useState(item?.post_id ? 'post' : item?.url === ACCOUNT ? 'account' : item?.url === REGISTER ? 'register' : item && !item.page_id ? 'url' : 'page');
     const [data, setData] = useState<Item>(item ?? { key: 'item-' + next++, label: '', page_id: null, post_id: null, url: '', new_tab: false, audience: 'all', style: 'solid', color: 'amber', depth: 0 });
     const targets = type === 'page' ? pages : posts;
     const chosen = type === 'page' ? data.page_id : data.post_id;
 
     const submit = (event: React.FormEvent) => {
         event.preventDefault();
-        onSave({ ...data, page_id: type === 'page' ? data.page_id : null, post_id: type === 'post' ? data.post_id : null, url: type === 'url' ? data.url : type === 'account' ? ACCOUNT : null });
+        onSave({ ...data, page_id: type === 'page' ? data.page_id : null, post_id: type === 'post' ? data.post_id : null, url: type === 'url' ? data.url : type === 'account' ? ACCOUNT : type === 'register' ? REGISTER : null });
     };
 
     return (
         <Modal open onClose={onClose} title={item ? __('Edit link') : __('Add link')}>
             <form className="grid gap-4" onSubmit={submit}>
                 <Row label={__('Links to')} htmlFor="type">
-                    <select id="type" className={boxed} value={type} onChange={(e) => { setType(e.target.value); if (data.url === ACCOUNT) setData({ ...data, url: '' }); }}>
+                    <select id="type" className={boxed} value={type} onChange={(e) => { setType(e.target.value); if (data.url === ACCOUNT || data.url === REGISTER) setData({ ...data, url: '' }); }}>
                         <option value="page">{__('A page')}</option>
                         <option value="post">{__('A post')}</option>
                         <option value="url">{__('An address')}</option>
                         <option value="account">{__('Sign in or sign out')}</option>
+                        <option value="register">{__('Create account')}</option>
                     </select>
                 </Row>
                 {(type === 'page' || type === 'post') && (
@@ -87,13 +89,15 @@ function LinkForm({ item, pages, posts, colors, button, onClose, onSave }: {
                         <Input id="url" required pattern="(https?://|mailto:|tel:|#|/)\S*" value={data.url ?? ''} onChange={(e) => setData({ ...data, url: e.target.value })} />
                     </Row>
                 )}
-                {type !== 'account' && (
+                {type !== 'account' && type !== 'register' && (
                 <Row label={__('Wording')} htmlFor="label" help={type === 'url' ? undefined : __('Leave empty to use the title.')}>
                     <Input id="label" required={type === 'url'} maxLength={255} value={data.label ?? ''} onChange={(e) => setData({ ...data, label: e.target.value })} />
                 </Row>
                 )}
                 {type === 'account' ? (
                     <p className="text-muted-foreground text-sm">{__('Visitors see "Sign in"; people signed in see "Sign out".')}</p>
+                ) : type === 'register' ? (
+                    <p className="text-muted-foreground text-sm">{__('Shown to visitors, only while sign-up is allowed under Settings, Accounts.')}</p>
                 ) : (
                     <>
                         <Row label={__('Who sees it')} htmlFor="audience">
@@ -181,6 +185,7 @@ export default function Menus({ menus, pages, posts, colors }: { menus: Record<L
     };
 
     const describe = (item: Item): [string, string] => {
+        if (item.url === REGISTER) return [__('Create account'), __('Visitors, while sign-up is allowed')];
         if (item.url === ACCOUNT) return [__('Sign in / Sign out'), __('Changes with who is looking')];
 
         const [name, note] = target(item);

@@ -25,6 +25,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
     Route::get('/settings', [SettingsController::class, 'index']);
     Route::post('/settings/test-notification', [SettingsController::class, 'testNotification']);
     Route::middleware('can:users')->group(function () {
+        Route::post('/settings/accounts', [SettingsController::class, 'saveAccounts']);
         Route::post('/settings/languages', [SettingsController::class, 'addLanguage']);
         Route::delete('/settings/languages/{code}', [SettingsController::class, 'removeLanguage']);
     });
@@ -65,6 +66,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::resource('users', UsersController::class)->only('index', 'store', 'update', 'destroy');
         Route::resource('groups', GroupsController::class)->only('index', 'store', 'update', 'destroy')->parameters(['groups' => 'id']);
         Route::resource('member-levels', MemberLevelsController::class)->only('index', 'store', 'update', 'destroy')->parameters(['member-levels' => 'id']);
+        Route::post('/users/{user}/approve', [UsersController::class, 'approve']);
         Route::post('/users/{user}/site-access', [UsersController::class, 'siteAccess'])->middleware('can:owner-sites');
 
         Route::get('/translations', [TranslationsController::class, 'index']);

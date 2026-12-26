@@ -14,6 +14,7 @@ type Props = {
     mail: Mail | null;
     languageChoices: { added: Record<string, string>; available: Record<string, string> } | null;
     translator: { model: string } | null;
+    accounts: { registration: string } | null;
     paypal: { client_id: string; mode: string; saved: boolean } | null;
     updates: { installed: string; latest: string | null; available: boolean; problem: string | null } | null;
 };
@@ -43,6 +44,26 @@ function MailTab({ mail }: { mail: Mail }) {
                     <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
                     <Button type="button" variant="outline" disabled={form.processing} onClick={() => form.post('/admin/settings/mail/test', { preserveScroll: true })}>{__('Send a test email to me')}</Button>
                 </div>
+            </form>
+        </Card>
+    );
+}
+
+function AccountsTab({ accounts }: { accounts: NonNullable<Props['accounts']> }) {
+    const form = useForm({ registration: accounts.registration });
+
+    return (
+        <Card>
+            <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/accounts', { preserveScroll: true }); }}>
+                <Row label={__('Who can make an account')} htmlFor="registration" error={form.errors.registration}>
+                    <select id="registration" className={boxed} value={form.data.registration} onChange={(e) => form.setData('registration', e.target.value)}>
+                        <option value="closed">{__('Only people you add under Users')}</option>
+                        <option value="open">{__('Anyone, once they confirm their email')}</option>
+                        <option value="approval">{__('Anyone can ask, and you approve each one')}</option>
+                    </select>
+                </Row>
+                <p className="text-muted-foreground text-sm">{__('Sign-up needs email to be set up. New accounts are members: they see member links, not this admin.')}</p>
+                <div><Button type="submit" disabled={form.processing}>{__('Save')}</Button></div>
             </form>
         </Card>
     );
@@ -144,10 +165,11 @@ function UpdatesTab({ updates }: { updates: NonNullable<Props['updates']> }) {
     );
 }
 
-export default function Settings({ tab, devices, mail, languageChoices, translator, paypal, updates }: Props) {
+export default function Settings({ tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
     const tabs = [
         ['notifications', __('Notifications'), true],
         ['mail', __('Mail'), mail !== null],
+        ['accounts', __('Accounts'), accounts !== null],
         ['payments', __('Payments'), paypal !== null],
         ['languages', __('Languages'), languageChoices !== null],
         ['updates', __('Updates'), updates !== null],
@@ -176,6 +198,7 @@ export default function Settings({ tab, devices, mail, languageChoices, translat
                 </Card>
             )}
             {current === 'mail' && mail && <MailTab mail={mail} />}
+            {current === 'accounts' && accounts && <AccountsTab accounts={accounts} />}
             {current === 'payments' && paypal && <PaymentsTab paypal={paypal} />}
             {current === 'languages' && languageChoices && <LanguagesTab choices={languageChoices} translator={translator} />}
             {current === 'updates' && updates && <UpdatesTab updates={updates} />}

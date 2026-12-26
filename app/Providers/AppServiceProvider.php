@@ -29,6 +29,10 @@ class AppServiceProvider extends ServiceProvider
     {
         // Public forms: a few a minute from one address, and a ceiling on each form whatever
         // addresses are claimed.
+        RateLimiter::for('register', fn (Request $request) => [
+            Limit::perMinute(5)->by($request->ip()),
+            Limit::perMinute(30)->by('register'),
+        ]);
         RateLimiter::for('form', fn (Request $request) => [
             Limit::perMinute(5)->by($request->ip()),
             Limit::perMinute(30)->by('form:'.$request->route('slug')),

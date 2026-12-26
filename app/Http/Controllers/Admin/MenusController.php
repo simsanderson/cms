@@ -57,7 +57,7 @@ class MenusController extends Controller
         foreach ($items as $index => $item) {
             $linked = ($item['page_id'] ?? null) || ($item['post_id'] ?? null);
 
-            $account = ($item['url'] ?? null) === MenuItem::ACCOUNT;
+            $account = in_array($item['url'] ?? null, [MenuItem::ACCOUNT, MenuItem::REGISTER], true);
 
             if (! $linked && ! $account && (blank($item['url'] ?? null) || blank($item['label'] ?? null))) {
                 throw ValidationException::withMessages(["items.$index.label" => __('A link needs its wording and an address.')]);

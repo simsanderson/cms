@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Registration;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Collection;
@@ -19,6 +20,9 @@ class MenuItem extends Model
 
     /** An address that stands for "Sign in" to visitors and "Sign out" to those signed in. */
     public const ACCOUNT = '#account';
+
+    /** "Create account", for visitors while the site allows sign-up. */
+    public const REGISTER = '#register';
 
     public $timestamps = false;
 
@@ -43,6 +47,10 @@ class MenuItem extends Model
             return auth()->check() ? __('Sign out') : __('Sign in');
         }
 
+        if ($this->url === self::REGISTER) {
+            return __('Create account');
+        }
+
         return $this->label ?: (string) ($this->page?->title ?? $this->post?->title);
     }
 
@@ -50,6 +58,7 @@ class MenuItem extends Model
     {
         return match (true) {
             $this->url === self::ACCOUNT => route('login'),
+            $this->url === self::REGISTER => url('/register'),
             $this->page !== null => url($this->page->is_home ? '/' : '/'.$this->page->slug),
             $this->post !== null => url('/blog/'.$this->post->slug),
             default => str_starts_with((string) $this->url, '/') ? url($this->url) : (string) $this->url,
@@ -66,6 +75,7 @@ class MenuItem extends Model
         $items = static::where('location', $location)->with(['page', 'post'])->orderBy('position')->get();
         $who = auth()->check() ? 'members' : 'visitors';
         $live = fn (self $item) => in_array($item->audience, ['all', $who], true)
+            && ($item->url !== self::REGISTER || (auth()->guest() && Registration::allowed()))
             && ($item->page_id === null || $item->page?->published)
             && ($item->post_id === null || $item->post?->published);
 

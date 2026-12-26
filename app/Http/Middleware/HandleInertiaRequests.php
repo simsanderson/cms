@@ -20,6 +20,7 @@ class HandleInertiaRequests extends Middleware
 
         return [
             ...parent::share($request),
+            'canRegister' => fn () => \App\Support\Registration::allowed(),
             'appName' => config('app.name'),
             'user' => fn () => $user ? ['name' => $user->name, 'email' => $user->email, 'twoStep' => $user->hasTwoStepSignIn()] : null,
             'menu' => fn () => $user?->role->isStaff() ? Menu::for($user) : [],

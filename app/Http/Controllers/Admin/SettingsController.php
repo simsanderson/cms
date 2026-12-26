@@ -13,7 +13,9 @@ use App\Services\Notifier;
 use App\Services\PayPal;
 use App\Services\SelfUpdate;
 use App\Support\Notice;
+use App\Support\Registration;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Inertia;
@@ -38,6 +40,7 @@ class SettingsController extends Controller
                 'available' => (object) array_diff_key(Languages::AVAILABLE, Languages::all()),
             ] : null,
             'translator' => $user->can('owner') ? ['model' => Setting::group('translator')['model'] ?? MachineTranslator::DEFAULT_MODEL] : null,
+            'accounts' => $user->can('users') ? ['registration' => Registration::mode()] : null,
             'paypal' => $user->can('owner') ? [
                 'client_id' => Setting::group('paypal')['client_id'] ?? '',
                 'mode' => Setting::group('paypal')['mode'] ?? 'sandbox',
@@ -95,6 +98,14 @@ class SettingsController extends Controller
         } catch (Throwable $e) {
             Notice::error(__('The test email was not sent'), $e->getMessage());
         }
+
+        return back();
+    }
+
+    public function saveAccounts(Request $request)
+    {
+        Setting::saveGroup('accounts', $request->validate(['registration' => ['required', Rule::in(Registration::MODES)]]));
+        Notice::success(__('Saved'));
 
         return back();
     }
