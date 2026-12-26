@@ -1,0 +1,16 @@
+<?php
+
+return [
+    // Set by bootstrap/app.php on a site with no site.php and no key: show the setup wizard.
+    'needs_setup' => (bool) env('CMS_NEEDS_SETUP', false),
+
+    'site_file' => base_path('site.php'),
+
+    // Where the Updates screen looks. The repository has to be public.
+    'repository' => 'simsanderson/cms',
+
+    // Apply database changes on the first visit after new files are copied in.
+    'auto_update' => (bool) env('CMS_AUTO_UPDATE', true),
+
+    'version_file' => storage_path('app/installed-version'),
+];

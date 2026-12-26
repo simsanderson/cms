@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Enums;
+
+use Filament\Support\Contracts\HasLabel;
+
+/** Staff roles on this site. Member levels (free, student, ...) are separate and editable. */
+enum Role: string implements HasLabel
+{
+    case Owner = 'owner';
+    case Admin = 'admin';
+    case Editor = 'editor';
+    case Instructor = 'instructor';
+    case Member = 'member';
+
+    public function getLabel(): string
+    {
+        return ucfirst($this->value);
+    }
+
+    public function isStaff(): bool
+    {
+        return $this !== self::Member;
+    }
+
+    public function managesUsers(): bool
+    {
+        return $this === self::Owner || $this === self::Admin;
+    }
+}

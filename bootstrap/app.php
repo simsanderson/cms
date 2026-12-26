@@ -1,0 +1,55 @@
+<?php
+
+use App\Http\Middleware\ApplyUpdates;
+use App\Http\Middleware\RunSetupFirst;
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Foundation\Configuration\Middleware;
+
+// Per-site settings (secret key, address) live in site.php, written by `php artisan cms:setup`.
+// There is no .env file. Anything already set in the server's environment wins.
+if (is_file($file = dirname(__DIR__).'/site.php')) {
+    foreach (require $file as $key => $value) {
+        $_ENV[$key] ??= $value;
+        $_SERVER[$key] ??= $value;
+    }
+}
+
+// A new site has no key yet. Give the setup wizard a temporary one, kept in storage, and
+// keep sessions in files because there is no database to put them in.
+// Web requests only: the command line must not pass these on to the processes it starts.
+if (PHP_SAPI !== 'cli' && ! is_file(dirname(__DIR__).'/site.php') && empty($_ENV['APP_KEY']) && empty($_SERVER['APP_KEY']) && getenv('APP_KEY') === false) {
+    $keyFile = dirname(__DIR__).'/storage/framework/setup.key';
+
+    if (! is_file($keyFile)) {
+        @file_put_contents($keyFile, 'base64:'.base64_encode(random_bytes(32)), LOCK_EX);
+    }
+
+    $temporary = [
+        'CMS_NEEDS_SETUP' => 'true',
+        'APP_KEY' => @file_get_contents($keyFile) ?: 'base64:'.base64_encode(random_bytes(32)),
+        'SESSION_DRIVER' => 'file',
+        'CACHE_STORE' => 'file',
+    ];
+
+    foreach ($temporary as $key => $value) {
+        $_ENV[$key] = $_SERVER[$key] = $value;
+    }
+}
+
+return Application::configure(basePath: dirname(__DIR__))
+    ->withRouting(
+        web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
+        commands: __DIR__.'/../routes/console.php',
+        health: '/up',
+    )
+    ->withMiddleware(function (Middleware $middleware): void {
+        // Behind the reverse proxy on the server, which terminates TLS.
+        $middleware->trustProxies(at: '*');
+        $middleware->append(RunSetupFirst::class);
+        $middleware->append(ApplyUpdates::class);
+    })
+    ->withExceptions(function (Exceptions $exceptions): void {
+        //
+    })->create();

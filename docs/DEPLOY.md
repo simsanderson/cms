@@ -1,0 +1,23 @@
+# Installing a site
+
+Needs PHP 8.3 or newer (test sites run 8.5) with intl, zip, mbstring and SQLite, Composer, and a web root pointed at `public/`.
+
+## Install
+
+1. Upload the code, run `composer install --no-dev --optimize-autoloader`, and point the web root at `public/`.
+2. Open the site in a browser. The setup wizard checks the server, sets up the database (create an empty MySQL one in the host panel first),
+   and takes the site name, address, owner account and mail. Do this right away: until it is finished,
+   anyone who finds the address can set the site up. It closes once `site.php` exists.
+
+### Without a command line (shared hosting)
+
+Download `cms.zip` from the repository's "Latest download" release, unzip it into the site's web folder and open the site.
+It includes the packages. Point the web root at `public/` if the host allows it; if not, the included `.htaccess` does it
+(Apache). GitHub builds the zip after every push to `main` whose tests pass.
+
+The owner can update from **Settings > Updates** (needs a public repository and a site folder PHP can write to).
+By hand instead: download `cms-update.zip` from the same release and unzip it over the site. The first visit
+applies any database changes (a SQLite database is copied to `storage/app/backups` first; back up MySQL in the host panel).
+It never carries `site.php`, the database, uploads or `.htaccess`.
+
+By command line instead: `php artisan cms:setup` and `php artisan cms:owner` (SQLite only).

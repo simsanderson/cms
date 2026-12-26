@@ -1,0 +1,31 @@
+name: Download package
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: package
+  cancel-in-progress: true
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        run: |
+          composer install --no-interaction
+          php artisan test
+      - name: Build
+        run: sh scripts/package.sh cms.zip
+      - name: Publish as the "latest" download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view latest >/dev/null 2>&1 || gh release create latest --title "Latest download" --notes "Built from main after tests pass."
+          gh release upload latest cms.zip cms-update.zip version.txt --clobber

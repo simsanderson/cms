@@ -1,0 +1,10 @@
+# For hosts that cannot point the web root at public/. Everything is served from there,
+# so site.php, the database and the code cannot be fetched.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>
+Options -Indexes

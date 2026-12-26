@@ -1,0 +1,35 @@
+#!/bin/sh
+# Builds the upload-and-go download: the last commit, with PHP packages and assets included.
+set -e
+out=$(realpath -m "${1:-cms.zip}")
+repo=$(cd "$(dirname "$0")/.." && pwd)
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+git -C "$repo" archive HEAD | tar -x -C "$work"
+cd "$work"
+composer install --no-dev --optimize-autoloader --no-interaction
+git -C "$repo" rev-parse HEAD > version.txt
+cp scripts/shared-hosting.htaccess .htaccess
+cp version.txt "$(dirname "$out")/version.txt"
+rm -rf tests scripts .github phpunit.xml HANDOFF.md CLAUDE.md
+rm -f "$out"
+zip -qr "$out" .
+
+# The update zip also leaves out .htaccess, which hosting panels add their own lines to.
+update="${out%.zip}-update.zip"
+rm -f "$update"
+zip -qr "$update" . -x .htaccess
+
+# Neither may carry anything that belongs to a site, or unzipping would overwrite it.
+for z in "$out" "$update"; do
+    if unzip -Z1 "$z" | grep -E '^(site\.php|\.env|database/.*\.sqlite|storage/app/(installed-version|backups/))'; then
+        echo "$z carries a site's own files" >&2
+        exit 1
+    fi
+done
+if unzip -Z1 "$update" | grep -qx '.htaccess'; then
+    echo "$update carries .htaccess" >&2
+    exit 1
+fi
+echo "Built $out and $update"

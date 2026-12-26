@@ -1,0 +1,8 @@
+# CMS
+
+Read `docs/SYSTEM.md` (whole scope) and `docs/ROADMAP.md` (what is built) first. `ROADMAP.md` is your working list: follow its order, add a line before starting anything new, tick lines as they are finished, and update the scope if it moved.
+
+- One system, no versions or phases; nothing replaces a live site until all of it is finished (owner, 2026-12-26).
+- Test: `php artisan test`. Deploy: `docs/DEPLOY.md`.
+- After each finished feature, with tests passing, commit and push `main` without asking (owner, 2026-12-26).
+- Never commit `site.php` or other secrets.

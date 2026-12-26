@@ -1,0 +1,38 @@
+# The system
+
+A content manager and web builder to replace WordPress for the owner's sites. Hope for the Nations is the first site.
+
+**Rule (owner, 2026-12-26):** this is one system. Nothing replaces an existing site until the whole system is finished.
+No versions, no phased releases. A test install is for testing only.
+
+What is built and what is left: [ROADMAP.md](ROADMAP.md).
+
+| Part | What it has to do |
+|---|---|
+| Users and access | Multiple users, staff roles, member levels, church/group accounts |
+| Connected sites | Connect sites, group them into circles (a site can be in several), one admin across any connected site |
+| Cross-site admin | Site switcher; users, content, orders, courses across sites; grant one site, one circle or all |
+| Content | Pages, posts, media, menus, forms, block editor, robust visual page builder |
+| Theming | Robust: tokens, style variations, sections, templates, header/footer builder, starter sites, several finished good-looking themes ([THEMING.md](THEMING.md)) |
+| Store | Products, cart, checkout, payments, shipping, orders |
+| LMS | Courses, progress that survives re-enrollment, enrollment, approvals that send the payment link and enroll, certificates |
+| Memberships | Paid and free access to content and video |
+| Ministry pieces | Events, prayer letters |
+| AI companion | OpenRouter; can modify anything, code included; log every change with undo; works across the circle in use |
+| MCP | So Claude can modify it, within a user's permissions |
+| Deployment | Easy on a new site; updates never overwrite a site's customizations |
+
+## Choices made so far
+- Laravel 12 and Filament 4, the same as ServantBase core.
+- One codebase, a separate install and database per site.
+- Runs on ordinary PHP hosting; Docker is not used (owner, 2026-12-26: not every host allows it).
+- No `.env` files unless totally necessary (owner). Each site has one `site.php` with its secret key, name and address.
+- Real sites use the host's database (MySQL or MariaDB), the wizard's default (owner, 2026-12-26). SQLite is for trying things out; test sites may use it.
+
+## How connecting works
+Site B shows a one-time code (15 minutes). Site A enters B's address and the code. Each gets its own secret for calling the other,
+stored encrypted on the sending side and hashed on the receiving side. Disconnecting on one side removes that side's record,
+so the other side can no longer call it.
+
+**Not yet handled:** a remote call carries the site's secret, not the person's identity. Before remote sites can be
+*changed*, calls need to say who is acting, and the receiving site has to log it.
