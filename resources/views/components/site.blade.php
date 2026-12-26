@@ -19,8 +19,19 @@
         .signout button, header .signout button { font: inherit; font-weight: inherit; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; text-decoration: underline; }
         header nav:not(.menu) a { margin-inline-start: .5rem; }
         nav ul { list-style: none; margin: 0; padding: 0; }
+        .cta { display: flex; flex-wrap: wrap; gap: .5rem; flex: none; max-width: 100%; }
+        .cta .btn, header .cta .signout .btn { display: inline-block; font: inherit; font-weight: 600; font-size: .95rem; line-height: 1.4; padding: .3rem .85rem; border: 2px solid; border-radius: 6px; color: inherit; text-decoration: none; cursor: pointer; background: none; }
+        .announce { display: flex; gap: .75rem; align-items: center; justify-content: center; color: #fff; padding: .45rem 1rem; text-align: center; }
+        .announce p { margin: 0; }
+        .announce a { color: #fff; font-weight: 700; white-space: nowrap; }
+        .announce button, header .announce button { flex: none; background: none; border: 0; color: #fff; font-size: 1.4rem; line-height: 1; cursor: pointer; }
+        .announce-modal { width: min(28rem, calc(100vw - 3rem)); border: 1px solid #8886; border-radius: 10px; padding: 1.25rem; background: Canvas; color: CanvasText; }
+        .announce-modal::backdrop { background: #0008; }
+        .announce-modal div { display: flex; gap: .6rem; justify-content: flex-end; }
+        .announce-modal button, .announce-modal a { font: inherit; border: 1px solid #8886; border-radius: 6px; padding: .35rem .9rem; background: none; color: inherit; cursor: pointer; text-decoration: none; }
+        .announce-modal a { color: #fff; border: 0; font-weight: 600; }
         header .name { flex: none; }
-        .menu { flex: 1 1 0; min-width: 0; }
+        .menu { flex: 1 1 0; min-width: 5.5rem; }
         .menu > ul { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .25rem 1rem; }
         /* The script keeps one line and moves the rest under More; without it the links wrap. */
         .menu.fit > ul { flex-wrap: nowrap; }
@@ -34,7 +45,8 @@
         .menu .more li details > summary { display: none; }
         .menu .more li details > ul { position: static; display: block; border: 0; min-width: 0; max-height: none; padding: 0 0 0 .8rem; }
         @media (max-width: 40rem) {
-            .menu { flex-basis: 100%; order: 1; }
+            .menu { flex-basis: 100%; order: 2; }
+            .cta { flex-basis: 100%; order: 1; }
             .menu > ul { justify-content: flex-start; }
             .menu li { position: static; }
             .menu details ul { inset-inline: 0; }
@@ -71,6 +83,7 @@
 </head>
 <body>
     @if ($draft)<div class="draft">{{ __('Draft: only editors can see this page.') }}</div>@endif
+    @include('announcements')
     <header>
         <a class="name" href="{{ url('/') }}">{{ config('app.name') }}</a>
         @php($menu = \App\Models\MenuItem::tree('header'))
@@ -102,6 +115,15 @@
                 </ul>
             </nav>
             <button type="button" class="burger" aria-controls="site-menu" aria-expanded="false" aria-label="{{ __('Menu') }}" title="{{ __('Menu') }}">&#9776;</button>
+        @endif
+        @php($buttons = \App\Models\MenuItem::tree('buttons'))
+        @if ($buttons->isNotEmpty())
+            <div class="cta">
+                @foreach ($buttons as $entry)
+                    @php($hex = \App\Support\Colors::hex($entry['item']->color))
+                    <x-menu-link :item="$entry['item']" class="btn" :look="$entry['item']->style === 'outline' ? 'border-color:' . $hex : 'border-color:' . $hex . ';background:' . $hex . ';color:#fff'" />
+                @endforeach
+            </div>
         @endif
         @php($languages = \App\Services\Languages::all())
         @if (count($languages) > 1)

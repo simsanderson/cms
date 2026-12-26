@@ -11,10 +11,11 @@ import { Input } from '@/components/ui/input';
 import { __ } from '@/lib/words';
 import { move, tidy } from '@/lib/menu-order';
 
-type Stored = { label: string | null; page_id: number | null; post_id: number | null; url: string | null; new_tab: boolean; audience: string; depth: number };
+type Stored = { label: string | null; page_id: number | null; post_id: number | null; url: string | null; new_tab: boolean; audience: string; style: string; color: string; depth: number };
 type Item = Stored & { key: string };
 type Target = { id: number; title: string; published: boolean };
-type Location = 'header' | 'footer';
+type Location = 'header' | 'buttons' | 'footer';
+type Color = { key: string; name: string; hex: string };
 
 // Stands for "Sign in" to visitors and "Sign out" to those signed in.
 const ACCOUNT = '#account';
@@ -22,8 +23,8 @@ const ACCOUNT = '#account';
 let next = 0;
 const keyed = (items: Stored[]): Item[] => items.map((item) => ({ ...item, key: 'item-' + next++ }));
 
-function Line({ item, name, note, canIndent, onEdit, onRemove, onDepth }: {
-    item: Item; name: string; note: string; canIndent: boolean; onEdit: () => void; onRemove: () => void; onDepth: (depth: number) => void;
+function Line({ item, name, note, flat, canIndent, onEdit, onRemove, onDepth }: {
+    item: Item; name: string; note: string; flat: boolean; canIndent: boolean; onEdit: () => void; onRemove: () => void; onDepth: (depth: number) => void;
 }) {
     const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.key });
     const button = 'size-8';
@@ -38,7 +39,7 @@ function Line({ item, name, note, canIndent, onEdit, onRemove, onDepth }: {
                 <span className="block truncate text-sm font-medium">{name}</span>
                 <span className="text-muted-foreground block truncate text-xs">{note}</span>
             </span>
-            {item.depth
+            {flat ? null : item.depth
                 ? <Button type="button" variant="ghost" size="icon" className={button} title={__('Out of the submenu')} aria-label={__('Out of the submenu')} onClick={() => onDepth(0)}><IndentDecrease className="rtl:-scale-x-100" /></Button>
                 : <Button type="button" variant="ghost" size="icon" className={button} disabled={!canIndent} title={__('Into a submenu')} aria-label={__('Into a submenu')} onClick={() => onDepth(1)}><IndentIncrease className="rtl:-scale-x-100" /></Button>}
             <Button type="button" variant="ghost" size="icon" className={button} title={__('Edit')} aria-label={__('Edit')} onClick={onEdit}><Pencil /></Button>
@@ -48,9 +49,11 @@ function Line({ item, name, note, canIndent, onEdit, onRemove, onDepth }: {
 }
 
 /** A new link, or one being changed. */
-function LinkForm({ item, pages, posts, onClose, onSave }: { item: Item | null; pages: Target[]; posts: Target[]; onClose: () => void; onSave: (item: Item) => void }) {
+function LinkForm({ item, pages, posts, colors, button, onClose, onSave }: {
+    item: Item | null; pages: Target[]; posts: Target[]; colors: Color[]; button: boolean; onClose: () => void; onSave: (item: Item) => void;
+}) {
     const [type, setType] = useState(item?.post_id ? 'post' : item?.url === ACCOUNT ? 'account' : item && !item.page_id ? 'url' : 'page');
-    const [data, setData] = useState<Item>(item ?? { key: 'item-' + next++, label: '', page_id: null, post_id: null, url: '', new_tab: false, audience: 'all', depth: 0 });
+    const [data, setData] = useState<Item>(item ?? { key: 'item-' + next++, label: '', page_id: null, post_id: null, url: '', new_tab: false, audience: 'all', style: 'solid', color: 'amber', depth: 0 });
     const targets = type === 'page' ? pages : posts;
     const chosen = type === 'page' ? data.page_id : data.post_id;
 
@@ -103,13 +106,35 @@ function LinkForm({ item, pages, posts, onClose, onSave }: { item: Item | null; 
                         <Toggle label={__('Open in a new tab')} checked={data.new_tab} onChange={(new_tab) => setData({ ...data, new_tab })} />
                     </>
                 )}
+                {button && (
+                    <div className="flex flex-wrap items-end gap-3">
+                        <Row label={__('Colour')} htmlFor="color">
+                            <select id="color" className={boxed} value={data.color} onChange={(e) => setData({ ...data, color: e.target.value })}>
+                                {colors.map((color) => <option key={color.key} value={color.key}>{color.name}</option>)}
+                            </select>
+                        </Row>
+                        <Row label={__('Look')} htmlFor="style">
+                            <select id="style" className={boxed} value={data.style} onChange={(e) => setData({ ...data, style: e.target.value })}>
+                                <option value="solid">{__('Filled')}</option>
+                                <option value="outline">{__('Outline')}</option>
+                            </select>
+                        </Row>
+                        {/* How it will look. */}
+                        <span className="rounded-md border-2 px-3 py-1.5 text-sm font-semibold" aria-hidden="true"
+                            style={data.style === 'solid'
+                                ? { background: colors.find((c) => c.key === data.color)?.hex, borderColor: colors.find((c) => c.key === data.color)?.hex, color: '#fff' }
+                                : { borderColor: colors.find((c) => c.key === data.color)?.hex }}>
+                            {data.label || __('Button')}
+                        </span>
+                    </div>
+                )}
                 <div className="flex justify-end"><Button type="submit">{__('OK')}</Button></div>
             </form>
         </Modal>
     );
 }
 
-export default function Menus({ menus, pages, posts }: { menus: Record<Location, Stored[]>; pages: Target[]; posts: Target[] }) {
+export default function Menus({ menus, pages, posts, colors }: { menus: Record<Location, Stored[]>; pages: Target[]; posts: Target[]; colors: Color[] }) {
     const [location, setLocation] = useState<Location>('header');
     const [items, setItems] = useState<Item[]>(() => keyed(menus.header));
     const [editing, setEditing] = useState<Item | 'new' | null>(null);
@@ -183,7 +208,7 @@ export default function Menus({ menus, pages, posts }: { menus: Record<Location,
                 <Button disabled={!dirty || saving} onClick={save}>{__('Save')}</Button>
             </div>
             <nav className="flex gap-1 border-b">
-                {([['header', __('Header')], ['footer', __('Footer')]] as const).map(([key, label]) => (
+                {([['header', __('Header')], ['buttons', __('Header buttons')], ['footer', __('Footer')]] as const).map(([key, label]) => (
                     <button key={key} type="button" aria-current={location === key ? 'page' : undefined} onClick={() => location !== key && show(key)}
                         className={'-mb-px border-b-2 px-3 py-2 text-sm ' + (location === key ? 'border-primary text-primary font-medium' : 'border-transparent')}>
                         {label}
@@ -199,7 +224,7 @@ export default function Menus({ menus, pages, posts }: { menus: Record<Location,
                             const [name, note] = describe(item);
 
                             return (
-                                <Line key={item.key} item={item} name={name} note={note}
+                                <Line key={item.key} item={item} name={name} note={note} flat={location === 'buttons'}
                                     // One level only: a link with links under it stays at the top.
                                     canIndent={index > 0 && !items[index + 1]?.depth}
                                     onEdit={() => setEditing(item)}
@@ -212,7 +237,7 @@ export default function Menus({ menus, pages, posts }: { menus: Record<Location,
             </DndContext>
             {items.length > 1 && <p className="text-muted-foreground text-xs">{__('Drag to put them in order.')}</p>}
             {editing && (
-                <LinkForm item={editing === 'new' ? null : editing} pages={pages} posts={posts} onClose={() => setEditing(null)}
+                <LinkForm item={editing === 'new' ? null : editing} pages={pages} posts={posts} colors={colors} button={location === 'buttons'} onClose={() => setEditing(null)}
                     onSave={(saved) => {
                         change(editing === 'new' ? [...items, saved] : items.map((item) => (item.key === saved.key ? saved : item)));
                         setEditing(null);

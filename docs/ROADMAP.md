@@ -77,60 +77,62 @@ Every screen is built for light and dark, and every string goes through `__()`.
 - [x] 46. Menus: header and footer, one level of submenu, drag to order
 - [x] 47. Menu button on phones; links that do not fit move under More on wide screens (owner, 2026-12-26)
 - [x] 48. Menu links for everyone, signed-in people or visitors; sign in and out link (owner, 2026-12-26)
-- [x] 49. Forms: build them, put them on a page, entries kept and downloadable, notices by email and push, spam limits
-- [x] 50. Form automations: reply to the sender, tell particular people by answer, send the entry to another service (owner, 2026-12-26)
-- [ ] 51. Payments on forms through PayPal: fees and gifts (owner, 2026-12-26); the store uses the same; built, not yet tried with real PayPal test keys
-- [ ] 52. Add a form sender to a group (needs members to sign in first)
-- [ ] 53. Visitors make their own accounts; menus by member level
-- [ ] 54. Block editor
-- [x] 55. Page builder: check existing packages
-- [ ] 56. Page builder: full-screen editor on Puck, blocks drawn by the server ([notes](PAGEBUILDER.md))
-- [ ] 57. Page builder: drag, drop and reorder sections and blocks, with live preview
-- [ ] 58. Page builder: columns, spacing and style for each block, on phone, tablet and desktop
-- [ ] 59. Page builder: saved blocks and ready-made page layouts
-- [ ] 60. Page builder: undo, drafts and page history
+- [x] 49. Header buttons with your own wording, link and colour (owner, 2026-12-26)
+- [x] 50. Announcements: strip above the header or pop-up, scheduled, with or without an end (owner, 2026-12-26)
+- [x] 51. Forms: build them, put them on a page, entries kept and downloadable, notices by email and push, spam limits
+- [x] 52. Form automations: reply to the sender, tell particular people by answer, send the entry to another service (owner, 2026-12-26)
+- [ ] 53. Payments on forms through PayPal: fees and gifts (owner, 2026-12-26); the store uses the same; built, not yet tried with real PayPal test keys
+- [ ] 54. Add a form sender to a group (needs members to sign in first)
+- [ ] 55. Visitors make their own accounts; menus by member level
+- [ ] 56. Block editor
+- [x] 57. Page builder: check existing packages
+- [ ] 58. Page builder: full-screen editor on Puck, blocks drawn by the server ([notes](PAGEBUILDER.md))
+- [ ] 59. Page builder: drag, drop and reorder sections and blocks, with live preview
+- [ ] 60. Page builder: columns, spacing and style for each block, on phone, tablet and desktop
+- [ ] 61. Page builder: saved blocks and ready-made page layouts
+- [ ] 62. Page builder: undo, drafts and page history
 
 ## Theming ([design](THEMING.md))
-- [x] 61. Open and try live theme demos (ThemeForest and others), and record layouts and features worth having
-- [ ] 62. Design tokens
-- [ ] 63. Style variations, light and dark
-- [ ] 64. Sections and blocks
-- [ ] 65. Templates per page type
-- [ ] 66. Header and footer builder
-- [ ] 67. Theme, site and page layers
-- [ ] 68. Starter sites
-- [ ] 69. Finished themes, good-looking and checked on phone and desktop: church
-- [ ] 70. Finished theme: recovery ministry
-- [ ] 71. Finished theme: nonprofit
-- [ ] 72. Finished theme: school and courses
-- [ ] 73. Finished theme: store
-- [ ] 74. Live preview, draft and rollback
-- [ ] 75. Theme import, export and sharing across a circle
+- [x] 63. Open and try live theme demos (ThemeForest and others), and record layouts and features worth having
+- [ ] 64. Design tokens
+- [ ] 65. Style variations, light and dark
+- [ ] 66. Sections and blocks
+- [ ] 67. Templates per page type
+- [ ] 68. Header and footer builder
+- [ ] 69. Theme, site and page layers
+- [ ] 70. Starter sites
+- [ ] 71. Finished themes, good-looking and checked on phone and desktop: church
+- [ ] 72. Finished theme: recovery ministry
+- [ ] 73. Finished theme: nonprofit
+- [ ] 74. Finished theme: school and courses
+- [ ] 75. Finished theme: store
+- [ ] 76. Live preview, draft and rollback
+- [ ] 77. Theme import, export and sharing across a circle
 
 ## Store
-- [ ] 76. Check existing Laravel store packages
-- [ ] 77. Products
-- [ ] 78. Cart and checkout
-- [ ] 79. Payments
-- [ ] 80. Shipping
-- [ ] 81. Orders
+- [ ] 78. Check existing Laravel store packages
+- [ ] 79. Products
+- [ ] 80. Cart and checkout
+- [ ] 81. Payments
+- [ ] 82. Shipping
+- [ ] 83. Orders
 
 ## Courses (LMS)
-- [ ] 82. Courses and lesson player
-- [ ] 83. Enrollment
-- [ ] 84. Progress that survives re-enrollment
-- [ ] 85. Approval that sends the payment link and enrolls
-- [ ] 86. Certificates
+- [ ] 84. Courses and lesson player
+- [ ] 85. Enrollment
+- [ ] 86. Progress that survives re-enrollment
+- [ ] 87. Approval that sends the payment link and enrolls
+- [ ] 88. Certificates
 
 ## Memberships
-- [ ] 87. Paid and free access to content and video
+- [ ] 89. Paid and free access to content and video
 
 ## Ministry pieces
-- [ ] 88. Events
-- [ ] 89. Prayer letters
+- [ ] 90. Events
+- [ ] 91. Prayer letters
 
 ## AI and MCP
-- [ ] 90. AI companion through OpenRouter, able to change anything, code included
-- [ ] 91. Log of every AI change, with undo
-- [ ] 92. AI works across the circle in use
-- [ ] 93. MCP, within a user's permissions
+- [ ] 92. AI companion through OpenRouter, able to change anything, code included
+- [ ] 93. Log of every AI change, with undo
+- [ ] 94. AI works across the circle in use
+- [ ] 95. MCP, within a user's permissions

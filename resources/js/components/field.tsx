@@ -66,6 +66,11 @@ export function FieldInput({ field, value, onChange, error }: {
                 ))}
             </div>
         );
+    } else if (field.type === 'datetime') {
+        // Typed and shown in the person's own time, kept as one moment the server agrees on.
+        const moment = value ? new Date(String(value)) : null;
+        const local = moment ? new Date(moment.getTime() - moment.getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
+        input = <Input id={id} type="datetime-local" value={local} onChange={(event) => onChange(event.target.value ? new Date(event.target.value).toISOString() : '')} />;
     } else if (field.type === 'textarea') {
         input = <textarea id={id} className={boxed} rows={3} value={String(value ?? '')} onChange={(event) => onChange(event.target.value)} />;
     } else {

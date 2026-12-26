@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\ActivityController;
+use App\Http\Controllers\Admin\AnnouncementsController;
 use App\Http\Controllers\Admin\CirclesController;
 use App\Http\Controllers\Admin\ConnectedSitesController;
 use App\Http\Controllers\Admin\FormsController;
@@ -47,6 +48,8 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::get('/forms/{id}/export', [FormsController::class, 'export']);
         Route::post('/forms/{id}/entries/{entry}/payment', [FormsController::class, 'checkPayment']);
         Route::delete('/forms/{id}/entries/{entry}', [FormsController::class, 'deleteEntry']);
+
+        Route::resource('announcements', AnnouncementsController::class)->only('index', 'store', 'update', 'destroy')->parameters(['announcements' => 'id']);
 
         Route::get('/menus', [MenusController::class, 'index']);
         Route::put('/menus/{location}', [MenusController::class, 'update']);

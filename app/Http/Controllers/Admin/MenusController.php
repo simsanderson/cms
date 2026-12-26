@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\MenuItem;
 use App\Models\Page;
 use App\Models\Post;
+use App\Support\Colors;
 use App\Support\Notice;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -23,7 +24,7 @@ class MenusController extends Controller
         foreach (MenuItem::LOCATIONS as $location) {
             $menus[$location] = MenuItem::where('location', $location)->orderBy('position')->get()
                 ->map(fn (MenuItem $item) => [
-                    ...$item->only('label', 'page_id', 'post_id', 'url', 'new_tab', 'audience'),
+                    ...$item->only('label', 'page_id', 'post_id', 'url', 'new_tab', 'audience', 'style', 'color'),
                     'depth' => $item->parent_id ? 1 : 0,
                 ])->all();
         }
@@ -32,6 +33,7 @@ class MenusController extends Controller
             'menus' => $menus,
             'pages' => Page::orderBy('title')->get(['id', 'title', 'published']),
             'posts' => Post::latest('id')->get(['id', 'title', 'published']),
+            'colors' => collect(Colors::names())->map(fn ($name, $key) => ['key' => $key, 'name' => $name, 'hex' => Colors::ALL[$key]])->values(),
         ]);
     }
 
@@ -45,10 +47,11 @@ class MenusController extends Controller
             'items.*.label' => ['nullable', 'string', 'max:255'],
             'items.*.page_id' => ['nullable', 'integer', 'exists:pages,id'],
             'items.*.post_id' => ['nullable', 'integer', 'exists:posts,id'],
-            // Only addresses that go somewhere: never javascript: or the like.
-            'items.*.url' => ['nullable', 'string', 'max:500', 'regex:~^(https?://|mailto:|tel:|#|/(?![/\\\\]))[^\s]*$~i'],
+            'items.*.url' => ['nullable', 'string', 'max:500', 'regex:'.MenuItem::ADDRESS],
             'items.*.new_tab' => ['boolean'],
             'items.*.audience' => ['nullable', Rule::in(MenuItem::AUDIENCES)],
+            'items.*.style' => ['nullable', 'in:solid,outline'],
+            'items.*.color' => ['nullable', Rule::in(array_keys(Colors::ALL))],
         ], ['items.*.url.regex' => __('An address starts with https://, /, #, mailto: or tel:.')])['items'];
 
         foreach ($items as $index => $item) {
@@ -69,7 +72,8 @@ class MenusController extends Controller
                 $linked = ($item['page_id'] ?? null) || ($item['post_id'] ?? null);
                 $saved = MenuItem::create([
                     'location' => $location,
-                    'parent_id' => $item['depth'] ? $parent : null,
+                    // Buttons have no submenus.
+                    'parent_id' => $item['depth'] && $location !== 'buttons' ? $parent : null,
                     'label' => $item['label'] ?? null,
                     'page_id' => $item['page_id'] ?? null,
                     'post_id' => $item['post_id'] ?? null,
@@ -77,6 +81,8 @@ class MenusController extends Controller
                     'new_tab' => $item['new_tab'] ?? false,
                     'position' => $position,
                     'audience' => $item['audience'] ?? 'all',
+                    'style' => $item['style'] ?? 'solid',
+                    'color' => $item['color'] ?? 'amber',
                 ]);
 
                 if (! $item['depth']) {

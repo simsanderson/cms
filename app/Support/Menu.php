@@ -25,6 +25,7 @@ class Menu
                 $item('content', __('Media'), '/admin/media', 'image'),
                 $item('content', __('Menus'), '/admin/menus', 'menu'),
                 $item('content', __('Forms'), '/admin/forms', 'inbox'),
+                $item('content', __('Announcements'), '/admin/announcements', 'megaphone'),
                 $item('users', __('Translations'), '/admin/translations', 'languages'),
             ]],
             [__('People'), [

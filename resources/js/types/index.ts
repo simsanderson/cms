@@ -1,7 +1,7 @@
 export type Field = {
     name: string;
     label: string;
-    type: 'text' | 'email' | 'password' | 'number' | 'url' | 'textarea' | 'select' | 'multiselect' | 'toggle';
+    type: 'text' | 'email' | 'password' | 'number' | 'url' | 'textarea' | 'select' | 'multiselect' | 'toggle' | 'datetime';
     options: { value: string; label: string }[];
     help: string | null;
     hideWhen: string | null;

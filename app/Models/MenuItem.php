@@ -9,7 +9,10 @@ use Illuminate\Support\Collection;
 /** A link in one of the site's menus: to a page, a post, or an address. One level of submenu. */
 class MenuItem extends Model
 {
-    public const LOCATIONS = ['header', 'footer'];
+    public const LOCATIONS = ['header', 'buttons', 'footer'];
+
+    /** Only addresses that go somewhere: never javascript: or the like. */
+    public const ADDRESS = '~^(https?://|mailto:|tel:|#|/(?![/\\\\]))[^\s]*$~i';
 
     /** Who sees a link: everyone, only people signed in, or only those who are not. */
     public const AUDIENCES = ['all', 'members', 'visitors'];
@@ -19,7 +22,7 @@ class MenuItem extends Model
 
     public $timestamps = false;
 
-    protected $fillable = ['location', 'parent_id', 'label', 'page_id', 'post_id', 'url', 'new_tab', 'position', 'audience'];
+    protected $fillable = ['location', 'parent_id', 'label', 'page_id', 'post_id', 'url', 'new_tab', 'position', 'audience', 'style', 'color'];
 
     protected $casts = ['new_tab' => 'boolean'];
 
