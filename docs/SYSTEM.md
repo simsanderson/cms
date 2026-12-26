@@ -34,5 +34,6 @@ Site B shows a one-time code (15 minutes). Site A enters B's address and the cod
 stored encrypted on the sending side and hashed on the receiving side. Disconnecting on one side removes that side's record,
 so the other side can no longer call it.
 
-**Not yet handled:** a remote call carries the site's secret, not the person's identity. Before remote sites can be
-*changed*, calls need to say who is acting, and the receiving site has to log it.
+Each call also carries the name and email of the person acting, and the receiving site logs it under Connected sites >
+Activity. It is that site's claim, not proof: before remote sites can be *changed*, the receiving side must still decide
+what each connected site is allowed to do.

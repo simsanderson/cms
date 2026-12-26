@@ -12,6 +12,7 @@ use Filament\Navigation\NavigationItem;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
+use Filament\View\PanelsRenderHook;
 use Filament\Support\Colors\Color;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -33,6 +34,18 @@ class AdminPanelProvider extends PanelProvider
             ->passwordReset()
             ->profile()
             ->multiFactorAuthentication([AppAuthentication::make()->recoverable()])
+            // Switching sites opens the other site's admin; you sign in there.
+            ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, function (): string {
+                $user = auth()->user();
+
+                if (! $user?->role->managesUsers() || ! $user->hasTwoStepSignIn()) {
+                    return '';
+                }
+
+                $sites = $user->reachableSites()->orderBy('name')->get();
+
+                return $sites->isEmpty() ? '' : view('filament.site-switcher', ['sites' => $sites])->render();
+            })
             // The menu order, top to bottom: daily work first, setup last. Dashboard sits above the groups.
             // Every new screen goes in one of these groups and takes a navigationSort within it.
             ->navigationGroups(['Content', 'Design', 'Store', 'Courses', 'Memberships', 'Ministry', 'People', 'Connected sites', 'Settings'])

@@ -6,7 +6,7 @@ After every deploy, open sign-in in a browser and confirm the scripts load.
 A new request or problem gets its own line here before work on it starts. Scope is in [SYSTEM.md](SYSTEM.md).
 One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** press Update now on a test site, then access and connected sites.
+**Next:** content, starting with pages.
 
 ## Loose ends
 - [x] Commit and push the move to plain PHP hosting
@@ -45,67 +45,68 @@ One system, no phases: nothing replaces a live site until every line is ticked.
 - [x] 19. Connect sites with a one-time code
 - [x] 20. Circles
 - [x] 21. Site status check
-- [ ] 22. Remote calls say who is acting, and the receiving site logs it
-- [ ] 23. Screen to grant one site, one circle or all
-- [ ] 24. Site switcher
-- [ ] 25. Users and content across sites
-- [ ] 26. Orders and courses across sites
+- [x] 22. Remote calls say who is acting, and the receiving site logs it
+- [x] 23. Screen to grant one site, one circle or all
+- [x] 24. Site switcher (opens that site's admin; you sign in there)
+- [ ] 25. One sign-in across connected sites
+- [ ] 26. Users and content across sites
+- [ ] 27. Orders and courses across sites
 
 ## Content
-- [ ] 27. Pages
-- [ ] 28. Posts
-- [ ] 29. Media library
-- [ ] 30. Menus
-- [ ] 31. Forms
-- [ ] 32. Block editor
-- [x] 33. Page builder: check existing Laravel and Filament packages
-- [ ] 34. Page builder: try Darkify19/filament-page-builder ([notes](PAGEBUILDER.md))
-- [ ] 35. Page builder: drag, drop and reorder sections and blocks, with live preview
-- [ ] 36. Page builder: columns, spacing and style for each block, on phone, tablet and desktop
-- [ ] 37. Page builder: saved blocks and ready-made page layouts
-- [ ] 38. Page builder: undo, drafts and page history
+- [ ] 28. Pages
+- [ ] 29. Posts
+- [ ] 30. Media library
+- [ ] 31. Menus
+- [ ] 32. Forms
+- [ ] 33. Block editor
+- [x] 34. Page builder: check existing Laravel and Filament packages
+- [ ] 35. Page builder: try Darkify19/filament-page-builder ([notes](PAGEBUILDER.md))
+- [ ] 36. Page builder: drag, drop and reorder sections and blocks, with live preview
+- [ ] 37. Page builder: columns, spacing and style for each block, on phone, tablet and desktop
+- [ ] 38. Page builder: saved blocks and ready-made page layouts
+- [ ] 39. Page builder: undo, drafts and page history
 
 ## Theming ([design](THEMING.md))
-- [x] 39. Open and try live theme demos (ThemeForest and others), and record layouts and features worth having
-- [ ] 40. Design tokens
-- [ ] 41. Style variations, light and dark
-- [ ] 42. Sections and blocks
-- [ ] 43. Templates per page type
-- [ ] 44. Header and footer builder
-- [ ] 45. Theme, site and page layers
-- [ ] 46. Starter sites
-- [ ] 47. Finished themes, good-looking and checked on phone and desktop: church
-- [ ] 48. Finished theme: recovery ministry
-- [ ] 49. Finished theme: nonprofit
-- [ ] 50. Finished theme: school and courses
-- [ ] 51. Finished theme: store
-- [ ] 52. Live preview, draft and rollback
-- [ ] 53. Theme import, export and sharing across a circle
+- [x] 40. Open and try live theme demos (ThemeForest and others), and record layouts and features worth having
+- [ ] 41. Design tokens
+- [ ] 42. Style variations, light and dark
+- [ ] 43. Sections and blocks
+- [ ] 44. Templates per page type
+- [ ] 45. Header and footer builder
+- [ ] 46. Theme, site and page layers
+- [ ] 47. Starter sites
+- [ ] 48. Finished themes, good-looking and checked on phone and desktop: church
+- [ ] 49. Finished theme: recovery ministry
+- [ ] 50. Finished theme: nonprofit
+- [ ] 51. Finished theme: school and courses
+- [ ] 52. Finished theme: store
+- [ ] 53. Live preview, draft and rollback
+- [ ] 54. Theme import, export and sharing across a circle
 
 ## Store
-- [ ] 54. Check existing Laravel store packages
-- [ ] 55. Products
-- [ ] 56. Cart and checkout
-- [ ] 57. Payments
-- [ ] 58. Shipping
-- [ ] 59. Orders
+- [ ] 55. Check existing Laravel store packages
+- [ ] 56. Products
+- [ ] 57. Cart and checkout
+- [ ] 58. Payments
+- [ ] 59. Shipping
+- [ ] 60. Orders
 
 ## Courses (LMS)
-- [ ] 60. Courses and lesson player
-- [ ] 61. Enrollment
-- [ ] 62. Progress that survives re-enrollment
-- [ ] 63. Approval that sends the payment link and enrolls
-- [ ] 64. Certificates
+- [ ] 61. Courses and lesson player
+- [ ] 62. Enrollment
+- [ ] 63. Progress that survives re-enrollment
+- [ ] 64. Approval that sends the payment link and enrolls
+- [ ] 65. Certificates
 
 ## Memberships
-- [ ] 65. Paid and free access to content and video
+- [ ] 66. Paid and free access to content and video
 
 ## Ministry pieces
-- [ ] 66. Events
-- [ ] 67. Prayer letters
+- [ ] 67. Events
+- [ ] 68. Prayer letters
 
 ## AI and MCP
-- [ ] 68. AI companion through OpenRouter, able to change anything, code included
-- [ ] 69. Log of every AI change, with undo
-- [ ] 70. AI works across the circle in use
-- [ ] 71. MCP, within a user's permissions
+- [ ] 69. AI companion through OpenRouter, able to change anything, code included
+- [ ] 70. Log of every AI change, with undo
+- [ ] 71. AI works across the circle in use
+- [ ] 72. MCP, within a user's permissions

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\ConnectedSite;
 use App\Models\PairingCode;
+use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
@@ -80,8 +81,7 @@ class SiteConnector
     public function check(ConnectedSite $site): bool
     {
         try {
-            $ok = Http::acceptJson()->timeout(10)->withoutRedirecting()
-                ->withToken($site->outbound_token)->get("{$site->url}/api/site")->successful();
+            $ok = $this->to($site)->get('/api/site')->successful();
         } catch (\Illuminate\Http\Client\ConnectionException) {
             $ok = false;
         }
@@ -91,6 +91,17 @@ class SiteConnector
         }
 
         return $ok;
+    }
+
+    /** Every call to a connected site goes through here, so it always says who is acting. */
+    public function to(ConnectedSite $site): PendingRequest
+    {
+        $request = Http::acceptJson()->timeout(10)->withoutRedirecting()
+            ->baseUrl($site->url)->withToken($site->outbound_token);
+
+        $user = auth()->user();
+
+        return $user ? $request->withHeaders(['X-Cms-Actor' => rawurlencode("{$user->name} <{$user->email}>")]) : $request;
     }
 
     public static function normalizeUrl(string $url): string

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Actions\SiteAccessAction;
 use App\Filament\Resources\UserResource\Pages\ManageUsers;
 use App\Models\User;
 use Filament\Actions\DeleteAction;
@@ -56,7 +57,7 @@ class UserResource extends Resource
                 TextColumn::make('role')->badge(),
                 TextColumn::make('memberLevel.name')->label('Member level'),
             ])
-            ->recordActions([EditAction::make(), DeleteAction::make()]);
+            ->recordActions([SiteAccessAction::make(), EditAction::make(), DeleteAction::make()]);
     }
 
     public static function canEdit(Model $record): bool
