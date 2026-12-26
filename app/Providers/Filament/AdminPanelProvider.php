@@ -33,6 +33,9 @@ class AdminPanelProvider extends PanelProvider
             ->passwordReset()
             ->profile()
             ->multiFactorAuthentication([AppAuthentication::make()->recoverable()])
+            // The menu order, top to bottom: daily work first, setup last. Dashboard sits above the groups.
+            // Every new screen goes in one of these groups and takes a navigationSort within it.
+            ->navigationGroups(['Content', 'Design', 'Store', 'Courses', 'Memberships', 'Ministry', 'People', 'Connected sites', 'Settings'])
             // The connected-site screens are hidden without two-step sign-in, so say why.
             ->navigationItems([
                 NavigationItem::make('Turn on two-step sign-in')

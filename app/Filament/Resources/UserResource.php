@@ -23,6 +23,8 @@ class UserResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'People';
 
+    protected static ?int $navigationSort = 1;
+
     public static function canAccess(): bool
     {
         return (bool) auth()->user()?->role->managesUsers();

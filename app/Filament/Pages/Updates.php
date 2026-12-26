@@ -15,6 +15,8 @@ class Updates extends Page
 
     protected static string|\UnitEnum|null $navigationGroup = 'Settings';
 
+    protected static ?int $navigationSort = 9;
+
     protected string $view = 'filament.pages.updates';
 
     public ?string $latest = null;

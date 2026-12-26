@@ -14,6 +14,7 @@ One system, no phases: nothing replaces a live site until every line is ticked.
 - [x] Enter SMTP details and send a real test email
 - [x] Connect the two test sites to each other on the live servers
 - [x] Menu says to turn on two-step sign-in while connected sites are hidden
+- [x] Menu in a logical order, settings last
 
 - [ ] Owner runs the setup wizard on a fresh test site
 - [x] Study and document themes and page builders

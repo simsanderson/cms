@@ -22,6 +22,8 @@ class CircleResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Connected sites';
 
+    protected static ?int $navigationSort = 2;
+
     public static function canAccess(): bool
     {
         $user = auth()->user();

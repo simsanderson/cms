@@ -21,6 +21,8 @@ class GroupResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'People';
 
+    protected static ?int $navigationSort = 2;
+
     public static function canAccess(): bool
     {
         return (bool) auth()->user()?->role->managesUsers();
