@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AppManifestController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\SetupController;
 use App\Models\Page;
 use App\Services\Languages;
@@ -22,6 +23,8 @@ Route::get('/language/{code}', function (string $code) {
 Route::get('/app-manifest', [AppManifestController::class, 'site']);
 Route::get('/admin-manifest', [AppManifestController::class, 'admin']);
 Route::view('/offline', 'offline');
+
+Route::post('/push-subscription', [PushSubscriptionController::class, 'store']);
 
 // Last: any other single-word address is a page.
 Route::get('/{slug}', [PageController::class, 'show'])

@@ -2,9 +2,12 @@
 
 namespace App\Providers;
 
+use App\Models\PushSubscription;
 use App\Services\DatabaseLoader;
 use App\Services\MailConfig;
+use Illuminate\Auth\Events\Logout;
 use Illuminate\Contracts\Translation\Loader;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Throwable;
 
@@ -23,6 +26,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Signing out stops notifications to the device that signed out.
+        Event::listen(Logout::class, function () {
+            if (request()->hasSession() && $device = request()->session()->get('push_device')) {
+                PushSubscription::where('endpoint_hash', $device)->delete();
+            }
+        });
+
         try {
             MailConfig::apply();
         } catch (Throwable $e) {
