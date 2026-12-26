@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\ConnectedSitesController;
 use App\Http\Controllers\Admin\GroupsController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\MemberLevelsController;
+use App\Http\Controllers\Admin\MenusController;
 use App\Http\Controllers\Admin\PagesController;
 use App\Http\Controllers\Admin\PostsController;
 use App\Http\Controllers\Admin\SettingsController;
@@ -37,6 +38,9 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         foreach (['pages' => PagesController::class, 'posts' => PostsController::class] as $path => $controller) {
             Route::resource($path, $controller)->except('show')->parameters([$path => 'id']);
         }
+
+        Route::get('/menus', [MenusController::class, 'index']);
+        Route::put('/menus/{location}', [MenusController::class, 'update']);
 
         Route::get('/media', [MediaController::class, 'index']);
         Route::get('/media/browse', [MediaController::class, 'browse']);

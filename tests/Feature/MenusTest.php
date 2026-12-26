@@ -1,0 +1,49 @@
+<?php
+
+use App\Enums\Role;
+use App\Models\MenuItem;
+use App\Models\Page;
+
+test('an editor saves a menu with a submenu, and visitors see it without the drafts', function () {
+    $about = Page::create(['title' => 'About Us', 'slug' => 'about-us', 'published' => true]);
+    $draft = Page::create(['title' => 'Not Ready', 'slug' => 'not-ready', 'published' => false]);
+    $this->actingAs(person(Role::Editor));
+
+    $this->put('/admin/menus/header', ['items' => [
+        ['depth' => 0, 'page_id' => $about->id],
+        ['depth' => 1, 'label' => 'Our blog', 'url' => '/blog', 'new_tab' => true],
+        ['depth' => 0, 'page_id' => $draft->id],
+        ['depth' => 1, 'label' => 'Under the draft', 'url' => '/x'],
+    ]])->assertSessionHasNoErrors();
+    $this->put('/admin/menus/footer', ['items' => [['depth' => 0, 'label' => 'Write to us', 'url' => 'mailto:a@example.test']]]);
+
+    $this->get('/admin/menus')->assertInertia(fn ($page) => $page->has('menus.header', 4)->where('menus.header.1.depth', 1));
+
+    auth()->logout();
+    $this->get('/about-us')->assertOk()
+        ->assertSeeInOrder(['About Us', 'Our blog', 'Write to us'])
+        ->assertDontSee('Not Ready')->assertDontSee('Under the draft');
+
+    // The link follows the page: renamed, and gone when the page is.
+    $about->update(['title' => 'Who We Are']);
+    $this->get('/blog')->assertSee('Who We Are');
+    $about->delete();
+    expect(MenuItem::where('location', 'header')->count())->toBe(3);
+});
+
+test('script addresses and empty links are refused, and the old menu is kept', function () {
+    $this->actingAs(person(Role::Editor));
+    $this->put('/admin/menus/header', ['items' => [['depth' => 0, 'label' => 'Home', 'url' => '/']]]);
+
+    foreach (['javascript:alert(1)', '//evil.example', 'data:text/html,x'] as $url) {
+        $this->put('/admin/menus/header', ['items' => [['depth' => 0, 'label' => 'Bad', 'url' => $url]]])->assertSessionHasErrors('items.0.url');
+    }
+
+    $this->put('/admin/menus/header', ['items' => [['depth' => 0, 'url' => '/x']]])->assertSessionHasErrors('items.0.label');
+    $this->put('/admin/menus/side', ['items' => []])->assertNotFound();
+    expect(MenuItem::pluck('label')->all())->toBe(['Home']);
+});
+
+test('only people who edit content change menus', function () {
+    $this->actingAs(person(Role::Member))->put('/admin/menus/header', ['items' => []])->assertForbidden();
+});

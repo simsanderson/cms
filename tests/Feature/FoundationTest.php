@@ -73,7 +73,7 @@ test('every admin screen renders for the owner', function () {
     siteNamed('alpha')->circles()->attach(Circle::create(['name' => 'Ministry']));
     $this->actingAs(person(Role::Owner, twoStep: true));
 
-    foreach (['', 'users', 'groups', 'member-levels', 'circles', 'connected-sites', 'activity', 'profile', 'pages', 'pages/create', 'posts', 'posts/create', 'media', 'translations', 'settings'] as $path) {
+    foreach (['', 'users', 'groups', 'member-levels', 'circles', 'connected-sites', 'activity', 'profile', 'pages', 'pages/create', 'posts', 'posts/create', 'media', 'menus', 'translations', 'settings'] as $path) {
         $this->get('/admin/'.$path)->assertOk();
     }
 });
@@ -173,5 +173,5 @@ test('the menu says why connected sites are hidden until two-step sign-in is on'
 test('the menu runs from daily work down to settings', function () {
     $this->actingAs(person(Role::Owner, twoStep: true));
 
-    expect(menuLabels($this))->toBe(['Dashboard', 'Content', 'Pages', 'Posts', 'Media', 'Translations', 'People', 'Users', 'Groups', 'Member Levels', 'Connected sites', 'Connected Sites', 'Circles', 'Activity', 'Settings']);
+    expect(menuLabels($this))->toBe(['Dashboard', 'Content', 'Pages', 'Posts', 'Media', 'Menus', 'Translations', 'People', 'Users', 'Groups', 'Member Levels', 'Connected sites', 'Connected Sites', 'Circles', 'Activity', 'Settings']);
 });

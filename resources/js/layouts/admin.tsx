@@ -10,7 +10,7 @@ import { ThemeButton } from '@/layouts/theme';
 import { __, setWords } from '@/lib/words';
 import type { Shared } from '@/types';
 
-const icons = { home: Home, file: File, newspaper: Newspaper, image: Image, languages: Languages, users: Users, building: Building2, badge: BadgeCheck, globe: Globe, circles: CircleDot, clipboard: ClipboardList, lock: Lock, settings: Settings };
+const icons = { home: Home, menu: MenuIcon, file: File, newspaper: Newspaper, image: Image, languages: Languages, users: Users, building: Building2, badge: BadgeCheck, globe: Globe, circles: CircleDot, clipboard: ClipboardList, lock: Lock, settings: Settings };
 
 function Nav({ onGo }: { onGo?: () => void }) {
     const { menu } = usePage<Shared>().props;

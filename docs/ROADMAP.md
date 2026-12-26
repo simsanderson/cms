@@ -74,7 +74,7 @@ Every screen is built for light and dark, and every string goes through `__()`.
 - [x] 43. Pages
 - [x] 44. Posts
 - [x] 45. Media library
-- [ ] 46. Menus
+- [x] 46. Menus: header and footer, one level of submenu, drag to order
 - [ ] 47. Forms
 - [ ] 48. Block editor
 - [x] 49. Page builder: check existing packages

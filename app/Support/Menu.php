@@ -23,6 +23,7 @@ class Menu
                 $item('content', __('Pages'), '/admin/pages', 'file'),
                 $item('content', __('Posts'), '/admin/posts', 'newspaper'),
                 $item('content', __('Media'), '/admin/media', 'image'),
+                $item('content', __('Menus'), '/admin/menus', 'menu'),
                 $item('users', __('Translations'), '/admin/translations', 'languages'),
             ]],
             [__('People'), [

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Page extends Model
 {
     /** Addresses the system itself uses, so no page may take them. */
-    public const RESERVED = ['admin', 'api', 'setup', 'up', 'livewire', 'storage', 'vendor', 'css', 'js', 'fonts', 'language', 'offline', 'app-manifest', 'admin-manifest', 'push-subscription', 'blog', 'form', 'uploads'];
+    public const RESERVED = ['admin', 'api', 'setup', 'up', 'livewire', 'storage', 'vendor', 'css', 'js', 'fonts', 'language', 'menus', 'offline', 'app-manifest', 'admin-manifest', 'push-subscription', 'blog', 'form', 'uploads'];
 
     use HasMainImage;
 
