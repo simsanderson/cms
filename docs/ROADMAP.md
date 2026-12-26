@@ -6,7 +6,7 @@ After every deploy, open sign-in in a browser and confirm the scripts load.
 A new request or problem gets its own line here before work on it starts. Scope is in [SYSTEM.md](SYSTEM.md).
 One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** try the Updates screen against GitHub.
+**Next:** press Update now on a test site, then access and connected sites.
 
 ## Loose ends
 - [x] Commit and push the move to plain PHP hosting
