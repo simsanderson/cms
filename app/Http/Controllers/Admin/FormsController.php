@@ -244,8 +244,10 @@ class FormsController extends ListController
             'reply.message' => ['required_if_accepted:reply.on', 'nullable', 'string', 'max:5000'],
             'routes' => ['array', 'max:50'],
             'routes.*.field' => ['required', 'string'],
+            'routes.*.match' => ['nullable', 'in:is,contains'],
             'routes.*.value' => ['required', 'string', 'max:200'],
-            'routes.*.user' => ['required', Rule::in($this->staff()->pluck('id'))],
+            'routes.*.user' => ['nullable', 'required_without:routes.*.email', Rule::in($this->staff()->pluck('id'))],
+            'routes.*.email' => ['nullable', 'required_without:routes.*.user', 'email', 'max:254'],
             'also' => ['nullable', 'string', 'max:2000'],
             'webhook' => ['nullable', 'url:https', 'max:500'],
             'payment.on' => ['boolean'],
@@ -277,7 +279,10 @@ class FormsController extends ListController
         }
 
         if (Gate::allows('users')) {
-            $automations['routes'] = array_values(array_map(fn ($route) => ['field' => $route['field'], 'value' => $route['value'], 'user' => (int) $route['user']], $data['routes'] ?? []));
+            $automations['routes'] = array_values(array_map(fn ($route) => [
+                'field' => $route['field'], 'match' => $route['match'] ?? 'is', 'value' => $route['value'],
+                'user' => empty($route['user']) ? null : (int) $route['user'], 'email' => empty($route['user']) ? $route['email'] : null,
+            ], $data['routes'] ?? []));
             unset($automations['webhook'], $automations['also']);
 
             if ($also = Addresses::parse($data['also'] ?? null, 'also')) {

@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { __ } from '@/lib/words';
 
 type FieldRow = { key: string; label: string; type: string; required: boolean; options: string[] };
-type Route = { field: string; value: string; user: number | '' };
+type Route = { field: string; match?: string; value: string; user: number | '' | null; email?: string | null };
 type Props = {
     title: string; id: number | null;
     record: {
@@ -71,7 +71,6 @@ export default function FormEditor({ title, id, record, people, manager, secret,
     const setFields = (fields: FieldRow[]) => form.setData('fields', fields);
     const { reply, routes, payment } = form.data;
     const emails = form.data.fields.filter((field) => field.type === 'email');
-    const lists = form.data.fields.filter((field) => field.type === 'select');
     const setRoute = (index: number, change: Partial<Route>) => form.setData('routes', routes.map((route, at) => (at === index ? { ...route, ...change } : route)));
 
     const drop = ({ active, over }: DragEndEvent) => {
@@ -159,25 +158,45 @@ export default function FormEditor({ title, id, record, people, manager, secret,
             </Section>
             {manager && (
                 <Section title={__('Depending on the answer')}>
-                    {lists.length === 0 && <p className="text-muted-foreground text-sm">{__('Add a list to choose from, and particular answers can also go to particular people.')}</p>}
-                    {routes.map((route, index) => (
-                        <div key={index} className="flex flex-wrap items-center gap-2">
-                            <select className={boxed + ' !w-auto'} required aria-label={__('Question')} value={route.field} onChange={(e) => setRoute(index, { field: e.target.value, value: '' })}>
-                                <option value="">{__('Question')}</option>
-                                {lists.map((field) => <option key={field.key} value={field.key}>{field.label}</option>)}
-                            </select>
-                            <select className={boxed + ' !w-auto'} required aria-label={__('Answer')} value={route.value} onChange={(e) => setRoute(index, { value: e.target.value })}>
-                                <option value="">{__('Answer')}</option>
-                                {lists.find((field) => field.key === route.field)?.options.filter(Boolean).map((option) => <option key={option}>{option}</option>)}
-                            </select>
-                            <select className={boxed + ' !w-auto'} required aria-label={__('Tell')} value={route.user} onChange={(e) => setRoute(index, { user: Number(e.target.value) })}>
-                                <option value="">{__('Tell')}</option>
-                                {people.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}
-                            </select>
-                            <Button type="button" variant="ghost" size="icon" title={__('Remove')} aria-label={__('Remove')} onClick={() => form.setData('routes', routes.filter((_, at) => at !== index))}><Trash2 /></Button>
-                        </div>
-                    ))}
-                    {lists.length > 0 && <div><Button type="button" variant="outline" size="sm" onClick={() => form.setData('routes', [...routes, { field: '', value: '', user: '' }])}>{__('Add a rule')}</Button></div>}
+                    <p className="text-muted-foreground text-sm">{__('Particular answers can also go to particular people or email addresses.')}</p>
+                    {routes.map((route, index) => {
+                        const asked = form.data.fields.find((field) => field.key === route.field);
+                        const choices = asked?.type === 'select' ? asked.options.filter(Boolean).map((option) => [option, option])
+                            : asked?.type === 'checkbox' ? [['Yes', __('Yes')], ['No', __('No')]] : null;
+                        const byEmail = route.user === null;
+
+                        return (
+                            <div key={index} className="flex flex-wrap items-center gap-2 border-b pb-2 last:border-0">
+                                <select className={boxed + ' !w-auto max-w-full'} required aria-label={__('Question')} value={route.field} onChange={(e) => setRoute(index, { field: e.target.value, match: 'is', value: '' })}>
+                                    <option value="">{__('Question')}</option>
+                                    {form.data.fields.map((field) => <option key={field.key} value={field.key}>{field.label}</option>)}
+                                </select>
+                                {choices ? (
+                                    <select className={boxed + ' !w-auto max-w-full'} required aria-label={__('Answer')} value={route.value} onChange={(e) => setRoute(index, { value: e.target.value })}>
+                                        <option value="">{__('Answer')}</option>
+                                        {choices.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                                    </select>
+                                ) : (
+                                    <>
+                                        <select className={boxed + ' !w-auto'} aria-label={__('How to compare')} value={route.match ?? 'is'} onChange={(e) => setRoute(index, { match: e.target.value })}>
+                                            <option value="is">{__('is')}</option>
+                                            <option value="contains">{__('contains')}</option>
+                                        </select>
+                                        <Input className="w-40" required maxLength={200} aria-label={__('Answer')} placeholder={__('Answer')} value={route.value} onChange={(e) => setRoute(index, { value: e.target.value })} />
+                                    </>
+                                )}
+                                <select className={boxed + ' !w-auto max-w-full'} required aria-label={__('Tell')} value={byEmail ? 'email' : (route.user ?? '')}
+                                    onChange={(e) => setRoute(index, e.target.value === 'email' ? { user: null, email: '' } : { user: Number(e.target.value), email: null })}>
+                                    <option value="">{__('Tell')}</option>
+                                    {people.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}
+                                    <option value="email">{__('An email address')}</option>
+                                </select>
+                                {byEmail && <Input className="w-56" type="email" required maxLength={254} aria-label={__('Email')} placeholder={__('Email')} value={route.email ?? ''} onChange={(e) => setRoute(index, { email: e.target.value })} />}
+                                <Button type="button" variant="ghost" size="icon" title={__('Remove')} aria-label={__('Remove')} onClick={() => form.setData('routes', routes.filter((_, at) => at !== index))}><Trash2 /></Button>
+                            </div>
+                        );
+                    })}
+                    <div><Button type="button" variant="outline" size="sm" onClick={() => form.setData('routes', [...routes, { field: '', match: 'is', value: '', user: '' }])}>{__('Add a rule')}</Button></div>
                 </Section>
             )}
             {manager && (

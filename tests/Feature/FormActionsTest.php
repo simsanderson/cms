@@ -111,3 +111,24 @@ test('the PayPal secret is kept encrypted and never sent to the screen', functio
     $this->get('/admin/settings?tab=payments')->assertDontSee('not-a-real-secret')->assertInertia(fn ($page) => $page->where('paypal.saved', true));
     $this->actingAs(person(Role::Admin))->post('/admin/settings/paypal', ['client_id' => 'x', 'mode' => 'live'])->assertForbidden();
 });
+
+test('a rule can watch any question and tell an address without an account', function () {
+    Mail::fake();
+    camp(['automations' => ['routes' => [
+        ['field' => 'mail', 'match' => 'contains', 'value' => '@EXAMPLE.test', 'user' => null, 'email' => 'county@example.test'],
+        ['field' => 'age', 'match' => 'is', 'value' => 'Adult', 'user' => null, 'email' => 'adults@example.test'],
+    ]]]);
+
+    $this->post('/form/contact', sending(['mail' => 'parent@example.test', 'age' => 'Child']))->assertSessionHasNoErrors();
+
+    Mail::assertSent(SiteNotice::class, fn (SiteNotice $mail) => $mail->hasTo('county@example.test'));
+    Mail::assertNotSent(SiteNotice::class, fn (SiteNotice $mail) => $mail->hasTo('adults@example.test'));
+});
+
+test('a rule needs a person or a good address', function () {
+    $this->actingAs(person(Role::Admin));
+    $this->post('/admin/forms', formBody(['routes' => [['field' => 'x', 'value' => 'y', 'user' => null, 'email' => 'nonsense']]]))
+        ->assertSessionHasErrors('routes.0.email');
+    $this->post('/admin/forms', formBody(['routes' => [['field' => 'x', 'value' => 'y', 'user' => null, 'email' => null]]]))
+        ->assertSessionHasErrors('routes.0.email');
+});

@@ -6,6 +6,7 @@ use App\Mail\SiteNotice;
 use App\Models\Form;
 use App\Models\FormEntry;
 use App\Models\User;
+use App\Support\Languages;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
@@ -36,17 +37,24 @@ class FormActions
     public function tell(Form $form, FormEntry $entry): void
     {
         $ids = $form->notify;
+        $addresses = $form->automations['also'] ?? [];
 
-        // Some answers go to particular people as well.
+        // Some answers go to particular people or addresses as well.
         foreach ($form->automations['routes'] ?? [] as $route) {
-            if ($this->answer($entry, $route['field']) === $route['value']) {
+            if (! $this->matches($form, $entry, $route)) {
+                continue;
+            }
+
+            if ($route['user'] ?? null) {
                 $ids[] = $route['user'];
+            } else {
+                $addresses[] = $route['email'];
             }
         }
 
-        $users = User::whereIn('id', $ids)->get()->filter(fn (User $user) => Gate::forUser($user)->allows('content'));
+        $addresses = array_values(array_unique($addresses));
 
-        $addresses = $form->automations['also'] ?? [];
+        $users = User::whereIn('id', $ids)->get()->filter(fn (User $user) => Gate::forUser($user)->allows('content'));
 
         if ($users->isEmpty() && $addresses === []) {
             return;
@@ -126,6 +134,28 @@ class FormActions
         }
 
         return $addresses[0] ?? null;
+    }
+
+    /** @param  array<string, mixed>  $route */
+    private function matches(Form $form, FormEntry $entry, array $route): bool
+    {
+        $given = mb_strtolower(trim($this->answer($entry, $route['field'])));
+        $wanted = [$route['value']];
+
+        // A tick box is kept as Yes or No in the sender's language.
+        if ((collect($form->fields)->firstWhere('key', $route['field'])['type'] ?? null) === 'checkbox') {
+            $wanted = array_map(fn (string $language) => __($route['value'], [], $language), array_keys(Languages::all()));
+        }
+
+        foreach ($wanted as $value) {
+            $value = mb_strtolower(trim($value));
+
+            if (($route['match'] ?? 'is') === 'contains' ? str_contains($given, $value) : $given === $value) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function answer(FormEntry $entry, string $key): string
