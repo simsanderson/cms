@@ -9,7 +9,9 @@ class Page extends Model
     /** Addresses the system itself uses, so no page may take them. */
     public const RESERVED = ['admin', 'api', 'setup', 'up', 'livewire', 'storage', 'vendor', 'css', 'js', 'fonts', 'language', 'offline', 'app-manifest', 'admin-manifest', 'push-subscription', 'blog', 'form', 'uploads'];
 
-    protected $fillable = ['title', 'slug', 'body', 'published', 'is_home'];
+    use HasMainImage;
+
+    protected $fillable = ['image_id', 'title', 'slug', 'body', 'published', 'is_home'];
 
     protected $casts = ['published' => 'boolean', 'is_home' => 'boolean'];
 

@@ -9,6 +9,10 @@ trap 'rm -rf "$work"' EXIT
 git -C "$repo" archive HEAD | tar -x -C "$work"
 cd "$work"
 composer install --no-dev --optimize-autoloader --no-interaction
+npm ci --no-audit --no-fund
+npm run build
+test -f public/build/manifest.json
+rm -rf node_modules
 git -C "$repo" rev-parse HEAD > version.txt
 cp scripts/shared-hosting.htaccess .htaccess
 cp version.txt "$(dirname "$out")/version.txt"
@@ -24,7 +28,7 @@ zip -qr "$update" . -x .htaccess
 
 # Neither may carry anything that belongs to a site, or unzipping would overwrite it.
 for z in "$out" "$update"; do
-    if unzip -Z1 "$z" | grep -E '^(site\.php|\.env|database/.*\.sqlite|storage/app/(installed-version|installed-files\.txt|backups/))'; then
+    if unzip -Z1 "$z" | grep -E '^(site\.php|\.env|database/.*\.sqlite|public/uploads/|storage/app/(installed-version|installed-files\.txt|backups/))'; then
         echo "$z carries a site's own files" >&2
         exit 1
     fi

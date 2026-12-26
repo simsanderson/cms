@@ -11,6 +11,7 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use App\Filament\Pages\Settings;
 use App\Http\Middleware\SetLocale;
 use App\Services\Languages;
+use Awcodes\Curator\CuratorPlugin;
 use Filament\Navigation\NavigationGroup;
 use Filament\Navigation\NavigationItem;
 use Filament\Pages\Dashboard;
@@ -79,6 +80,12 @@ class AdminPanelProvider extends PanelProvider
                     ->url(fn (): string => Filament::getProfileUrl())
                     ->visible(fn (): bool => auth()->user()->role->managesUsers() && ! auth()->user()->hasTwoStepSignIn()),
             ])
+            // Built by `npm run build`; the release carries it. A checkout without it still works, unstyled.
+            ->when(
+                file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')),
+                fn (Panel $panel) => $panel->viteTheme('resources/css/filament/admin/theme.css'),
+            )
+            ->plugin(CuratorPlugin::make())
             ->colors([
                 'primary' => Color::Amber,
             ])

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\ContentFields;
 use App\Filament\TranslatedNavigation;
 use App\Filament\Resources\PageResource\Pages\CreatePage;
 use App\Filament\Resources\PageResource\Pages\EditPage;
@@ -9,7 +10,6 @@ use App\Filament\Resources\PageResource\Pages\ListPages;
 use App\Models\Page;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
@@ -63,7 +63,8 @@ class PageResource extends Resource
                 ->notIn(Page::RESERVED)
                 ->helperText(__('Small letters, numbers and dashes.')),
             // No uploads until the media library exists.
-            RichEditor::make('body')->label(__('Body'))->disableToolbarButtons(['attachFiles']),
+            ContentFields::image(),
+            ContentFields::body(),
             Toggle::make('published')->label(__('Published'))->helperText(__('Off keeps it a draft.')),
             Toggle::make('is_home')->label(__('Use as the home page')),
         ]);

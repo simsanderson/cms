@@ -3,6 +3,10 @@
 namespace App\Providers;
 
 use App\Models\PushSubscription;
+use App\Policies\MediaPolicy;
+use Awcodes\Curator\Facades\Curator;
+use Awcodes\Curator\Models\Media;
+use Illuminate\Support\Facades\Gate;
 use App\Services\DatabaseLoader;
 use App\Services\MailConfig;
 use Illuminate\Auth\Events\Logout;
@@ -26,6 +30,17 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // The media library signs its resized-image addresses with this.
+        config(['curator.glide_token' => hash_hmac('sha256', 'media', (string) config('app.key'))]);
+
+        // What may be uploaded. No SVG or HTML: they can carry scripts onto the site.
+        Curator::acceptedFileTypes([
+            'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif',
+            'application/pdf', 'audio/mpeg', 'video/mp4', 'video/webm',
+        ]);
+
+        Gate::policy(Media::class, MediaPolicy::class);
+
         // Signing out stops notifications to the device that signed out.
         Event::listen(Logout::class, function () {
             if (request()->hasSession() && $device = request()->session()->get('push_device')) {

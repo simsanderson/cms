@@ -44,7 +44,7 @@ class Installer
     {
         $checks = ['PHP 8.3 or newer (this is '.PHP_VERSION.')' => version_compare(PHP_VERSION, '8.3', '>=')];
 
-        foreach (['intl', 'zip', 'mbstring', 'openssl', 'dom', 'fileinfo', 'curl'] as $extension) {
+        foreach (['intl', 'zip', 'mbstring', 'openssl', 'dom', 'fileinfo', 'curl', 'gd', 'exif'] as $extension) {
             $checks["PHP extension: $extension"] = extension_loaded($extension);
         }
 

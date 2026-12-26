@@ -1,6 +1,8 @@
 # Installing a site
 
-Needs PHP 8.3 or newer (test sites run 8.5) with intl, zip, mbstring and SQLite, Composer, and a web root pointed at `public/`.
+Needs PHP 8.3 or newer (test sites run 8.5) with intl, zip, mbstring, gd, exif and SQLite, Composer (and Node 22, only for a git checkout: `npm ci && npm run build` makes the admin theme; the download already has it), and a web root pointed at `public/`.
+
+Uploads live in `public/uploads`, which must be writable by PHP and belongs to the site: updates never touch it.
 
 ## Install
 

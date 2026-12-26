@@ -13,5 +13,8 @@ abstract class TestCase extends BaseTestCase
 
         // No test may reach the real internet; fake what it calls.
         Http::preventStrayRequests();
+
+        // The admin theme is built for the release, not for the tests.
+        $this->withoutVite();
     }
 }

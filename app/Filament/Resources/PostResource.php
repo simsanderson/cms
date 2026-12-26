@@ -5,11 +5,11 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\PostResource\Pages\CreatePost;
 use App\Filament\Resources\PostResource\Pages\EditPost;
 use App\Filament\Resources\PostResource\Pages\ListPosts;
+use App\Filament\ContentFields;
 use App\Filament\TranslatedNavigation;
 use App\Models\Post;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -62,7 +62,8 @@ class PostResource extends Resource
                 ->regex('/^[a-z0-9]+(-[a-z0-9]+)*$/')
                 ->helperText(__('Small letters, numbers and dashes.')),
             Textarea::make('excerpt')->label(__('Summary'))->rows(2)->maxLength(500),
-            RichEditor::make('body')->label(__('Body'))->disableToolbarButtons(['attachFiles']),
+            ContentFields::image(),
+            ContentFields::body(),
             Toggle::make('published')->label(__('Published'))->helperText(__('Off keeps it a draft.')),
         ]);
     }

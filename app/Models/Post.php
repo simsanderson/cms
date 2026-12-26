@@ -6,7 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class Post extends Model
 {
-    protected $fillable = ['title', 'slug', 'excerpt', 'body', 'published', 'published_at'];
+    use HasMainImage;
+
+    protected $fillable = ['image_id', 'title', 'slug', 'excerpt', 'body', 'published', 'published_at'];
 
     protected $casts = ['published' => 'boolean', 'published_at' => 'datetime'];
 
