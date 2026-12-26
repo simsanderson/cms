@@ -26,6 +26,8 @@ Route::get('/blog/{slug}', [BlogController::class, 'show']);
 
 Route::get('/form/{slug}', [FormController::class, 'show']);
 Route::post('/form/{slug}', [FormController::class, 'send'])->middleware('throttle:form');
+Route::get('/form/{slug}/paid', [FormController::class, 'paid'])->middleware('throttle:20,1');
+Route::get('/form/{slug}/cancelled', [FormController::class, 'cancelled']);
 
 // Installing as an app.
 Route::get('/app-manifest', [AppManifestController::class, 'site']);

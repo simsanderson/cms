@@ -47,3 +47,27 @@ test('script addresses and empty links are refused, and the old menu is kept', f
 test('only people who edit content change menus', function () {
     $this->actingAs(person(Role::Member))->put('/admin/menus/header', ['items' => []])->assertForbidden();
 });
+
+test('links are shown to everyone, to people signed in, or to visitors only', function () {
+    $this->actingAs(person(Role::Editor))->put('/admin/menus/header', ['items' => [
+        ['depth' => 0, 'label' => 'For all', 'url' => '/blog'],
+        ['depth' => 0, 'label' => 'Members area', 'url' => '/blog', 'audience' => 'members'],
+        ['depth' => 0, 'label' => 'Why join', 'url' => '/blog', 'audience' => 'visitors'],
+        ['depth' => 0, 'url' => '#account'],
+    ]])->assertSessionHasNoErrors();
+
+    auth()->logout();
+    $this->get('/blog')->assertSee('For all')->assertSee('Why join')->assertSee('Sign in')->assertDontSee('Members area')->assertDontSee('Sign out');
+
+    $this->actingAs(person(Role::Member))->get('/blog')->assertSee('Members area')->assertSee('Sign out')->assertDontSee('Why join');
+});
+
+test('a member who signs in lands on the site, and signing out from it returns there', function () {
+    $member = person(Role::Member);
+    $member->update(['password' => 'long-enough-password']);
+
+    $this->post('/admin/login', ['email' => $member->email, 'password' => 'long-enough-password'])->assertRedirect(url('/'));
+    $this->get('/admin/login')->assertRedirect('/');
+    $this->post('/admin/logout')->assertRedirect(url('/'));
+    $this->assertGuest();
+});

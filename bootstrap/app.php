@@ -7,6 +7,7 @@ use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 
 // Per-site settings (secret key, address) live in site.php, written by `php artisan cms:setup`.
 // There is no .env file. Anything already set in the server's environment wins.
@@ -52,7 +53,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(RunSetupFirst::class);
         $middleware->append(ApplyUpdates::class);
         $middleware->web(append: [SetLocale::class, HandleInertiaRequests::class]);
-        $middleware->redirectUsersTo('/admin');
+        $middleware->redirectUsersTo(fn (Request $request) => $request->user()?->can('staff') ? '/admin' : '/');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // A public form left open past the session's life keeps what was typed and asks again.

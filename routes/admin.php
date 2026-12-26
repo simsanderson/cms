@@ -30,6 +30,8 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
     Route::middleware('can:owner')->group(function () {
         Route::post('/settings/mail', [SettingsController::class, 'saveMail']);
         Route::post('/settings/mail/test', [SettingsController::class, 'testMail']);
+        Route::post('/settings/paypal', [SettingsController::class, 'savePayPal']);
+        Route::post('/settings/paypal/check', [SettingsController::class, 'checkPayPal']);
         Route::post('/settings/translator', [SettingsController::class, 'translator']);
         Route::post('/settings/updates/check', [SettingsController::class, 'checkUpdates']);
         Route::post('/settings/updates/install', [SettingsController::class, 'update']);
@@ -43,6 +45,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::resource('forms', FormsController::class)->except('show')->parameters(['forms' => 'id']);
         Route::get('/forms/{id}/entries', [FormsController::class, 'entries']);
         Route::get('/forms/{id}/export', [FormsController::class, 'export']);
+        Route::post('/forms/{id}/entries/{entry}/payment', [FormsController::class, 'checkPayment']);
         Route::delete('/forms/{id}/entries/{entry}', [FormsController::class, 'deleteEntry']);
 
         Route::get('/menus', [MenusController::class, 'index']);

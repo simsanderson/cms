@@ -10,6 +10,7 @@ use App\Services\Languages;
 use App\Services\MachineTranslator;
 use App\Services\MailConfig;
 use App\Services\Notifier;
+use App\Services\PayPal;
 use App\Services\SelfUpdate;
 use App\Support\Notice;
 use Illuminate\Http\Request;
@@ -37,6 +38,11 @@ class SettingsController extends Controller
                 'available' => (object) array_diff_key(Languages::AVAILABLE, Languages::all()),
             ] : null,
             'translator' => $user->can('owner') ? ['model' => Setting::group('translator')['model'] ?? MachineTranslator::DEFAULT_MODEL] : null,
+            'paypal' => $user->can('owner') ? [
+                'client_id' => Setting::group('paypal')['client_id'] ?? '',
+                'mode' => Setting::group('paypal')['mode'] ?? 'sandbox',
+                'saved' => filled(Setting::group('paypal')['secret'] ?? null),
+            ] : null,
             'updates' => $user->can('owner') ? $this->release() : null,
         ]);
     }
@@ -88,6 +94,37 @@ class SettingsController extends Controller
             Notice::success(__('Test email sent to :email', ['email' => $to]));
         } catch (Throwable $e) {
             Notice::error(__('The test email was not sent'), $e->getMessage());
+        }
+
+        return back();
+    }
+
+    public function savePayPal(Request $request)
+    {
+        $data = $request->validate([
+            'client_id' => ['required', 'string', 'max:255'],
+            'secret' => ['nullable', 'string', 'max:255'],
+            'mode' => ['required', 'in:sandbox,live'],
+        ]);
+
+        if (blank($data['secret'] ?? null)) {
+            $data['secret'] = Setting::group('paypal')['secret'] ?? null;
+        }
+
+        Setting::saveGroup('paypal', $data);
+        Notice::success(__('Saved'));
+
+        return back();
+    }
+
+    public function checkPayPal(PayPal $paypal)
+    {
+        try {
+            $paypal->token();
+            Notice::success(__('PayPal accepts these keys.'));
+        } catch (Throwable $e) {
+            report($e);
+            Notice::error(__('PayPal did not accept these keys'), __('Check the keys, and that they match test or live.'));
         }
 
         return back();

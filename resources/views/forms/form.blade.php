@@ -38,7 +38,18 @@
                     @endif
                 @endif
             @endforeach
-            <button type="submit">{{ $form->button ?: __('Send') }}</button>
+            @if ($form->payment)
+                @php($money = $form->payment)
+                @if ($money['type'] === 'choose')
+                    <label for="{{ $form->slug }}-amount">{{ __('Amount') }} ({{ $money['currency'] }})</label>
+                    <input id="{{ $form->slug }}-amount" type="number" name="amount" required inputmode="decimal" min="{{ $money['amount'] }}" max="100000"
+                        step="{{ \App\Services\PayPal::decimals($money['currency']) ? '0.01' : '1' }}" value="{{ $mine ? old('amount') : '' }}">
+                @else
+                    <p><strong>{{ __('Amount') }}: {{ $money['amount'] }} {{ $money['currency'] }}</strong></p>
+                @endif
+                <p class="note">{{ __('You will pay on PayPal and then come back here.') }}</p>
+            @endif
+            <button type="submit">{{ $form->button ?: ($form->payment ? __('Pay with PayPal') : __('Send')) }}</button>
         </form>
     @endif
 </div>

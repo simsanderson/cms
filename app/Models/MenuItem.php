@@ -11,9 +11,15 @@ class MenuItem extends Model
 {
     public const LOCATIONS = ['header', 'footer'];
 
+    /** Who sees a link: everyone, only people signed in, or only those who are not. */
+    public const AUDIENCES = ['all', 'members', 'visitors'];
+
+    /** An address that stands for "Sign in" to visitors and "Sign out" to those signed in. */
+    public const ACCOUNT = '#account';
+
     public $timestamps = false;
 
-    protected $fillable = ['location', 'parent_id', 'label', 'page_id', 'post_id', 'url', 'new_tab', 'position'];
+    protected $fillable = ['location', 'parent_id', 'label', 'page_id', 'post_id', 'url', 'new_tab', 'position', 'audience'];
 
     protected $casts = ['new_tab' => 'boolean'];
 
@@ -30,12 +36,17 @@ class MenuItem extends Model
     /** The wording given, or else the title of what is linked. */
     public function text(): string
     {
+        if ($this->url === self::ACCOUNT) {
+            return auth()->check() ? __('Sign out') : __('Sign in');
+        }
+
         return $this->label ?: (string) ($this->page?->title ?? $this->post?->title);
     }
 
     public function href(): string
     {
         return match (true) {
+            $this->url === self::ACCOUNT => route('login'),
             $this->page !== null => url($this->page->is_home ? '/' : '/'.$this->page->slug),
             $this->post !== null => url('/blog/'.$this->post->slug),
             default => str_starts_with((string) $this->url, '/') ? url($this->url) : (string) $this->url,
@@ -50,7 +61,9 @@ class MenuItem extends Model
     public static function tree(string $location): Collection
     {
         $items = static::where('location', $location)->with(['page', 'post'])->orderBy('position')->get();
-        $live = fn (self $item) => ($item->page_id === null || $item->page?->published)
+        $who = auth()->check() ? 'members' : 'visitors';
+        $live = fn (self $item) => in_array($item->audience, ['all', $who], true)
+            && ($item->page_id === null || $item->page?->published)
             && ($item->post_id === null || $item->post?->published);
 
         return $items->whereNull('parent_id')->filter($live)->values()->map(fn (self $top) => [

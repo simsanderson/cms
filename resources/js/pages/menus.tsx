@@ -11,10 +11,13 @@ import { Input } from '@/components/ui/input';
 import { __ } from '@/lib/words';
 import { move, tidy } from '@/lib/menu-order';
 
-type Stored = { label: string | null; page_id: number | null; post_id: number | null; url: string | null; new_tab: boolean; depth: number };
+type Stored = { label: string | null; page_id: number | null; post_id: number | null; url: string | null; new_tab: boolean; audience: string; depth: number };
 type Item = Stored & { key: string };
 type Target = { id: number; title: string; published: boolean };
 type Location = 'header' | 'footer';
+
+// Stands for "Sign in" to visitors and "Sign out" to those signed in.
+const ACCOUNT = '#account';
 
 let next = 0;
 const keyed = (items: Stored[]): Item[] => items.map((item) => ({ ...item, key: 'item-' + next++ }));
@@ -46,27 +49,28 @@ function Line({ item, name, note, canIndent, onEdit, onRemove, onDepth }: {
 
 /** A new link, or one being changed. */
 function LinkForm({ item, pages, posts, onClose, onSave }: { item: Item | null; pages: Target[]; posts: Target[]; onClose: () => void; onSave: (item: Item) => void }) {
-    const [type, setType] = useState(item?.post_id ? 'post' : item && !item.page_id ? 'url' : 'page');
-    const [data, setData] = useState<Item>(item ?? { key: 'item-' + next++, label: '', page_id: null, post_id: null, url: '', new_tab: false, depth: 0 });
+    const [type, setType] = useState(item?.post_id ? 'post' : item?.url === ACCOUNT ? 'account' : item && !item.page_id ? 'url' : 'page');
+    const [data, setData] = useState<Item>(item ?? { key: 'item-' + next++, label: '', page_id: null, post_id: null, url: '', new_tab: false, audience: 'all', depth: 0 });
     const targets = type === 'page' ? pages : posts;
     const chosen = type === 'page' ? data.page_id : data.post_id;
 
     const submit = (event: React.FormEvent) => {
         event.preventDefault();
-        onSave({ ...data, page_id: type === 'page' ? data.page_id : null, post_id: type === 'post' ? data.post_id : null, url: type === 'url' ? data.url : null });
+        onSave({ ...data, page_id: type === 'page' ? data.page_id : null, post_id: type === 'post' ? data.post_id : null, url: type === 'url' ? data.url : type === 'account' ? ACCOUNT : null });
     };
 
     return (
         <Modal open onClose={onClose} title={item ? __('Edit link') : __('Add link')}>
             <form className="grid gap-4" onSubmit={submit}>
                 <Row label={__('Links to')} htmlFor="type">
-                    <select id="type" className={boxed} value={type} onChange={(e) => setType(e.target.value)}>
+                    <select id="type" className={boxed} value={type} onChange={(e) => { setType(e.target.value); if (data.url === ACCOUNT) setData({ ...data, url: '' }); }}>
                         <option value="page">{__('A page')}</option>
                         <option value="post">{__('A post')}</option>
                         <option value="url">{__('An address')}</option>
+                        <option value="account">{__('Sign in or sign out')}</option>
                     </select>
                 </Row>
-                {type !== 'url' && (
+                {(type === 'page' || type === 'post') && (
                     <Row label={type === 'page' ? __('Page') : __('Post')} htmlFor="target">
                         <select id="target" className={boxed} required value={chosen ?? ''}
                             onChange={(e) => setData({ ...data, [type === 'page' ? 'page_id' : 'post_id']: Number(e.target.value) || null })}>
@@ -80,10 +84,25 @@ function LinkForm({ item, pages, posts, onClose, onSave }: { item: Item | null; 
                         <Input id="url" required pattern="(https?://|mailto:|tel:|#|/)\S*" value={data.url ?? ''} onChange={(e) => setData({ ...data, url: e.target.value })} />
                     </Row>
                 )}
+                {type !== 'account' && (
                 <Row label={__('Wording')} htmlFor="label" help={type === 'url' ? undefined : __('Leave empty to use the title.')}>
                     <Input id="label" required={type === 'url'} maxLength={255} value={data.label ?? ''} onChange={(e) => setData({ ...data, label: e.target.value })} />
                 </Row>
-                <Toggle label={__('Open in a new tab')} checked={data.new_tab} onChange={(new_tab) => setData({ ...data, new_tab })} />
+                )}
+                {type === 'account' ? (
+                    <p className="text-muted-foreground text-sm">{__('Visitors see "Sign in"; people signed in see "Sign out".')}</p>
+                ) : (
+                    <>
+                        <Row label={__('Who sees it')} htmlFor="audience">
+                            <select id="audience" className={boxed} value={data.audience} onChange={(e) => setData({ ...data, audience: e.target.value })}>
+                                <option value="all">{__('Everyone')}</option>
+                                <option value="members">{__('Only people signed in')}</option>
+                                <option value="visitors">{__('Only visitors not signed in')}</option>
+                            </select>
+                        </Row>
+                        <Toggle label={__('Open in a new tab')} checked={data.new_tab} onChange={(new_tab) => setData({ ...data, new_tab })} />
+                    </>
+                )}
                 <div className="flex justify-end"><Button type="submit">{__('OK')}</Button></div>
             </form>
         </Modal>
@@ -137,13 +156,22 @@ export default function Menus({ menus, pages, posts }: { menus: Record<Location,
     };
 
     const describe = (item: Item): [string, string] => {
-        const target = item.page_id ? pages.find((page) => page.id === item.page_id) : item.post_id ? posts.find((post) => post.id === item.post_id) : null;
+        if (item.url === ACCOUNT) return [__('Sign in / Sign out'), __('Changes with who is looking')];
 
-        if (!target) return [item.label ?? '', item.url ?? ''];
+        const [name, note] = target(item);
+        const who = item.audience === 'members' ? __('signed in only') : item.audience === 'visitors' ? __('visitors only') : '';
+
+        return [name, who ? note + ' · ' + who : note];
+    };
+
+    const target = (item: Item): [string, string] => {
+        const found = item.page_id ? pages.find((page) => page.id === item.page_id) : item.post_id ? posts.find((post) => post.id === item.post_id) : null;
+
+        if (!found) return [item.label ?? '', item.url ?? ''];
 
         const kind = item.page_id ? __('Page') : __('Post');
 
-        return [item.label || target.title, target.published ? kind : kind + ' · ' + __('draft, hidden from visitors')];
+        return [item.label || found.title, found.published ? kind : kind + ' · ' + __('draft, hidden from visitors')];
     };
 
     return (

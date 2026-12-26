@@ -8,7 +8,46 @@ class FormEntry extends Model
 {
     public const UPDATED_AT = null;
 
-    protected $fillable = ['answers'];
+    protected $fillable = ['answers', 'payment', 'order_id'];
 
-    protected $casts = ['answers' => 'array', 'read_at' => 'datetime'];
+    protected $casts = ['answers' => 'array', 'read_at' => 'datetime', 'payment' => 'array'];
+
+    /**
+     * Records what PayPal says about an order. Paid only if it took the amount asked, in the
+     * currency asked.
+     */
+    public function settle(array $order): bool
+    {
+        $capture = $order['purchase_units'][0]['payments']['captures'][0] ?? null;
+
+        if (! $capture
+            || ($capture['amount']['currency_code'] ?? null) !== $this->payment['currency']
+            || (float) ($capture['amount']['value'] ?? 0) !== (float) $this->payment['amount']) {
+            return false;
+        }
+
+        $status = match ($capture['status'] ?? null) {
+            'COMPLETED' => 'paid',
+            'PENDING' => 'pending',
+            default => null,
+        };
+
+        if (! $status) {
+            return false;
+        }
+
+        $this->update(['payment' => ['status' => $status, 'capture' => $capture['id'] ?? null] + $this->payment]);
+
+        return true;
+    }
+
+    public function paymentLabel(): ?string
+    {
+        return match ($this->payment['status'] ?? null) {
+            null => null,
+            'paid' => __('Paid'),
+            'pending' => __('Held by PayPal'),
+            default => __('Not paid'),
+        };
+    }
 }

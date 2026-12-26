@@ -45,7 +45,7 @@ test('a visitor sends it, it is kept, and the people chosen are told', function 
 
     $this->post('/form/contact', sending(['name' => 'Pat', 'topic' => 'Visit']))->assertSessionHasNoErrors()->assertSessionHas('form_sent', 'contact');
 
-    expect(FormEntry::sole()->answers)->toBe([['label' => 'Your name', 'value' => 'Pat'], ['label' => 'Topic', 'value' => 'Visit']]);
+    expect(FormEntry::sole()->answers)->toBe([['key' => 'name', 'label' => 'Your name', 'value' => 'Pat'], ['key' => 'topic', 'label' => 'Topic', 'value' => 'Visit']]);
     Mail::assertSent(SiteNotice::class, 1);
     Mail::assertSent(SiteNotice::class, fn (SiteNotice $mail) => $mail->hasTo($editor->email) && str_contains($mail->body, 'Your name: Pat'));
 });

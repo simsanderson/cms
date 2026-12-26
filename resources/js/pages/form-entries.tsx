@@ -6,7 +6,10 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { __ } from '@/lib/words';
 
-type Entry = { id: number; when: string; unread: boolean; answers: { label: string; value: string }[] };
+type Entry = {
+    id: number; when: string; unread: boolean; answers: { label: string; value: string }[];
+    payment: { amount: string; status: string; label: string; test: boolean } | null;
+};
 
 export default function FormEntries({ form, entries, page, lastPage }: { form: { id: number; name: string }; entries: Entry[]; page: number; lastPage: number }) {
     const [removing, setRemoving] = useState<number | null>(null);
@@ -27,6 +30,16 @@ export default function FormEntries({ form, entries, page, lastPage }: { form: {
                         {entry.unread && <Badge>{__('New')}</Badge>}
                         <Button variant="ghost" size="sm" className="text-destructive" onClick={() => setRemoving(entry.id)}>{__('Delete')}</Button>
                     </header>
+                    {entry.payment && (
+                        <p className="flex flex-wrap items-center gap-2">
+                            <strong>{entry.payment.amount}</strong>
+                            <Badge variant={entry.payment.status === 'paid' ? 'default' : 'outline'}>{entry.payment.label}</Badge>
+                            {entry.payment.test && <Badge variant="secondary">{__('Test')}</Badge>}
+                            {entry.payment.status !== 'paid' && (
+                                <Button variant="outline" size="sm" onClick={() => router.post(`/admin/forms/${form.id}/entries/${entry.id}/payment`, {}, { preserveScroll: true })}>{__('Ask PayPal')}</Button>
+                            )}
+                        </p>
+                    )}
                     <dl className="grid gap-2">
                         {entry.answers.map((answer, index) => (
                             <div key={index}>

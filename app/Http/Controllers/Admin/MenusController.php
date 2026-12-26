@@ -9,6 +9,7 @@ use App\Models\Post;
 use App\Support\Notice;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
@@ -22,7 +23,7 @@ class MenusController extends Controller
         foreach (MenuItem::LOCATIONS as $location) {
             $menus[$location] = MenuItem::where('location', $location)->orderBy('position')->get()
                 ->map(fn (MenuItem $item) => [
-                    ...$item->only('label', 'page_id', 'post_id', 'url', 'new_tab'),
+                    ...$item->only('label', 'page_id', 'post_id', 'url', 'new_tab', 'audience'),
                     'depth' => $item->parent_id ? 1 : 0,
                 ])->all();
         }
@@ -47,12 +48,15 @@ class MenusController extends Controller
             // Only addresses that go somewhere: never javascript: or the like.
             'items.*.url' => ['nullable', 'string', 'max:500', 'regex:~^(https?://|mailto:|tel:|#|/(?![/\\\\]))[^\s]*$~i'],
             'items.*.new_tab' => ['boolean'],
+            'items.*.audience' => ['nullable', Rule::in(MenuItem::AUDIENCES)],
         ], ['items.*.url.regex' => __('An address starts with https://, /, #, mailto: or tel:.')])['items'];
 
         foreach ($items as $index => $item) {
             $linked = ($item['page_id'] ?? null) || ($item['post_id'] ?? null);
 
-            if (! $linked && (blank($item['url'] ?? null) || blank($item['label'] ?? null))) {
+            $account = ($item['url'] ?? null) === MenuItem::ACCOUNT;
+
+            if (! $linked && ! $account && (blank($item['url'] ?? null) || blank($item['label'] ?? null))) {
                 throw ValidationException::withMessages(["items.$index.label" => __('A link needs its wording and an address.')]);
             }
         }
@@ -72,6 +76,7 @@ class MenusController extends Controller
                     'url' => $linked ? null : $item['url'],
                     'new_tab' => $item['new_tab'] ?? false,
                     'position' => $position,
+                    'audience' => $item['audience'] ?? 'all',
                 ]);
 
                 if (! $item['depth']) {

@@ -9,9 +9,9 @@ class Form extends Model
 {
     public const TYPES = ['text', 'email', 'tel', 'textarea', 'select', 'checkbox'];
 
-    protected $fillable = ['name', 'slug', 'fields', 'button', 'thanks', 'notify', 'open'];
+    protected $fillable = ['name', 'slug', 'fields', 'button', 'thanks', 'notify', 'open', 'automations', 'payment'];
 
-    protected $casts = ['fields' => 'array', 'notify' => 'array', 'open' => 'boolean'];
+    protected $casts = ['fields' => 'array', 'notify' => 'array', 'open' => 'boolean', 'automations' => 'array', 'payment' => 'array'];
 
     public function entries(): HasMany
     {

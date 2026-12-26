@@ -3,16 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Models\Form;
-use App\Models\User;
-use App\Services\Notifier;
+use App\Services\FormActions;
+use App\Services\PayPal;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 /** A form on the public site, and what visitors send through it. */
 class FormController extends Controller
@@ -25,7 +25,7 @@ class FormController extends Controller
         return view('forms.show', ['form' => Form::where('slug', $slug)->where('open', true)->firstOrFail()]);
     }
 
-    public function send(Request $request, string $slug)
+    public function send(Request $request, string $slug, PayPal $paypal)
     {
         $form = Form::where('slug', $slug)->where('open', true)->firstOrFail();
         $done = fn () => back()->with('form_sent', $form->slug)->withFragment('form-'.$form->slug);
@@ -73,32 +73,89 @@ class FormController extends Controller
 
         $sent = $validator->validated()['f'] ?? [];
         $answers = collect($form->fields)->map(fn (array $field) => [
+            'key' => $field['key'],
             'label' => $field['label'],
             'value' => $field['type'] === 'checkbox' ? (empty($sent[$field['key']]) ? __('No') : __('Yes')) : (string) ($sent[$field['key']] ?? ''),
         ])->all();
 
-        $form->entries()->create(['answers' => $answers]);
-        $this->tell($form, $answers);
+        if ($form->payment) {
+            return $this->pay($request, $form, $answers, $paypal);
+        }
+
+        FormActions::after($form, $form->entries()->create(['answers' => $answers]));
 
         return $done();
     }
 
-    /** After the visitor has their answer, so a slow mail server never keeps them waiting. */
-    private function tell(Form $form, array $answers): void
+    /** Keeps the entry as not paid, and sends the buyer to PayPal. */
+    private function pay(Request $request, Form $form, array $answers, PayPal $paypal)
     {
-        $users = User::whereIn('id', $form->notify)->get()->filter(fn (User $user) => Gate::forUser($user)->allows('content'));
+        $currency = $form->payment['currency'];
+        $amount = $form->payment['amount'];
 
-        if ($users->isEmpty()) {
-            return;
+        if ($form->payment['type'] === 'choose') {
+            $amount = $request->validate(
+                ['amount' => ['required', 'numeric', 'min:'.$form->payment['amount'], 'max:100000', 'decimal:0,'.PayPal::decimals($currency)]],
+                [], ['amount' => __('Amount')],
+            )['amount'];
         }
 
-        $body = Str::limit(collect($answers)->map(fn ($answer) => $answer['label'].': '.$answer['value'])->implode("\n"), 600);
-        $url = url("/admin/forms/{$form->id}/entries");
+        $failed = fn () => back()->withInput()->withErrors(['form' => __('The payment could not be started. Please try again later.')])->withFragment('form-'.$form->slug);
 
-        dispatch(function () use ($users, $form, $body, $url) {
-            // In the site's own language, not whichever the visitor was reading.
-            app()->setLocale(config('app.fallback_locale'));
-            app(Notifier::class)->send($users, __('New entry: :form', ['form' => $form->name]), $body, $url);
-        })->afterResponse();
+        if (! $paypal->configured()) {
+            return $failed();
+        }
+
+        $amount = PayPal::amount((float) $amount, $currency);
+        $entry = $form->entries()->create(['answers' => $answers, 'payment' => ['status' => 'unpaid', 'amount' => $amount, 'currency' => $currency, 'live' => $paypal->live()]]);
+
+        try {
+            $order = $paypal->createOrder($amount, $currency, $form->payment['description'] ?: $form->name,
+                url("/form/{$form->slug}/paid"), url("/form/{$form->slug}/cancelled"), 'order-'.Str::uuid());
+        } catch (Throwable $e) {
+            report($e);
+            $entry->delete();
+
+            return $failed();
+        }
+
+        $entry->update(['order_id' => $order['id']]);
+
+        return redirect()->away($order['url']);
+    }
+
+    /** PayPal sends the buyer back here once they approve; only now is the money taken. */
+    public function paid(Request $request, string $slug, PayPal $paypal)
+    {
+        $form = Form::where('slug', $slug)->firstOrFail();
+        $entry = $form->entries()->whereNotNull('order_id')->where('order_id', (string) $request->query('token'))->firstOrFail();
+        $page = redirect('/form/'.$form->slug);
+        $done = fn () => $page->with('form_sent', $form->slug);
+
+        if (in_array($entry->payment['status'], ['paid', 'pending'], true)) {
+            return $done();
+        }
+
+        try {
+            $payments = $paypal->capture($entry->order_id, 'capture-'.$entry->order_id);
+        } catch (Throwable $e) {
+            report($e);
+            $payments = [];
+        }
+
+        if (! $entry->settle($payments)) {
+            return $page->withErrors(['form' => __('The payment did not go through. Please try again.')])->withInput(['_form' => $form->slug]);
+        }
+
+        FormActions::after($form, $entry);
+
+        return $done();
+    }
+
+    public function cancelled(string $slug)
+    {
+        Form::where('slug', $slug)->firstOrFail();
+
+        return redirect('/form/'.$slug)->withErrors(['form' => __('The payment was cancelled. Nothing was charged.')])->withInput(['_form' => $slug]);
     }
 }

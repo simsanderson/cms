@@ -14,6 +14,7 @@ type Props = {
     mail: Mail | null;
     languageChoices: { added: Record<string, string>; available: Record<string, string> } | null;
     translator: { model: string } | null;
+    paypal: { client_id: string; mode: string; saved: boolean } | null;
     updates: { installed: string; latest: string | null; available: boolean; problem: string | null } | null;
 };
 
@@ -41,6 +42,34 @@ function MailTab({ mail }: { mail: Mail }) {
                 <div className="flex flex-wrap gap-2">
                     <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
                     <Button type="button" variant="outline" disabled={form.processing} onClick={() => form.post('/admin/settings/mail/test', { preserveScroll: true })}>{__('Send a test email to me')}</Button>
+                </div>
+            </form>
+        </Card>
+    );
+}
+
+function PaymentsTab({ paypal }: { paypal: NonNullable<Props['paypal']> }) {
+    const form = useForm({ client_id: paypal.client_id, secret: '', mode: paypal.mode });
+
+    return (
+        <Card>
+            <p className="text-sm">{__('Payments go to your PayPal account. Make an app at developer.paypal.com and copy its two keys here.')}</p>
+            <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/paypal', { preserveScroll: true, onSuccess: () => form.setData('secret', '') }); }}>
+                <Row label={__('Kind')} htmlFor="mode" help={__('Test keys take no real money.')} error={form.errors.mode}>
+                    <select id="mode" className={boxed} value={form.data.mode} onChange={(e) => form.setData('mode', e.target.value)}>
+                        <option value="sandbox">{__('Test')}</option>
+                        <option value="live">{__('Live')}</option>
+                    </select>
+                </Row>
+                <Row label={__('Client ID')} htmlFor="client_id" error={form.errors.client_id}>
+                    <Input id="client_id" required autoComplete="off" value={form.data.client_id} onChange={(e) => form.setData('client_id', e.target.value)} />
+                </Row>
+                <Row label={__('Secret')} htmlFor="secret" help={paypal.saved ? __('Leave empty to keep the saved key.') : undefined} error={form.errors.secret}>
+                    <Input id="secret" type="password" autoComplete="off" required={!paypal.saved} value={form.data.secret} onChange={(e) => form.setData('secret', e.target.value)} />
+                </Row>
+                <div className="flex gap-2">
+                    <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
+                    {paypal.saved && <Button type="button" variant="outline" onClick={() => router.post('/admin/settings/paypal/check', {}, { preserveScroll: true })}>{__('Check the keys')}</Button>}
                 </div>
             </form>
         </Card>
@@ -115,10 +144,11 @@ function UpdatesTab({ updates }: { updates: NonNullable<Props['updates']> }) {
     );
 }
 
-export default function Settings({ tab, devices, mail, languageChoices, translator, updates }: Props) {
+export default function Settings({ tab, devices, mail, languageChoices, translator, paypal, updates }: Props) {
     const tabs = [
         ['notifications', __('Notifications'), true],
         ['mail', __('Mail'), mail !== null],
+        ['payments', __('Payments'), paypal !== null],
         ['languages', __('Languages'), languageChoices !== null],
         ['updates', __('Updates'), updates !== null],
     ] as const;
@@ -146,6 +176,7 @@ export default function Settings({ tab, devices, mail, languageChoices, translat
                 </Card>
             )}
             {current === 'mail' && mail && <MailTab mail={mail} />}
+            {current === 'payments' && paypal && <PaymentsTab paypal={paypal} />}
             {current === 'languages' && languageChoices && <LanguagesTab choices={languageChoices} translator={translator} />}
             {current === 'updates' && updates && <UpdatesTab updates={updates} />}
         </div>
