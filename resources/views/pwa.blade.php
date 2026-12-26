@@ -14,6 +14,8 @@
     .dark dialog.cms-ask { background: #18181b; color: #f4f4f5; }
 </style>
 @php($pushKey = auth()->check() ? app(\App\Services\Push::class)->publicKey() : null)
+{{-- The admin's sign-in, two-step and password screens ask nothing; public pages may offer to install. --}}
+@php($askHere = auth()->check() || $manifest !== 'admin-manifest')
 <script>
     (() => {
         if (! ('serviceWorker' in navigator)) {
@@ -29,6 +31,7 @@
         const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
         const apple = /iphone|ipad|ipod/i.test(navigator.userAgent);
         let installEvent = null;
+        const askHere = @js($askHere);
 
         // "Not now" is remembered for two weeks.
         const snoozed = (name) => Date.now() - Number(localStorage.getItem('cms-later-' + name) || 0) < 14 * 864e5;
@@ -88,7 +91,7 @@
         );
 
         const askToInstall = () => {
-            if (installed || snoozed('install')) return false;
+            if (! askHere || installed || snoozed('install')) return false;
 
             if (installEvent) {
                 ask(@js(__('Install this app?')), @js(__('It opens from your home screen, full screen.')), @js(__('Install')),

@@ -76,9 +76,12 @@ test('a mail failure does not stop the push, and is reported back', function () 
 });
 
 test('the pop-up is offered the key only when signed in, and every staff member can test', function () {
-    $this->get('/admin/login')->assertSee('cms-ask')->assertDontSee('test-public');
+    // Nothing pops up before signing in.
+    foreach (['/admin/login', '/admin/password-reset/request'] as $screen) {
+        $this->get($screen)->assertSee('const askHere = false', false)->assertDontSee('test-public');
+    }
 
-    $this->actingAs(person(Role::Editor))->get(Notifications::getUrl())->assertOk()->assertSee('test-public');
+    $this->actingAs(person(Role::Editor))->get(Notifications::getUrl())->assertOk()->assertSee('test-public')->assertSee('const askHere = true', false);
     Mail::shouldReceive('raw')->once();
     Livewire::test(Notifications::class)->callAction('test')->assertOk();
 });
