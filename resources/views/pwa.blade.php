@@ -21,7 +21,8 @@
             return;
         }
 
-        navigator.serviceWorker.register(@js(asset('sw.js')));
+        // Hosts and proxies cache scripts for a long time, so the address changes with the file.
+        navigator.serviceWorker.register(@js(asset('sw.js') . '?v=' . substr(md5_file(public_path('sw.js')), 0, 8)));
 
         const key = @js($pushKey);
         const canPush = key && 'PushManager' in window && 'Notification' in window;

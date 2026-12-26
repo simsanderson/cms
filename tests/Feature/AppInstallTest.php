@@ -5,7 +5,7 @@ use App\Models\Page;
 test('the public site and the admin each offer themselves as an app', function () {
     Page::create(['title' => 'Hi', 'slug' => 'hi', 'published' => true]);
 
-    $this->get('/hi')->assertSee(url('app-manifest'), false)->assertSee('sw.js');
+    $this->get('/hi')->assertSee(url('app-manifest'), false)->assertSee('sw.js?v=', false);
     $this->get('/admin/login')->assertSee(url('admin-manifest'), false);
 
     foreach (['app-manifest' => url('/'), 'admin-manifest' => url('/admin')] as $path => $start) {
