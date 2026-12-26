@@ -38,6 +38,11 @@ Some sites give each member, or each church or chapter, a number. One site's sch
 - **When:** at sign-up, or when the account is approved.
 - **Permanent:** a number is issued once and stored. It is not recalculated, changed by later edits, or handed to someone else. An admin can correct one by hand.
 - **Use:** shown to its member, searchable under Users, usable to sign in, and kept when members are brought in from another system.
+- **Parts that depend on an answer:** a part can apply to some answers only, such as a state code for some countries and not for others.
+- **Accounts for organisations:** one account can stand for a church or chapter rather than a person.
+- **Likely duplicates:** at sign-up and when an admin adds one, warn when the chosen answers match an account already here. The site picks the answers to compare and words to ignore in names.
+- **Adding by hand:** an admin is offered the next number and may change it.
+- **Messages:** the site words the received, approved and declined messages and picks who gets a copy. No password is ever emailed or stored readably; people choose their own.
 - A site that wants none leaves it off.
 
 ## Selling across connected sites (owner, 2026-12-26)

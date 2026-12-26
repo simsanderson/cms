@@ -89,59 +89,60 @@ Every screen is built for light and dark, and every string goes through `__()`.
 - [ ] 57. Member numbers each site can design: its own pattern, what each count runs within, where it starts, issued at sign-up or on approval ([design](SYSTEM.md#member-numbers-owner-2026-12-26))
 - [ ] 58. Sign in with a member number as well as email, and show the number to its member
 - [ ] 59. Bring in existing members with the numbers they already have
-- [ ] 60. Menus by member level
-- [ ] 61. Block editor
-- [x] 62. Page builder: check existing packages
-- [ ] 63. Page builder: full-screen editor on Puck, blocks drawn by the server ([notes](PAGEBUILDER.md))
-- [ ] 64. Page builder: drag, drop and reorder sections and blocks, with live preview
-- [ ] 65. Page builder: columns, spacing and style for each block, on phone, tablet and desktop
-- [ ] 66. Page builder: saved blocks and ready-made page layouts
-- [ ] 67. Page builder: undo, drafts and page history
+- [ ] 60. Warn about likely duplicate sign-ups, and let each site word its sign-up messages
+- [ ] 61. Menus by member level
+- [ ] 62. Block editor
+- [x] 63. Page builder: check existing packages
+- [ ] 64. Page builder: full-screen editor on Puck, blocks drawn by the server ([notes](PAGEBUILDER.md))
+- [ ] 65. Page builder: drag, drop and reorder sections and blocks, with live preview
+- [ ] 66. Page builder: columns, spacing and style for each block, on phone, tablet and desktop
+- [ ] 67. Page builder: saved blocks and ready-made page layouts
+- [ ] 68. Page builder: undo, drafts and page history
 
 ## Theming ([design](THEMING.md))
-- [x] 68. Open and try live theme demos (ThemeForest and others), and record layouts and features worth having
-- [ ] 69. Design tokens
-- [ ] 70. Style variations, light and dark
-- [ ] 71. Sections and blocks
-- [ ] 72. Templates per page type
-- [ ] 73. Header and footer builder
-- [ ] 74. Theme, site and page layers
-- [ ] 75. Starter sites
-- [ ] 76. Finished themes, good-looking and checked on phone and desktop: church
-- [ ] 77. Finished theme: recovery ministry
-- [ ] 78. Finished theme: nonprofit
-- [ ] 79. Finished theme: school and courses
-- [ ] 80. Finished theme: store
-- [ ] 81. Live preview, draft and rollback
-- [ ] 82. Theme import, export and sharing across a circle
+- [x] 69. Open and try live theme demos (ThemeForest and others), and record layouts and features worth having
+- [ ] 70. Design tokens
+- [ ] 71. Style variations, light and dark
+- [ ] 72. Sections and blocks
+- [ ] 73. Templates per page type
+- [ ] 74. Header and footer builder
+- [ ] 75. Theme, site and page layers
+- [ ] 76. Starter sites
+- [ ] 77. Finished themes, good-looking and checked on phone and desktop: church
+- [ ] 78. Finished theme: recovery ministry
+- [ ] 79. Finished theme: nonprofit
+- [ ] 80. Finished theme: school and courses
+- [ ] 81. Finished theme: store
+- [ ] 82. Live preview, draft and rollback
+- [ ] 83. Theme import, export and sharing across a circle
 
 ## Store
-- [ ] 83. Check existing Laravel store packages
-- [ ] 84. Products
-- [ ] 85. Shared catalogue: manage products on one site and send them to connected sites (owner, 2026-12-26)
-- [ ] 86. Each site's own price and discount codes for a shared product
-- [ ] 87. Products for everyone or for registered users only
-- [ ] 88. Cart and checkout
-- [ ] 89. Payments
-- [ ] 90. Shipping
-- [ ] 91. Orders
+- [ ] 84. Check existing Laravel store packages
+- [ ] 85. Products
+- [ ] 86. Shared catalogue: manage products on one site and send them to connected sites (owner, 2026-12-26)
+- [ ] 87. Each site's own price and discount codes for a shared product
+- [ ] 88. Products for everyone or for registered users only
+- [ ] 89. Cart and checkout
+- [ ] 90. Payments
+- [ ] 91. Shipping
+- [ ] 92. Orders
 
 ## Courses (LMS)
-- [ ] 92. Courses and lesson player
-- [ ] 93. Enrollment
-- [ ] 94. Progress that survives re-enrollment
-- [ ] 95. Approval that sends the payment link and enrolls
-- [ ] 96. Certificates
+- [ ] 93. Courses and lesson player
+- [ ] 94. Enrollment
+- [ ] 95. Progress that survives re-enrollment
+- [ ] 96. Approval that sends the payment link and enrolls
+- [ ] 97. Certificates
 
 ## Memberships
-- [ ] 97. Paid and free access to content and video
+- [ ] 98. Paid and free access to content and video
 
 ## Ministry pieces
-- [ ] 98. Events
-- [ ] 99. Prayer letters
+- [ ] 99. Events
+- [ ] 100. Prayer letters
 
 ## AI and MCP
-- [ ] 100. AI companion through OpenRouter, able to change anything, code included
-- [ ] 101. Log of every AI change, with undo
-- [ ] 102. AI works across the circle in use
-- [ ] 103. MCP, within a user's permissions
+- [ ] 101. AI companion through OpenRouter, able to change anything, code included
+- [ ] 102. Log of every AI change, with undo
+- [ ] 103. AI works across the circle in use
+- [ ] 104. MCP, within a user's permissions
