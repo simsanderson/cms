@@ -77,7 +77,7 @@ Every screen is built for light and dark, and every string goes through `__()`.
 - [ ] 46. Forms
 - [ ] 47. Block editor
 - [x] 48. Page builder: check existing Laravel and Filament packages
-- [ ] 49. Page builder: try Darkify19/filament-page-builder ([notes](PAGEBUILDER.md))
+- [ ] 49. Page builder: full-screen editor on Puck, blocks drawn by the server ([notes](PAGEBUILDER.md))
 - [ ] 50. Page builder: drag, drop and reorder sections and blocks, with live preview
 - [ ] 51. Page builder: columns, spacing and style for each block, on phone, tablet and desktop
 - [ ] 52. Page builder: saved blocks and ready-made page layouts

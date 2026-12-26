@@ -33,9 +33,17 @@ Editors were opened and looked at, not used to build a page. Project facts come 
 4. The editor is the three panes above with outline, drag and drop, undo, drafts and history, saved blocks and page layouts.
 5. No Node on the host: assets are built before release.
 
+## Decided
+
+Owner, 2026-12-26: everything has to be mature and robust, and Filament's forms are not good for a page builder.
+
+- The builder is its own full-screen editor on [Puck](https://github.com/puckeditor/puck) (MIT, about 14k stars, released this month), opened from a page or post. Filament only lists the pages and holds their settings.
+- Puck saves the typed JSON tree above. It is React, so to keep one Blade view per block, the editor asks the server to draw each block and shows that HTML.
+- Built with the same `npm run build` as the admin theme. No Node on the host.
+- Not used: GrapesJS (more popular, but saves free HTML and CSS that themes cannot restyle) and Darkify19/filament-page-builder (too young).
+- Puck is still before 1.0: pin its version and keep our JSON our own, so the editor can be replaced without touching content.
+
 ## Next step
 
-Try Darkify19 in this project: one page, a section with columns, our own hero block. Keep it if it handles
-nesting, phone editing and our block classes well; since it is MIT and small we could take over its code if it stalls.
-If it fails, write our own canvas in Livewire with drag and drop, keeping the same JSON. Missing from it today,
-by its own notes: rich text in place, image picker, draft and publish, reusable sections.
+Prove it on one page: a section with columns and a hero block, nesting, phone preview, picture from the media library.
+Still to do after that: rich text in place, drafts and history, reusable sections.
