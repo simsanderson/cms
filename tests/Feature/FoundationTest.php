@@ -129,5 +129,5 @@ test('the menu says why connected sites are hidden until two-step sign-in is on'
 
 test('the menu runs from daily work down to settings', function () {
     $this->actingAs(person(Role::Owner, twoStep: true))->get('/admin')
-        ->assertSeeInOrder(['Dashboard', 'People', 'Users', 'Groups', 'Member Levels', 'Connected sites', 'Connected Sites', 'Circles', 'Settings', 'Mail', 'Updates']);
+        ->assertSeeInOrder(['Dashboard', 'Content', 'Pages', 'People', 'Users', 'Groups', 'Member Levels', 'Connected sites', 'Connected Sites', 'Circles', 'Settings', 'Mail', 'Updates']);
 });

@@ -23,6 +23,11 @@ enum Role: string implements HasLabel
         return $this !== self::Member;
     }
 
+    public function editsContent(): bool
+    {
+        return in_array($this, [self::Owner, self::Admin, self::Editor], true);
+    }
+
     public function managesUsers(): bool
     {
         return $this === self::Owner || $this === self::Admin;

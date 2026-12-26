@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Page extends Model
+{
+    /** Addresses the system itself uses, so no page may take them. */
+    public const RESERVED = ['admin', 'api', 'setup', 'up', 'livewire', 'storage', 'vendor', 'css', 'js', 'fonts'];
+
+    protected $fillable = ['title', 'slug', 'body', 'published', 'is_home'];
+
+    protected $casts = ['published' => 'boolean', 'is_home' => 'boolean'];
+
+    protected static function booted(): void
+    {
+        // There is one home page: choosing another takes the job from the old one.
+        static::saved(function (Page $page) {
+            if ($page->is_home) {
+                static::whereKeyNot($page->getKey())->where('is_home', true)->update(['is_home' => false]);
+            }
+        });
+    }
+}

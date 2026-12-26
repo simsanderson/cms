@@ -6,7 +6,7 @@ After every deploy, open sign-in in a browser and confirm the scripts load.
 A new request or problem gets its own line here before work on it starts. Scope is in [SYSTEM.md](SYSTEM.md).
 One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** content, starting with pages.
+**Next:** posts, then the media library.
 
 ## Loose ends
 - [x] Commit and push the move to plain PHP hosting
@@ -53,7 +53,7 @@ One system, no phases: nothing replaces a live site until every line is ticked.
 - [ ] 27. Orders and courses across sites
 
 ## Content
-- [ ] 28. Pages
+- [x] 28. Pages
 - [ ] 29. Posts
 - [ ] 30. Media library
 - [ ] 31. Menus
