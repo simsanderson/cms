@@ -112,27 +112,30 @@ Every screen is built for light and dark, and every string goes through `__()`.
 ## Store
 - [ ] 78. Check existing Laravel store packages
 - [ ] 79. Products
-- [ ] 80. Cart and checkout
-- [ ] 81. Payments
-- [ ] 82. Shipping
-- [ ] 83. Orders
+- [ ] 80. Shared catalogue: manage products on one site and send them to connected sites (owner, 2026-12-26)
+- [ ] 81. Each site's own price and discount codes for a shared product
+- [ ] 82. Products for everyone or for registered users only
+- [ ] 83. Cart and checkout
+- [ ] 84. Payments
+- [ ] 85. Shipping
+- [ ] 86. Orders
 
 ## Courses (LMS)
-- [ ] 84. Courses and lesson player
-- [ ] 85. Enrollment
-- [ ] 86. Progress that survives re-enrollment
-- [ ] 87. Approval that sends the payment link and enrolls
-- [ ] 88. Certificates
+- [ ] 87. Courses and lesson player
+- [ ] 88. Enrollment
+- [ ] 89. Progress that survives re-enrollment
+- [ ] 90. Approval that sends the payment link and enrolls
+- [ ] 91. Certificates
 
 ## Memberships
-- [ ] 89. Paid and free access to content and video
+- [ ] 92. Paid and free access to content and video
 
 ## Ministry pieces
-- [ ] 90. Events
-- [ ] 91. Prayer letters
+- [ ] 93. Events
+- [ ] 94. Prayer letters
 
 ## AI and MCP
-- [ ] 92. AI companion through OpenRouter, able to change anything, code included
-- [ ] 93. Log of every AI change, with undo
-- [ ] 94. AI works across the circle in use
-- [ ] 95. MCP, within a user's permissions
+- [ ] 95. AI companion through OpenRouter, able to change anything, code included
+- [ ] 96. Log of every AI change, with undo
+- [ ] 97. AI works across the circle in use
+- [ ] 98. MCP, within a user's permissions

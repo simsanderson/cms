@@ -29,6 +29,12 @@ What is built and what is left: [ROADMAP.md](ROADMAP.md).
 - No `.env` files unless totally necessary (owner). Each site has one `site.php` with its secret key, name and address.
 - Real sites use the host's database (MySQL or MariaDB), the wizard's default (owner, 2026-12-26). SQLite is for trying things out; test sites may use it.
 
+## Selling across connected sites (owner, 2026-12-26)
+- Products can be managed on one site and sent to other connected sites.
+- Each site has its own price and discount codes for them.
+- A product is for everyone or for registered users only.
+- Design intent: each site keeps its own copy, so it goes on selling if the catalogue site is down.
+
 ## How connecting works
 Site B shows a one-time code (15 minutes). Site A enters B's address and the code. Each gets its own secret for calling the other,
 stored encrypted on the sending side and hashed on the receiving side. Disconnecting on one side removes that side's record,
