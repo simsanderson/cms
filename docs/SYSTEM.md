@@ -33,8 +33,8 @@ What is built and what is left: [ROADMAP.md](ROADMAP.md).
 
 Some sites give each member, or each church or chapter, a number. One site's scheme must not be built into the system; each site sets its own.
 
-- **Pattern:** fixed text, answers from the sign-up form (such as country and state codes) and a counter with a set width. Example: `{country}-{state}{number:3}` gives `us-tx021`.
-- **Counting:** the site picks which answers the counter runs within (one count per state, per year, or one for the whole site) and where each count starts.
+- **Pattern:** fixed text, answers from the sign-up form (such as country and state codes) and a counter with a set width. Example: `{Country}-[{State}|Country=US,CA]{number:3}` gives `US-TX021` ([how to write one](GUIDE.md#accounts-and-member-numbers)).
+- **Counting:** the count runs within whatever the pattern puts around the number (so per state, per year, or one for the whole site), from a first number the site sets.
 - **When:** at sign-up, or when the account is approved.
 - **Permanent:** a number is issued once and stored. It is not recalculated, changed by later edits, or handed to someone else. An admin can correct one by hand.
 - **Use:** shown to its member, searchable under Users, usable to sign in, and kept when members are brought in from another system.
@@ -44,6 +44,8 @@ Some sites give each member, or each church or chapter, a number. One site's sch
 - **Adding by hand:** an admin is offered the next number and may change it.
 - **Messages:** the site words the received, approved and declined messages and picks who gets a copy. No password is ever emailed or stored readably; people choose their own.
 - A site that wants none leaves it off.
+
+Built so far: everything above except likely duplicates, site-worded messages and bringing members in ([roadmap](ROADMAP.md)).
 
 ## Who is told (owner, 2026-12-26)
 

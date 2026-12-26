@@ -1,0 +1,54 @@
+# Using the site
+
+What is built today. What is still to come: [ROADMAP.md](ROADMAP.md). Installing and updating: [DEPLOY.md](DEPLOY.md).
+
+Sign in at `/admin`. Do **Settings, Mail** first (owner): sign-up, password reset and notices all need email.
+Turn on two-step sign-in from your profile; connected sites stay hidden until you do.
+
+## Content
+
+- **Pages** and **Posts:** write, keep as a draft or publish. Posts show at `/blog`.
+- **Media:** upload once, use anywhere.
+- **Menus:** header, header buttons and footer. Drag to order. Each link can show to everyone, signed-in people or visitors.
+  Sign in / out and Create account are ready-made links.
+- **Announcements:** a strip above the header or a pop-up, with a start and an optional end.
+
+## Forms
+
+Make one under **Forms**, then put `[form:its-address]` on a page or link to `/form/its-address`.
+
+- Choose who is told: people with accounts, and other email addresses.
+- Rules can tell a particular person or address when an answer matches.
+- The sender can get a reply; each entry can be sent on to another service.
+- A form can take a PayPal payment (keys go in **Settings, Payments**).
+- Entries are kept, and download as a spreadsheet file.
+
+## Accounts and member numbers
+
+**Settings, Accounts** chooses who can sign up: only people you add, anyone who confirms their email,
+or anyone once you approve them (**Users, Approve**). There you also choose who hears that someone is waiting,
+and what to ask at sign-up.
+
+Member numbers are a pattern you write:
+
+| Part | Gives |
+|---|---|
+| `{number:3}` | the count, at least three digits |
+| `{year}` | this year |
+| `{Question}` | the answer to the question with that name; `{Question:2}` its first two characters |
+| `[ ... ]` | left out when an answer inside is empty |
+| `[ ... \|Question=A,B]` | shown only for those answers |
+
+A choice written as `Texas (TX)` uses `TX`. With `{Country}-[{State}|Country=US,CA]{number:3}`:
+`US-TX001` in Texas, `BR-001` in Brazil. Whatever comes before the number counts on its own,
+and a number is never given twice. Members can sign in with it.
+
+For someone you add yourself, use **Users, Give number**.
+
+## Languages
+
+Add languages under **Settings, Languages**. **Translations** holds every word the site shows.
+
+## Connected sites
+
+On one site get a one-time code; on the other enter that site's address and the code. Sites can be grouped into circles.
