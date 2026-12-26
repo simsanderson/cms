@@ -46,7 +46,9 @@ class FormActions
 
         $users = User::whereIn('id', $ids)->get()->filter(fn (User $user) => Gate::forUser($user)->allows('content'));
 
-        if ($users->isEmpty()) {
+        $addresses = $form->automations['also'] ?? [];
+
+        if ($users->isEmpty() && $addresses === []) {
             return;
         }
 
@@ -58,7 +60,7 @@ class FormActions
             ]));
         }
 
-        app(Notifier::class)->send($users, __('New entry: :form', ['form' => $form->name]), Str::limit($lines->implode("\n"), 600), url("/admin/forms/{$form->id}/entries"));
+        app(Notifier::class)->send($users, __('New entry: :form', ['form' => $form->name]), Str::limit($lines->implode("\n"), 600), url("/admin/forms/{$form->id}/entries"), $addresses);
     }
 
     /**

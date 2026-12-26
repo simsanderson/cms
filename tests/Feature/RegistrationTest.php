@@ -81,3 +81,21 @@ test('an address already here is never taken over, and the form says the same ei
     expect($owner->refresh()->password)->toBe($password)->and($owner->role)->toBe(Role::Owner)->and($owner->pending)->toBeNull();
     Mail::assertSent(SiteNotice::class, fn (SiteNotice $mail) => $mail->heading === 'You already have an account');
 });
+
+test('a site chooses who hears that someone is waiting', function () {
+    Mail::fake();
+    $chosen = person(Role::Admin);
+    $other = person(Role::Owner);
+
+    $this->actingAs($chosen)->post('/admin/settings/accounts', ['registration' => 'approval', 'notify' => [$chosen->id], 'emails' => 'not an address'])
+        ->assertSessionHasErrors('emails');
+    $this->post('/admin/settings/accounts', ['registration' => 'approval', 'notify' => [$chosen->id], 'emails' => "desk@example.test\n"]);
+    auth()->logout();
+
+    $this->post('/register', signUp());
+    $this->post(confirmLink(), ['password' => 'a-long-enough-one'])->assertOk();
+
+    Mail::assertSent(SiteNotice::class, fn (SiteNotice $mail) => $mail->hasTo($chosen->email));
+    Mail::assertSent(SiteNotice::class, fn (SiteNotice $mail) => $mail->hasTo('desk@example.test'));
+    Mail::assertNotSent(SiteNotice::class, fn (SiteNotice $mail) => $mail->hasTo($other->email));
+});

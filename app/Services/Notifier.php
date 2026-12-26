@@ -17,9 +17,10 @@ class Notifier
 
     /**
      * @param  iterable<User>  $users
+     * @param  array<string>  $addresses  people without an account, told by email only
      * @return array<string> what did not go out, for the caller to show
      */
-    public function send(iterable $users, string $title, string $body, ?string $url = null): array
+    public function send(iterable $users, string $title, string $body, ?string $url = null, array $addresses = []): array
     {
         $users = collect($users);
         $failed = [];
@@ -30,6 +31,21 @@ class Notifier
             } catch (Throwable $e) {
                 report($e);
                 $failed[] = __('Email to :email', ['email' => $user->email]);
+            }
+        }
+
+        $already = $users->pluck('email')->map(fn (string $email) => mb_strtolower($email));
+
+        foreach ($addresses as $address) {
+            if ($already->contains(mb_strtolower($address))) {
+                continue;
+            }
+
+            try {
+                Mail::to($address)->send(new SiteNotice($title, $body, $url));
+            } catch (Throwable $e) {
+                report($e);
+                $failed[] = __('Email to :email', ['email' => $address]);
             }
         }
 

@@ -6,12 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Mail\SiteNotice;
 use App\Models\PushSubscription;
 use App\Models\Setting;
+use App\Models\User;
 use App\Services\Languages;
 use App\Services\MachineTranslator;
 use App\Services\MailConfig;
 use App\Services\Notifier;
 use App\Services\PayPal;
 use App\Services\SelfUpdate;
+use App\Support\Addresses;
 use App\Support\Notice;
 use App\Support\Registration;
 use Illuminate\Http\Request;
@@ -40,7 +42,7 @@ class SettingsController extends Controller
                 'available' => (object) array_diff_key(Languages::AVAILABLE, Languages::all()),
             ] : null,
             'translator' => $user->can('owner') ? ['model' => Setting::group('translator')['model'] ?? MachineTranslator::DEFAULT_MODEL] : null,
-            'accounts' => $user->can('users') ? ['registration' => Registration::mode()] : null,
+            'accounts' => $user->can('users') ? $this->accountValues() : null,
             'paypal' => $user->can('owner') ? [
                 'client_id' => Setting::group('paypal')['client_id'] ?? '',
                 'mode' => Setting::group('paypal')['mode'] ?? 'sandbox',
@@ -102,9 +104,33 @@ class SettingsController extends Controller
         return back();
     }
 
+    /** @return array<string, mixed> */
+    private function accountValues(): array
+    {
+        $settings = Setting::group('accounts');
+
+        return [
+            'registration' => Registration::mode(),
+            'notify' => $settings['notify'] ?? [],
+            'emails' => implode("\n", $settings['emails'] ?? []),
+            'people' => User::whereIn('role', Registration::STAFF)->orderBy('name')->get(['id', 'name']),
+        ];
+    }
+
     public function saveAccounts(Request $request)
     {
-        Setting::saveGroup('accounts', $request->validate(['registration' => ['required', Rule::in(Registration::MODES)]]));
+        $data = $request->validate([
+            'registration' => ['required', Rule::in(Registration::MODES)],
+            'notify' => ['array'],
+            'notify.*' => ['integer', Rule::in(User::whereIn('role', Registration::STAFF)->pluck('id'))],
+            'emails' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        Setting::saveGroup('accounts', [
+            'registration' => $data['registration'],
+            'notify' => array_map(intval(...), $data['notify'] ?? []),
+            'emails' => Addresses::parse($data['emails'] ?? null, 'emails'),
+        ]);
         Notice::success(__('Saved'));
 
         return back();

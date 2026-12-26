@@ -1,7 +1,7 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { DeviceNotifications } from '@/components/device-notifications';
-import { boxed, Row } from '@/components/field';
+import { boxed, Row, Toggle } from '@/components/field';
 import { Confirm } from '@/components/modal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,7 +14,7 @@ type Props = {
     mail: Mail | null;
     languageChoices: { added: Record<string, string>; available: Record<string, string> } | null;
     translator: { model: string } | null;
-    accounts: { registration: string } | null;
+    accounts: { registration: string; notify: number[]; emails: string; people: { id: number; name: string }[] } | null;
     paypal: { client_id: string; mode: string; saved: boolean } | null;
     updates: { installed: string; latest: string | null; available: boolean; problem: string | null } | null;
 };
@@ -50,7 +50,8 @@ function MailTab({ mail }: { mail: Mail }) {
 }
 
 function AccountsTab({ accounts }: { accounts: NonNullable<Props['accounts']> }) {
-    const form = useForm({ registration: accounts.registration });
+    const form = useForm({ registration: accounts.registration, notify: accounts.notify, emails: accounts.emails });
+    const errors = form.errors as Record<string, string>;
 
     return (
         <Card>
@@ -63,6 +64,20 @@ function AccountsTab({ accounts }: { accounts: NonNullable<Props['accounts']> })
                     </select>
                 </Row>
                 <p className="text-muted-foreground text-sm">{__('Sign-up needs email to be set up. New accounts are members: they see member links, not this admin.')}</p>
+                {form.data.registration === 'approval' && (
+                    <>
+                        <fieldset className="grid gap-2">
+                            <legend className="mb-2 text-sm font-medium">{__('Tell these people when someone is waiting')}</legend>
+                            {accounts.people.map((person) => (
+                                <Toggle key={person.id} label={person.name} checked={form.data.notify.includes(person.id)}
+                                    onChange={(on) => form.setData('notify', on ? [...form.data.notify, person.id] : form.data.notify.filter((other) => other !== person.id))} />
+                            ))}
+                        </fieldset>
+                        <Row label={__('Also email these addresses')} htmlFor="emails" help={__('One on each line. With nobody chosen, owners and admins are told.')} error={errors.emails}>
+                            <textarea id="emails" className={boxed} rows={2} maxLength={2000} value={form.data.emails} onChange={(e) => form.setData('emails', e.target.value)} />
+                        </Row>
+                    </>
+                )}
                 <div><Button type="submit" disabled={form.processing}>{__('Save')}</Button></div>
             </form>
         </Card>

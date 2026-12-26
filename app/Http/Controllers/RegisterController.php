@@ -111,11 +111,14 @@ class RegisterController extends Controller
         $user->forceFill(['pending' => $open ? null : 'approval', 'email_verified_at' => now()])->save();
 
         if (! $open) {
+            [$users, $addresses] = Registration::told();
+
             defer(fn () => $notifier->send(
-                User::whereIn('role', [Role::Owner, Role::Admin])->get(),
+                $users,
                 __('Someone is waiting for approval'),
                 $user->name.' ('.$user->email.')',
                 url('/admin/users'),
+                $addresses,
             ));
         }
 

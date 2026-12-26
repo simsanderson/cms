@@ -7,6 +7,7 @@ use App\Models\FormEntry;
 use App\Models\User;
 use App\Services\FormActions;
 use App\Services\PayPal;
+use App\Support\Addresses;
 use App\Support\Act;
 use App\Support\Notice;
 use Illuminate\Database\Eloquent\Builder;
@@ -200,6 +201,7 @@ class FormsController extends ListController
                 'button' => $form->button ?? '', 'thanks' => $form->thanks ?? '', 'notify' => $form->notify ?? [], 'open' => (bool) $form->open,
                 'reply' => ['on' => isset($form->automations['reply'])] + ($form->automations['reply'] ?? ['field' => '', 'subject' => '', 'message' => '']),
                 'routes' => $form->automations['routes'] ?? [],
+                'also' => Gate::allows('users') ? implode("\n", $form->automations['also'] ?? []) : '',
                 'webhook' => $form->automations['webhook']['url'] ?? '',
                 'payment' => ['on' => (bool) $form->payment] + ($form->payment ?? ['type' => 'fixed', 'amount' => '', 'currency' => 'USD', 'description' => '']),
             ],
@@ -244,6 +246,7 @@ class FormsController extends ListController
             'routes.*.field' => ['required', 'string'],
             'routes.*.value' => ['required', 'string', 'max:200'],
             'routes.*.user' => ['required', Rule::in($this->staff()->pluck('id'))],
+            'also' => ['nullable', 'string', 'max:2000'],
             'webhook' => ['nullable', 'url:https', 'max:500'],
             'payment.on' => ['boolean'],
             'payment.type' => ['required_if_accepted:payment.on', 'nullable', 'in:fixed,choose'],
@@ -263,7 +266,7 @@ class FormsController extends ListController
         }, array_values($data['fields']));
 
         $kept = $form?->automations ?? [];
-        $automations = array_intersect_key($kept, ['routes' => 1, 'webhook' => 1]);
+        $automations = array_intersect_key($kept, ['routes' => 1, 'webhook' => 1, 'also' => 1]);
 
         if ($data['reply']['on'] ?? false) {
             if (! collect($data['fields'])->contains(fn ($field) => $field['key'] === $data['reply']['field'] && $field['type'] === 'email')) {
@@ -275,7 +278,11 @@ class FormsController extends ListController
 
         if (Gate::allows('users')) {
             $automations['routes'] = array_values(array_map(fn ($route) => ['field' => $route['field'], 'value' => $route['value'], 'user' => (int) $route['user']], $data['routes'] ?? []));
-            unset($automations['webhook']);
+            unset($automations['webhook'], $automations['also']);
+
+            if ($also = Addresses::parse($data['also'] ?? null, 'also')) {
+                $automations['also'] = $also;
+            }
 
             if ($url = $data['webhook'] ?? null) {
                 if (FormActions::publicAddress((string) parse_url($url, PHP_URL_HOST)) === null) {
@@ -293,6 +300,6 @@ class FormsController extends ListController
         ] : null;
         $data['automations'] = $automations ?: null;
 
-        return Arr::except($data, ['reply', 'routes', 'webhook']);
+        return Arr::except($data, ['reply', 'routes', 'webhook', 'also']);
     }
 }

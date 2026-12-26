@@ -45,6 +45,10 @@ Some sites give each member, or each church or chapter, a number. One site's sch
 - **Messages:** the site words the received, approved and declined messages and picks who gets a copy. No password is ever emailed or stored readably; people choose their own.
 - A site that wants none leaves it off.
 
+## Who is told (owner, 2026-12-26)
+
+Each site chooses who receives every message the system sends to staff: people with accounts, other email addresses, or both. Nothing has a recipient fixed in code. Anything new that sends a message gets this choice with it.
+
 ## Selling across connected sites (owner, 2026-12-26)
 - Products can be managed on one site and sent to other connected sites.
 - Each site has its own price and discount codes for them.

@@ -17,6 +17,7 @@ type Props = {
         reply: { on: boolean; field: string; subject: string; message: string };
         routes: Route[];
         webhook: string;
+        also: string;
         payment: { on: boolean; type: string; amount: string; currency: string; description: string };
     };
     people: { id: number; name: string }[];
@@ -132,6 +133,11 @@ export default function FormEditor({ title, id, record, people, manager, secret,
                         onChange={(on) => form.setData('notify', on ? [...form.data.notify, person.id] : form.data.notify.filter((other) => other !== person.id))} />
                 ))}
             </fieldset>
+            {manager && (
+                <Row label={__('Also email these addresses')} htmlFor="also" help={__('For people without an account here, one on each line. They receive what was sent.')} error={errors.also}>
+                    <textarea id="also" className={boxed} rows={2} maxLength={2000} value={form.data.also} onChange={(e) => form.setData('also', e.target.value)} />
+                </Row>
+            )}
             <Section title={__('Answer the sender')}>
                 <Toggle label={__('Send them an email')} checked={reply.on} onChange={(on) => form.setData('reply', { ...reply, on, field: reply.field || emails[0]?.key || '' })} />
                 {reply.on && (
