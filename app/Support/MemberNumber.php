@@ -47,6 +47,14 @@ class MemberNumber
         return preg_match('/[\[\]{}@|]/', $left) ? __('The pattern has a bracket or sign that does not belong.') : null;
     }
 
+    /** Whether a number cannot be made without the answer to this question. */
+    public static function needs(string $pattern, string $label): bool
+    {
+        preg_match_all(self::TOKEN, preg_replace(self::PART, '', $pattern), $tokens);
+
+        return in_array(self::name($label), array_map(self::name(...), $tokens[1]), true);
+    }
+
     /** Gives this person their number, once. Does nothing where the site uses none. */
     public static function issue(User $user): void
     {

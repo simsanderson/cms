@@ -90,3 +90,16 @@ test('an admin saves questions and numbering', function () {
     expect(Setting::group('accounts')['questions'][0]['label'])->toBe('State')
         ->and(numbered('x', 'tx'))->toBe('TX-0100');
 });
+
+test('someone added by hand is asked what the number is made of, then numbered', function () {
+    numbering();
+    $admin = person(Role::Admin);
+    $sam = User::factory()->create(['role' => Role::Member]);
+
+    $this->actingAs($admin)->get('/admin/users')->assertSee('Give number');
+    $this->post("/admin/users/{$sam->id}/number", ['q_state' => 'TX'])->assertSessionHasErrors('q_country');
+    $this->post("/admin/users/{$sam->id}/number", ['q_country' => 'United States (US)', 'q_state' => 'TX'])->assertSessionHasNoErrors();
+
+    expect($sam->refresh()->number)->toBe('US-TX001')->and($sam->answers[1]['value'])->toBe('TX');
+    $this->post("/admin/users/{$sam->id}/number", ['q_country' => 'Brazil (BR)'])->assertForbidden();
+});

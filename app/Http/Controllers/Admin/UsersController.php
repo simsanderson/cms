@@ -13,6 +13,8 @@ use App\Support\Act;
 use App\Support\Field;
 use App\Support\MemberNumber;
 use App\Support\Notice;
+use App\Support\Questions;
+use App\Support\Registration;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -64,6 +66,7 @@ class UsersController extends ListController
 
         return [
             $user->pending === 'approval' ? Act::send(__('Approve'), "/admin/users/{$user->id}/approve") : null,
+            $mayChange && ! $user->pending && ! $user->number && MemberNumber::settings()['on'] ? $this->numberAction($user) : null,
             // The owner already reaches everything; only admins can use connected sites at all.
             $mine->can('owner-sites') && $user->role === Role::Admin ? Act::form(__('Site access'), "/admin/users/{$user->id}/site-access", [
                 Field::make('all_sites', __('Every connected site'), 'toggle'),
@@ -125,6 +128,68 @@ class UsersController extends ListController
         }
 
         return back();
+    }
+
+    /** Numbers someone by hand, asking what the site asks at sign-up, as the number may be made of it. */
+    public function number(Request $request, User $user)
+    {
+        abort_unless($this->mayChange($user) && ! $user->pending && ! $user->number && MemberNumber::settings()['on'], 403);
+
+        $questions = $this->numberQuestions();
+        // The modal's inputs are flat, q_key, so their errors land beside them.
+        [$rules, $names] = Questions::answering($questions);
+        $flat = fn (array $by) => array_combine(array_map(fn (string $key) => 'q_'.substr($key, 2), array_keys($by)), $by);
+        $data = $request->validate($flat($rules), [], $flat($names));
+        $sent = [];
+
+        foreach ($questions as $question) {
+            $sent[$question['key']] = $data['q_'.$question['key']] ?? null;
+        }
+
+        if ($questions) {
+            $user->forceFill(['answers' => Questions::answers($questions, $sent)])->save();
+        }
+
+        MemberNumber::issue($user);
+        Notice::success(__('Their number is :number.', ['number' => $user->number]));
+
+        return back();
+    }
+
+    /** The sign-up questions, requiring what the number is made of. */
+    private function numberQuestions(): array
+    {
+        $pattern = MemberNumber::settings()['pattern'];
+
+        return array_map(fn (array $question) => ['required' => MemberNumber::needs($pattern, $question['label'])] + $question, Registration::questions());
+    }
+
+    /** @return array<string, mixed> */
+    private function numberAction(User $user): array
+    {
+        $url = "/admin/users/{$user->id}/number";
+        $questions = $this->numberQuestions();
+
+        if (! $questions) {
+            return Act::send(__('Give number'), $url);
+        }
+
+        $given = collect($user->answers)->pluck('value', 'key');
+        $fields = $values = [];
+
+        foreach ($questions as $question) {
+            $name = 'q_'.$question['key'];
+            [$type, $options] = match ($question['type']) {
+                'select' => ['select', ['' => __('Choose')] + array_combine($question['options'], $question['options'])],
+                'checkbox' => ['toggle', []],
+                'textarea' => ['textarea', []],
+                default => ['text', []],
+            };
+            $fields[] = Field::make($name, $question['label'].($question['required'] ? ' *' : ''), $type, $options);
+            $values[$name] = $type === 'toggle' ? $given->get($question['key']) === __('Yes') : (string) $given->get($question['key'], '');
+        }
+
+        return Act::form(__('Give number'), $url, $fields, $values);
     }
 
     public function siteAccess(Request $request, User $user)
