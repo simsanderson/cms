@@ -15,7 +15,13 @@ enum Role: string implements HasLabel
 
     public function getLabel(): string
     {
-        return ucfirst($this->value);
+        return match ($this) {
+            self::Owner => __('Owner'),
+            self::Admin => __('Admin'),
+            self::Editor => __('Editor'),
+            self::Instructor => __('Instructor'),
+            self::Member => __('Member'),
+        };
     }
 
     public function isStaff(): bool

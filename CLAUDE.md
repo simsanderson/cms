@@ -6,5 +6,6 @@ Read `docs/SYSTEM.md` (whole scope) and `docs/ROADMAP.md` (what is built) first.
 - Test: `php artisan test`. Deploy: `docs/DEPLOY.md`.
 - After each finished feature, with tests passing, commit and push `main` without asking (owner, 2026-12-26).
 - Menu: keep it logically ordered (owner, 2026-12-26). Groups are listed in `AdminPanelProvider`; give each new screen a group and a `navigationSort`, everyday work above setup.
+- Every screen works in light and dark, and every string people see goes through `__('English text')` with a literal string, so the Translations screen finds it (owner, 2026-12-26). The setup wizard stays English: it runs before languages exist.
 - This repository is public: never put personal details, emails, server names, paths or site addresses in it.
 - Never commit `site.php` or other secrets.

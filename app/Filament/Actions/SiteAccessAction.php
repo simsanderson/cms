@@ -18,7 +18,7 @@ class SiteAccessAction
     public static function make(): Action
     {
         return Action::make('siteAccess')
-            ->label('Site access')
+            ->label(__('Site access'))
             ->icon('heroicon-o-key')
             // The owner already reaches everything; only admins can use connected sites at all.
             ->visible(fn (User $record) => auth()->user()->role === Role::Owner
@@ -30,10 +30,10 @@ class SiteAccessAction
                 'sites' => $record->siteGrants()->whereNotNull('connected_site_id')->pluck('connected_site_id')->all(),
             ])
             ->schema([
-                Toggle::make('all_sites')->label('Every connected site')->live(),
-                Select::make('circles')->multiple()->options(fn () => Circle::pluck('name', 'id'))
+                Toggle::make('all_sites')->label(__('Every connected site'))->live(),
+                Select::make('circles')->label(__('Circles'))->multiple()->options(fn () => Circle::pluck('name', 'id'))
                     ->hidden(fn (callable $get) => $get('all_sites')),
-                Select::make('sites')->multiple()->options(fn () => ConnectedSite::pluck('name', 'id'))
+                Select::make('sites')->label(__('Sites'))->multiple()->options(fn () => ConnectedSite::pluck('name', 'id'))
                     ->hidden(fn (callable $get) => $get('all_sites')),
             ])
             ->action(fn (User $record, array $data) => static::save($record, $data));

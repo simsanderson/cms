@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\TranslatedNavigation;
 use App\Filament\Resources\MemberLevelResource\Pages\ManageMemberLevels;
 use App\Models\MemberLevel;
 use Filament\Actions\DeleteAction;
@@ -14,6 +15,8 @@ use Filament\Forms\Components\TextInput;
 
 class MemberLevelResource extends Resource
 {
+    use TranslatedNavigation;
+
     protected static ?string $model = MemberLevel::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-identification';
@@ -21,6 +24,16 @@ class MemberLevelResource extends Resource
     protected static string|\UnitEnum|null $navigationGroup = 'People';
 
     protected static ?int $navigationSort = 3;
+
+    public static function getModelLabel(): string
+    {
+        return __('member level');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('member levels');
+    }
 
     public static function canAccess(): bool
     {
@@ -30,8 +43,8 @@ class MemberLevelResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            TextInput::make('name')->required()->maxLength(80)->unique(ignoreRecord: true),
-            TextInput::make('rank')->numeric()->minValue(0)->default(0)->helperText('A higher rank can see everything a lower rank can.'),
+            TextInput::make('name')->label(__('Name'))->required()->maxLength(80)->unique(ignoreRecord: true),
+            TextInput::make('rank')->label(__('Rank'))->numeric()->minValue(0)->default(0)->helperText(__('A higher rank can see everything a lower rank can.')),
         ]);
     }
 
@@ -39,8 +52,8 @@ class MemberLevelResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('name'),
-                TextColumn::make('rank')->sortable(),
+                TextColumn::make('name')->label(__('Name')),
+                TextColumn::make('rank')->label(__('Rank'))->sortable(),
             ])
             ->recordActions([EditAction::make(), DeleteAction::make()]);
     }

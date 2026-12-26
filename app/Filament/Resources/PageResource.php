@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\TranslatedNavigation;
 use App\Filament\Resources\PageResource\Pages\CreatePage;
 use App\Filament\Resources\PageResource\Pages\EditPage;
 use App\Filament\Resources\PageResource\Pages\ListPages;
@@ -20,6 +21,8 @@ use Illuminate\Support\Str;
 
 class PageResource extends Resource
 {
+    use TranslatedNavigation;
+
     protected static ?string $model = Page::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document-text';
@@ -27,6 +30,16 @@ class PageResource extends Resource
     protected static string|\UnitEnum|null $navigationGroup = 'Content';
 
     protected static ?int $navigationSort = 1;
+
+    public static function getModelLabel(): string
+    {
+        return __('page');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('pages');
+    }
 
     public static function canAccess(): bool
     {
@@ -36,7 +49,7 @@ class PageResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->columns(1)->components([
-            TextInput::make('title')->required()->maxLength(200)
+            TextInput::make('title')->label(__('Title'))->required()->maxLength(200)
                 ->live(onBlur: true)
                 // Suggest an address from the title, never overwriting one already there.
                 ->afterStateUpdated(function (?string $state, callable $get, callable $set) {
@@ -44,15 +57,15 @@ class PageResource extends Resource
                         $set('slug', Str::slug((string) $state));
                     }
                 }),
-            TextInput::make('slug')->label('Address')->prefix('/')->required()->maxLength(200)
+            TextInput::make('slug')->label(__('Address'))->prefix('/')->required()->maxLength(200)
                 ->unique(ignoreRecord: true)
                 ->regex('/^[a-z0-9]+(-[a-z0-9]+)*$/')
                 ->notIn(Page::RESERVED)
-                ->helperText('Small letters, numbers and dashes.'),
+                ->helperText(__('Small letters, numbers and dashes.')),
             // No uploads until the media library exists.
-            RichEditor::make('body')->disableToolbarButtons(['attachFiles']),
-            Toggle::make('published')->helperText('Off keeps it a draft.'),
-            Toggle::make('is_home')->label('Use as the home page'),
+            RichEditor::make('body')->label(__('Body'))->disableToolbarButtons(['attachFiles']),
+            Toggle::make('published')->label(__('Published'))->helperText(__('Off keeps it a draft.')),
+            Toggle::make('is_home')->label(__('Use as the home page')),
         ]);
     }
 
@@ -60,15 +73,15 @@ class PageResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('title')->searchable()->sortable(),
-                TextColumn::make('slug')->label('Address')->prefix('/'),
-                IconColumn::make('published')->boolean(),
-                IconColumn::make('is_home')->label('Home')->boolean(),
-                TextColumn::make('updated_at')->since()->label('Changed'),
+                TextColumn::make('title')->label(__('Title'))->searchable()->sortable(),
+                TextColumn::make('slug')->label(__('Address'))->prefix('/'),
+                IconColumn::make('published')->label(__('Published'))->boolean(),
+                IconColumn::make('is_home')->label(__('Home'))->boolean(),
+                TextColumn::make('updated_at')->since()->label(__('Changed')),
             ])
             ->defaultSort('title')
             ->recordActions([
-                Action::make('view')->icon('heroicon-o-eye')
+                Action::make('view')->label(__('View'))->icon('heroicon-o-eye')
                     ->url(fn (Page $record) => url($record->slug), shouldOpenInNewTab: true),
                 EditAction::make(),
             ]);

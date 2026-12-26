@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\TranslatedNavigation;
 use App\Filament\Resources\ConnectedSiteResource\Pages\ManageConnectedSites;
 use App\Models\ConnectedSite;
 use Filament\Actions\DeleteAction;
@@ -21,6 +22,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class ConnectedSiteResource extends Resource
 {
+    use TranslatedNavigation;
+
     protected static ?string $model = ConnectedSite::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-globe-alt';
@@ -28,6 +31,16 @@ class ConnectedSiteResource extends Resource
     protected static string|\UnitEnum|null $navigationGroup = 'Connected sites';
 
     protected static ?int $navigationSort = 1;
+
+    public static function getModelLabel(): string
+    {
+        return __('connected site');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('connected sites');
+    }
 
     public static function canAccess(): bool
     {
@@ -39,8 +52,8 @@ class ConnectedSiteResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            TextInput::make('name')->required()->maxLength(120),
-            Select::make('circles')->relationship('circles', 'name')->multiple()->preload(),
+            TextInput::make('name')->label(__('Name'))->required()->maxLength(120),
+            Select::make('circles')->label(__('Circles'))->relationship('circles', 'name')->multiple()->preload(),
         ]);
     }
 
@@ -48,19 +61,19 @@ class ConnectedSiteResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('name')->searchable(),
-                TextColumn::make('url')->url(fn (ConnectedSite $record) => $record->url.'/admin', true),
-                TextColumn::make('circles.name')->badge(),
-                TextColumn::make('last_seen_at')->since()->label('Last contact'),
+                TextColumn::make('name')->label(__('Name'))->searchable(),
+                TextColumn::make('url')->label(__('Address'))->url(fn (ConnectedSite $record) => $record->url.'/admin', true),
+                TextColumn::make('circles.name')->label(__('Circles'))->badge(),
+                TextColumn::make('last_seen_at')->since()->label(__('Last contact')),
             ])
             ->recordActions([
-                Action::make('check')->icon('heroicon-o-signal')->action(function (ConnectedSite $record, SiteConnector $connector) {
+                Action::make('check')->label(__('Check'))->icon('heroicon-o-signal')->action(function (ConnectedSite $record, SiteConnector $connector) {
                     $connector->check($record)
-                        ? Notification::make()->success()->title("{$record->name} answered")->send()
-                        : Notification::make()->danger()->title("{$record->name} did not answer")->send();
+                        ? Notification::make()->success()->title(__(':name answered', ['name' => $record->name]))->send()
+                        : Notification::make()->danger()->title(__(':name did not answer', ['name' => $record->name]))->send();
                 }),
                 EditAction::make(),
-                DeleteAction::make()->label('Disconnect'),
+                DeleteAction::make()->label(__('Disconnect')),
             ]);
     }
 

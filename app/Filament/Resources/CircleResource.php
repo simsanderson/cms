@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\TranslatedNavigation;
 use App\Filament\Resources\CircleResource\Pages\ManageCircles;
 use App\Models\Circle;
 use Filament\Actions\DeleteAction;
@@ -16,6 +17,8 @@ use Filament\Forms\Components\TextInput;
 
 class CircleResource extends Resource
 {
+    use TranslatedNavigation;
+
     protected static ?string $model = Circle::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-user-group';
@@ -23,6 +26,16 @@ class CircleResource extends Resource
     protected static string|\UnitEnum|null $navigationGroup = 'Connected sites';
 
     protected static ?int $navigationSort = 2;
+
+    public static function getModelLabel(): string
+    {
+        return __('circle');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('circles');
+    }
 
     public static function canAccess(): bool
     {
@@ -34,8 +47,8 @@ class CircleResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            TextInput::make('name')->required()->maxLength(80)->unique(ignoreRecord: true),
-            Select::make('sites')->relationship('sites', 'name')->multiple()->preload(),
+            TextInput::make('name')->label(__('Name'))->required()->maxLength(80)->unique(ignoreRecord: true),
+            Select::make('sites')->label(__('Sites'))->relationship('sites', 'name')->multiple()->preload(),
         ]);
     }
 
@@ -43,8 +56,8 @@ class CircleResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('name'),
-                TextColumn::make('sites.name')->badge(),
+                TextColumn::make('name')->label(__('Name')),
+                TextColumn::make('sites.name')->label(__('Sites'))->badge(),
             ])
             ->recordActions([EditAction::make(), DeleteAction::make()]);
     }

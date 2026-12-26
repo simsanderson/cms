@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Set up your site</title>
+@include('theme-switch')
 <style>
     :root { color-scheme: light dark; --accent: #b45309; --line: #8884; }
     * { box-sizing: border-box; }
@@ -20,11 +21,13 @@
     ul { list-style: none; padding: 0; } li::before { content: "✓ "; color: #15803d; } li.bad::before { content: "✗ "; color: #b91c1c; }
     .errors { border: 1px solid #b91c1c; border-radius: 6px; padding: .25rem 1rem; }
     small { display: block; font-weight: 400; opacity: .75; }
+    button.theme { float: right; margin: 0; padding: .25rem .6rem; }
     [hidden] { display: none; }
 </style>
 </head>
 <body>
 <main>
+    <button type="button" class="back theme" onclick="toggleTheme()" aria-label="Light or dark">&#9680;</button>
     <h1>Set up your site</h1>
     <p>Finish this now: until you do, anyone who finds this address can set the site up.</p>
 

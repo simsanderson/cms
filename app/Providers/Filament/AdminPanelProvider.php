@@ -8,6 +8,9 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use App\Http\Middleware\SetLocale;
+use App\Services\Languages;
+use Filament\Navigation\NavigationGroup;
 use Filament\Navigation\NavigationItem;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
@@ -46,13 +49,26 @@ class AdminPanelProvider extends PanelProvider
 
                 return $sites->isEmpty() ? '' : view('filament.site-switcher', ['sites' => $sites])->render();
             })
+            ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn (): string => self::languageSwitcher())
+            ->renderHook(PanelsRenderHook::SIMPLE_PAGE_START, fn (): string => self::languageSwitcher())
             // The menu order, top to bottom: daily work first, setup last. Dashboard sits above the groups.
             // Every new screen goes in one of these groups and takes a navigationSort within it.
-            ->navigationGroups(['Content', 'Design', 'Store', 'Courses', 'Memberships', 'Ministry', 'People', 'Connected sites', 'Settings'])
+            ->navigationGroups([
+                NavigationGroup::make()->label(fn () => __('Content')),
+                NavigationGroup::make()->label(fn () => __('Design')),
+                NavigationGroup::make()->label(fn () => __('Store')),
+                NavigationGroup::make()->label(fn () => __('Courses')),
+                NavigationGroup::make()->label(fn () => __('Memberships')),
+                NavigationGroup::make()->label(fn () => __('Ministry')),
+                NavigationGroup::make()->label(fn () => __('People')),
+                NavigationGroup::make()->label(fn () => __('Connected sites')),
+                NavigationGroup::make()->label(fn () => __('Settings')),
+            ])
             // The connected-site screens are hidden without two-step sign-in, so say why.
             ->navigationItems([
-                NavigationItem::make('Turn on two-step sign-in')
-                    ->group('Connected sites')
+                NavigationItem::make('two-step')
+                    ->label(fn (): string => __('Turn on two-step sign-in'))
+                    ->group(fn (): string => __('Connected sites'))
                     ->icon('heroicon-o-lock-closed')
                     ->url(fn (): string => Filament::getProfileUrl())
                     ->visible(fn (): bool => auth()->user()->role->managesUsers() && ! auth()->user()->hasTwoStepSignIn()),
@@ -74,6 +90,7 @@ class AdminPanelProvider extends PanelProvider
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
+                SetLocale::class,
                 ShareErrorsFromSession::class,
                 VerifyCsrfToken::class,
                 AuthenticateSession::class,
@@ -83,5 +100,12 @@ class AdminPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ]);
+    }
+
+    private static function languageSwitcher(): string
+    {
+        $languages = Languages::all();
+
+        return count($languages) > 1 ? view('filament.language-switcher', ['languages' => $languages])->render() : '';
     }
 }

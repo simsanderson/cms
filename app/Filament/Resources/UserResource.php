@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\TranslatedNavigation;
 use App\Filament\Actions\SiteAccessAction;
 use App\Filament\Resources\UserResource\Pages\ManageUsers;
 use App\Models\User;
@@ -18,6 +19,8 @@ use Filament\Forms\Components\TextInput;
 
 class UserResource extends Resource
 {
+    use TranslatedNavigation;
+
     protected static ?string $model = User::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-users';
@@ -25,6 +28,16 @@ class UserResource extends Resource
     protected static string|\UnitEnum|null $navigationGroup = 'People';
 
     protected static ?int $navigationSort = 1;
+
+    public static function getModelLabel(): string
+    {
+        return __('user');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('users');
+    }
 
     public static function canAccess(): bool
     {
@@ -34,17 +47,17 @@ class UserResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            TextInput::make('name')->required()->maxLength(120),
-            TextInput::make('email')->email()->required()->maxLength(255)->unique(ignoreRecord: true),
-            TextInput::make('password')->password()->minLength(12)
+            TextInput::make('name')->label(__('Name'))->required()->maxLength(120),
+            TextInput::make('email')->label(__('Email'))->email()->required()->maxLength(255)->unique(ignoreRecord: true),
+            TextInput::make('password')->label(__('Password'))->password()->minLength(12)
                 ->required(fn (string $operation) => $operation === 'create')
                 ->dehydrated(fn (?string $state) => filled($state)),
             // Only an owner can make another owner.
-            Select::make('role')->required()->default(Role::Member->value)
+            Select::make('role')->label(__('Role'))->required()->default(Role::Member->value)
                 ->options(fn () => collect(Role::cases())
                     ->reject(fn (Role $r) => $r === Role::Owner && auth()->user()->role !== Role::Owner)
                     ->mapWithKeys(fn (Role $r) => [$r->value => $r->getLabel()])),
-            Select::make('member_level_id')->relationship('memberLevel', 'name')->label('Member level'),
+            Select::make('member_level_id')->relationship('memberLevel', 'name')->label(__('Member level')),
         ]);
     }
 
@@ -52,10 +65,10 @@ class UserResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('name')->searchable()->sortable(),
-                TextColumn::make('email')->searchable(),
-                TextColumn::make('role')->badge(),
-                TextColumn::make('memberLevel.name')->label('Member level'),
+                TextColumn::make('name')->label(__('Name'))->searchable()->sortable(),
+                TextColumn::make('email')->label(__('Email'))->searchable(),
+                TextColumn::make('role')->label(__('Role'))->badge(),
+                TextColumn::make('memberLevel.name')->label(__('Member level')),
             ])
             ->recordActions([SiteAccessAction::make(), EditAction::make(), DeleteAction::make()]);
     }

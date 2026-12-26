@@ -19,25 +19,25 @@ class ManageConnectedSites extends ManageRecords
         $owner = fn () => auth()->user()->role === Role::Owner;
 
         return [
-            Action::make('code')->label('Show a connection code')->color('gray')->visible($owner)
+            Action::make('code')->label(__('Show a connection code'))->color('gray')->visible($owner)
                 ->action(function (SiteConnector $connector) {
                     Notification::make()->persistent()
-                        ->title('Connection code: '.$connector->issueCode())
-                        ->body('Enter it on the other site. It works once, for '.SiteConnector::CODE_MINUTES.' minutes.')
+                        ->title(__('Connection code: :code', ['code' => $connector->issueCode()]))
+                        ->body(__('Enter it on the other site. It works once, for :minutes minutes.', ['minutes' => SiteConnector::CODE_MINUTES]))
                         ->send();
                 }),
-            Action::make('connect')->label('Connect a site')->visible($owner)
+            Action::make('connect')->label(__('Connect a site'))->visible($owner)
                 ->schema([
-                    TextInput::make('url')->label('Site address')->url()->required()->placeholder('https://'),
-                    TextInput::make('code')->label('Connection code from that site')->required(),
+                    TextInput::make('url')->label(__('Site address'))->url()->required()->placeholder('https://'),
+                    TextInput::make('code')->label(__('Connection code from that site'))->required(),
                 ])
                 ->action(function (array $data, SiteConnector $connector) {
                     try {
                         $site = $connector->connect($data['url'], $data['code']);
-                        Notification::make()->success()->title("Connected to {$site->name}")->send();
+                        Notification::make()->success()->title(__('Connected to :name', ['name' => $site->name]))->send();
                     } catch (\Throwable $e) {
                         report($e);
-                        Notification::make()->danger()->title('Could not connect')->body($e->getMessage())->send();
+                        Notification::make()->danger()->title(__('Could not connect'))->body($e->getMessage())->send();
                     }
                 }),
         ];

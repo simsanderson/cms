@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\TranslatedNavigation;
 use App\Enums\Role;
 use App\Services\SelfUpdate;
 use Filament\Actions\Action;
@@ -11,6 +12,8 @@ use Throwable;
 
 class Updates extends Page
 {
+    use TranslatedNavigation;
+
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-arrow-path';
 
     protected static string|\UnitEnum|null $navigationGroup = 'Settings';
@@ -22,6 +25,16 @@ class Updates extends Page
     public ?string $latest = null;
 
     public ?string $problem = null;
+
+    public static function getNavigationLabel(): string
+    {
+        return __('Updates');
+    }
+
+    public function getTitle(): string
+    {
+        return __('Updates');
+    }
 
     public static function canAccess(): bool
     {
@@ -41,27 +54,27 @@ class Updates extends Page
         } catch (Throwable $e) {
             report($e);
             $this->latest = null;
-            $this->problem = 'Could not check for updates: '.$e->getMessage();
+            $this->problem = __('Could not check for updates:').' '.$e->getMessage();
         }
     }
 
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('check')->label('Check again')->color('gray')->action(fn () => $this->check()),
-            Action::make('install')->label('Update now')
+            Action::make('check')->label(__('Check again'))->color('gray')->action(fn () => $this->check()),
+            Action::make('install')->label(__('Update now'))
                 ->visible(fn () => $this->latest !== null && $this->latest !== SelfUpdate::installed())
                 ->requiresConfirmation()
-                ->modalDescription('This replaces the program files. Your settings, database and uploads are kept. A MySQL database is not backed up here, so back it up in your host panel first.')
+                ->modalDescription(__('This replaces the program files. Your settings, database and uploads are kept. A MySQL database is not backed up here, so back it up in your host panel first.'))
                 ->action(function () {
                     try {
                         SelfUpdate::install();
-                        Notification::make()->success()->title('Updated')->persistent()->send();
+                        Notification::make()->success()->title(__('Updated'))->persistent()->send();
                         // A full reload, so the next request runs the new code and database changes.
                         $this->redirect(static::getUrl());
                     } catch (Throwable $e) {
                         report($e);
-                        Notification::make()->danger()->title('Not updated')->body($e->getMessage())->persistent()->send();
+                        Notification::make()->danger()->title(__('Not updated'))->body($e->getMessage())->persistent()->send();
                     }
                 }),
         ];

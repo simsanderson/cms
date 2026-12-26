@@ -1,6 +1,6 @@
 <x-filament::dropdown placement="bottom-end">
     <x-slot name="trigger">
-        <x-filament::button color="gray" icon="heroicon-o-arrows-right-left" size="sm">Sites</x-filament::button>
+        <x-filament::button color="gray" icon="heroicon-o-arrows-right-left" size="sm">{{ __('Sites') }}</x-filament::button>
     </x-slot>
 
     <x-filament::dropdown.list>

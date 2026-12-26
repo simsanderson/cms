@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Services\DatabaseLoader;
 use App\Services\MailConfig;
+use Illuminate\Contracts\Translation\Loader;
 use Illuminate\Support\ServiceProvider;
 use Throwable;
 
@@ -13,7 +15,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->extend('translation.loader', fn (Loader $files) => new DatabaseLoader($files));
     }
 
     /**

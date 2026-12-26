@@ -43,7 +43,7 @@ class SiteConnector
         ]);
 
         if (! $response->successful() || ! is_string($response->json('token')) || ! is_string($response->json('name'))) {
-            throw new RuntimeException('The other site refused the connection. Check the address, and get a new code if it is older than '.self::CODE_MINUTES.' minutes.');
+            throw new RuntimeException(__('The other site refused the connection. Check the address, and get a new code if it is older than :minutes minutes.', ['minutes' => self::CODE_MINUTES]));
         }
 
         return ConnectedSite::updateOrCreate(['url' => $url], [
@@ -110,7 +110,7 @@ class SiteConnector
         $schemes = app()->environment('local', 'testing') ? ['https', 'http'] : ['https'];
 
         if (! filter_var($url, FILTER_VALIDATE_URL) || ! in_array(parse_url($url, PHP_URL_SCHEME), $schemes, true)) {
-            throw new InvalidArgumentException('Enter the full address of the site, starting with https://');
+            throw new InvalidArgumentException(__('Enter the full address of the site, starting with https://'));
         }
 
         return $url;
