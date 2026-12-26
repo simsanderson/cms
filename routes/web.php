@@ -25,6 +25,7 @@ Route::get('/admin-manifest', [AppManifestController::class, 'admin']);
 Route::view('/offline', 'offline');
 
 Route::post('/push-subscription', [PushSubscriptionController::class, 'store']);
+Route::delete('/push-subscription', [PushSubscriptionController::class, 'destroy']);
 
 // Last: any other single-word address is a page.
 Route::get('/{slug}', [PageController::class, 'show'])

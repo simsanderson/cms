@@ -1,7 +1,9 @@
 <?php
 
 use App\Enums\Role;
-use App\Filament\Pages\Notifications;
+use App\Filament\Pages\Settings;
+use App\Mail\SiteNotice;
+use App\Models\User;
 use App\Models\PushSubscription;
 use App\Models\Setting;
 use App\Services\Notifier;
@@ -55,22 +57,42 @@ test('a notice goes by email and push, and dead devices are forgotten', function
     $this->actingAs($user = person(Role::Admin));
     $this->postJson('/push-subscription', device());
     $push->gone = [device()['endpoint']];
-    $sent = [];
-    Mail::shouldReceive('raw')->once()->andReturnUsing(function ($body) use (&$sent) { $sent[] = $body; });
+    Mail::fake();
 
     $failed = app(Notifier::class)->send([$user], 'Approval needed', 'A form is waiting.', 'https://site.test/x');
 
     expect($failed)->toBe([])
-        ->and($sent)->toBe(["A form is waiting.\n\nhttps://site.test/x"])
-        ->and($push->sent[0][1])->toBe(['title' => 'Approval needed', 'body' => 'A form is waiting.', 'url' => 'https://site.test/x'])
+        ->and($push->sent[0][1])->toBe(['title' => 'Approval needed', 'body' => 'A form is waiting.', 'url' => 'https://site.test/x', 'open' => 'Open'])
         ->and(PushSubscription::count())->toBe(0);
+    Mail::assertSent(SiteNotice::class, fn (SiteNotice $mail) => $mail->hasTo($user->email) && $mail->heading === 'Approval needed');
+});
+
+test('the email is branded, has a button and a dark style, and typed text stays text', function () {
+    $mail = new SiteNotice('Approval needed', "A form from [click](https://evil.test) <b>x</b>\n\nis waiting.", 'https://site.test/x');
+
+    $mail->assertSeeInHtml('href="https://site.test/x"', false)
+        ->assertSeeInHtml('prefers-color-scheme: dark', false)
+        ->assertSeeInHtml('[click](https://evil.test) &lt;b&gt;x&lt;/b&gt;<br><br>is waiting.', false)
+        ->assertDontSeeInHtml('href="https://evil.test"', false)
+        ->assertSeeInText('https://site.test/x');
+});
+
+test('a device can be turned off by its owner only', function () {
+    $this->actingAs(person(Role::Editor));
+    $this->postJson('/push-subscription', device());
+
+    $this->actingAs(person(Role::Editor))->deleteJson('/push-subscription', ['endpoint' => device()['endpoint']])->assertNoContent();
+    expect(PushSubscription::count())->toBe(1);
+
+    $this->actingAs(User::find(PushSubscription::sole()->user_id))->deleteJson('/push-subscription', ['endpoint' => device()['endpoint']]);
+    expect(PushSubscription::count())->toBe(0);
 });
 
 test('a mail failure does not stop the push, and is reported back', function () {
     $this->app->instance(Push::class, $push = new FakePush);
     $this->actingAs($user = person(Role::Admin));
     $this->postJson('/push-subscription', device());
-    Mail::shouldReceive('raw')->andThrow(new RuntimeException('no mail server'));
+    Mail::shouldReceive('to')->andThrow(new RuntimeException('no mail server'));
 
     expect(app(Notifier::class)->send([$user], 'T', 'B'))->toHaveCount(1)->and($push->sent)->toHaveCount(1);
 });
@@ -81,7 +103,7 @@ test('the pop-up is offered the key only when signed in, and every staff member 
         $this->get($screen)->assertSee('const askHere = false', false)->assertDontSee('test-public');
     }
 
-    $this->actingAs(person(Role::Editor))->get(Notifications::getUrl())->assertOk()->assertSee('test-public')->assertSee('const askHere = true', false);
-    Mail::shouldReceive('raw')->once();
-    Livewire::test(Notifications::class)->callAction('test')->assertOk();
+    $this->actingAs(person(Role::Editor))->get(Settings::getUrl())->assertOk()->assertSee('test-public')->assertSee('const askHere = true', false);
+    Mail::fake();
+    Livewire::test(Settings::class)->callAction('testNotification')->assertOk();
 });

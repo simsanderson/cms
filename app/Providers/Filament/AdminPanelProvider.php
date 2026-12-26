@@ -8,6 +8,7 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use App\Filament\Pages\Settings;
 use App\Http\Middleware\SetLocale;
 use App\Services\Languages;
 use Filament\Navigation\NavigationGroup;
@@ -52,7 +53,12 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn (): string => self::languageSwitcher())
             ->renderHook(PanelsRenderHook::SIMPLE_PAGE_START, fn (): string => self::languageSwitcher())
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => view('pwa', ['manifest' => 'admin-manifest'])->render())
-            // The menu order, top to bottom: daily work first, setup last. Dashboard sits above the groups.
+            ->renderHook(PanelsRenderHook::SIDEBAR_NAV_END, fn (): string => view('filament.settings-link', [
+                'url' => Settings::getUrl(),
+                'active' => request()->routeIs(Settings::getRouteName()),
+            ])->render())
+            // The menu order, top to bottom: daily work first. Dashboard sits above the groups and
+            // Settings, one page with tabs, below them.
             // Every new screen goes in one of these groups and takes a navigationSort within it.
             ->navigationGroups([
                 NavigationGroup::make()->label(fn () => __('Content')),
@@ -63,7 +69,6 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make()->label(fn () => __('Ministry')),
                 NavigationGroup::make()->label(fn () => __('People')),
                 NavigationGroup::make()->label(fn () => __('Connected sites')),
-                NavigationGroup::make()->label(fn () => __('Settings')),
             ])
             // The connected-site screens are hidden without two-step sign-in, so say why.
             ->navigationItems([

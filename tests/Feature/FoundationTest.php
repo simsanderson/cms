@@ -4,7 +4,7 @@ use App\Enums\Role;
 use App\Filament\Resources\ConnectedSiteResource;
 use App\Filament\Resources\UserResource;
 use App\Models\Circle;
-use App\Filament\Pages\MailSettings;
+use App\Filament\Pages\Settings;
 use App\Models\ConnectedSite;
 use App\Models\Setting;
 use App\Models\SiteGrant;
@@ -110,12 +110,13 @@ test('a new owner gets a link to set their own password', function () {
 });
 
 test('only the owner can set up mail, and the saved password stays encrypted', function () {
-    $this->actingAs(person(Role::Admin))->get(MailSettings::getUrl())->assertForbidden();
-    $this->actingAs(person(Role::Owner))->get(MailSettings::getUrl())->assertOk();
+    $this->actingAs(person(Role::Admin))->get(Settings::getUrl())->assertOk()->assertDontSee('SMTP server');
+    Livewire::test(Settings::class)->call('saveMail')->assertForbidden();
+    $this->actingAs(person(Role::Owner))->get(Settings::getUrl())->assertOk()->assertSee('SMTP server');
 
-    Livewire::test(MailSettings::class)
-        ->fillForm(['host' => 'smtp.example.test', 'port' => 465, 'password' => 'not-a-real-secret', 'from_address' => 'a@example.test', 'from_name' => 'CMS'])
-        ->call('save')->assertHasNoFormErrors();
+    Livewire::test(Settings::class)
+        ->fillForm(['host' => 'smtp.example.test', 'port' => 465, 'password' => 'not-a-real-secret', 'from_address' => 'a@example.test', 'from_name' => 'CMS'], 'mailForm')
+        ->call('saveMail')->assertHasNoFormErrors();
 
     expect(Setting::find('mail')->value)->not->toContain('not-a-real-secret')
         ->and(Setting::group('mail')['password'])->toBe('not-a-real-secret')
@@ -129,5 +130,5 @@ test('the menu says why connected sites are hidden until two-step sign-in is on'
 
 test('the menu runs from daily work down to settings', function () {
     $this->actingAs(person(Role::Owner, twoStep: true))->get('/admin')
-        ->assertSeeInOrder(['Dashboard', 'Content', 'Pages', 'People', 'Users', 'Groups', 'Member Levels', 'Connected sites', 'Connected Sites', 'Circles', 'Settings', 'Mail', 'Updates']);
+        ->assertSeeInOrder(['Dashboard', 'Content', 'Pages', 'People', 'Users', 'Groups', 'Member Levels', 'Connected sites', 'Connected Sites', 'Circles', 'Settings']);
 });

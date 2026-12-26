@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Mail\SiteNotice;
 use App\Models\User;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
@@ -25,7 +26,7 @@ class Notifier
 
         foreach ($users as $user) {
             try {
-                Mail::raw($url ? "$body\n\n$url" : $body, fn ($mail) => $mail->to($user->email, $user->name)->subject($title));
+                Mail::to($user->email, $user->name)->send(new SiteNotice($title, $body, $url));
             } catch (Throwable $e) {
                 report($e);
                 $failed[] = __('Email to :email', ['email' => $user->email]);

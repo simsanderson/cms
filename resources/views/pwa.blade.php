@@ -19,7 +19,7 @@
 <script>
     (() => {
         if (! ('serviceWorker' in navigator)) {
-            window.cmsAskForNotifications = () => {};
+            window.cmsPush = { state: async () => 'unsupported', turnOn() {}, turnOff() {} };
             return;
         }
 
@@ -70,23 +70,30 @@
 
         const bytes = (base64) => Uint8Array.from(atob((base64 + '='.repeat((4 - base64.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 
+        const send = (method, body) => fetch(@js(url('push-subscription')), {
+            method,
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': @js(csrf_token()) },
+            body: JSON.stringify(body),
+        });
+        const changed = () => window.dispatchEvent(new CustomEvent('cms-push-changed'));
+        // Turned off by hand on this device: the permission stays, so this is what keeps it off.
+        const off = () => localStorage.getItem('cms-push-off') === '1';
+        const current = async () => (await navigator.serviceWorker.ready).pushManager.getSubscription();
+
         const subscribe = async () => {
             const registration = await navigator.serviceWorker.ready;
-            const subscription = await registration.pushManager.getSubscription()
+            const subscription = await current()
                 ?? await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(key) });
 
-            await fetch(@js(url('push-subscription')), {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': @js(csrf_token()) },
-                body: JSON.stringify(subscription.toJSON()),
-            });
+            await send('POST', subscription.toJSON());
+            changed();
         };
 
         const askForNotifications = () => ask(
             @js(__('Turn on notifications?')),
             @js(__('Get told on this device when something needs you.')),
             @js(__('Turn on')),
-            async () => { if (await Notification.requestPermission() === 'granted') await subscribe(); else snooze('notify'); },
+            async () => { localStorage.removeItem('cms-push-off'); if (await Notification.requestPermission() === 'granted') await subscribe(); else snooze('notify'); changed(); },
             () => snooze('notify'),
         );
 
@@ -107,17 +114,29 @@
             return false;
         };
 
-        // The button on the Notifications screen: always answers, whatever was said before.
-        window.cmsAskForNotifications = () => {
-            if (! canPush) {
-                ask(@js(__('Notifications')), apple && ! installed ? @js(__('Install the app first, then turn notifications on inside it.')) : @js(__('This browser cannot receive notifications.')), null, null, () => {});
-            } else if (Notification.permission === 'denied') {
-                ask(@js(__('Notifications')), @js(__('Notifications are blocked for this site. Allow them in your browser settings for this site.')), null, null, () => {});
-            } else if (Notification.permission === 'granted') {
-                subscribe().then(() => location.reload());
-            } else {
-                askForNotifications();
-            }
+        // For the Notifications tab in Settings.
+        window.cmsPush = {
+            async state() {
+                if (! canPush) return 'unsupported';
+                if (Notification.permission === 'denied') return 'blocked';
+
+                return Notification.permission === 'granted' && ! off() && await current() ? 'on' : 'off';
+            },
+            turnOn() {
+                localStorage.removeItem('cms-push-off');
+                Notification.permission === 'granted' ? subscribe() : askForNotifications();
+            },
+            async turnOff() {
+                localStorage.setItem('cms-push-off', '1');
+                const subscription = await current();
+
+                if (subscription) {
+                    await send('DELETE', { endpoint: subscription.endpoint });
+                    await subscription.unsubscribe();
+                }
+
+                changed();
+            },
         };
 
         window.addEventListener('beforeinstallprompt', (event) => {
@@ -127,7 +146,7 @@
         });
 
         window.addEventListener('load', () => setTimeout(() => {
-            if (canPush && Notification.permission === 'granted') subscribe();
+            if (canPush && Notification.permission === 'granted' && ! off()) subscribe();
 
             if (! askToInstall() && canPush && Notification.permission === 'default' && ! snoozed('notify')) {
                 askForNotifications();

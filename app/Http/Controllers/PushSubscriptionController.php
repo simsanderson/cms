@@ -35,4 +35,15 @@ class PushSubscriptionController extends Controller
 
         return response()->noContent();
     }
+
+    public function destroy(Request $request)
+    {
+        abort_unless(auth()->check(), 403);
+
+        $data = $request->validate(['endpoint' => ['required', 'string', 'max:2000']]);
+
+        PushSubscription::where('user_id', auth()->id())->where('endpoint_hash', hash('sha256', $data['endpoint']))->delete();
+
+        return response()->noContent();
+    }
 }

@@ -15,7 +15,7 @@ Download `cms.zip` from the repository's "Latest download" release, unzip it int
 It includes the packages. Point the web root at `public/` if the host allows it; if not, the included `.htaccess` does it
 (Apache). GitHub builds the zip after every push to `main` whose tests pass.
 
-The owner can update from **Settings > Updates** (needs a public repository and a site folder PHP can write to).
+The owner can update from **Settings, Updates tab** (needs a public repository and a site folder PHP can write to).
 By hand instead: download `cms-update.zip` from the same release and unzip it over the site. The first visit
 applies any database changes (a SQLite database is copied to `storage/app/backups` first; back up MySQL in the host panel).
 It never carries `site.php`, the database, uploads or `.htaccess`.

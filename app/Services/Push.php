@@ -67,7 +67,7 @@ class Push
             return;
         }
 
-        $gone = $this->deliver($subscriptions, json_encode(['title' => $title, 'body' => $body, 'url' => $url ?? url('/')]));
+        $gone = $this->deliver($subscriptions, json_encode(['title' => $title, 'body' => $body, 'url' => $url ?? url('/'), 'open' => __('Open')]));
 
         PushSubscription::whereIn('endpoint_hash', array_map(fn (string $endpoint) => hash('sha256', $endpoint), $gone))->delete();
     }

@@ -2,17 +2,13 @@
 
 namespace App\Filament\Pages;
 
-use App\Enums\Role;
 use App\Filament\TranslatedNavigation;
-use App\Models\Setting;
 use App\Models\Translation;
 use App\Services\Languages;
 use App\Services\MachineTranslator;
 use App\Services\StringCatalog;
 use Filament\Actions\Action;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Actions;
@@ -39,9 +35,9 @@ class Translations extends Page implements HasTable
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-language';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Settings';
+    protected static string|\UnitEnum|null $navigationGroup = 'Content';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 9;
 
     public static function canAccess(): bool
     {
@@ -203,42 +199,10 @@ class Translations extends Page implements HasTable
             Action::make('translateMissing')->label(__('Translate what is missing'))->icon('heroicon-o-sparkles')
                 ->visible(fn () => Languages::others() !== [])
                 ->action(fn () => $this->translateMissing()),
-            Action::make('addLanguage')->label(__('Add language'))->color('gray')
-                ->schema([
-                    Select::make('code')->label(__('Language'))->required()->searchable()
-                        ->options(fn () => array_diff_key(Languages::AVAILABLE, Languages::all())),
-                ])
-                ->action(function (array $data) {
-                    Languages::add($data['code']);
-                    $this->redirect(static::getUrl());
-                }),
-            Action::make('removeLanguage')->label(__('Remove language'))->color('gray')
-                ->visible(fn () => Languages::others() !== [])
-                ->schema([Select::make('code')->label(__('Language'))->required()->options(fn () => Languages::others())])
-                ->modalDescription(__('Its translations are kept, and come back if you add it again.'))
-                ->action(function (array $data) {
-                    Languages::remove($data['code']);
-                    $this->redirect(static::getUrl());
-                }),
             Action::make('addString')->label(__('Add string'))->color('gray')
                 ->schema([Textarea::make('english')->label('English')->required()->rows(2)])
                 ->action(function (array $data) {
                     Translation::put('en', trim($data['english']), trim($data['english']));
-                    Notification::make()->success()->title(__('Saved'))->send();
-                }),
-            Action::make('service')->label(__('Translation service'))->color('gray')
-                ->visible(fn () => auth()->user()->role === Role::Owner)
-                ->fillForm(fn () => ['model' => Setting::group('translator')['model'] ?? MachineTranslator::DEFAULT_MODEL])
-                ->schema([
-                    TextInput::make('key')->label(__('OpenRouter key'))->password()
-                        ->helperText(__('Leave empty to keep the saved key.')),
-                    TextInput::make('model')->label(__('Model'))->required(),
-                ])
-                ->action(function (array $data) {
-                    Setting::saveGroup('translator', [
-                        'key' => filled($data['key'] ?? null) ? $data['key'] : (Setting::group('translator')['key'] ?? null),
-                        'model' => $data['model'],
-                    ]);
                     Notification::make()->success()->title(__('Saved'))->send();
                 }),
         ];
