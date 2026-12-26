@@ -17,6 +17,7 @@ One system, no phases: nothing replaces a live site until every line is ticked.
 - [x] Menu in a logical order, settings last
 
 - [ ] Owner runs the setup wizard on a fresh test site
+- [ ] Later: rebuild an existing WordPress site in full here, with its pages, posts, media, members and their numbers, forms, events and store (owner, 2026-12-26)
 - [x] Study and document themes and page builders
 
 ## Setup and deployment
