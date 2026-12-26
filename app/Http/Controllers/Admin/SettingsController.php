@@ -14,10 +14,13 @@ use App\Services\Notifier;
 use App\Services\PayPal;
 use App\Services\SelfUpdate;
 use App\Support\Addresses;
+use App\Support\MemberNumber;
+use App\Support\Questions;
 use App\Support\Notice;
 use App\Support\Registration;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Inertia;
@@ -113,6 +116,8 @@ class SettingsController extends Controller
             'registration' => Registration::mode(),
             'notify' => $settings['notify'] ?? [],
             'emails' => implode("\n", $settings['emails'] ?? []),
+            'questions' => Registration::questions(),
+            'numbers' => MemberNumber::settings(),
             'people' => User::whereIn('role', Registration::STAFF)->orderBy('name')->get(['id', 'name']),
         ];
     }
@@ -124,12 +129,27 @@ class SettingsController extends Controller
             'notify' => ['array'],
             'notify.*' => ['integer', Rule::in(User::whereIn('role', Registration::STAFF)->pluck('id'))],
             'emails' => ['nullable', 'string', 'max:2000'],
+            'questions' => ['array', 'max:30'],
+            ...Questions::editing('questions'),
+            'numbers.on' => ['boolean'],
+            'numbers.pattern' => ['required_if_accepted:numbers.on', 'nullable', 'string', 'max:100'],
+            'numbers.start' => ['nullable', 'integer', 'min:1', 'max:100000000'],
+            'numbers.when' => ['nullable', 'in:signup,approval'],
         ]);
+
+        $questions = Questions::clean($data['questions'] ?? [], 'questions');
+        $numbers = ($data['numbers'] ?? []) + MemberNumber::settings();
+
+        if (! empty($numbers['on']) && $problem = MemberNumber::problem((string) $numbers['pattern'], $questions)) {
+            throw ValidationException::withMessages(['numbers.pattern' => $problem]);
+        }
 
         Setting::saveGroup('accounts', [
             'registration' => $data['registration'],
             'notify' => array_map(intval(...), $data['notify'] ?? []),
             'emails' => Addresses::parse($data['emails'] ?? null, 'emails'),
+            'questions' => $questions,
+            'numbers' => ['on' => ! empty($numbers['on']), 'pattern' => (string) $numbers['pattern'], 'start' => (int) ($numbers['start'] ?: 1), 'when' => $numbers['when']],
         ]);
         Notice::success(__('Saved'));
 

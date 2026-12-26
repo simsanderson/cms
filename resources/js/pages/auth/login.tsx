@@ -6,15 +6,15 @@ import { __ } from '@/lib/words';
 import type { Shared } from '@/types';
 
 export default function Login() {
-    const { canRegister } = usePage<Shared>().props;
+    const { canRegister, memberNumbers } = usePage<Shared>().props;
     const form = useForm({ email: '', password: '', remember: false });
 
     return (
         <form className="grid gap-4" onSubmit={(event) => { event.preventDefault(); form.post('/admin/login', { onError: () => form.reset('password') }); }}>
             <Head title={__('Sign in')} />
             <h1 className="text-xl font-bold">{__('Sign in')}</h1>
-            <Row label={__('Email')} htmlFor="email" error={form.errors.email}>
-                <Input id="email" type="email" autoComplete="username" required autoFocus value={form.data.email} onChange={(e) => form.setData('email', e.target.value)} />
+            <Row label={memberNumbers ? __('Email or member number') : __('Email')} htmlFor="email" error={form.errors.email}>
+                <Input id="email" type={memberNumbers ? 'text' : 'email'} autoComplete="username" required autoFocus value={form.data.email} onChange={(e) => form.setData('email', e.target.value)} />
             </Row>
             <Row label={__('Password')} htmlFor="password" error={form.errors.password}>
                 <Input id="password" type="password" autoComplete="current-password" required value={form.data.password} onChange={(e) => form.setData('password', e.target.value)} />

@@ -2,6 +2,7 @@ import { Head, Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { DeviceNotifications } from '@/components/device-notifications';
 import { boxed, Row, Toggle } from '@/components/field';
+import { QuestionList, type FieldRow } from '@/components/questions';
 import { Confirm } from '@/components/modal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,7 +15,7 @@ type Props = {
     mail: Mail | null;
     languageChoices: { added: Record<string, string>; available: Record<string, string> } | null;
     translator: { model: string } | null;
-    accounts: { registration: string; notify: number[]; emails: string; people: { id: number; name: string }[] } | null;
+    accounts: { registration: string; notify: number[]; emails: string; people: { id: number; name: string }[]; questions: FieldRow[]; numbers: Numbers } | null;
     paypal: { client_id: string; mode: string; saved: boolean } | null;
     updates: { installed: string; latest: string | null; available: boolean; problem: string | null } | null;
 };
@@ -49,8 +50,12 @@ function MailTab({ mail }: { mail: Mail }) {
     );
 }
 
+type Numbers = { on: boolean; pattern: string; start: number; when: string };
+
 function AccountsTab({ accounts }: { accounts: NonNullable<Props['accounts']> }) {
-    const form = useForm({ registration: accounts.registration, notify: accounts.notify, emails: accounts.emails });
+    const form = useForm({ registration: accounts.registration, notify: accounts.notify, emails: accounts.emails, questions: accounts.questions, numbers: accounts.numbers });
+    const numbers = form.data.numbers;
+    const setNumbers = (change: Partial<Numbers>) => form.setData('numbers', { ...numbers, ...change });
     const errors = form.errors as Record<string, string>;
 
     return (
@@ -76,6 +81,32 @@ function AccountsTab({ accounts }: { accounts: NonNullable<Props['accounts']> })
                         <Row label={__('Also email these addresses')} htmlFor="emails" help={__('One on each line. With nobody chosen, owners and admins are told.')} error={errors.emails}>
                             <textarea id="emails" className={boxed} rows={2} maxLength={2000} value={form.data.emails} onChange={(e) => form.setData('emails', e.target.value)} />
                         </Row>
+                    </>
+                )}
+                <h2 className="font-bold">{__('Questions at sign-up')}</h2>
+                <p className="text-muted-foreground text-sm">{__('Name, email and password are always asked.')}</p>
+                {(errors.questions || errors['questions.0.label']) && <p className="text-destructive text-sm">{errors.questions || errors['questions.0.label']}</p>}
+                <QuestionList fields={form.data.questions} most={30} onChange={(questions) => form.setData('questions', questions)} />
+                <h2 className="font-bold">{__('Member numbers')}</h2>
+                <Toggle label={__('Give members a number')} checked={numbers.on} onChange={(on) => setNumbers({ on })} />
+                {numbers.on && (
+                    <>
+                        <Row label={__('Pattern')} htmlFor="pattern" error={errors['numbers.pattern']}
+                            help={__('{number:3} is the count, {year} the year, and {Question} the answer to the question with that name. Put [ ] around a part to leave it out when its answer is empty.')}>
+                            <Input id="pattern" required maxLength={100} value={numbers.pattern} onChange={(e) => setNumbers({ pattern: e.target.value })} />
+                        </Row>
+                        <p className="text-muted-foreground text-sm">{__('Example')}: <code>{'{Country}-[{State}|Country=US,CA]{number:3}'}</code></p>
+                        <Row label={__('First number')} htmlFor="start" error={errors['numbers.start']} help={__('Each different beginning counts on its own. A number is never given twice.')}>
+                            <Input id="start" type="number" min="1" value={numbers.start} onChange={(e) => setNumbers({ start: Number(e.target.value) })} />
+                        </Row>
+                        {form.data.registration === 'approval' && (
+                            <Row label={__('Give the number')} htmlFor="when">
+                                <select id="when" className={boxed} value={numbers.when} onChange={(e) => setNumbers({ when: e.target.value })}>
+                                    <option value="approval">{__('When the account is approved')}</option>
+                                    <option value="signup">{__('As soon as the email is confirmed')}</option>
+                                </select>
+                            </Row>
+                        )}
                     </>
                 )}
                 <div><Button type="submit" disabled={form.processing}>{__('Save')}</Button></div>

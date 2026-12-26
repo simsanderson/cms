@@ -6,6 +6,8 @@ use App\Enums\Role;
 use App\Mail\SiteNotice;
 use App\Models\User;
 use App\Services\Notifier;
+use App\Support\MemberNumber;
+use App\Support\Questions;
 use App\Support\Registration;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\Request;
@@ -28,7 +30,7 @@ class RegisterController extends Controller
     {
         abort_unless(Registration::allowed(), 404);
 
-        return view('register.show');
+        return view('register.show', ['questions' => Registration::questions()]);
     }
 
     public function store(Request $request)
@@ -42,11 +44,16 @@ class RegisterController extends Controller
             return $sent();
         }
 
-        $data = $request->validate([
+        $questions = Registration::questions();
+        [$rules, $names] = Questions::answering($questions);
+
+        $data = $request->validate($rules + [
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'string', 'email', 'max:255'],
             'password' => ['required', 'string', 'confirmed', Password::defaults()],
-        ], [], ['name' => __('Name'), 'email' => __('Email'), 'password' => __('Password')]);
+        ], [], $names + ['name' => __('Name'), 'email' => __('Email'), 'password' => __('Password')]);
+
+        $answers = Questions::answers($questions, $data['f'] ?? []);
 
         try {
             $shown = (int) Crypt::decryptString((string) $request->input('hp_at'));
@@ -64,7 +71,7 @@ class RegisterController extends Controller
 
         // The same answer whether or not the address has an account, so the form tells nobody
         // who is here. A few emails an hour to one address, whoever is asking.
-        RateLimiter::attempt('register-mail:'.sha1(mb_strtolower($data['email'])), 3, function () use ($user, $data) {
+        RateLimiter::attempt('register-mail:'.sha1(mb_strtolower($data['email'])), 3, function () use ($user, $data, $answers) {
             if ($user && $user->pending !== 'email') {
                 Mail::to($user->email)->send(new SiteNotice(__('You already have an account'),
                     __('Someone, perhaps you, tried to make an account with this address. You already have one: sign in, or reset your password.'), route('login')));
@@ -74,7 +81,7 @@ class RegisterController extends Controller
 
             // Signing up again replaces an unconfirmed try, and ends its link.
             $account = $user ?? new User;
-            $account->forceFill(['name' => $data['name'], 'email' => $data['email'], 'password' => $data['password'], 'role' => Role::Member, 'pending' => 'email'])->save();
+            $account->forceFill(['name' => $data['name'], 'email' => $data['email'], 'password' => $data['password'], 'role' => Role::Member, 'pending' => 'email', 'answers' => $answers ?: null])->save();
 
             $link = URL::temporarySignedRoute('register.confirm', now()->addDay(), ['user' => $account->id, 'v' => sha1($account->password)]);
 
@@ -110,19 +117,25 @@ class RegisterController extends Controller
         $open = Registration::mode() === 'open';
         $user->forceFill(['pending' => $open ? null : 'approval', 'email_verified_at' => now()])->save();
 
+        // Where approval is wanted, the number may wait for it.
+        if ($open || MemberNumber::settings()['when'] === 'signup') {
+            MemberNumber::issue($user);
+        }
+
         if (! $open) {
             [$users, $addresses] = Registration::told();
 
             defer(fn () => $notifier->send(
                 $users,
                 __('Someone is waiting for approval'),
-                $user->name.' ('.$user->email.')',
+                collect([['label' => __('Name'), 'value' => $user->name], ['label' => __('Email'), 'value' => $user->email], ...($user->answers ?? [])])
+                    ->map(fn ($answer) => $answer['label'].': '.$answer['value'])->implode("\n"),
                 url('/admin/users'),
                 $addresses,
             ));
         }
 
-        return view('register.done', ['open' => $open]);
+        return view('register.done', ['open' => $open, 'number' => $user->number]);
     }
 
     private function check(Request $request, User $user): void

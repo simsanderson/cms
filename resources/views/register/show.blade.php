@@ -17,6 +17,7 @@
                 <input id="name" name="name" type="text" required maxlength="120" autocomplete="name" value="{{ old('name') }}">
                 <label for="email">{{ __('Email') }}</label>
                 <input id="email" name="email" type="email" required maxlength="255" autocomplete="email" value="{{ old('email') }}">
+                @include('partials.questions', ['fields' => $questions, 'prefix' => 'signup', 'mine' => true])
                 <label for="password">{{ __('Password') }}</label>
                 <input id="password" name="password" type="password" required minlength="12" autocomplete="new-password">
                 <p class="note">{{ __('12 characters or more.') }}</p>

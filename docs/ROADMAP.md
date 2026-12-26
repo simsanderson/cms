@@ -6,7 +6,7 @@ After every deploy, open sign-in in a browser and confirm the scripts load.
 A new request or problem gets its own line here before work on it starts. Scope is in [SYSTEM.md](SYSTEM.md).
 One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** custom sign-up forms and member numbers, then the block editor and the page builder.
+**Next:** duplicate warnings, declining and sign-up wording; bringing members in; then the block editor and the page builder.
 
 ## Loose ends
 - [x] Commit and push the move to plain PHP hosting
@@ -89,10 +89,10 @@ Every screen is built for light and dark, and every string goes through `__()`.
 - [x] 55. Visitors make their own accounts: off, open, or approval needed, chosen on each site (owner, 2026-12-26)
 - [x] 56. Choose who is emailed about sign-ups and form entries, account or not (owner, 2026-12-26)
 - [x] 57. Form rules on any question, telling a person or any email address (owner, 2026-12-26)
-- [ ] 58. Custom sign-up forms: each site asks its own questions when someone makes an account (owner, 2026-12-26)
-- [ ] 59. Member numbers each site can design: its own pattern, what each count runs within, where it starts, issued at sign-up or on approval ([design](SYSTEM.md#member-numbers-owner-2026-12-26))
-- [ ] 60. Sign in with a member number as well as email, and show the number to its member
-- [ ] 61. Bring in existing members with the numbers they already have
+- [x] 58. Custom sign-up forms: each site asks its own questions when someone makes an account (owner, 2026-12-26)
+- [x] 59. Member numbers each site can design: its own pattern, what each count runs within, where it starts, issued at sign-up or on approval ([design](SYSTEM.md#member-numbers-owner-2026-12-26))
+- [x] 60. Sign in with a member number as well as email, and show the number to its member
+- [ ] 61. Bring in existing members with the numbers they already have; give the next number to someone an admin adds
 - [ ] 62. Warn about likely duplicate sign-ups; decline a sign-up; let each site word its sign-up messages
 - [ ] 63. Menus by member level
 - [ ] 64. Pages, posts and files for signed-in people or a member level only

@@ -47,6 +47,11 @@ export function FieldInput({ field, value, onChange, error }: {
         return <Toggle label={field.label} checked={Boolean(value)} onChange={onChange} />;
     }
 
+    // Words to read, nothing to fill in.
+    if (field.type === 'note') {
+        return <div className="grid gap-1"><span className="text-sm font-medium">{field.label}</span><p className="text-muted-foreground text-sm break-words whitespace-pre-line">{field.help}</p></div>;
+    }
+
     let input: React.ReactNode;
 
     if (field.type === 'select') {

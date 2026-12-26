@@ -1,7 +1,7 @@
 export type Field = {
     name: string;
     label: string;
-    type: 'text' | 'email' | 'password' | 'number' | 'url' | 'textarea' | 'select' | 'multiselect' | 'toggle' | 'datetime';
+    type: 'text' | 'email' | 'password' | 'number' | 'url' | 'textarea' | 'select' | 'multiselect' | 'toggle' | 'datetime' | 'note';
     options: { value: string; label: string }[];
     help: string | null;
     hideWhen: string | null;
@@ -24,6 +24,7 @@ export type MenuGroup = { label: string | null; items: { label: string; url: str
 export type Shared = {
     appName: string;
     canRegister: boolean;
+    memberNumbers: boolean;
     user: { name: string; email: string; twoStep: boolean } | null;
     menu: MenuGroup[];
     sites: { name: string; url: string }[];

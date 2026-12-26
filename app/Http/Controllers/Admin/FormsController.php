@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\FormActions;
 use App\Services\PayPal;
 use App\Support\Addresses;
+use App\Support\Questions;
 use App\Support\Act;
 use App\Support\Notice;
 use Illuminate\Database\Eloquent\Builder;
@@ -227,12 +228,7 @@ class FormsController extends ListController
             'name' => ['required', 'string', 'max:200'],
             'slug' => ['required', 'string', 'max:100', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/', Rule::unique('forms')->ignore($form)],
             'fields' => ['required', 'array', 'min:1', 'max:50'],
-            'fields.*.key' => ['required', 'string', 'regex:/^[a-z0-9_]{1,40}$/', 'distinct'],
-            'fields.*.label' => ['required', 'string', 'max:200'],
-            'fields.*.type' => ['required', Rule::in(Form::TYPES)],
-            'fields.*.required' => ['boolean'],
-            'fields.*.options' => ['nullable', 'array', 'max:100'],
-            'fields.*.options.*' => ['nullable', 'string', 'max:200'],
+            ...Questions::editing(),
             'button' => ['nullable', 'string', 'max:100'],
             'thanks' => ['nullable', 'string', 'max:1000'],
             'notify' => ['present', 'array'],
@@ -257,15 +253,7 @@ class FormsController extends ListController
             'payment.description' => ['nullable', 'string', 'max:127'],
         ]);
 
-        $data['fields'] = array_map(function (array $field) {
-            $options = $field['type'] === 'select' ? array_values(array_unique(array_filter(array_map(fn ($option) => trim((string) $option), $field['options'] ?? []), 'strlen'))) : [];
-
-            if ($field['type'] === 'select' && $options === []) {
-                throw ValidationException::withMessages(['fields' => __('A list to choose from needs at least one choice: :name', ['name' => $field['label']])]);
-            }
-
-            return ['key' => $field['key'], 'label' => $field['label'], 'type' => $field['type'], 'required' => (bool) ($field['required'] ?? false), 'options' => $options];
-        }, array_values($data['fields']));
+        $data['fields'] = Questions::clean($data['fields']);
 
         $kept = $form?->automations ?? [];
         $automations = array_intersect_key($kept, ['routes' => 1, 'webhook' => 1, 'also' => 1]);

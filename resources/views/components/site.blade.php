@@ -20,6 +20,7 @@
         header nav:not(.menu) a { margin-inline-start: .5rem; }
         nav ul { list-style: none; margin: 0; padding: 0; }
         .cta { display: flex; flex-wrap: wrap; gap: .5rem; flex: none; max-width: 100%; }
+        .member-number { font-weight: 700; white-space: nowrap; }
         .cta .btn, header .cta .signout .btn { display: inline-block; font: inherit; font-weight: 600; font-size: .95rem; line-height: 1.4; padding: .3rem .85rem; border: 2px solid; border-radius: 6px; color: inherit; text-decoration: none; cursor: pointer; background: none; }
         .announce { display: flex; gap: .75rem; align-items: center; justify-content: center; color: #fff; padding: .45rem 1rem; text-align: center; }
         .announce p { margin: 0; }
@@ -115,6 +116,9 @@
                 </ul>
             </nav>
             <button type="button" class="burger" aria-controls="site-menu" aria-expanded="false" aria-label="{{ __('Menu') }}" title="{{ __('Menu') }}">&#9776;</button>
+        @endif
+        @if (auth()->user()?->number)
+            <span class="member-number" title="{{ __('Your member number') }}">{{ auth()->user()->number }}</span>
         @endif
         @php($buttons = \App\Models\MenuItem::tree('buttons'))
         @if ($buttons->isNotEmpty())

@@ -37,7 +37,10 @@ class FortifyServiceProvider extends ServiceProvider
 
         // An account still waiting is told why, but only once the password is right.
         Fortify::authenticateUsing(function (Request $request) {
-            $user = User::where('email', $request->input('email'))->first();
+            // An email address, or a member number.
+            $given = (string) $request->input('email');
+            $user = User::where('email', $given)->first()
+                ?? ($given === '' ? null : User::whereRaw('lower(number) = ?', [mb_strtolower(trim($given))])->first());
 
             if (! $user || ! Hash::check((string) $request->input('password'), $user->password)) {
                 return null;

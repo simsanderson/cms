@@ -11,6 +11,7 @@ use App\Models\SiteGrant;
 use App\Models\User;
 use App\Support\Act;
 use App\Support\Field;
+use App\Support\MemberNumber;
 use App\Support\Notice;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -23,9 +24,9 @@ use Throwable;
 
 class UsersController extends ListController
 {
-    protected array $searchable = ['name', 'email'];
+    protected array $searchable = ['name', 'email', 'number'];
 
-    protected array $sortable = ['name'];
+    protected array $sortable = ['name', 'number'];
 
     protected function title(): string
     {
@@ -39,12 +40,12 @@ class UsersController extends ListController
 
     protected function columns(): array
     {
-        return ['name' => __('Name'), 'email' => __('Email'), 'role' => __('Role'), 'level' => __('Member level'), 'status' => __('Status')];
+        return ['name' => __('Name'), ...(MemberNumber::settings()['on'] ? ['number' => __('Number')] : []), 'email' => __('Email'), 'role' => __('Role'), 'level' => __('Member level'), 'status' => __('Status')];
     }
 
     protected function cells(Model $user): array
     {
-        return ['name' => $user->name, 'email' => $user->email, 'role' => $user->role->label(), 'level' => $user->memberLevel?->name, 'status' => match ($user->pending) {
+        return ['name' => $user->name, 'number' => $user->number, 'email' => $user->email, 'role' => $user->role->label(), 'level' => $user->memberLevel?->name, 'status' => match ($user->pending) {
             'approval' => __('Waiting for approval'),
             'email' => __('Email not confirmed'),
             default => __('Active'),
@@ -73,9 +74,9 @@ class UsersController extends ListController
                 'circles' => $user->siteGrants()->whereNotNull('circle_id')->pluck('circle_id')->map(strval(...))->all(),
                 'sites' => $user->siteGrants()->whereNotNull('connected_site_id')->pluck('connected_site_id')->map(strval(...))->all(),
             ]) : null,
-            $mayChange ? Act::form(__('Edit'), "/admin/users/{$user->id}", $this->fields(false), [
+            $mayChange ? Act::form(__('Edit'), "/admin/users/{$user->id}", $this->fields(false, $user), [
                 'name' => $user->name, 'email' => $user->email, 'password' => '', 'role' => $user->role->value,
-                'member_level_id' => (string) $user->member_level_id,
+                'member_level_id' => (string) $user->member_level_id, 'number' => (string) $user->number,
             ], 'put') : null,
             $mayChange && ! $user->is($mine) ? Act::delete("/admin/users/{$user->id}", __('Delete :name?', ['name' => $user->name])) : null,
         ];
@@ -111,10 +112,12 @@ class UsersController extends ListController
     {
         abort_unless($user->pending === 'approval', 404);
         $user->forceFill(['pending' => null])->save();
+        MemberNumber::issue($user);
 
         try {
             Mail::to($user->email, $user->name)->send(new SiteNotice(__('Your account is approved'),
-                __('You can now sign in at :site.', ['site' => config('app.name')]), route('login')));
+                __('You can now sign in at :site.', ['site' => config('app.name')])
+                    .($user->number ? "\n".__('Your number is :number.', ['number' => $user->number]) : ''), route('login')));
             Notice::success(__('Approved'));
         } catch (Throwable $e) {
             report($e);
@@ -158,11 +161,15 @@ class UsersController extends ListController
     }
 
     /** @return array<int, array<string, mixed>> */
-    private function fields(bool $new): array
+    private function fields(bool $new, ?User $user = null): array
     {
+        $answers = collect($user?->answers)->map(fn ($answer) => $answer['label'].': '.$answer['value'])->implode("\n");
+
         return [
+            ...($answers ? [Field::make('answers', __('Sign-up answers'), 'note', help: $answers)] : []),
             Field::make('name', __('Name')),
             Field::make('email', __('Email'), 'email'),
+            Field::make('number', __('Member number'), help: __('Leave empty for none.')),
             Field::make('password', __('Password'), 'password', help: $new ? __('12 characters or more.') : __('Leave empty to keep the current password.')),
             Field::make('role', __('Role'), 'select', collect($this->roles())->mapWithKeys(fn (Role $role) => [$role->value => $role->label()])->all()),
             Field::make('member_level_id', __('Member level'), 'select', ['' => __('None')] + MemberLevel::orderBy('rank')->pluck('name', 'id')->all()),
@@ -184,7 +191,10 @@ class UsersController extends ListController
             'password' => [$user ? 'nullable' : 'required', 'string', Password::defaults()],
             'role' => ['required', Rule::in(array_map(fn (Role $role) => $role->value, $this->roles()))],
             'member_level_id' => ['nullable', 'exists:member_levels,id'],
+            'number' => ['nullable', 'string', 'max:60', 'not_regex:/@/', Rule::unique('users')->ignore($user)],
         ]);
+
+        $data['number'] = trim((string) ($data['number'] ?? '')) ?: null;
 
         if (blank($data['password'] ?? null)) {
             unset($data['password']);

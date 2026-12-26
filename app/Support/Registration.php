@@ -15,9 +15,20 @@ class Registration
     /** Those who can approve, and so may be chosen to hear about it. */
     public const STAFF = [Role::Owner, Role::Admin];
 
+    public static function settings(): array
+    {
+        return Setting::group('accounts');
+    }
+
+    /** @return array<int, array<string, mixed>> what this site asks at sign-up, besides name, email and password */
+    public static function questions(): array
+    {
+        return self::settings()['questions'] ?? [];
+    }
+
     public static function mode(): string
     {
-        return Setting::group('accounts')['registration'] ?? 'closed';
+        return self::settings()['registration'] ?? 'closed';
     }
 
     /**

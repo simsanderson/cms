@@ -5,12 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\Form;
 use App\Services\FormActions;
 use App\Services\PayPal;
+use App\Support\Questions;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -35,23 +35,7 @@ class FormController extends Controller
             return $done();
         }
 
-        $rules = $names = [];
-
-        foreach ($form->fields as $field) {
-            $key = 'f.'.$field['key'];
-            $names[$key] = $field['label'];
-            $rules[$key] = array_merge(
-                [$field['required'] ? ($field['type'] === 'checkbox' ? 'accepted' : 'required') : 'nullable'],
-                match ($field['type']) {
-                    'email' => ['string', 'email', 'max:254'],
-                    'tel' => ['string', 'max:40', 'regex:/^[0-9+().\-\s]+$/'],
-                    'textarea' => ['string', 'max:5000'],
-                    'select' => [Rule::in($field['options'])],
-                    'checkbox' => [],
-                    default => ['string', 'max:500'],
-                },
-            );
-        }
+        [$rules, $names] = Questions::answering($form->fields);
 
         $validator = Validator::make($request->all(), $rules, [], $names);
 
@@ -72,11 +56,7 @@ class FormController extends Controller
         }
 
         $sent = $validator->validated()['f'] ?? [];
-        $answers = collect($form->fields)->map(fn (array $field) => [
-            'key' => $field['key'],
-            'label' => $field['label'],
-            'value' => $field['type'] === 'checkbox' ? (empty($sent[$field['key']]) ? __('No') : __('Yes')) : (string) ($sent[$field['key']] ?? ''),
-        ])->all();
+        $answers = Questions::answers($form->fields, $sent);
 
         if ($form->payment) {
             return $this->pay($request, $form, $answers, $paypal);

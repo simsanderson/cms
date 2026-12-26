@@ -1,0 +1,23 @@
+@foreach ($fields as $field)
+    @php($id = $prefix . '-' . $field['key'])
+    @php($name = 'f[' . $field['key'] . ']')
+    @php($value = $mine ? old('f.' . $field['key']) : null)
+    @if ($field['type'] === 'checkbox')
+        <label class="check"><input type="checkbox" name="{{ $name }}" value="1" @checked($value) @required($field['required'])> {{ $field['label'] }}</label>
+    @else
+        <label for="{{ $id }}">{{ $field['label'] }}@if ($field['required']) <span aria-hidden="true">*</span>@endif</label>
+        @if ($field['type'] === 'textarea')
+            <textarea id="{{ $id }}" name="{{ $name }}" rows="5" maxlength="5000" @required($field['required'])>{{ $value }}</textarea>
+        @elseif ($field['type'] === 'select')
+            <select id="{{ $id }}" name="{{ $name }}" @required($field['required'])>
+                <option value="">{{ __('Choose') }}</option>
+                @foreach ($field['options'] as $option)
+                    <option @selected($value === $option)>{{ $option }}</option>
+                @endforeach
+            </select>
+        @else
+            <input id="{{ $id }}" type="{{ $field['type'] }}" name="{{ $name }}" value="{{ $value }}" maxlength="500" @required($field['required'])
+                @if ($field['type'] === 'email') autocomplete="email" @elseif ($field['type'] === 'tel') autocomplete="tel" @endif>
+        @endif
+    @endif
+@endforeach

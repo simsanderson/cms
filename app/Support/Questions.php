@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\Form;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+
+/** The questions a site writes itself, asked on forms and at sign-up alike. */
+class Questions
+{
+    /** Rules for the list of questions as it is edited. */
+    public static function editing(string $name = 'fields'): array
+    {
+        return [
+            "$name.*.key" => ['required', 'string', 'regex:/^[a-z0-9_]{1,40}$/', 'distinct'],
+            "$name.*.label" => ['required', 'string', 'max:200'],
+            "$name.*.type" => ['required', Rule::in(Form::TYPES)],
+            "$name.*.required" => ['boolean'],
+            "$name.*.options" => ['nullable', 'array', 'max:100'],
+            "$name.*.options.*" => ['nullable', 'string', 'max:200'],
+        ];
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    public static function clean(array $questions, string $name = 'fields'): array
+    {
+        return array_map(function (array $field) use ($name) {
+            $options = $field['type'] === 'select' ? array_values(array_unique(array_filter(array_map(fn ($option) => trim((string) $option), $field['options'] ?? []), 'strlen'))) : [];
+
+            if ($field['type'] === 'select' && $options === []) {
+                throw ValidationException::withMessages([$name => __('A list to choose from needs at least one choice: :name', ['name' => $field['label']])]);
+            }
+
+            return ['key' => $field['key'], 'label' => $field['label'], 'type' => $field['type'], 'required' => (bool) ($field['required'] ?? false), 'options' => $options];
+        }, array_values($questions));
+    }
+
+    /**
+     * Rules and names for what a visitor sends, under f[key].
+     *
+     * @return array{0: array<string, mixed>, 1: array<string, string>}
+     */
+    public static function answering(array $questions): array
+    {
+        $rules = $names = [];
+
+        foreach ($questions as $field) {
+            $key = 'f.'.$field['key'];
+            $names[$key] = $field['label'];
+            $rules[$key] = array_merge(
+                [$field['required'] ? ($field['type'] === 'checkbox' ? 'accepted' : 'required') : 'nullable'],
+                match ($field['type']) {
+                    'email' => ['string', 'email', 'max:254'],
+                    'tel' => ['string', 'max:40', 'regex:/^[0-9+().\-\s]+$/'],
+                    'textarea' => ['string', 'max:5000'],
+                    'select' => [Rule::in($field['options'])],
+                    'checkbox' => [],
+                    default => ['string', 'max:500'],
+                },
+            );
+        }
+
+        return [$rules, $names];
+    }
+
+    /** @return array<int, array{key: string, label: string, value: string}> */
+    public static function answers(array $questions, array $sent): array
+    {
+        return array_map(fn (array $field) => [
+            'key' => $field['key'],
+            'label' => $field['label'],
+            'value' => $field['type'] === 'checkbox' ? (empty($sent[$field['key']]) ? __('No') : __('Yes')) : (string) ($sent[$field['key']] ?? ''),
+        ], array_values($questions));
+    }
+}
