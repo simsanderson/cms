@@ -13,4 +13,7 @@ return [
     'auto_update' => (bool) env('CMS_AUTO_UPDATE', true),
 
     'version_file' => storage_path('app/installed-version'),
+
+    // What the installed package shipped, to know what a newer one dropped.
+    'files_file' => storage_path('app/installed-files.txt'),
 ];

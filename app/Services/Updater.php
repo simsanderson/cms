@@ -37,6 +37,7 @@ class Updater
                 return;
             }
 
+            static::removeDroppedFiles();
             static::backUpSqlite();
             Artisan::call('migrate', ['--force' => true]);
             Artisan::call('view:clear');
@@ -45,6 +46,30 @@ class Updater
             flock($lock, LOCK_UN);
             fclose($lock);
         }
+    }
+
+    /**
+     * Unzipping over a site never takes anything away, so delete what the last package shipped
+     * and this one does not. Files the site added itself were never listed, so they stay.
+     */
+    private static function removeDroppedFiles(): void
+    {
+        if (! is_file($list = base_path('files.txt'))) {
+            return;
+        }
+
+        $previous = config('cms.files_file');
+        $current = array_filter(array_map('trim', file($list)));
+
+        if (is_file($previous)) {
+            foreach (array_diff(array_filter(array_map('trim', file($previous))), $current) as $path) {
+                if (! str_contains($path, '..') && ! str_starts_with($path, '/') && ! preg_match(SelfUpdate::SITE_OWNED, $path)) {
+                    File::delete(base_path($path));
+                }
+            }
+        }
+
+        file_put_contents($previous, implode("\n", $current));
     }
 
     /** Keeps a copy of a SQLite database before changing it. MySQL is backed up by the host. */

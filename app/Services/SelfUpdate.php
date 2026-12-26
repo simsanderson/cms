@@ -11,7 +11,7 @@ use ZipArchive;
 class SelfUpdate
 {
     /** Paths an update must never write, whatever the zip says. */
-    private const SITE_OWNED = '~^(site\.php$|\.env|\.htaccess$|database/.*\.sqlite|storage/)~';
+    public const SITE_OWNED = '~^(site\.php$|\.env|\.htaccess$|database/.*\.sqlite|storage/)~';
 
     public static function installed(): ?string
     {

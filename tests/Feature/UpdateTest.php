@@ -10,12 +10,13 @@ use Illuminate\Support\Facades\Http;
 beforeEach(function () {
     $this->marker = storage_path('framework/testing-version');
     @unlink($this->marker);
-    config(['cms.auto_update' => true, 'cms.version_file' => $this->marker]);
+    config(['cms.auto_update' => true, 'cms.version_file' => $this->marker, 'cms.files_file' => $this->marker.'-files']);
 });
 
 afterEach(function () {
     @unlink($this->marker);
     @unlink($this->marker.'.lock');
+    @unlink($this->marker.'-files');
 });
 
 test('the first visit after new files brings the site up to date, once', function () {
@@ -71,4 +72,23 @@ test('unpacking an update never writes the files that belong to the site', funct
 
     File::deleteDirectory($into);
     unlink($file);
+});
+
+test('an update deletes what the last package shipped and this one does not, and nothing else', function () {
+    foreach (['testing-dropped.txt', 'testing-own.txt'] as $name) {
+        file_put_contents(base_path($name), 'x');
+    }
+    file_put_contents($this->marker.'-files', "testing-dropped.txt\nsite.php\n../outside");
+    $listed = base_path('files.txt');
+    file_put_contents($listed, "artisan\n");
+
+    try {
+        $this->get('/admin/login')->assertOk();
+
+        expect(file_exists(base_path('testing-dropped.txt')))->toBeFalse()
+            ->and(file_exists(base_path('testing-own.txt')))->toBeTrue();
+    } finally {
+        @unlink($listed);
+        @unlink(base_path('testing-own.txt'));
+    }
 });

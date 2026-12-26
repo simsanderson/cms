@@ -31,7 +31,7 @@ One system, no phases: nothing replaces a live site until every line is ticked.
 - [x] 9. Updating never overwrites a site's settings, database or uploads
 - [ ] 10. Updates screen in the admin that installs from GitHub
 - [ ] 11. Updating never overwrites theme and layout customizations (with the theme layers)
-- [ ] 12. Updating removes files the new version no longer has
+- [x] 12. Updating removes files the new version no longer has
 
 ## Users and access
 - [x] 13. Staff roles

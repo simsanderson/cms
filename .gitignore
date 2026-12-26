@@ -20,6 +20,8 @@
 /public/js/filament
 /public/storage
 /public/vendor
+/files.txt
+/version.txt
 /storage/*.key
 /storage/framework/setup.key
 /storage/pail

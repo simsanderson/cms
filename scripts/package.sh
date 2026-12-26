@@ -13,6 +13,7 @@ git -C "$repo" rev-parse HEAD > version.txt
 cp scripts/shared-hosting.htaccess .htaccess
 cp version.txt "$(dirname "$out")/version.txt"
 rm -rf tests scripts .github phpunit.xml HANDOFF.md CLAUDE.md
+find . -type f | sed 's|^\./||' | sort > files.txt
 rm -f "$out"
 zip -qr "$out" .
 
@@ -23,7 +24,7 @@ zip -qr "$update" . -x .htaccess
 
 # Neither may carry anything that belongs to a site, or unzipping would overwrite it.
 for z in "$out" "$update"; do
-    if unzip -Z1 "$z" | grep -E '^(site\.php|\.env|database/.*\.sqlite|storage/app/(installed-version|backups/))'; then
+    if unzip -Z1 "$z" | grep -E '^(site\.php|\.env|database/.*\.sqlite|storage/app/(installed-version|installed-files\.txt|backups/))'; then
         echo "$z carries a site's own files" >&2
         exit 1
     fi
