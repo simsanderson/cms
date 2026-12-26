@@ -196,7 +196,7 @@ export default function Settings({ tab, devices, mail, languageChoices, translat
         <div className="grid max-w-2xl gap-4">
             <Head title={__('Settings')} />
             <h1 className="text-2xl font-bold">{__('Settings')}</h1>
-            <nav className="flex gap-1 overflow-x-auto border-b">
+            <nav className="flex flex-wrap gap-x-1 border-b">
                 {shown.map(([key, label]) => (
                     <Link key={key} href={'/admin/settings?tab=' + key} preserveScroll aria-current={current === key ? 'page' : undefined}
                         className={'-mb-px border-b-2 px-3 py-2 text-sm whitespace-nowrap ' + (current === key ? 'border-primary text-primary font-medium' : 'border-transparent')}>

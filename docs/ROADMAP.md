@@ -6,7 +6,7 @@ After every deploy, open sign-in in a browser and confirm the scripts load.
 A new request or problem gets its own line here before work on it starts. Scope is in [SYSTEM.md](SYSTEM.md).
 One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** posts, then the media library.
+**Next:** custom sign-up forms and member numbers, then the block editor and the page builder.
 
 ## Loose ends
 - [x] Commit and push the move to plain PHP hosting
@@ -17,6 +17,8 @@ One system, no phases: nothing replaces a live site until every line is ticked.
 - [x] Menu in a logical order, settings last
 
 - [ ] Owner runs the setup wizard on a fresh test site
+- [ ] Owner tries a real sign-up, a form notice and a PayPal test payment with real mail and keys
+- [ ] Check the site and the installed app on a real phone
 - [ ] Later: rebuild an existing WordPress site in full here, with its pages, posts, media, members and their numbers, forms, events and store (owner, 2026-12-26)
 - [x] Study and document themes and page builders
 
@@ -30,7 +32,7 @@ One system, no phases: nothing replaces a live site until every line is ticked.
 - [x] 7. Download with packages included, for hosts without command-line access
 - [x] 8. After uploading a newer version without a command line, apply database changes from the browser
 - [x] 9. Updating never overwrites a site's settings, database or uploads
-- [ ] 10. Updates screen in the admin that installs from GitHub
+- [ ] 10. Updates screen in the admin that installs from GitHub (built; the button itself is not yet tried on a live site)
 - [ ] 11. Updating never overwrites theme and layout customizations (with the theme layers)
 - [x] 12. Updating removes files the new version no longer has
 
@@ -83,7 +85,7 @@ Every screen is built for light and dark, and every string goes through `__()`.
 - [x] 51. Forms: build them, put them on a page, entries kept and downloadable, notices by email and push, spam limits
 - [x] 52. Form automations: reply to the sender, tell particular people by answer, send the entry to another service (owner, 2026-12-26)
 - [ ] 53. Payments on forms through PayPal: fees and gifts (owner, 2026-12-26); the store uses the same; built, not yet tried with real PayPal test keys
-- [ ] 54. Add a form sender to a group (needs members to sign in first)
+- [ ] 54. Add a form sender to a group
 - [x] 55. Visitors make their own accounts: off, open, or approval needed, chosen on each site (owner, 2026-12-26)
 - [x] 56. Choose who is emailed about sign-ups and form entries, account or not (owner, 2026-12-26)
 - [x] 57. Form rules on any question, telling a person or any email address (owner, 2026-12-26)
@@ -91,60 +93,61 @@ Every screen is built for light and dark, and every string goes through `__()`.
 - [ ] 59. Member numbers each site can design: its own pattern, what each count runs within, where it starts, issued at sign-up or on approval ([design](SYSTEM.md#member-numbers-owner-2026-12-26))
 - [ ] 60. Sign in with a member number as well as email, and show the number to its member
 - [ ] 61. Bring in existing members with the numbers they already have
-- [ ] 62. Warn about likely duplicate sign-ups, and let each site word its sign-up messages
+- [ ] 62. Warn about likely duplicate sign-ups; decline a sign-up; let each site word its sign-up messages
 - [ ] 63. Menus by member level
-- [ ] 64. Block editor
-- [x] 65. Page builder: check existing packages
-- [ ] 66. Page builder: full-screen editor on Puck, blocks drawn by the server ([notes](PAGEBUILDER.md))
-- [ ] 67. Page builder: drag, drop and reorder sections and blocks, with live preview
-- [ ] 68. Page builder: columns, spacing and style for each block, on phone, tablet and desktop
-- [ ] 69. Page builder: saved blocks and ready-made page layouts
-- [ ] 70. Page builder: undo, drafts and page history
+- [ ] 64. Pages, posts and files for signed-in people or a member level only
+- [ ] 65. Block editor
+- [x] 66. Page builder: check existing packages
+- [ ] 67. Page builder: full-screen editor on Puck, blocks drawn by the server ([notes](PAGEBUILDER.md))
+- [ ] 68. Page builder: drag, drop and reorder sections and blocks, with live preview
+- [ ] 69. Page builder: columns, spacing and style for each block, on phone, tablet and desktop
+- [ ] 70. Page builder: saved blocks and ready-made page layouts
+- [ ] 71. Page builder: undo, drafts and page history
 
 ## Theming ([design](THEMING.md))
-- [x] 71. Open and try live theme demos (ThemeForest and others), and record layouts and features worth having
-- [ ] 72. Design tokens
-- [ ] 73. Style variations, light and dark
-- [ ] 74. Sections and blocks
-- [ ] 75. Templates per page type
-- [ ] 76. Header and footer builder
-- [ ] 77. Theme, site and page layers
-- [ ] 78. Starter sites
-- [ ] 79. Finished themes, good-looking and checked on phone and desktop: church
-- [ ] 80. Finished theme: recovery ministry
-- [ ] 81. Finished theme: nonprofit
-- [ ] 82. Finished theme: school and courses
-- [ ] 83. Finished theme: store
-- [ ] 84. Live preview, draft and rollback
-- [ ] 85. Theme import, export and sharing across a circle
+- [x] 72. Open and try live theme demos (ThemeForest and others), and record layouts and features worth having
+- [ ] 73. Design tokens
+- [ ] 74. Style variations, light and dark
+- [ ] 75. Sections and blocks
+- [ ] 76. Templates per page type
+- [ ] 77. Header and footer builder
+- [ ] 78. Theme, site and page layers
+- [ ] 79. Starter sites
+- [ ] 80. Finished themes, good-looking and checked on phone and desktop: church
+- [ ] 81. Finished theme: recovery ministry
+- [ ] 82. Finished theme: nonprofit
+- [ ] 83. Finished theme: school and courses
+- [ ] 84. Finished theme: store
+- [ ] 85. Live preview, draft and rollback
+- [ ] 86. Theme import, export and sharing across a circle
 
 ## Store
-- [ ] 86. Check existing Laravel store packages
-- [ ] 87. Products
-- [ ] 88. Shared catalogue: manage products on one site and send them to connected sites (owner, 2026-12-26)
-- [ ] 89. Each site's own price and discount codes for a shared product
-- [ ] 90. Products for everyone or for registered users only
-- [ ] 91. Cart and checkout
-- [ ] 92. Payments
-- [ ] 93. Shipping
-- [ ] 94. Orders
+- [ ] 87. Check existing Laravel store packages
+- [ ] 88. Products
+- [ ] 89. Shared catalogue: manage products on one site and send them to connected sites (owner, 2026-12-26)
+- [ ] 90. Each site's own price and discount codes for a shared product
+- [ ] 91. Products for everyone or for registered users only
+- [ ] 92. Cart and checkout
+- [ ] 93. Payments
+- [ ] 94. Shipping
+- [ ] 95. Orders
 
 ## Courses (LMS)
-- [ ] 95. Courses and lesson player
-- [ ] 96. Enrollment
-- [ ] 97. Progress that survives re-enrollment
-- [ ] 98. Approval that sends the payment link and enrolls
-- [ ] 99. Certificates
+- [ ] 96. Courses and lesson player
+- [ ] 97. Enrollment
+- [ ] 98. Progress that survives re-enrollment
+- [ ] 99. Approval that sends the payment link and enrolls
+- [ ] 100. Certificates
 
 ## Memberships
-- [ ] 100. Paid and free access to content and video
+- [ ] 101. Paid and free access to content and video
 
 ## Ministry pieces
-- [ ] 101. Events
-- [ ] 102. Prayer letters
+- [ ] 102. Events
+- [ ] 103. Prayer letters
 
 ## AI and MCP
-- [ ] 103. AI companion through OpenRouter, able to change anything, code included
-- [ ] 104. Log of every AI change, with undo
-- [ ] 105. AI works across the circle in use
-- [ ] 106. MCP, within a user's permissions
+- [ ] 104. AI companion through OpenRouter, able to change anything, code included
+- [ ] 105. Log of every AI change, with undo
+- [ ] 106. AI works across the circle in use
+- [ ] 107. MCP, within a user's permissions
