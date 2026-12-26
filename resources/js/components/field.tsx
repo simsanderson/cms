@@ -1,0 +1,77 @@
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import type { Field } from '@/types';
+
+export const boxed = 'border-input bg-background focus-visible:ring-ring/50 w-full rounded-md border px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-[3px]';
+
+export function Row({ label, htmlFor, help, error, children }: {
+    label: string;
+    htmlFor?: string;
+    help?: string | null;
+    error?: string;
+    children: React.ReactNode;
+}) {
+    return (
+        <div className="grid gap-1.5">
+            <Label htmlFor={htmlFor}>{label}</Label>
+            {children}
+            {help && <p className="text-muted-foreground text-xs">{help}</p>}
+            {error && <p className="text-destructive text-sm">{error}</p>}
+        </div>
+    );
+}
+
+export function Toggle({ label, checked, onChange, help }: { label: string; checked: boolean; onChange: (value: boolean) => void; help?: string }) {
+    return (
+        <label className="flex items-start gap-2 text-sm">
+            <Checkbox checked={checked} onCheckedChange={(value) => onChange(value === true)} className="mt-0.5" />
+            <span>
+                <span className="font-medium">{label}</span>
+                {help && <span className="text-muted-foreground block text-xs">{help}</span>}
+            </span>
+        </label>
+    );
+}
+
+/** One input drawn from the server's description of it. */
+export function FieldInput({ field, value, onChange, error }: {
+    field: Field;
+    value: unknown;
+    onChange: (value: string | boolean | string[]) => void;
+    error?: string;
+}) {
+    const id = 'field-' + field.name;
+
+    if (field.type === 'toggle') {
+        return <Toggle label={field.label} checked={Boolean(value)} onChange={onChange} />;
+    }
+
+    let input: React.ReactNode;
+
+    if (field.type === 'select') {
+        input = (
+            <select id={id} className={boxed} value={String(value ?? '')} onChange={(event) => onChange(event.target.value)}>
+                {field.options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+            </select>
+        );
+    } else if (field.type === 'multiselect') {
+        const chosen = (value as string[]) ?? [];
+        input = (
+            <div className="border-input grid max-h-48 gap-2 overflow-y-auto rounded-md border p-3">
+                {field.options.length === 0 && <span className="text-muted-foreground text-sm">&mdash;</span>}
+                {field.options.map((option) => (
+                    <Toggle key={option.value} label={option.label} checked={chosen.includes(option.value)}
+                        onChange={(on) => onChange(on ? [...chosen, option.value] : chosen.filter((v) => v !== option.value))} />
+                ))}
+            </div>
+        );
+    } else if (field.type === 'textarea') {
+        input = <textarea id={id} className={boxed} rows={3} value={String(value ?? '')} onChange={(event) => onChange(event.target.value)} />;
+    } else {
+        input = <Input id={id} type={field.type} autoComplete={field.type === 'password' ? 'new-password' : 'off'}
+            value={String(value ?? '')} onChange={(event) => onChange(event.target.value)} />;
+    }
+
+    return <Row label={field.label} htmlFor={id} help={field.help} error={error}>{input}</Row>;
+}

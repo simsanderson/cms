@@ -8,7 +8,7 @@ use Throwable;
 /** English is built in; the site adds the others. */
 class Languages
 {
-    /** Codes match the folder names the admin software ships its translations under. */
+    /** Codes match the folder names translation packs usually use. */
     public const AVAILABLE = [
         'en' => 'English', 'es' => 'Español', 'fr' => 'Français', 'de' => 'Deutsch', 'it' => 'Italiano',
         'pt_BR' => 'Português (Brasil)', 'pt_PT' => 'Português (Portugal)', 'nl' => 'Nederlands', 'pl' => 'Polski',
@@ -48,5 +48,10 @@ class Languages
     public static function remove(string $code): void
     {
         Setting::saveGroup('languages', ['codes' => array_values(array_diff(array_keys(self::others()), [$code]))]);
+    }
+
+    public static function direction(): string
+    {
+        return in_array(app()->getLocale(), ['ar', 'he', 'fa'], true) ? 'rtl' : 'ltr';
     }
 }

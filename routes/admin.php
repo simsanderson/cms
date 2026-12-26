@@ -1,0 +1,76 @@
+<?php
+
+use App\Http\Controllers\Admin\ActivityController;
+use App\Http\Controllers\Admin\CirclesController;
+use App\Http\Controllers\Admin\ConnectedSitesController;
+use App\Http\Controllers\Admin\GroupsController;
+use App\Http\Controllers\Admin\MediaController;
+use App\Http\Controllers\Admin\MemberLevelsController;
+use App\Http\Controllers\Admin\PagesController;
+use App\Http\Controllers\Admin\PostsController;
+use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\TranslationsController;
+use App\Http\Controllers\Admin\UsersController;
+use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
+
+// Sign-in, password reset and two-step addresses (also under /admin) come from Fortify.
+Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
+    Route::get('/', fn () => Inertia::render('dashboard'))->name('dashboard');
+    Route::get('/profile', fn () => Inertia::render('profile'));
+
+    Route::get('/settings', [SettingsController::class, 'index']);
+    Route::post('/settings/test-notification', [SettingsController::class, 'testNotification']);
+    Route::middleware('can:users')->group(function () {
+        Route::post('/settings/languages', [SettingsController::class, 'addLanguage']);
+        Route::delete('/settings/languages/{code}', [SettingsController::class, 'removeLanguage']);
+    });
+    Route::middleware('can:owner')->group(function () {
+        Route::post('/settings/mail', [SettingsController::class, 'saveMail']);
+        Route::post('/settings/mail/test', [SettingsController::class, 'testMail']);
+        Route::post('/settings/translator', [SettingsController::class, 'translator']);
+        Route::post('/settings/updates/check', [SettingsController::class, 'checkUpdates']);
+        Route::post('/settings/updates/install', [SettingsController::class, 'update']);
+    });
+
+    Route::middleware('can:content')->group(function () {
+        foreach (['pages' => PagesController::class, 'posts' => PostsController::class] as $path => $controller) {
+            Route::resource($path, $controller)->except('show')->parameters([$path => 'id']);
+        }
+
+        Route::get('/media', [MediaController::class, 'index']);
+        Route::get('/media/browse', [MediaController::class, 'browse']);
+        Route::post('/media', [MediaController::class, 'store']);
+        Route::put('/media/{media}', [MediaController::class, 'update']);
+        Route::delete('/media/{media}', [MediaController::class, 'destroy']);
+    });
+
+    Route::middleware('can:users')->group(function () {
+        Route::resource('users', UsersController::class)->only('index', 'store', 'update', 'destroy');
+        Route::resource('groups', GroupsController::class)->only('index', 'store', 'update', 'destroy')->parameters(['groups' => 'id']);
+        Route::resource('member-levels', MemberLevelsController::class)->only('index', 'store', 'update', 'destroy')->parameters(['member-levels' => 'id']);
+        Route::post('/users/{user}/site-access', [UsersController::class, 'siteAccess'])->middleware('can:owner-sites');
+
+        Route::get('/translations', [TranslationsController::class, 'index']);
+        Route::post('/translations', [TranslationsController::class, 'store']);
+        Route::post('/translations/missing', [TranslationsController::class, 'missing']);
+        Route::post('/translations/preview', [TranslationsController::class, 'preview']);
+        Route::put('/translations/{id}', [TranslationsController::class, 'update']);
+    });
+
+    Route::middleware('can:sites')->group(function () {
+        Route::get('/connected-sites', [ConnectedSitesController::class, 'index']);
+        Route::post('/connected-sites/{id}/check', [ConnectedSitesController::class, 'check']);
+        Route::middleware('can:owner')->group(function () {
+            Route::post('/connected-sites', [ConnectedSitesController::class, 'store']);
+            Route::post('/connected-sites/code', [ConnectedSitesController::class, 'code']);
+            Route::put('/connected-sites/{site}', [ConnectedSitesController::class, 'update']);
+            Route::delete('/connected-sites/{site}', [ConnectedSitesController::class, 'destroy']);
+        });
+    });
+
+    Route::middleware('can:owner-sites')->group(function () {
+        Route::resource('circles', CirclesController::class)->only('index', 'store', 'update', 'destroy')->parameters(['circles' => 'id']);
+        Route::get('/activity', [ActivityController::class, 'index']);
+    });
+});

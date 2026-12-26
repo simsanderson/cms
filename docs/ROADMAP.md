@@ -38,92 +38,93 @@ One system, no phases: nothing replaces a live site until every line is ticked.
 - [x] 14. Member levels
 - [x] 15. Church and group accounts
 - [x] 16. Two-step sign-in
-- [x] 17. Password reset
-- [x] 18. Mail (SMTP) settings screen
+- [x] 17. Admin rebuilt in React, Filament removed (owner, 2026-12-26)
+- [x] 18. Password reset
+- [x] 19. Mail (SMTP) settings screen
 
 ## Connected sites
-- [x] 19. Connect sites with a one-time code
-- [x] 20. Circles
-- [x] 21. Site status check
-- [x] 22. Remote calls say who is acting, and the receiving site logs it
-- [x] 23. Screen to grant one site, one circle or all
-- [x] 24. Site switcher (opens that site's admin; you sign in there)
-- [ ] 25. One sign-in across connected sites
-- [ ] 26. Users and content across sites
-- [ ] 27. Orders and courses across sites
+- [x] 20. Connect sites with a one-time code
+- [x] 21. Circles
+- [x] 22. Site status check
+- [x] 23. Remote calls say who is acting, and the receiving site logs it
+- [x] 24. Screen to grant one site, one circle or all
+- [x] 25. Site switcher (opens that site's admin; you sign in there)
+- [ ] 26. One sign-in across connected sites
+- [ ] 27. Users and content across sites
+- [ ] 28. Orders and courses across sites
 
 ## Languages and appearance
 Every screen is built for light and dark, and every string goes through `__()`.
-- [x] 28. Light and dark on the public site and admin, with a switch
-- [x] 29. All strings translatable, managed on one screen
-- [x] 30. Add languages, and a language switch
-- [x] 31. Edit the English, then click to translate into the other languages
-- [ ] 32. Translate page and post content
-- [x] 33. Public site and admin install as apps (PWA), with an offline page
-- [ ] 34. Each site's own app icon, once the media library exists
-- [x] 35. Pop-ups to install and to turn on notifications, as site modals
-- [x] 36. Push notifications to installed apps
-- [x] 37. Notices go out by push and email from one place
-- [ ] 38. Each person chooses which notices they get, and in which language
-- [x] 39. Settings are one page with tabs, at the foot of the menu
-- [x] 40. This device shows on or off, with a way to turn it off
-- [x] 41. Styled email and notifications
+- [x] 29. Light and dark on the public site and admin, with a switch
+- [x] 30. All strings translatable, managed on one screen
+- [x] 31. Add languages, and a language switch
+- [x] 32. Edit the English, then click to translate into the other languages
+- [ ] 33. Translate page and post content
+- [x] 34. Public site and admin install as apps (PWA), with an offline page
+- [ ] 35. Each site's own app icon, once the media library exists
+- [x] 36. Pop-ups to install and to turn on notifications, as site modals
+- [x] 37. Push notifications to installed apps
+- [x] 38. Notices go out by push and email from one place
+- [ ] 39. Each person chooses which notices they get, and in which language
+- [x] 40. Settings are one page with tabs, at the foot of the menu
+- [x] 41. This device shows on or off, with a way to turn it off
+- [x] 42. Styled email and notifications
 
 ## Content
-- [x] 42. Pages
-- [x] 43. Posts
-- [x] 44. Media library
-- [ ] 45. Menus
-- [ ] 46. Forms
-- [ ] 47. Block editor
-- [x] 48. Page builder: check existing Laravel and Filament packages
-- [ ] 49. Page builder: full-screen editor on Puck, blocks drawn by the server ([notes](PAGEBUILDER.md))
-- [ ] 50. Page builder: drag, drop and reorder sections and blocks, with live preview
-- [ ] 51. Page builder: columns, spacing and style for each block, on phone, tablet and desktop
-- [ ] 52. Page builder: saved blocks and ready-made page layouts
-- [ ] 53. Page builder: undo, drafts and page history
+- [x] 43. Pages
+- [x] 44. Posts
+- [x] 45. Media library
+- [ ] 46. Menus
+- [ ] 47. Forms
+- [ ] 48. Block editor
+- [x] 49. Page builder: check existing packages
+- [ ] 50. Page builder: full-screen editor on Puck, blocks drawn by the server ([notes](PAGEBUILDER.md))
+- [ ] 51. Page builder: drag, drop and reorder sections and blocks, with live preview
+- [ ] 52. Page builder: columns, spacing and style for each block, on phone, tablet and desktop
+- [ ] 53. Page builder: saved blocks and ready-made page layouts
+- [ ] 54. Page builder: undo, drafts and page history
 
 ## Theming ([design](THEMING.md))
-- [x] 54. Open and try live theme demos (ThemeForest and others), and record layouts and features worth having
-- [ ] 55. Design tokens
-- [ ] 56. Style variations, light and dark
-- [ ] 57. Sections and blocks
-- [ ] 58. Templates per page type
-- [ ] 59. Header and footer builder
-- [ ] 60. Theme, site and page layers
-- [ ] 61. Starter sites
-- [ ] 62. Finished themes, good-looking and checked on phone and desktop: church
-- [ ] 63. Finished theme: recovery ministry
-- [ ] 64. Finished theme: nonprofit
-- [ ] 65. Finished theme: school and courses
-- [ ] 66. Finished theme: store
-- [ ] 67. Live preview, draft and rollback
-- [ ] 68. Theme import, export and sharing across a circle
+- [x] 55. Open and try live theme demos (ThemeForest and others), and record layouts and features worth having
+- [ ] 56. Design tokens
+- [ ] 57. Style variations, light and dark
+- [ ] 58. Sections and blocks
+- [ ] 59. Templates per page type
+- [ ] 60. Header and footer builder
+- [ ] 61. Theme, site and page layers
+- [ ] 62. Starter sites
+- [ ] 63. Finished themes, good-looking and checked on phone and desktop: church
+- [ ] 64. Finished theme: recovery ministry
+- [ ] 65. Finished theme: nonprofit
+- [ ] 66. Finished theme: school and courses
+- [ ] 67. Finished theme: store
+- [ ] 68. Live preview, draft and rollback
+- [ ] 69. Theme import, export and sharing across a circle
 
 ## Store
-- [ ] 69. Check existing Laravel store packages
-- [ ] 70. Products
-- [ ] 71. Cart and checkout
-- [ ] 72. Payments
-- [ ] 73. Shipping
-- [ ] 74. Orders
+- [ ] 70. Check existing Laravel store packages
+- [ ] 71. Products
+- [ ] 72. Cart and checkout
+- [ ] 73. Payments
+- [ ] 74. Shipping
+- [ ] 75. Orders
 
 ## Courses (LMS)
-- [ ] 75. Courses and lesson player
-- [ ] 76. Enrollment
-- [ ] 77. Progress that survives re-enrollment
-- [ ] 78. Approval that sends the payment link and enrolls
-- [ ] 79. Certificates
+- [ ] 76. Courses and lesson player
+- [ ] 77. Enrollment
+- [ ] 78. Progress that survives re-enrollment
+- [ ] 79. Approval that sends the payment link and enrolls
+- [ ] 80. Certificates
 
 ## Memberships
-- [ ] 80. Paid and free access to content and video
+- [ ] 81. Paid and free access to content and video
 
 ## Ministry pieces
-- [ ] 81. Events
-- [ ] 82. Prayer letters
+- [ ] 82. Events
+- [ ] 83. Prayer letters
 
 ## AI and MCP
-- [ ] 83. AI companion through OpenRouter, able to change anything, code included
-- [ ] 84. Log of every AI change, with undo
-- [ ] 85. AI works across the circle in use
-- [ ] 86. MCP, within a user's permissions
+- [ ] 84. AI companion through OpenRouter, able to change anything, code included
+- [ ] 85. Log of every AI change, with undo
+- [ ] 86. AI works across the circle in use
+- [ ] 87. MCP, within a user's permissions

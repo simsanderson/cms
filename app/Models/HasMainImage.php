@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Awcodes\Curator\Models\Media;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 trait HasMainImage

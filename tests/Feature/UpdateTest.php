@@ -1,7 +1,6 @@
 <?php
 
 use App\Enums\Role;
-use App\Filament\Pages\Settings;
 use App\Services\SelfUpdate;
 use App\Services\Updater;
 use Illuminate\Support\Facades\File;
@@ -45,8 +44,9 @@ function fakeRelease(string $version): void
 test('only the owner sees updates, and a newer release is offered', function () {
     fakeRelease('abcdef1234567');
 
-    $this->actingAs(person(Role::Admin))->get(Settings::getUrl(['tab' => 'updates']))->assertOk()->assertDontSee('An update is available.');
-    $this->actingAs(person(Role::Owner))->get(Settings::getUrl(['tab' => 'updates']))->assertOk()->assertSee('An update is available.');
+    $this->actingAs(person(Role::Admin))->get('/admin/settings?tab=updates')->assertInertia(fn ($page) => $page->where('updates', null));
+    $this->post('/admin/settings/updates/install')->assertForbidden();
+    $this->actingAs(person(Role::Owner))->get('/admin/settings?tab=updates')->assertInertia(fn ($page) => $page->where('updates.available', true));
 });
 
 test('unpacking an update never writes the files that belong to the site', function () {

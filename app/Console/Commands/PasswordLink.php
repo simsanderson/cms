@@ -3,7 +3,6 @@
 namespace App\Console\Commands;
 
 use App\Models\User;
-use Filament\Facades\Filament;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Password;
 
@@ -24,7 +23,7 @@ class PasswordLink extends Command
         }
 
         $token = Password::broker()->createToken($user);
-        $this->line(Filament::getPanel('admin')->getResetPasswordUrl($token, $user));
+        $this->line(route('password.reset', ['token' => $token, 'email' => $user->email]));
         $this->info('The link works once, for '.config('auth.passwords.users.expire').' minutes.');
 
         return self::SUCCESS;

@@ -1,25 +1,23 @@
 <?php
 
 use App\Enums\Role;
-use App\Filament\Resources\ConnectedSiteResource;
-use App\Filament\Resources\UserResource;
 use App\Models\Circle;
-use App\Filament\Pages\Settings;
 use App\Models\ConnectedSite;
 use App\Models\Setting;
 use App\Models\SiteGrant;
 use App\Models\User;
 use App\Services\SiteConnector;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
-use Livewire\Livewire;
+use Inertia\Testing\AssertableInertia as Inertia;
 
 function person(Role $role, bool $twoStep = false): User
 {
     $user = User::factory()->create(['role' => $role]);
     if ($twoStep) {
-        $user->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP');
+        $user->forceFill(['two_factor_secret' => encrypt('JBSWY3DPEHPK3PXP'), 'two_factor_recovery_codes' => encrypt('[]'), 'two_factor_confirmed_at' => now()])->save();
     }
 
     return $user;
@@ -41,22 +39,42 @@ test('members cannot open the admin, staff can', function () {
 test('editors cannot manage users and admins cannot touch an owner', function () {
     $owner = person(Role::Owner);
 
-    $this->actingAs(person(Role::Editor))->get(UserResource::getUrl())->assertForbidden();
-    $this->actingAs(person(Role::Admin))->get(UserResource::getUrl())->assertOk();
-    expect(UserResource::canEdit($owner))->toBeFalse()->and(UserResource::canDelete($owner))->toBeFalse();
+    $this->actingAs(person(Role::Editor))->get('/admin/users')->assertForbidden();
+    $this->actingAs(person(Role::Admin))->get('/admin/users')->assertOk();
+    $this->put("/admin/users/{$owner->id}", ['name' => 'Taken', 'email' => 'x@example.test', 'role' => 'admin'])->assertForbidden();
+    $this->delete("/admin/users/{$owner->id}")->assertForbidden();
+    $this->post('/admin/users', ['name' => 'N', 'email' => 'n@example.test', 'password' => 'long-enough-password', 'role' => 'owner'])
+        ->assertSessionHasErrors('role');
+});
+
+test('people, groups and levels can be added, changed and removed', function () {
+    $this->actingAs(person(Role::Owner));
+
+    $this->post('/admin/member-levels', ['name' => 'Student', 'rank' => 2])->assertSessionHasNoErrors();
+    $this->post('/admin/users', ['name' => 'Pat', 'email' => 'pat@example.test', 'password' => 'long-enough-password', 'role' => 'member'])->assertSessionHasNoErrors();
+    $pat = User::where('email', 'pat@example.test')->sole();
+    $old = $pat->password;
+    $this->put("/admin/users/{$pat->id}", ['name' => 'Pat B', 'email' => 'pat@example.test', 'password' => '', 'role' => 'editor'])->assertSessionHasNoErrors();
+    expect($pat->refresh()->password)->toBe($old)->and($pat->role)->toBe(Role::Editor)->and(Hash::check('long-enough-password', $old))->toBeTrue();
+
+    $this->post('/admin/groups', ['name' => 'Choir', 'users' => [$pat->id]])->assertSessionHasNoErrors();
+    expect($pat->groups()->pluck('name')->all())->toBe(['Choir']);
+
+    $this->delete("/admin/users/{$pat->id}")->assertRedirect();
+    expect(User::find($pat->id))->toBeNull();
 });
 
 test('cross-site screens need two-step sign-in', function () {
-    $this->actingAs(person(Role::Owner))->get(ConnectedSiteResource::getUrl())->assertForbidden();
-    $this->actingAs(person(Role::Owner, twoStep: true))->get(ConnectedSiteResource::getUrl())->assertOk();
+    $this->actingAs(person(Role::Owner))->get('/admin/connected-sites')->assertForbidden();
+    $this->actingAs(person(Role::Owner, twoStep: true))->get('/admin/connected-sites')->assertOk();
 });
 
 test('every admin screen renders for the owner', function () {
     siteNamed('alpha')->circles()->attach(Circle::create(['name' => 'Ministry']));
     $this->actingAs(person(Role::Owner, twoStep: true));
 
-    foreach (['/admin', '/admin/users', '/admin/groups', '/admin/member-levels', '/admin/circles', '/admin/connected-sites', '/admin/profile'] as $path) {
-        $this->get($path)->assertOk();
+    foreach (['', 'users', 'groups', 'member-levels', 'circles', 'connected-sites', 'activity', 'profile', 'pages', 'pages/create', 'posts', 'posts/create', 'media', 'translations', 'settings'] as $path) {
+        $this->get('/admin/'.$path)->assertOk();
     }
 });
 
@@ -105,30 +123,55 @@ test('a new owner gets a link to set their own password', function () {
     preg_match('~https?://\S+~', Artisan::output(), $link);
 
     expect(User::sole()->role)->toBe(Role::Owner);
-    $this->get($link[0])->assertOk();
-    $this->get('/admin/password-reset/request')->assertOk();
+    $this->get($link[0])->assertOk()->assertInertia(fn (Inertia $page) => $page->component('auth/reset-password')->where('email', 'owner@example.test'));
+    $this->get('/admin/forgot-password')->assertOk();
+});
+
+test('signing in works, and two-step asks for its code', function () {
+    $user = person(Role::Admin);
+    $user->update(['password' => 'long-enough-password']);
+
+    $this->post('/admin/login', ['email' => $user->email, 'password' => 'wrong-password-here'])->assertSessionHasErrors('email');
+    $this->post('/admin/login', ['email' => $user->email, 'password' => 'long-enough-password'])->assertRedirect('/admin');
+    $this->assertAuthenticatedAs($user);
+
+    $this->post('/admin/logout');
+    $second = person(Role::Admin, twoStep: true);
+    $second->update(['password' => 'long-enough-password']);
+
+    $this->post('/admin/login', ['email' => $second->email, 'password' => 'long-enough-password'])->assertRedirect('/admin/two-factor-challenge');
+    $this->assertGuest();
 });
 
 test('only the owner can set up mail, and the saved password stays encrypted', function () {
-    $this->actingAs(person(Role::Admin))->get(Settings::getUrl())->assertOk()->assertDontSee('SMTP server');
-    Livewire::test(Settings::class)->call('saveMail')->assertForbidden();
-    $this->actingAs(person(Role::Owner))->get(Settings::getUrl())->assertOk()->assertSee('SMTP server');
+    $mail = ['host' => 'smtp.example.test', 'port' => 465, 'password' => 'not-a-real-secret', 'from_address' => 'a@example.test', 'from_name' => 'CMS'];
 
-    Livewire::test(Settings::class)
-        ->fillForm(['host' => 'smtp.example.test', 'port' => 465, 'password' => 'not-a-real-secret', 'from_address' => 'a@example.test', 'from_name' => 'CMS'], 'mailForm')
-        ->call('saveMail')->assertHasNoFormErrors();
+    $this->actingAs(person(Role::Admin))->get('/admin/settings')->assertInertia(fn (Inertia $page) => $page->where('mail', null));
+    $this->post('/admin/settings/mail', $mail)->assertForbidden();
+    $this->actingAs(person(Role::Owner))->post('/admin/settings/mail', $mail)->assertSessionHasNoErrors();
 
     expect(Setting::find('mail')->value)->not->toContain('not-a-real-secret')
         ->and(Setting::group('mail')['password'])->toBe('not-a-real-secret')
         ->and(config('mail.mailers.smtp.scheme'))->toBe('smtps');
 });
 
+function menuLabels($test): array
+{
+    $menu = $test->get('/admin')->viewData('page')['props']['menu'];
+
+    return collect($menu)->flatMap(fn ($group) => [$group['label'], ...array_column($group['items'], 'label')])->filter()->values()->all();
+}
+
 test('the menu says why connected sites are hidden until two-step sign-in is on', function () {
-    $this->actingAs(person(Role::Owner))->get('/admin')->assertSee('Turn on two-step sign-in');
-    $this->actingAs(person(Role::Owner, twoStep: true))->get('/admin')->assertDontSee('Turn on two-step sign-in');
+    $this->actingAs(person(Role::Owner));
+    expect(menuLabels($this))->toContain('Turn on two-step sign-in');
+
+    $this->actingAs(person(Role::Owner, twoStep: true));
+    expect(menuLabels($this))->not->toContain('Turn on two-step sign-in');
 });
 
 test('the menu runs from daily work down to settings', function () {
-    $this->actingAs(person(Role::Owner, twoStep: true))->get('/admin')
-        ->assertSeeInOrder(['Dashboard', 'Content', 'Pages', 'Posts', 'Media', 'People', 'Users', 'Groups', 'Member Levels', 'Connected sites', 'Connected Sites', 'Circles', 'Settings']);
+    $this->actingAs(person(Role::Owner, twoStep: true));
+
+    expect(menuLabels($this))->toBe(['Dashboard', 'Content', 'Pages', 'Posts', 'Media', 'Translations', 'People', 'Users', 'Groups', 'Member Levels', 'Connected sites', 'Connected Sites', 'Circles', 'Activity', 'Settings']);
 });

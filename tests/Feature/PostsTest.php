@@ -1,16 +1,13 @@
 <?php
 
 use App\Enums\Role;
-use App\Filament\Resources\PostResource\Pages\CreatePost;
 use App\Models\Post;
-use Livewire\Livewire;
 
 test('a post is listed on the blog once published, dated from then', function () {
     $this->actingAs(person(Role::Editor));
 
-    Livewire::test(CreatePost::class)
-        ->fillForm(['title' => 'Big News', 'slug' => 'big-news', 'body' => '<p>It happened</p>', 'published' => false])
-        ->call('create')->assertHasNoFormErrors();
+    $this->post('/admin/posts', ['title' => 'Big News', 'slug' => 'big-news', 'body' => '<p>It happened</p>', 'published' => false])
+        ->assertSessionHasNoErrors();
 
     auth()->logout();
     $this->get('/blog')->assertOk()->assertDontSee('Big News');

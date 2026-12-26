@@ -1,0 +1,141 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Translation;
+use App\Services\Languages;
+use App\Services\MachineTranslator;
+use App\Services\StringCatalog;
+use App\Support\Notice;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Throwable;
+
+/** Every string the site shows, with its wording in each language. */
+class TranslationsController extends Controller
+{
+    /** Most strings one click sends away, to stay inside a web request. */
+    private const PER_CLICK = 160;
+
+    public function __construct(private StringCatalog $catalog) {}
+
+    public function index(Request $request)
+    {
+        $others = Languages::others();
+        $locale = isset(Languages::all()[$request->query('language')]) ? $request->query('language') : (array_key_first($others) ?? 'en');
+        $status = (string) $request->query('status');
+        $source = (string) $request->query('source');
+        $search = trim((string) $request->query('search'));
+
+        $rows = collect($this->catalog->in($locale))
+            ->map(fn (array $row, string $key) => ['key' => $key, 'id' => sha1($key)] + $row)
+            ->when($status !== '', fn ($c) => $c->where('status', $status))
+            ->when($source !== '', fn ($c) => $c->where('source', $source))
+            ->when($search !== '', fn ($c) => $c->filter(fn (array $row) => mb_stripos($row['english'].' '.$row['value'], $search) !== false))
+            ->sortBy(fn (array $row) => [$row['source'] === 'software', mb_strtolower($row['english'])])
+            ->values();
+
+        $page = max(1, (int) $request->query('page', 1));
+        $shown = $rows->forPage($page, 25)->values();
+
+        // Each row carries its wording in every language, for the edit modal.
+        $wording = [];
+        foreach (array_keys($others) as $code) {
+            $in = $this->catalog->in($code);
+            foreach ($shown as $row) {
+                $wording[$row['id']][$code] = $in[$row['key']]['value'] ?? '';
+            }
+        }
+
+        return Inertia::render('translations', [
+            'rows' => $shown->map(fn (array $row) => $row + ['wording' => $wording[$row['id']] ?? (object) []]),
+            'filters' => ['language' => $locale, 'status' => $status, 'source' => $source, 'search' => $search],
+            'others' => (object) $others,
+            'page' => $page,
+            'lastPage' => max(1, (int) ceil($rows->count() / 25)),
+        ]);
+    }
+
+    /** A new string added by hand. */
+    public function store(Request $request)
+    {
+        $english = trim($request->validate(['english' => ['required', 'string', 'max:5000']])['english']);
+        Translation::put('en', $english, $english);
+        Notice::success(__('Saved'));
+
+        return back();
+    }
+
+    public function update(Request $request, string $id)
+    {
+        $key = collect(array_keys($this->catalog->all()))->first(fn (string $key) => sha1($key) === $id) ?? abort(404);
+        $data = $request->validate(['en' => ['required', 'string', 'max:5000'], 'wording' => ['array'], 'wording.*' => ['nullable', 'string', 'max:5000']]);
+        $english = trim($data['en']);
+
+        if ($english !== ($this->catalog->all()[$key]['english'] ?? null)) {
+            Translation::put('en', $key, $english);
+        }
+
+        foreach (array_keys(Languages::others()) as $code) {
+            $before = $this->catalog->in($code)[$key] ?? null;
+            $value = $data['wording'][$code] ?? null;
+
+            // Saving unchanged wording still confirms it against the current English.
+            if (filled($value) && ($value !== ($before['value'] ?? null) || ($before['status'] ?? null) === 'outdated')) {
+                Translation::put($code, $key, $value, $english);
+            }
+        }
+
+        Notice::success(__('Saved'));
+
+        return back();
+    }
+
+    /** Fills the edit modal from the English, without saving. */
+    public function preview(Request $request, MachineTranslator $translator)
+    {
+        $english = $request->validate(['english' => ['required', 'string', 'max:5000']])['english'];
+        set_time_limit(180);
+
+        try {
+            $wording = [];
+
+            foreach (array_keys(Languages::others()) as $code) {
+                $wording[$code] = $translator->preview($english, $code);
+            }
+
+            return response()->json(['wording' => array_filter($wording)]);
+        } catch (Throwable $e) {
+            report($e);
+
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+    }
+
+    public function missing(MachineTranslator $translator)
+    {
+        set_time_limit(180);
+
+        try {
+            $budget = self::PER_CLICK;
+            $saved = $left = 0;
+
+            foreach (array_keys(Languages::others()) as $code) {
+                $waiting = collect($this->catalog->in($code))->where('status', '!=', 'done')->map(fn ($s) => $s['english'])->all();
+                $batch = array_slice($waiting, 0, $budget, true);
+                $done = $batch ? $translator->translate($batch, $code) : 0;
+                $saved += $done;
+                $budget -= count($batch);
+                $left += count($waiting) - $done;
+            }
+
+            Notice::stay(__(':saved translated, :left still to do', ['saved' => $saved, 'left' => $left]));
+        } catch (Throwable $e) {
+            report($e);
+            Notice::error(__('Not translated'), $e->getMessage());
+        }
+
+        return back();
+    }
+}

@@ -1,0 +1,171 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Mail\SiteNotice;
+use App\Models\PushSubscription;
+use App\Models\Setting;
+use App\Services\Languages;
+use App\Services\MachineTranslator;
+use App\Services\MailConfig;
+use App\Services\Notifier;
+use App\Services\SelfUpdate;
+use App\Support\Notice;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Mail;
+use Inertia\Inertia;
+use Throwable;
+
+/**
+ * Every setting on one screen. A new setting goes in a tab here. Each tab is sent only to those
+ * who may use it, and each route checks that again.
+ */
+class SettingsController extends Controller
+{
+    public function index(Request $request)
+    {
+        $user = $request->user();
+
+        return Inertia::render('settings', [
+            'tab' => (string) $request->query('tab', 'notifications'),
+            'devices' => PushSubscription::where('user_id', $user->id)->count(),
+            'mail' => $user->can('owner') ? $this->mailValues() : null,
+            'languageChoices' => $user->can('users') ? [
+                'added' => (object) Languages::others(),
+                'available' => (object) array_diff_key(Languages::AVAILABLE, Languages::all()),
+            ] : null,
+            'translator' => $user->can('owner') ? ['model' => Setting::group('translator')['model'] ?? MachineTranslator::DEFAULT_MODEL] : null,
+            'updates' => $user->can('owner') ? $this->release() : null,
+        ]);
+    }
+
+    public function testNotification(Request $request, Notifier $notifier)
+    {
+        $failed = $notifier->send(
+            [$request->user()],
+            __('Notifications are working'),
+            __('You will be told here when something at :site needs you.', ['site' => config('app.name')]),
+            url('/admin/settings?tab=notifications'),
+        );
+
+        $failed === [] ? Notice::success(__('Sent')) : Notice::error(__('Not sent'), implode(', ', $failed));
+
+        return back();
+    }
+
+    public function saveMail(Request $request)
+    {
+        $values = $request->validate([
+            'host' => ['required', 'string', 'max:255'],
+            'port' => ['required', 'integer', 'between:1,65535'],
+            'username' => ['nullable', 'string', 'max:255'],
+            'password' => ['nullable', 'string', 'max:255'],
+            'from_address' => ['required', 'email'],
+            'from_name' => ['required', 'string', 'max:120'],
+        ]);
+
+        if (blank($values['password'] ?? null)) {
+            $values['password'] = Setting::group('mail')['password'] ?? null;
+        }
+
+        Setting::saveGroup('mail', $values);
+        MailConfig::apply();
+        Notice::success(__('Mail settings saved'));
+
+        return back();
+    }
+
+    /** Saves first, so the test uses what is on the screen. */
+    public function testMail(Request $request)
+    {
+        $this->saveMail($request);
+
+        try {
+            $to = $request->user()->email;
+            Mail::to($to)->send(new SiteNotice(__('Test email'), __('Mail from :site is working.', ['site' => config('app.name')])));
+            Notice::success(__('Test email sent to :email', ['email' => $to]));
+        } catch (Throwable $e) {
+            Notice::error(__('The test email was not sent'), $e->getMessage());
+        }
+
+        return back();
+    }
+
+    public function addLanguage(Request $request)
+    {
+        Languages::add($request->validate(['code' => ['required', 'string']])['code']);
+
+        return back();
+    }
+
+    public function removeLanguage(string $code)
+    {
+        Languages::remove($code);
+
+        return back();
+    }
+
+    public function translator(Request $request)
+    {
+        $data = $request->validate(['key' => ['nullable', 'string', 'max:255'], 'model' => ['required', 'string', 'max:255']]);
+
+        Setting::saveGroup('translator', [
+            'key' => filled($data['key'] ?? null) ? $data['key'] : (Setting::group('translator')['key'] ?? null),
+            'model' => $data['model'],
+        ]);
+        Notice::success(__('Saved'));
+
+        return back();
+    }
+
+    public function checkUpdates()
+    {
+        Cache::forget('latest-release');
+
+        return back();
+    }
+
+    public function update()
+    {
+        try {
+            SelfUpdate::install();
+            Cache::forget('latest-release');
+            Notice::stay(__('Updated'));
+
+            // A full load, so the next request runs the new code and database changes.
+            return Inertia::location(url('/admin/settings?tab=updates'));
+        } catch (Throwable $e) {
+            report($e);
+            Notice::error(__('Not updated'), $e->getMessage());
+
+            return back();
+        }
+    }
+
+    /** @return array<string, mixed> */
+    private function mailValues(): array
+    {
+        $saved = Setting::group('mail');
+        unset($saved['password']);
+
+        return $saved + ['host' => '', 'port' => 587, 'username' => '', 'password' => '', 'from_address' => '', 'from_name' => config('app.name')];
+    }
+
+    /** Asks GitHub at most every ten minutes, so opening Settings stays quick. */
+    private function release(): array
+    {
+        $installed = SelfUpdate::installed();
+
+        try {
+            $latest = Cache::remember('latest-release', 600, fn () => SelfUpdate::latest()['version']);
+
+            return ['installed' => substr((string) $installed, 0, 7), 'latest' => substr($latest, 0, 7), 'available' => $latest !== $installed, 'problem' => null];
+        } catch (Throwable $e) {
+            report($e);
+
+            return ['installed' => substr((string) $installed, 0, 7), 'latest' => null, 'available' => false, 'problem' => __('Could not check for updates:').' '.$e->getMessage()];
+        }
+    }
+}

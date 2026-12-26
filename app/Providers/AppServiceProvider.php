@@ -2,44 +2,38 @@
 
 namespace App\Providers;
 
+use App\Enums\Role;
 use App\Models\PushSubscription;
-use App\Policies\MediaPolicy;
-use Awcodes\Curator\Facades\Curator;
-use Awcodes\Curator\Models\Media;
-use Illuminate\Support\Facades\Gate;
+use App\Models\User;
 use App\Services\DatabaseLoader;
 use App\Services\MailConfig;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Contracts\Translation\Loader;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 use Throwable;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
         $this->app->extend('translation.loader', fn (Loader $files) => new DatabaseLoader($files));
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
-        // The media library signs its resized-image addresses with this.
-        config(['curator.glide_token' => hash_hmac('sha256', 'media', (string) config('app.key'))]);
+        Password::defaults(fn () => Password::min(12));
 
-        // What may be uploaded. No SVG or HTML: they can carry scripts onto the site.
-        Curator::acceptedFileTypes([
-            'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif',
-            'application/pdf', 'audio/mpeg', 'video/mp4', 'video/webm',
-        ]);
-
-        Gate::policy(Media::class, MediaPolicy::class);
+        // Who may do what in the admin. Menu entries, routes and screens all ask here.
+        Gate::define('staff', fn (User $user) => $user->role->isStaff());
+        Gate::define('content', fn (User $user) => $user->role->editsContent());
+        Gate::define('users', fn (User $user) => $user->role->managesUsers());
+        Gate::define('owner', fn (User $user) => $user->role === Role::Owner);
+        // Anything that reaches another site needs two-step sign-in.
+        Gate::define('sites', fn (User $user) => $user->role->managesUsers() && $user->hasTwoStepSignIn());
+        Gate::define('owner-sites', fn (User $user) => $user->role === Role::Owner && $user->hasTwoStepSignIn());
 
         // Signing out stops notifications to the device that signed out.
         Event::listen(Logout::class, function () {

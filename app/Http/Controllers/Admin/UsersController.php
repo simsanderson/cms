@@ -1,0 +1,170 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Enums\Role;
+use App\Models\Circle;
+use App\Models\ConnectedSite;
+use App\Models\MemberLevel;
+use App\Models\SiteGrant;
+use App\Models\User;
+use App\Support\Act;
+use App\Support\Field;
+use App\Support\Notice;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
+
+class UsersController extends ListController
+{
+    protected array $searchable = ['name', 'email'];
+
+    protected array $sortable = ['name'];
+
+    protected function title(): string
+    {
+        return __('Users');
+    }
+
+    protected function query(Request $request): Builder
+    {
+        return User::with('memberLevel');
+    }
+
+    protected function columns(): array
+    {
+        return ['name' => __('Name'), 'email' => __('Email'), 'role' => __('Role'), 'level' => __('Member level')];
+    }
+
+    protected function cells(Model $user): array
+    {
+        return ['name' => $user->name, 'email' => $user->email, 'role' => $user->role->label(), 'level' => $user->memberLevel?->name];
+    }
+
+    protected function headerActions(): array
+    {
+        return [Act::form(__('New user'), '/admin/users', $this->fields(true), ['role' => Role::Member->value])];
+    }
+
+    protected function actions(Model $user): array
+    {
+        $mine = auth()->user();
+        $mayChange = $this->mayChange($user);
+
+        return [
+            // The owner already reaches everything; only admins can use connected sites at all.
+            $mine->can('owner-sites') && $user->role === Role::Admin ? Act::form(__('Site access'), "/admin/users/{$user->id}/site-access", [
+                Field::make('all_sites', __('Every connected site'), 'toggle'),
+                Field::make('circles', __('Circles'), 'multiselect', Circle::pluck('name', 'id')->all(), hideWhen: 'all_sites'),
+                Field::make('sites', __('Sites'), 'multiselect', ConnectedSite::pluck('name', 'id')->all(), hideWhen: 'all_sites'),
+            ], [
+                'all_sites' => $user->siteGrants()->where('all_sites', true)->exists(),
+                'circles' => $user->siteGrants()->whereNotNull('circle_id')->pluck('circle_id')->map(strval(...))->all(),
+                'sites' => $user->siteGrants()->whereNotNull('connected_site_id')->pluck('connected_site_id')->map(strval(...))->all(),
+            ]) : null,
+            $mayChange ? Act::form(__('Edit'), "/admin/users/{$user->id}", $this->fields(false), [
+                'name' => $user->name, 'email' => $user->email, 'password' => '', 'role' => $user->role->value,
+                'member_level_id' => (string) $user->member_level_id,
+            ], 'put') : null,
+            $mayChange && ! $user->is($mine) ? Act::delete("/admin/users/{$user->id}", __('Delete :name?', ['name' => $user->name])) : null,
+        ];
+    }
+
+    public function store(Request $request)
+    {
+        User::create($this->validated($request));
+        Notice::success(__('Saved'));
+
+        return back();
+    }
+
+    public function update(Request $request, User $user)
+    {
+        abort_unless($this->mayChange($user), 403);
+        $user->update($this->validated($request, $user));
+        Notice::success(__('Saved'));
+
+        return back();
+    }
+
+    public function destroy(User $user)
+    {
+        abort_unless($this->mayChange($user) && ! $user->is(auth()->user()), 403);
+        $user->delete();
+        Notice::success(__('Deleted'));
+
+        return back();
+    }
+
+    public function siteAccess(Request $request, User $user)
+    {
+        abort_unless($user->role === Role::Admin, 403);
+
+        $data = $request->validate([
+            'all_sites' => ['boolean'],
+            'circles' => ['array'], 'circles.*' => ['integer', 'exists:circles,id'],
+            'sites' => ['array'], 'sites.*' => ['integer', 'exists:connected_sites,id'],
+        ]);
+
+        $grants = ! empty($data['all_sites']) ? [['all_sites' => true]] : [
+            ...array_map(fn ($id) => ['circle_id' => $id], $data['circles'] ?? []),
+            ...array_map(fn ($id) => ['connected_site_id' => $id], $data['sites'] ?? []),
+        ];
+
+        DB::transaction(function () use ($user, $grants) {
+            SiteGrant::where('user_id', $user->id)->delete();
+
+            foreach ($grants as $grant) {
+                SiteGrant::create(['user_id' => $user->id] + $grant);
+            }
+        });
+
+        Notice::success(__('Saved'));
+
+        return back();
+    }
+
+    private function mayChange(User $user): bool
+    {
+        return auth()->user()->role === Role::Owner || $user->role !== Role::Owner;
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function fields(bool $new): array
+    {
+        return [
+            Field::make('name', __('Name')),
+            Field::make('email', __('Email'), 'email'),
+            Field::make('password', __('Password'), 'password', help: $new ? __('12 characters or more.') : __('Leave empty to keep the current password.')),
+            Field::make('role', __('Role'), 'select', collect($this->roles())->mapWithKeys(fn (Role $role) => [$role->value => $role->label()])->all()),
+            Field::make('member_level_id', __('Member level'), 'select', ['' => __('None')] + MemberLevel::orderBy('rank')->pluck('name', 'id')->all()),
+        ];
+    }
+
+    /** Only an owner can make another owner. */
+    private function roles(): array
+    {
+        return array_filter(Role::cases(), fn (Role $role) => $role !== Role::Owner || auth()->user()->role === Role::Owner);
+    }
+
+    /** @return array<string, mixed> */
+    private function validated(Request $request, ?User $user = null): array
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user)],
+            'password' => [$user ? 'nullable' : 'required', 'string', Password::defaults()],
+            'role' => ['required', Rule::in(array_map(fn (Role $role) => $role->value, $this->roles()))],
+            'member_level_id' => ['nullable', 'exists:member_levels,id'],
+        ]);
+
+        if (blank($data['password'] ?? null)) {
+            unset($data['password']);
+        }
+
+        return $data;
+    }
+}

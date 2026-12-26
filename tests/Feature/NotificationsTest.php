@@ -1,7 +1,6 @@
 <?php
 
 use App\Enums\Role;
-use App\Filament\Pages\Settings;
 use App\Mail\SiteNotice;
 use App\Models\User;
 use App\Models\PushSubscription;
@@ -10,7 +9,6 @@ use App\Services\Notifier;
 use App\Services\Push;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Mail;
-use Livewire\Livewire;
 
 function device(string $endpoint = 'https://fcm.googleapis.com/fcm/send/abc'): array
 {
@@ -101,11 +99,11 @@ test('a mail failure does not stop the push, and is reported back', function () 
 
 test('the pop-up is offered the key only when signed in, and every staff member can test', function () {
     // Nothing pops up before signing in.
-    foreach (['/admin/login', '/admin/password-reset/request'] as $screen) {
+    foreach (['/admin/login', '/admin/forgot-password'] as $screen) {
         $this->get($screen)->assertSee('const askHere = false', false)->assertDontSee('test-public');
     }
 
-    $this->actingAs(person(Role::Editor))->get(Settings::getUrl())->assertOk()->assertSee('test-public')->assertSee('const askHere = true', false);
+    $this->actingAs(person(Role::Editor))->get('/admin/settings')->assertOk()->assertSee('test-public')->assertSee('const askHere = true', false);
     Mail::fake();
-    Livewire::test(Settings::class)->callAction('testNotification')->assertOk();
+    $this->post('/admin/settings/test-notification')->assertRedirect();
 });

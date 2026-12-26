@@ -1,0 +1,34 @@
+export type Field = {
+    name: string;
+    label: string;
+    type: 'text' | 'email' | 'password' | 'number' | 'url' | 'textarea' | 'select' | 'multiselect' | 'toggle';
+    options: { value: string; label: string }[];
+    help: string | null;
+    hideWhen: string | null;
+};
+
+export type Action = {
+    label: string;
+    url?: string;
+    method?: 'post' | 'put' | 'delete';
+    fields?: Field[];
+    values?: Record<string, string | number | boolean | string[]>;
+    confirm?: string | null;
+    danger?: boolean;
+    href?: string;
+    newTab?: boolean;
+};
+
+export type MenuGroup = { label: string | null; items: { label: string; url: string; icon: string }[] };
+
+export type Shared = {
+    appName: string;
+    user: { name: string; email: string; twoStep: boolean } | null;
+    menu: MenuGroup[];
+    sites: { name: string; url: string }[];
+    locale: string;
+    languages: Record<string, string>;
+    words: Record<string, string>;
+    notice: { id: string; type: 'success' | 'error'; title: string; body: string | null; sticky: boolean } | null;
+    status: string | null;
+};

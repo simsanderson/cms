@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\ApplyUpdates;
+use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RunSetupFirst;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
@@ -50,7 +51,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
         $middleware->append(RunSetupFirst::class);
         $middleware->append(ApplyUpdates::class);
-        $middleware->web(append: [SetLocale::class]);
+        $middleware->web(append: [SetLocale::class, HandleInertiaRequests::class]);
+        $middleware->redirectUsersTo('/admin');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

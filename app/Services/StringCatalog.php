@@ -7,8 +7,8 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\File;
 
 /**
- * Every string the site can show: our own (found by reading the code for __()), the ones the
- * admin software and framework ship, and any added by hand.
+ * Every string the site can show: our own (found by reading the PHP and the screens for __()),
+ * the ones the framework ships, and any added by hand.
  */
 class StringCatalog
 {
@@ -17,7 +17,7 @@ class StringCatalog
     {
         $strings = [];
 
-        foreach ([app_path(), resource_path('views')] as $folder) {
+        foreach ([app_path(), resource_path('views'), resource_path('js')] as $folder) {
             foreach (File::allFiles($folder) as $file) {
                 preg_match_all('/(?<![\w>])__\(\s*(\'(?:\\\\.|[^\'\\\\])*\'|"(?:\\\\.|[^"\\\\$])*")/s', $file->getContents(), $found);
 
@@ -103,14 +103,6 @@ class StringCatalog
     private function shipped(): array
     {
         $folders = ['' => base_path('vendor/laravel/framework/src/Illuminate/Translation/lang')];
-
-        app('translator'); // packages register their language folders when it is first used
-
-        foreach (app('translation.loader')->namespaces() as $namespace => $folder) {
-            if (str_starts_with($namespace, 'filament')) {
-                $folders["$namespace::"] = $folder;
-            }
-        }
 
         return $folders;
     }

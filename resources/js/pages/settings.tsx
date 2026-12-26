@@ -1,0 +1,153 @@
+import { Head, Link, router, useForm } from '@inertiajs/react';
+import { useState } from 'react';
+import { DeviceNotifications } from '@/components/device-notifications';
+import { boxed, Row } from '@/components/field';
+import { Confirm } from '@/components/modal';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { __ } from '@/lib/words';
+
+type Mail = Record<'host' | 'port' | 'username' | 'password' | 'from_address' | 'from_name', string | number>;
+type Props = {
+    tab: string;
+    devices: number;
+    mail: Mail | null;
+    languageChoices: { added: Record<string, string>; available: Record<string, string> } | null;
+    translator: { model: string } | null;
+    updates: { installed: string; latest: string | null; available: boolean; problem: string | null } | null;
+};
+
+const Card = ({ children }: { children: React.ReactNode }) => <div className="bg-card grid gap-4 rounded-xl border p-5">{children}</div>;
+
+function MailTab({ mail }: { mail: Mail }) {
+    const form = useForm({ ...mail });
+    const fields: [keyof Mail, string, string, string?][] = [
+        ['host', __('SMTP server'), 'text'],
+        ['port', __('Port'), 'number'],
+        ['username', __('User name'), 'text'],
+        ['password', __('Password'), 'password', __('Leave empty to keep the saved password.')],
+        ['from_address', __('Send from (email)'), 'email'],
+        ['from_name', __('Send from (name)'), 'text'],
+    ];
+
+    return (
+        <Card>
+            <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/mail', { preserveScroll: true }); }}>
+                {fields.map(([name, label, type, help]) => (
+                    <Row key={name} label={label} htmlFor={name} help={help} error={form.errors[name]}>
+                        <Input id={name} type={type} autoComplete="off" value={form.data[name] ?? ''} onChange={(e) => form.setData(name, e.target.value)} />
+                    </Row>
+                ))}
+                <div className="flex flex-wrap gap-2">
+                    <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
+                    <Button type="button" variant="outline" disabled={form.processing} onClick={() => form.post('/admin/settings/mail/test', { preserveScroll: true })}>{__('Send a test email to me')}</Button>
+                </div>
+            </form>
+        </Card>
+    );
+}
+
+function LanguagesTab({ choices, translator }: { choices: NonNullable<Props['languageChoices']>; translator: Props['translator'] }) {
+    const [code, setCode] = useState('');
+    const [removing, setRemoving] = useState<string | null>(null);
+    const service = useForm({ key: '', model: translator?.model ?? '' });
+
+    return (
+        <>
+            <Card>
+                <p className="text-sm">{__('The wording itself is edited under Translations.')}</p>
+                <ul className="divide-y text-sm">
+                    <li className="py-2">English</li>
+                    {Object.entries(choices.added).map(([added, name]) => (
+                        <li key={added} className="flex items-center justify-between py-1">
+                            {name} <Button variant="ghost" size="sm" onClick={() => setRemoving(added)}>{__('Remove')}</Button>
+                        </li>
+                    ))}
+                </ul>
+                <div className="flex gap-2">
+                    <select className={boxed} aria-label={__('Language')} value={code} onChange={(e) => setCode(e.target.value)}>
+                        <option value="">{__('Choose a language')}</option>
+                        {Object.entries(choices.available).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+                    </select>
+                    <Button disabled={!code} onClick={() => router.post('/admin/settings/languages', { code }, { preserveScroll: true, onSuccess: () => setCode('') })}>{__('Add language')}</Button>
+                </div>
+                <Confirm open={removing !== null} title={__('Remove language')} question={__('Its translations are kept, and come back if you add it again.')}
+                    onClose={() => setRemoving(null)} onYes={() => router.delete('/admin/settings/languages/' + removing, { preserveScroll: true })} />
+            </Card>
+            {translator && (
+                <Card>
+                    <h2 className="font-bold">{__('Translation service')}</h2>
+                    <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); service.post('/admin/settings/translator', { preserveScroll: true, onSuccess: () => service.setData('key', '') }); }}>
+                        <Row label={__('OpenRouter key')} htmlFor="key" help={__('Leave empty to keep the saved key.')} error={service.errors.key}>
+                            <Input id="key" type="password" autoComplete="off" value={service.data.key} onChange={(e) => service.setData('key', e.target.value)} />
+                        </Row>
+                        <Row label={__('Model')} htmlFor="model" error={service.errors.model}>
+                            <Input id="model" required value={service.data.model} onChange={(e) => service.setData('model', e.target.value)} />
+                        </Row>
+                        <div><Button type="submit" disabled={service.processing}>{__('Save')}</Button></div>
+                    </form>
+                </Card>
+            )}
+        </>
+    );
+}
+
+function UpdatesTab({ updates }: { updates: NonNullable<Props['updates']> }) {
+    const [asking, setAsking] = useState(false);
+    const [busy, setBusy] = useState(false);
+
+    return (
+        <Card>
+            <p>{__('Installed:')} {updates.installed || __('unknown (not installed from a download)')}</p>
+            <p>{updates.problem ?? __('Latest:') + ' ' + updates.latest}</p>
+            {updates.latest && <p className="font-bold">{updates.available ? __('An update is available.') : __('This site is up to date.')}</p>}
+            <div className="flex gap-2">
+                <Button variant="outline" onClick={() => router.post('/admin/settings/updates/check', {}, { preserveScroll: true })}>{__('Check again')}</Button>
+                {updates.available && (
+                    <Button disabled={busy} onClick={() => setAsking(true)}>{__('Update now')}</Button>
+                )}
+            </div>
+            <Confirm open={asking} title={__('Update now')}
+                question={__('This replaces the program files. Your settings, database and uploads are kept. A MySQL database is not backed up here, so back it up in your host panel first.')}
+                onClose={() => setAsking(false)}
+                onYes={() => router.post('/admin/settings/updates/install', {}, { onStart: () => setBusy(true), onFinish: () => setBusy(false) })} />
+        </Card>
+    );
+}
+
+export default function Settings({ tab, devices, mail, languageChoices, translator, updates }: Props) {
+    const tabs = [
+        ['notifications', __('Notifications'), true],
+        ['mail', __('Mail'), mail !== null],
+        ['languages', __('Languages'), languageChoices !== null],
+        ['updates', __('Updates'), updates !== null],
+    ] as const;
+    const shown = tabs.filter(([, , allowed]) => allowed);
+    const current = shown.some(([key]) => key === tab) ? tab : 'notifications';
+
+    return (
+        <div className="grid max-w-2xl gap-4">
+            <Head title={__('Settings')} />
+            <h1 className="text-2xl font-bold">{__('Settings')}</h1>
+            <nav className="flex gap-1 overflow-x-auto border-b">
+                {shown.map(([key, label]) => (
+                    <Link key={key} href={'/admin/settings?tab=' + key} preserveScroll aria-current={current === key ? 'page' : undefined}
+                        className={'-mb-px border-b-2 px-3 py-2 text-sm whitespace-nowrap ' + (current === key ? 'border-primary text-primary font-medium' : 'border-transparent')}>
+                        {label}
+                    </Link>
+                ))}
+            </nav>
+            {current === 'notifications' && (
+                <Card>
+                    <DeviceNotifications />
+                    <p className="text-sm">{__('Devices receiving your notifications: :count', { count: devices })}</p>
+                    <p className="text-muted-foreground text-sm">{__('On an iPhone or iPad, install the app first; notifications work from the installed app.')}</p>
+                    <div><Button variant="outline" onClick={() => router.post('/admin/settings/test-notification', {}, { preserveScroll: true })}>{__('Send me a test')}</Button></div>
+                </Card>
+            )}
+            {current === 'mail' && mail && <MailTab mail={mail} />}
+            {current === 'languages' && languageChoices && <LanguagesTab choices={languageChoices} translator={translator} />}
+            {current === 'updates' && updates && <UpdatesTab updates={updates} />}
+        </div>
+    );
+}

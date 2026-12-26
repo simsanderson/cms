@@ -2,10 +2,8 @@
 
 namespace App\Enums;
 
-use Filament\Support\Contracts\HasLabel;
-
 /** Staff roles on this site. Member levels (free, student, ...) are separate and editable. */
-enum Role: string implements HasLabel
+enum Role: string
 {
     case Owner = 'owner';
     case Admin = 'admin';
@@ -13,7 +11,7 @@ enum Role: string implements HasLabel
     case Instructor = 'instructor';
     case Member = 'member';
 
-    public function getLabel(): string
+    public function label(): string
     {
         return match ($this) {
             self::Owner => __('Owner'),

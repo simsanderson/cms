@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\User;
+use Illuminate\Support\Facades\Gate;
+
+/**
+ * The admin menu, top to bottom: daily work first. Every new screen goes in one of these groups,
+ * in order within it. Settings is one page with tabs, at the foot.
+ */
+class Menu
+{
+    /** @return array<int, array{label: ?string, items: array<int, array{label: string, url: string, icon: string}>}> */
+    public static function for(User $user): array
+    {
+        $gate = Gate::forUser($user);
+        $item = fn (string $ability, string $label, string $path, string $icon) => $gate->allows($ability) ? ['label' => $label, 'url' => $path, 'icon' => $icon] : null;
+
+        $groups = [
+            [null, [$item('staff', __('Dashboard'), '/admin', 'home')]],
+            [__('Content'), [
+                $item('content', __('Pages'), '/admin/pages', 'file'),
+                $item('content', __('Posts'), '/admin/posts', 'newspaper'),
+                $item('content', __('Media'), '/admin/media', 'image'),
+                $item('users', __('Translations'), '/admin/translations', 'languages'),
+            ]],
+            [__('People'), [
+                $item('users', __('Users'), '/admin/users', 'users'),
+                $item('users', __('Groups'), '/admin/groups', 'building'),
+                $item('users', __('Member Levels'), '/admin/member-levels', 'badge'),
+            ]],
+            [__('Connected sites'), [
+                $item('sites', __('Connected Sites'), '/admin/connected-sites', 'globe'),
+                $item('owner-sites', __('Circles'), '/admin/circles', 'circles'),
+                $item('owner-sites', __('Activity'), '/admin/activity', 'clipboard'),
+                // Those screens are hidden without two-step sign-in, so say why.
+                $user->role->managesUsers() && ! $user->hasTwoStepSignIn()
+                    ? ['label' => __('Turn on two-step sign-in'), 'url' => '/admin/profile', 'icon' => 'lock'] : null,
+            ]],
+            [null, [$item('staff', __('Settings'), '/admin/settings', 'settings')]],
+        ];
+
+        return array_values(array_filter(array_map(
+            fn (array $group) => ['label' => $group[0], 'items' => array_values(array_filter($group[1]))],
+            $groups,
+        ), fn (array $group) => $group['items'] !== []));
+    }
+}

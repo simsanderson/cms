@@ -1,31 +1,29 @@
 <?php
 
 use App\Enums\Role;
-use App\Filament\Pages\Translations;
 use App\Models\Page;
 use App\Models\Setting;
 use App\Models\Translation;
 use App\Services\Languages;
 use App\Services\StringCatalog;
 use Illuminate\Support\Facades\Http;
-use Livewire\Livewire;
 
-test('the catalog lists our strings and the ones the admin software ships', function () {
+test('the catalog lists our strings, from the server and the screens, and the built-in ones', function () {
     $strings = app(StringCatalog::class)->all();
 
     expect($strings['Translations']['source'])->toBe('site')
         ->and($strings['Draft: only editors can see this page.']['source'])->toBe('site')
-        ->and($strings['filament-panels::layout.actions.logout.label']['english'])->toBe('Sign out')
-        ->and(app(StringCatalog::class)->in('es')['filament-panels::layout.actions.logout.label']['status'])->toBe('done')
+        ->and($strings['Sign out']['source'])->toBe('site')
+        ->and($strings['validation.required']['source'])->toBe('software')
         ->and(app(StringCatalog::class)->in('es')['Translations']['status'])->toBe('missing');
 });
 
 test('reworded and translated strings are what the site shows', function () {
     Translation::put('en', 'Content', 'Writing');
     Translation::put('es', 'Pages', 'Páginas', 'Pages');
-    Translation::put('en', 'filament-panels::layout.actions.logout.label', 'Leave');
+    Translation::put('en', 'Sign out', 'Leave');
 
-    expect(__('Content'))->toBe('Writing')->and(__('filament-panels::layout.actions.logout.label'))->toBe('Leave');
+    expect(__('Content'))->toBe('Writing')->and(__('Sign out'))->toBe('Leave');
 
     app()->setLocale('es');
     // A language without its own wording falls back to the reworded English.
@@ -44,7 +42,7 @@ test('the menu and pages follow the language a person picks, and changed English
     $this->withCookie('locale', 'es')->get('/hola')->assertSee('lang="es"', false);
 
     $this->actingAs(person(Role::Owner, twoStep: true))->withCookie('locale', 'es')->get('/admin')
-        ->assertSeeInOrder(['Contenido', 'Páginas']);
+        ->assertInertia(fn ($page) => $page->where('menu.1.label', 'Contenido')->where('menu.1.items.0.label', 'Pages'));
 
     Translation::put('en', 'Content', 'Writing');
     expect(app(StringCatalog::class)->in('es')['Content']['status'])->toBe('outdated');
@@ -62,7 +60,7 @@ test('missing strings are translated on request, keeping placeholders', function
     }]);
     $this->actingAs(person(Role::Owner));
 
-    Livewire::test(Translations::class)->assertOk()->callAction('translateMissing');
+    $this->post('/admin/translations/missing')->assertRedirect();
 
     app()->setLocale('es');
     expect(Translation::where('locale', 'es')->count())->toBeGreaterThan(20)
@@ -73,18 +71,14 @@ test('a string is edited in English and each language together, and strings can 
     Languages::add('es');
     $this->actingAs(person(Role::Admin));
 
-    $page = Livewire::test(Translations::class)
-        ->callAction('addString', ['english' => 'Welcome home'])
-        ->searchTable('Welcome home')
-        ->assertSee('Welcome home');
-
-    $page->callTableAction('edit', sha1('Welcome home'), ['en' => 'Welcome home', 'es' => 'Bienvenido'])
-        ->assertHasNoTableActionErrors();
+    $this->post('/admin/translations', ['english' => 'Welcome home'])->assertSessionHasNoErrors();
+    $this->get('/admin/translations?search=Welcome+home')->assertInertia(fn ($page) => $page->has('rows', 1));
+    $this->put('/admin/translations/'.sha1('Welcome home'), ['en' => 'Welcome home', 'wording' => ['es' => 'Bienvenido']])->assertSessionHasNoErrors();
 
     app()->setLocale('es');
     expect(__('Welcome home'))->toBe('Bienvenido');
 });
 
 test('only owners and admins manage translations', function () {
-    $this->actingAs(person(Role::Editor))->get(Translations::getUrl())->assertForbidden();
+    $this->actingAs(person(Role::Editor))->get('/admin/translations')->assertForbidden();
 });

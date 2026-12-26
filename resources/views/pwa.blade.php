@@ -72,7 +72,7 @@
 
         const send = (method, body) => fetch(@js(url('push-subscription')), {
             method,
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': @js(csrf_token()) },
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-XSRF-TOKEN': decodeURIComponent((document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/) ?? [])[1] ?? '') },
             body: JSON.stringify(body),
         });
         const changed = () => window.dispatchEvent(new CustomEvent('cms-push-changed'));

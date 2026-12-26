@@ -31,6 +31,8 @@ Route::view('/offline', 'offline');
 Route::post('/push-subscription', [PushSubscriptionController::class, 'store']);
 Route::delete('/push-subscription', [PushSubscriptionController::class, 'destroy']);
 
+require __DIR__.'/admin.php';
+
 // Last: any other single-word address is a page.
 Route::get('/{slug}', [PageController::class, 'show'])
     ->where('slug', '(?!(?:'.implode('|', Page::RESERVED).')$)[a-z0-9-]+');

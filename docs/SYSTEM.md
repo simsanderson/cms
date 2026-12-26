@@ -23,7 +23,7 @@ What is built and what is left: [ROADMAP.md](ROADMAP.md).
 | Deployment | Easy on a new site; updates never overwrite a site's customizations |
 
 ## Choices made so far
-- Laravel 12 and Filament 4, the same as ServantBase core.
+- Laravel 12. The admin is React (Inertia, shadcn components, Tiptap for writing), signed in through Laravel Fortify. Filament is not used (owner, 2026-12-26: "I'd rather stay away from filament").
 - One codebase, a separate install and database per site.
 - Runs on ordinary PHP hosting; Docker is not used (owner, 2026-12-26: not every host allows it).
 - No `.env` files unless totally necessary (owner). Each site has one `site.php` with its secret key, name and address.
