@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AppManifestController;
+use App\Http\Controllers\BlogController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\SetupController;
@@ -18,6 +19,9 @@ Route::get('/language/{code}', function (string $code) {
 
     return back()->withCookie(cookie()->forever('locale', $code));
 });
+
+Route::get('/blog', [BlogController::class, 'index']);
+Route::get('/blog/{slug}', [BlogController::class, 'show']);
 
 // Installing as an app.
 Route::get('/app-manifest', [AppManifestController::class, 'site']);

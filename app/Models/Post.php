@@ -1,0 +1,22 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Post extends Model
+{
+    protected $fillable = ['title', 'slug', 'excerpt', 'body', 'published', 'published_at'];
+
+    protected $casts = ['published' => 'boolean', 'published_at' => 'datetime'];
+
+    protected static function booted(): void
+    {
+        // The date is when it first went out, and stays through later edits.
+        static::saving(function (Post $post) {
+            if ($post->published) {
+                $post->published_at ??= now();
+            }
+        });
+    }
+}

@@ -71,7 +71,7 @@ Every screen is built for light and dark, and every string goes through `__()`.
 
 ## Content
 - [x] 42. Pages
-- [ ] 43. Posts
+- [x] 43. Posts
 - [ ] 44. Media library
 - [ ] 45. Menus
 - [ ] 46. Forms
