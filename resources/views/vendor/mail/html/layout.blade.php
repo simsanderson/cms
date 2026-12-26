@@ -1,62 +1,43 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml" lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
 <title>{{ config('app.name') }}</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta name="color-scheme" content="light dark">
 <meta name="supported-color-schemes" content="light dark">
+{{--
+    Mail apps repaint dark colours of their own accord, turning them muddy grey. A colour drawn as a
+    one-colour gradient is left alone, so every dark surface has both. [data-ogsc] is Outlook's mark.
+--}}
 <style>
-@media only screen and (max-width: 600px) {
-.inner-body {
-width: 100% !important;
-}
-
-.footer {
-width: 100% !important;
-}
-}
-
 @media (prefers-color-scheme: dark) {
-body, .wrapper, .body { background-color: #09090b !important; }
-.inner-body { background-color: #18181b !important; border-color: #27272a !important; }
-.content-cell h1, .content-cell h2, .content-cell p, .content-cell li, .content-cell td { color: #f4f4f5 !important; }
-.header a { color: #f59e0b !important; }
-.footer p, .subcopy p { color: #a1a1aa !important; }
+body, .wrapper { background-color: #09090b !important; background-image: linear-gradient(#09090b, #09090b) !important; }
+.card { background-color: #18181b !important; background-image: linear-gradient(#18181b, #18181b) !important; border-color: #27272a !important; border-top-color: #b45309 !important; }
+.content-cell h1, .content-cell p, .content-cell li, .content-cell td, .content-cell strong { color: #f4f4f5 !important; }
+.content-cell .brand, .subcopy a { color: #f59e0b !important; }
+.subcopy { border-color: #27272a !important; }
+.content-cell .subcopy p, .footer p, .footer a { color: #a1a1aa !important; }
 }
-
-@media only screen and (max-width: 500px) {
-.button {
-width: 100% !important;
-}
-}
+[data-ogsc] .content-cell h1, [data-ogsc] .content-cell p { color: #f4f4f5 !important; }
+[data-ogsc] .content-cell .brand { color: #f59e0b !important; }
 </style>
 {!! $head ?? '' !!}
 </head>
 <body>
-
 <table class="wrapper" width="100%" cellpadding="0" cellspacing="0" role="presentation">
 <tr>
 <td align="center">
-<table class="content" width="100%" cellpadding="0" cellspacing="0" role="presentation">
-{!! $header ?? '' !!}
-
-<!-- Email Body -->
-<tr>
-<td class="body" width="100%" cellpadding="0" cellspacing="0" style="border: hidden !important;">
-<table class="inner-body" align="center" width="570" cellpadding="0" cellspacing="0" role="presentation">
-<!-- Body content -->
+<table class="card" width="100%" cellpadding="0" cellspacing="0" role="presentation">
 <tr>
 <td class="content-cell">
+{!! $header ?? '' !!}
 {!! Illuminate\Mail\Markdown::parse($slot) !!}
-
 {!! $subcopy ?? '' !!}
 </td>
 </tr>
 </table>
-</td>
-</tr>
-
+<table class="footer" width="100%" cellpadding="0" cellspacing="0" role="presentation">
 {!! $footer ?? '' !!}
 </table>
 </td>

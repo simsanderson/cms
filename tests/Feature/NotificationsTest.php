@@ -72,6 +72,8 @@ test('the email is branded, has a button and a dark style, and typed text stays 
 
     $mail->assertSeeInHtml('href="https://site.test/x"', false)
         ->assertSeeInHtml('prefers-color-scheme: dark', false)
+        ->assertSeeInHtml('linear-gradient(#18181b, #18181b)', false)
+        ->assertDontSeeInHtml('All rights reserved')
         ->assertSeeInHtml('[click](https://evil.test) &lt;b&gt;x&lt;/b&gt;<br><br>is waiting.', false)
         ->assertDontSeeInHtml('href="https://evil.test"', false)
         ->assertSeeInText('https://site.test/x');

@@ -1,24 +1,13 @@
 @props([
     'url',
     'color' => 'primary',
-    'align' => 'center',
+    'align' => 'left',
 ])
-<table class="action" align="{{ $align }}" width="100%" cellpadding="0" cellspacing="0" role="presentation">
+{{-- The colour sits on the cell, not the link: mail apps that repaint a link leave a patch behind its words. --}}
+<table class="action" cellpadding="0" cellspacing="0" role="presentation">
 <tr>
-<td align="{{ $align }}">
-<table width="100%" border="0" cellpadding="0" cellspacing="0" role="presentation">
-<tr>
-<td align="{{ $align }}">
-<table border="0" cellpadding="0" cellspacing="0" role="presentation">
-<tr>
-<td>
-<a href="{{ $url }}" class="button button-{{ $color }}" target="_blank" rel="noopener">{!! $slot !!}</a>
-</td>
-</tr>
-</table>
-</td>
-</tr>
-</table>
+<td class="button-cell" bgcolor="#b45309" align="center">
+<a href="{{ $url }}" class="button" target="_blank" rel="noopener">{!! $slot !!}</a>
 </td>
 </tr>
 </table>
