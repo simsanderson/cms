@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AppManifestController;
 use App\Http\Controllers\BlogController;
+use App\Http\Controllers\FormController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\SetupController;
@@ -22,6 +23,9 @@ Route::get('/language/{code}', function (string $code) {
 
 Route::get('/blog', [BlogController::class, 'index']);
 Route::get('/blog/{slug}', [BlogController::class, 'show']);
+
+Route::get('/form/{slug}', [FormController::class, 'show']);
+Route::post('/form/{slug}', [FormController::class, 'send'])->middleware('throttle:form');
 
 // Installing as an app.
 Route::get('/app-manifest', [AppManifestController::class, 'site']);

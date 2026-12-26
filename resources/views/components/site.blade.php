@@ -38,6 +38,13 @@
         .date { opacity: .7; font-size: .9rem; margin-top: -.5rem; }
         article + article { border-top: 1px solid #8884; margin-top: 2rem; }
         table { display: block; overflow-x: auto; }
+        .form label { display: block; margin-top: .9rem; font-weight: 600; }
+        .form label.check { font-weight: 400; }
+        .form input:not([type=checkbox]), .form textarea, .form select { display: block; box-sizing: border-box; width: 100%; font: inherit; padding: .5rem .65rem; border: 1px solid #8889; border-radius: 6px; background: Field; color: FieldText; }
+        .form button { font: inherit; font-weight: 600; margin-top: 1.1rem; padding: .55rem 1.4rem; border: 0; border-radius: 6px; background: #b45309; color: #fff; cursor: pointer; }
+        .form .hp { position: absolute; inset-inline-start: -10000px; }
+        .form .errors { border: 1px solid #dc2626; border-radius: 6px; padding: .6rem 1.6rem; }
+        .form .sent { border: 1px solid #16a34a; border-radius: 6px; padding: .8rem 1rem; }
         .draft { background: #fde68a; color: #111; text-align: center; padding: .4rem; }
     </style>
 </head>

@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use App\Enums\Role;
 use App\Models\PushSubscription;
 use App\Models\User;
@@ -24,6 +27,13 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Public forms: a few a minute from one address, and a ceiling on each form whatever
+        // addresses are claimed.
+        RateLimiter::for('form', fn (Request $request) => [
+            Limit::perMinute(5)->by($request->ip()),
+            Limit::perMinute(30)->by('form:'.$request->route('slug')),
+        ]);
+
         Password::defaults(fn () => Password::min(12));
 
         // Who may do what in the admin. Menu entries, routes and screens all ask here.

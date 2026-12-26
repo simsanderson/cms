@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Models\Form;
 use App\Models\Media;
 use App\Models\Page;
 use App\Support\Act;
@@ -103,6 +104,7 @@ abstract class ContentController extends ListController
                 'is_home' => (bool) $record->is_home, 'image_id' => $record->image_id,
             ],
             'image' => $record->image_id ? Media::find($record->image_id)?->only(['id', 'thumb_url', 'title']) : null,
+            'forms' => Form::orderBy('name')->get(['name', 'slug']),
             'view' => $record->exists ? url($this->prefix.$record->slug) : null,
         ]);
     }

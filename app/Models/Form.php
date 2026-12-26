@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Form extends Model
+{
+    public const TYPES = ['text', 'email', 'tel', 'textarea', 'select', 'checkbox'];
+
+    protected $fillable = ['name', 'slug', 'fields', 'button', 'thanks', 'notify', 'open'];
+
+    protected $casts = ['fields' => 'array', 'notify' => 'array', 'open' => 'boolean'];
+
+    public function entries(): HasMany
+    {
+        return $this->hasMany(FormEntry::class);
+    }
+
+    /** Puts each form where its code, [form:address], stands on a line of its own. */
+    public static function place(string $html): string
+    {
+        return preg_replace_callback('~<p>\s*\[form:([a-z0-9-]+)\]\s*</p>~', function (array $found) {
+            $form = static::where('slug', $found[1])->where('open', true)->first();
+
+            return $form ? view('forms.form', ['form' => $form])->render() : '';
+        }, $html);
+    }
+}

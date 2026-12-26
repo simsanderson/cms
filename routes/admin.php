@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\ActivityController;
 use App\Http\Controllers\Admin\CirclesController;
 use App\Http\Controllers\Admin\ConnectedSitesController;
+use App\Http\Controllers\Admin\FormsController;
 use App\Http\Controllers\Admin\GroupsController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\MemberLevelsController;
@@ -38,6 +39,11 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         foreach (['pages' => PagesController::class, 'posts' => PostsController::class] as $path => $controller) {
             Route::resource($path, $controller)->except('show')->parameters([$path => 'id']);
         }
+
+        Route::resource('forms', FormsController::class)->except('show')->parameters(['forms' => 'id']);
+        Route::get('/forms/{id}/entries', [FormsController::class, 'entries']);
+        Route::get('/forms/{id}/export', [FormsController::class, 'export']);
+        Route::delete('/forms/{id}/entries/{entry}', [FormsController::class, 'deleteEntry']);
 
         Route::get('/menus', [MenusController::class, 'index']);
         Route::put('/menus/{location}', [MenusController::class, 'update']);

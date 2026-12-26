@@ -1,0 +1,45 @@
+import { Head, Link, router } from '@inertiajs/react';
+import { useState } from 'react';
+import { Confirm } from '@/components/modal';
+import { Pager } from '@/components/pager';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { __ } from '@/lib/words';
+
+type Entry = { id: number; when: string; unread: boolean; answers: { label: string; value: string }[] };
+
+export default function FormEntries({ form, entries, page, lastPage }: { form: { id: number; name: string }; entries: Entry[]; page: number; lastPage: number }) {
+    const [removing, setRemoving] = useState<number | null>(null);
+
+    return (
+        <div className="grid max-w-2xl gap-4">
+            <Head title={form.name} />
+            <div className="flex flex-wrap items-center gap-2">
+                <h1 className="me-auto text-2xl font-bold">{form.name}</h1>
+                <Button asChild variant="ghost"><Link href="/admin/forms">{__('Back')}</Link></Button>
+                {entries.length > 0 && <Button asChild variant="outline"><a href={`/admin/forms/${form.id}/export`} download>{__('Download spreadsheet')}</a></Button>}
+            </div>
+            {entries.length === 0 && <p className="text-muted-foreground">{__('Nothing here yet.')}</p>}
+            {entries.map((entry) => (
+                <article key={entry.id} className="bg-card grid gap-2 rounded-xl border p-4 text-sm">
+                    <header className="flex items-center gap-2">
+                        <span className="text-muted-foreground me-auto">{entry.when}</span>
+                        {entry.unread && <Badge>{__('New')}</Badge>}
+                        <Button variant="ghost" size="sm" className="text-destructive" onClick={() => setRemoving(entry.id)}>{__('Delete')}</Button>
+                    </header>
+                    <dl className="grid gap-2">
+                        {entry.answers.map((answer, index) => (
+                            <div key={index}>
+                                <dt className="font-medium">{answer.label}</dt>
+                                <dd className="break-words whitespace-pre-wrap">{answer.value || '—'}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                </article>
+            ))}
+            <Pager page={page} lastPage={lastPage} />
+            <Confirm open={removing !== null} danger title={__('Delete')} question={__('Delete this entry?')}
+                onClose={() => setRemoving(null)} onYes={() => router.delete(`/admin/forms/${form.id}/entries/${removing}`, { preserveScroll: true })} />
+        </div>
+    );
+}

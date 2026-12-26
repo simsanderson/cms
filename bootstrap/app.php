@@ -55,5 +55,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo('/admin');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // A public form left open past the session's life keeps what was typed and asks again.
+        $exceptions->respond(function ($response, $e, $request) {
+            return $response->getStatusCode() === 419 && $request->is('form/*')
+                ? back()->withInput($request->except('_token'))->withErrors(['form' => __('This page was open for a long time. Please send it again.')])
+                : $response;
+        });
     })->create();

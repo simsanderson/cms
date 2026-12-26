@@ -1,7 +1,7 @@
 import Image from '@tiptap/extension-image';
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
-import { Bold, Heading2, Heading3, ImagePlus, Italic, Link2, List, ListOrdered, Quote, Redo2, Underline, Undo2 } from 'lucide-react';
+import { Bold, Heading2, Heading3, ImagePlus, Inbox, Italic, Link2, List, ListOrdered, Quote, Redo2, Underline, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import { MediaPicker } from '@/components/media-picker';
 import { Modal } from '@/components/modal';
@@ -9,7 +9,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { __ } from '@/lib/words';
 
-export function RichText({ value, onChange }: { value: string; onChange: (html: string) => void }) {
+type Choice = { name: string; slug: string };
+
+export function RichText({ value, onChange, forms = [] }: { value: string; onChange: (html: string) => void; forms?: Choice[] }) {
+    const [adding, setAdding] = useState(false);
     const [picking, setPicking] = useState(false);
     const [link, setLink] = useState<string | null>(null);
 
@@ -42,6 +45,7 @@ export function RichText({ value, onChange }: { value: string; onChange: (html: 
         [__('Quote'), Quote, () => run().toggleBlockquote().run(), on.quote],
         [__('Link'), Link2, () => setLink(editor.getAttributes('link').href ?? ''), on.link],
         [__('Image from the library'), ImagePlus, () => setPicking(true)],
+        ...(forms.length ? [[__('Add a form'), Inbox, () => setAdding(true)] as [string, React.ComponentType, () => void]] : []),
         [__('Undo'), Undo2, () => run().undo().run()],
         [__('Redo'), Redo2, () => run().redo().run()],
     ];
@@ -64,6 +68,19 @@ export function RichText({ value, onChange }: { value: string; onChange: (html: 
             </div>
             <EditorContent editor={editor} />
             {picking && <MediaPicker onClose={() => setPicking(false)} onPick={(file) => { run().setImage({ src: file.url, alt: file.alt ?? '' }).run(); setPicking(false); }} />}
+            {adding && (
+                <Modal open onClose={() => setAdding(false)} title={__('Add a form')}>
+                    <div className="grid gap-2">
+                        {forms.map((form) => (
+                            // The code goes on a line of its own, where the site puts the form.
+                            <Button key={form.slug} type="button" variant="outline" onClick={() => {
+                                run().insertContent({ type: 'paragraph', content: [{ type: 'text', text: `[form:${form.slug}]` }] }).run();
+                                setAdding(false);
+                            }}>{form.name}</Button>
+                        ))}
+                    </div>
+                </Modal>
+            )}
             {link !== null && (
                 <Modal open onClose={() => setLink(null)} title={__('Link')}>
                     <form onSubmit={saveLink} className="grid gap-4">

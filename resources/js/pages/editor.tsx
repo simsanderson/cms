@@ -12,11 +12,12 @@ type Props = {
     record: { title: string; slug: string; body: string; excerpt: string; published: boolean; is_home: boolean; image_id: number | null };
     image: Pick<Media, 'id' | 'thumb_url' | 'title'> | null;
     view: string | null;
+    forms: { name: string; slug: string }[];
 };
 
 const slugify = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
-export default function Editor({ title, path, prefix, kind, id, record, image, view }: Props) {
+export default function Editor({ title, path, prefix, kind, id, record, image, view, forms }: Props) {
     const form = useForm(record);
     const [picked, setPicked] = useState(image);
     const [picking, setPicking] = useState(false);
@@ -60,7 +61,7 @@ export default function Editor({ title, path, prefix, kind, id, record, image, v
                 </div>
             </Row>
             <Row label={__('Body')} error={form.errors.body}>
-                <RichText value={form.data.body} onChange={(body) => form.setData('body', body)} />
+                <RichText forms={forms} value={form.data.body} onChange={(body) => form.setData('body', body)} />
             </Row>
             <Toggle label={__('Published')} help={__('Off keeps it a draft.')} checked={form.data.published} onChange={(value) => form.setData('published', value)} />
             {kind === 'page' && <Toggle label={__('Use as the home page')} checked={form.data.is_home} onChange={(value) => form.setData('is_home', value)} />}
