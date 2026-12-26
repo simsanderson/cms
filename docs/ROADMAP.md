@@ -59,62 +59,65 @@ Every screen is built for light and dark, and every string goes through `__()`.
 - [x] 30. Add languages, and a language switch
 - [x] 31. Edit the English, then click to translate into the other languages
 - [ ] 32. Translate page and post content
+- [x] 33. Public site and admin install as apps (PWA), with an offline page
+- [ ] 34. Each site's own app icon, once the media library exists
+- [ ] 35. Push notifications to installed apps
 
 ## Content
-- [x] 33. Pages
-- [ ] 34. Posts
-- [ ] 35. Media library
-- [ ] 36. Menus
-- [ ] 37. Forms
-- [ ] 38. Block editor
-- [x] 39. Page builder: check existing Laravel and Filament packages
-- [ ] 40. Page builder: try Darkify19/filament-page-builder ([notes](PAGEBUILDER.md))
-- [ ] 41. Page builder: drag, drop and reorder sections and blocks, with live preview
-- [ ] 42. Page builder: columns, spacing and style for each block, on phone, tablet and desktop
-- [ ] 43. Page builder: saved blocks and ready-made page layouts
-- [ ] 44. Page builder: undo, drafts and page history
+- [x] 36. Pages
+- [ ] 37. Posts
+- [ ] 38. Media library
+- [ ] 39. Menus
+- [ ] 40. Forms
+- [ ] 41. Block editor
+- [x] 42. Page builder: check existing Laravel and Filament packages
+- [ ] 43. Page builder: try Darkify19/filament-page-builder ([notes](PAGEBUILDER.md))
+- [ ] 44. Page builder: drag, drop and reorder sections and blocks, with live preview
+- [ ] 45. Page builder: columns, spacing and style for each block, on phone, tablet and desktop
+- [ ] 46. Page builder: saved blocks and ready-made page layouts
+- [ ] 47. Page builder: undo, drafts and page history
 
 ## Theming ([design](THEMING.md))
-- [x] 45. Open and try live theme demos (ThemeForest and others), and record layouts and features worth having
-- [ ] 46. Design tokens
-- [ ] 47. Style variations, light and dark
-- [ ] 48. Sections and blocks
-- [ ] 49. Templates per page type
-- [ ] 50. Header and footer builder
-- [ ] 51. Theme, site and page layers
-- [ ] 52. Starter sites
-- [ ] 53. Finished themes, good-looking and checked on phone and desktop: church
-- [ ] 54. Finished theme: recovery ministry
-- [ ] 55. Finished theme: nonprofit
-- [ ] 56. Finished theme: school and courses
-- [ ] 57. Finished theme: store
-- [ ] 58. Live preview, draft and rollback
-- [ ] 59. Theme import, export and sharing across a circle
+- [x] 48. Open and try live theme demos (ThemeForest and others), and record layouts and features worth having
+- [ ] 49. Design tokens
+- [ ] 50. Style variations, light and dark
+- [ ] 51. Sections and blocks
+- [ ] 52. Templates per page type
+- [ ] 53. Header and footer builder
+- [ ] 54. Theme, site and page layers
+- [ ] 55. Starter sites
+- [ ] 56. Finished themes, good-looking and checked on phone and desktop: church
+- [ ] 57. Finished theme: recovery ministry
+- [ ] 58. Finished theme: nonprofit
+- [ ] 59. Finished theme: school and courses
+- [ ] 60. Finished theme: store
+- [ ] 61. Live preview, draft and rollback
+- [ ] 62. Theme import, export and sharing across a circle
 
 ## Store
-- [ ] 60. Check existing Laravel store packages
-- [ ] 61. Products
-- [ ] 62. Cart and checkout
-- [ ] 63. Payments
-- [ ] 64. Shipping
-- [ ] 65. Orders
+- [ ] 63. Check existing Laravel store packages
+- [ ] 64. Products
+- [ ] 65. Cart and checkout
+- [ ] 66. Payments
+- [ ] 67. Shipping
+- [ ] 68. Orders
 
 ## Courses (LMS)
-- [ ] 66. Courses and lesson player
-- [ ] 67. Enrollment
-- [ ] 68. Progress that survives re-enrollment
-- [ ] 69. Approval that sends the payment link and enrolls
-- [ ] 70. Certificates
+- [ ] 69. Courses and lesson player
+- [ ] 70. Enrollment
+- [ ] 71. Progress that survives re-enrollment
+- [ ] 72. Approval that sends the payment link and enrolls
+- [ ] 73. Certificates
 
 ## Memberships
-- [ ] 71. Paid and free access to content and video
+- [ ] 74. Paid and free access to content and video
 
 ## Ministry pieces
-- [ ] 72. Events
-- [ ] 73. Prayer letters
+- [ ] 75. Events
+- [ ] 76. Prayer letters
 
 ## AI and MCP
-- [ ] 74. AI companion through OpenRouter, able to change anything, code included
-- [ ] 75. Log of every AI change, with undo
-- [ ] 76. AI works across the circle in use
-- [ ] 77. MCP, within a user's permissions
+- [ ] 77. AI companion through OpenRouter, able to change anything, code included
+- [ ] 78. Log of every AI change, with undo
+- [ ] 79. AI works across the circle in use
+- [ ] 80. MCP, within a user's permissions

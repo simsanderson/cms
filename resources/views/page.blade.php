@@ -6,6 +6,7 @@
     <title>{{ $page->is_home ? config('app.name') : $page->title . ' - ' . config('app.name') }}</title>
     @unless ($page->published)<meta name="robots" content="noindex">@endunless
     @include('theme-switch')
+    @include('pwa', ['manifest' => 'app-manifest'])
     <style>
         :root { color-scheme: light dark; }
         body { margin: 0; font: 1.0625rem/1.65 system-ui, sans-serif; }

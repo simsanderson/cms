@@ -51,6 +51,7 @@ class AdminPanelProvider extends PanelProvider
             })
             ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn (): string => self::languageSwitcher())
             ->renderHook(PanelsRenderHook::SIMPLE_PAGE_START, fn (): string => self::languageSwitcher())
+            ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => view('pwa', ['manifest' => 'admin-manifest'])->render())
             // The menu order, top to bottom: daily work first, setup last. Dashboard sits above the groups.
             // Every new screen goes in one of these groups and takes a navigationSort within it.
             ->navigationGroups([

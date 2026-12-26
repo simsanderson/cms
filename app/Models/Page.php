@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Page extends Model
 {
     /** Addresses the system itself uses, so no page may take them. */
-    public const RESERVED = ['admin', 'api', 'setup', 'up', 'livewire', 'storage', 'vendor', 'css', 'js', 'fonts', 'language'];
+    public const RESERVED = ['admin', 'api', 'setup', 'up', 'livewire', 'storage', 'vendor', 'css', 'js', 'fonts', 'language', 'offline', 'app-manifest', 'admin-manifest'];
 
     protected $fillable = ['title', 'slug', 'body', 'published', 'is_home'];
 

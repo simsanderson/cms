@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AppManifestController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\SetupController;
 use App\Models\Page;
@@ -16,6 +17,11 @@ Route::get('/language/{code}', function (string $code) {
 
     return back()->withCookie(cookie()->forever('locale', $code));
 });
+
+// Installing as an app.
+Route::get('/app-manifest', [AppManifestController::class, 'site']);
+Route::get('/admin-manifest', [AppManifestController::class, 'admin']);
+Route::view('/offline', 'offline');
 
 // Last: any other single-word address is a page.
 Route::get('/{slug}', [PageController::class, 'show'])
