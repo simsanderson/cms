@@ -67,12 +67,12 @@ test('a notice goes by email and push, and dead devices are forgotten', function
     Mail::assertSent(SiteNotice::class, fn (SiteNotice $mail) => $mail->hasTo($user->email) && $mail->heading === 'Approval needed');
 });
 
-test('the email is branded, has a button and a dark style, and typed text stays text', function () {
+test('the email is branded, has a button, and typed text stays text', function () {
     $mail = new SiteNotice('Approval needed', "A form from [click](https://evil.test) <b>x</b>\n\nis waiting.", 'https://site.test/x');
 
     $mail->assertSeeInHtml('href="https://site.test/x"', false)
-        ->assertSeeInHtml('prefers-color-scheme: dark', false)
-        ->assertSeeInHtml('linear-gradient(#18181b, #18181b)', false)
+        // Dark is left to the mail app: our own dark colours came out grey in Outlook.
+        ->assertDontSeeInHtml('prefers-color-scheme: dark', false)
         ->assertDontSeeInHtml('All rights reserved')
         ->assertSeeInHtml('[click](https://evil.test) &lt;b&gt;x&lt;/b&gt;<br><br>is waiting.', false)
         ->assertDontSeeInHtml('href="https://evil.test"', false)
