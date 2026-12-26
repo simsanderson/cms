@@ -29,6 +29,17 @@ What is built and what is left: [ROADMAP.md](ROADMAP.md).
 - No `.env` files unless totally necessary (owner). Each site has one `site.php` with its secret key, name and address.
 - Real sites use the host's database (MySQL or MariaDB), the wizard's default (owner, 2026-12-26). SQLite is for trying things out; test sites may use it.
 
+## Member numbers (owner, 2026-12-26)
+
+Some sites give each member, or each church or chapter, a number. One site's scheme must not be built into the system; each site sets its own.
+
+- **Pattern:** fixed text, answers from the sign-up form (such as country and state codes) and a counter with a set width. Example: `{country}-{state}{number:3}` gives `us-tx021`.
+- **Counting:** the site picks which answers the counter runs within (one count per state, per year, or one for the whole site) and where each count starts.
+- **When:** at sign-up, or when the account is approved.
+- **Permanent:** a number is issued once and stored. It is not recalculated, changed by later edits, or handed to someone else. An admin can correct one by hand.
+- **Use:** shown to its member, searchable under Users, usable to sign in, and kept when members are brought in from another system.
+- A site that wants none leaves it off.
+
 ## Selling across connected sites (owner, 2026-12-26)
 - Products can be managed on one site and sent to other connected sites.
 - Each site has its own price and discount codes for them.

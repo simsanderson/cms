@@ -85,60 +85,63 @@ Every screen is built for light and dark, and every string goes through `__()`.
 - [ ] 53. Payments on forms through PayPal: fees and gifts (owner, 2026-12-26); the store uses the same; built, not yet tried with real PayPal test keys
 - [ ] 54. Add a form sender to a group (needs members to sign in first)
 - [x] 55. Visitors make their own accounts: off, open, or approval needed, chosen on each site (owner, 2026-12-26)
-- [ ] 56. Custom sign-up forms with your own questions and a generated number, such as chapter numbers (owner, 2026-12-26)
-- [ ] 57. Menus by member level
-- [ ] 58. Block editor
-- [x] 59. Page builder: check existing packages
-- [ ] 60. Page builder: full-screen editor on Puck, blocks drawn by the server ([notes](PAGEBUILDER.md))
-- [ ] 61. Page builder: drag, drop and reorder sections and blocks, with live preview
-- [ ] 62. Page builder: columns, spacing and style for each block, on phone, tablet and desktop
-- [ ] 63. Page builder: saved blocks and ready-made page layouts
-- [ ] 64. Page builder: undo, drafts and page history
+- [ ] 56. Custom sign-up forms: each site asks its own questions when someone makes an account (owner, 2026-12-26)
+- [ ] 57. Member numbers each site can design: its own pattern, what each count runs within, where it starts, issued at sign-up or on approval ([design](SYSTEM.md#member-numbers-owner-2026-12-26))
+- [ ] 58. Sign in with a member number as well as email, and show the number to its member
+- [ ] 59. Bring in existing members with the numbers they already have
+- [ ] 60. Menus by member level
+- [ ] 61. Block editor
+- [x] 62. Page builder: check existing packages
+- [ ] 63. Page builder: full-screen editor on Puck, blocks drawn by the server ([notes](PAGEBUILDER.md))
+- [ ] 64. Page builder: drag, drop and reorder sections and blocks, with live preview
+- [ ] 65. Page builder: columns, spacing and style for each block, on phone, tablet and desktop
+- [ ] 66. Page builder: saved blocks and ready-made page layouts
+- [ ] 67. Page builder: undo, drafts and page history
 
 ## Theming ([design](THEMING.md))
-- [x] 65. Open and try live theme demos (ThemeForest and others), and record layouts and features worth having
-- [ ] 66. Design tokens
-- [ ] 67. Style variations, light and dark
-- [ ] 68. Sections and blocks
-- [ ] 69. Templates per page type
-- [ ] 70. Header and footer builder
-- [ ] 71. Theme, site and page layers
-- [ ] 72. Starter sites
-- [ ] 73. Finished themes, good-looking and checked on phone and desktop: church
-- [ ] 74. Finished theme: recovery ministry
-- [ ] 75. Finished theme: nonprofit
-- [ ] 76. Finished theme: school and courses
-- [ ] 77. Finished theme: store
-- [ ] 78. Live preview, draft and rollback
-- [ ] 79. Theme import, export and sharing across a circle
+- [x] 68. Open and try live theme demos (ThemeForest and others), and record layouts and features worth having
+- [ ] 69. Design tokens
+- [ ] 70. Style variations, light and dark
+- [ ] 71. Sections and blocks
+- [ ] 72. Templates per page type
+- [ ] 73. Header and footer builder
+- [ ] 74. Theme, site and page layers
+- [ ] 75. Starter sites
+- [ ] 76. Finished themes, good-looking and checked on phone and desktop: church
+- [ ] 77. Finished theme: recovery ministry
+- [ ] 78. Finished theme: nonprofit
+- [ ] 79. Finished theme: school and courses
+- [ ] 80. Finished theme: store
+- [ ] 81. Live preview, draft and rollback
+- [ ] 82. Theme import, export and sharing across a circle
 
 ## Store
-- [ ] 80. Check existing Laravel store packages
-- [ ] 81. Products
-- [ ] 82. Shared catalogue: manage products on one site and send them to connected sites (owner, 2026-12-26)
-- [ ] 83. Each site's own price and discount codes for a shared product
-- [ ] 84. Products for everyone or for registered users only
-- [ ] 85. Cart and checkout
-- [ ] 86. Payments
-- [ ] 87. Shipping
-- [ ] 88. Orders
+- [ ] 83. Check existing Laravel store packages
+- [ ] 84. Products
+- [ ] 85. Shared catalogue: manage products on one site and send them to connected sites (owner, 2026-12-26)
+- [ ] 86. Each site's own price and discount codes for a shared product
+- [ ] 87. Products for everyone or for registered users only
+- [ ] 88. Cart and checkout
+- [ ] 89. Payments
+- [ ] 90. Shipping
+- [ ] 91. Orders
 
 ## Courses (LMS)
-- [ ] 89. Courses and lesson player
-- [ ] 90. Enrollment
-- [ ] 91. Progress that survives re-enrollment
-- [ ] 92. Approval that sends the payment link and enrolls
-- [ ] 93. Certificates
+- [ ] 92. Courses and lesson player
+- [ ] 93. Enrollment
+- [ ] 94. Progress that survives re-enrollment
+- [ ] 95. Approval that sends the payment link and enrolls
+- [ ] 96. Certificates
 
 ## Memberships
-- [ ] 94. Paid and free access to content and video
+- [ ] 97. Paid and free access to content and video
 
 ## Ministry pieces
-- [ ] 95. Events
-- [ ] 96. Prayer letters
+- [ ] 98. Events
+- [ ] 99. Prayer letters
 
 ## AI and MCP
-- [ ] 97. AI companion through OpenRouter, able to change anything, code included
-- [ ] 98. Log of every AI change, with undo
-- [ ] 99. AI works across the circle in use
-- [ ] 100. MCP, within a user's permissions
+- [ ] 100. AI companion through OpenRouter, able to change anything, code included
+- [ ] 101. Log of every AI change, with undo
+- [ ] 102. AI works across the circle in use
+- [ ] 103. MCP, within a user's permissions
