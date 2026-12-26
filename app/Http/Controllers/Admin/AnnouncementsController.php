@@ -6,6 +6,7 @@ use App\Models\Announcement;
 use App\Models\MenuItem;
 use App\Support\Colors;
 use App\Support\Field;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -90,7 +91,14 @@ class AnnouncementsController extends SimpleController
             'link_label' => ['nullable', 'string', 'max:100'],
             'audience' => ['required', Rule::in(MenuItem::AUDIENCES)],
             'starts_at' => ['nullable', 'date'],
-            'ends_at' => ['nullable', 'date', ...(request()->filled('starts_at') ? ['after:starts_at'] : [])],
+            // Compared by hand: the built-in "after" rule fails outright on some PHP setups.
+            'ends_at' => ['nullable', 'date', function (string $attribute, mixed $value, Closure $fail) {
+                $start = strtotime((string) request('starts_at'));
+
+                if ($start !== false && strtotime((string) $value) <= $start) {
+                    $fail(__('The end must be after the start.'));
+                }
+            }],
             'active' => ['boolean'],
         ];
     }
