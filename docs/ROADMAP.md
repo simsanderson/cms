@@ -133,42 +133,46 @@ Read this before starting work.
 - [ ] 96. Shared catalogue: manage products on one site and send them to connected sites (owner, 2026-12-26)
 - [ ] 97. Each site's own price and discount codes for a shared product
 
-### Courses (LMS)
+### Courses (LMS) ([design](LMS.md))
 - [ ] 98. Courses and lesson player
-- [ ] 99. Enrollment
-- [ ] 100. Progress that survives re-enrollment
-- [ ] 101. Approval that sends the payment link and enrolls
-- [ ] 102. Certificates
-- [ ] 103. Orders and courses across sites
+- [ ] 99. Programs (certificate, master's, doctorate): each holds courses, and a course can be in more than one
+- [ ] 100. Assignments that staff mark, and tests
+- [ ] 101. Enrollment
+- [ ] 102. Progress that survives re-enrollment
+- [ ] 103. Approval that sends the payment link and enrolls
+- [ ] 104. Pay for a program in full or in set payments over time
+- [ ] 105. Certificates
+- [ ] 106. Orders and courses across sites
 
 ### Memberships
-- [ ] 104. Paid and free access to content and video
+- [ ] 107. Paid and free access to content and video
+- [ ] 108. Video library, separate from courses in look and sorting: paid monthly or yearly, and included with the programs the site chooses
 
 ### Ministry pieces
-- [ ] 105. Events
-- [ ] 106. Sermons: speaker, passage, series and service; sound, video or a PDF; a list people can filter, and a section showing the latest
-- [ ] 107. Prayer letters and several blogs: each missionary or evangelist has their own page and address, writes only their own, a letter typed on the page or an uploaded PDF shown on it (readable on phones too, with a link to download it), and people can follow the ones they choose by email
+- [ ] 109. Events
+- [ ] 110. Sermons: speaker, passage, series and service; sound, video or a PDF; a list people can filter, and a section showing the latest
+- [ ] 111. Prayer letters and several blogs: each missionary or evangelist has their own page and address, writes only their own, a letter typed on the page or an uploaded PDF shown on it (readable on phones too, with a link to download it), and people can follow the ones they choose by email
 
 ### Finished themes and starter sites
-- [ ] 108. Finished theme, good-looking and checked on phone and desktop: church
-- [ ] 109. Finished theme: recovery ministry
-- [ ] 110. Finished theme: nonprofit
-- [ ] 111. Finished theme: store
-- [ ] 112. Finished theme: school and courses
-- [ ] 113. Starter sites
-- [ ] 114. Theme import, export and sharing across a circle
+- [ ] 112. Finished theme, good-looking and checked on phone and desktop: church
+- [ ] 113. Finished theme: recovery ministry
+- [ ] 114. Finished theme: nonprofit
+- [ ] 115. Finished theme: store
+- [ ] 116. Finished theme: school and courses
+- [ ] 117. Starter sites
+- [ ] 118. Theme import, export and sharing across a circle
 
 ### AI and MCP
-- [ ] 115. Log of every AI change, with undo
-- [ ] 116. AI companion through OpenRouter, able to change anything, code included
-- [ ] 117. AI works across the circle in use
-- [ ] 118. AI makes pictures through OpenRouter, the app icon first: describe it, see choices, keep one in Media
-- [ ] 119. MCP, within a user's permissions
+- [ ] 119. Log of every AI change, with undo
+- [ ] 120. AI companion through OpenRouter, able to change anything, code included
+- [ ] 121. AI works across the circle in use
+- [ ] 122. AI makes pictures through OpenRouter, the app icon first: describe it, see choices, keep one in Media
+- [ ] 123. MCP, within a user's permissions
 
 ### Testing by the owner (after building)
-- [ ] 120. Owner runs the setup wizard on a fresh test site
-- [ ] 121. Owner tries a real sign-up, a form notice and a PayPal test payment with real mail and keys
-- [ ] 122. Check the site and the installed app on a real phone
+- [ ] 124. Owner runs the setup wizard on a fresh test site
+- [ ] 125. Owner tries a real sign-up, a form notice and a PayPal test payment with real mail and keys
+- [ ] 126. Check the site and the installed app on a real phone
 
 ### Migration (owner: after the system is built)
-- [ ] 123. Rebuild an existing WordPress site in full here, with its pages, posts, media, members and the numbers they already have, forms, events and store (owner, 2026-12-26)
+- [ ] 127. Rebuild an existing WordPress site in full here, with its pages, posts, media, members and the numbers they already have, forms, events and store (owner, 2026-12-26)
