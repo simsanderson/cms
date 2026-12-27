@@ -20,6 +20,7 @@ use App\Services\Notifier;
 use App\Services\PayPal;
 use App\Services\SelfUpdate;
 use App\Services\Theme;
+use App\Services\Usps;
 use App\Models\Product;
 use App\Support\Money;
 use Illuminate\Support\Facades\Gate;
@@ -128,6 +129,8 @@ class SettingsController extends Controller
                 'free_over' => Money::typed($one['free_over']), 'countries' => implode(', ', $one['countries']),
             ], Shipping::methods()),
             'tax_rates' => Tax::written(), 'tax_name' => $saved['tax_name'] ?? '', 'tax_shipping' => Tax::onShipping(),
+            'usps' => Usps::options(), 'services' => Usps::SERVICES,
+            'keys' => Gate::allows('owner') ? ['client_id' => Setting::group('usps')['client_id'] ?? '', 'saved' => filled(Setting::group('usps')['secret'] ?? null)] : null,
         ];
     }
 
@@ -140,6 +143,10 @@ class SettingsController extends Controller
             'notify' => ['array'], 'notify.*' => ['integer'],
             'emails' => ['nullable', 'string', 'max:2000'],
             'shipping' => ['array', 'max:30'],
+            'usps' => ['array'], 'usps.origin' => ['nullable', 'regex:/^\d{5}$/', 'required_with:usps.services'],
+            'usps.services' => ['array'], 'usps.services.*' => [Rule::in(array_keys(Usps::SERVICES))],
+            'usps.length' => ['nullable', 'numeric', 'min:1', 'max:100'], 'usps.width' => ['nullable', 'numeric', 'min:0.25', 'max:100'],
+            'usps.height' => ['nullable', 'numeric', 'min:0.25', 'max:100'], 'usps.packing' => ['nullable', 'numeric', 'min:0', 'max:160'],
             'tax_rates' => ['nullable', 'string', 'max:200000'], 'tax_name' => ['nullable', 'string', 'max:60'], 'tax_shipping' => ['boolean'],
             'shipping.*.name' => ['required', 'string', 'max:100'],
             'shipping.*.price' => ['required', ...$amount],
@@ -170,11 +177,43 @@ class SettingsController extends Controller
         }
 
         Setting::saveGroup('store', [
+            'usps' => ['origin' => (string) ($data['usps']['origin'] ?? ''), 'services' => array_values($data['usps']['services'] ?? [])]
+                + array_map(floatval(...), array_filter(array_intersect_key($data['usps'] ?? [], Usps::BOX), filled(...))) + Usps::BOX,
             'tax_rates' => $rates, 'tax_name' => $data['tax_name'] ?? '', 'tax_shipping' => (bool) ($data['tax_shipping'] ?? false),
             'currency' => $currency, 'notify' => array_map(intval(...), $data['notify'] ?? []),
             'emails' => Addresses::parse($data['emails'] ?? null, 'emails'), 'shipping' => $shipping,
         ]);
         Notice::success(__('Saved'));
+
+        return back();
+    }
+
+    public function saveUsps(Request $request)
+    {
+        $data = $request->validate(['client_id' => ['required', 'string', 'max:255'], 'secret' => ['nullable', 'string', 'max:255']]);
+
+        if (blank($data['secret'] ?? null)) {
+            $data['secret'] = Setting::group('usps')['secret'] ?? null;
+        }
+
+        Setting::saveGroup('usps', $data);
+        Notice::success(__('Saved'));
+
+        return back();
+    }
+
+    /** Asks for a real price, so keys and permissions are both proven. */
+    public function checkUsps(Usps $usps)
+    {
+        $zip = Usps::options()['origin'];
+
+        try {
+            $zip !== '' ? $usps->price('USPS_GROUND_ADVANTAGE', $zip, $zip, 16) : $usps->token();
+            Notice::success(__('USPS answered with a price.'));
+        } catch (Throwable $e) {
+            report($e);
+            Notice::error(__('USPS did not give a price'), mb_substr($e->getMessage(), 0, 300));
+        }
 
         return back();
     }

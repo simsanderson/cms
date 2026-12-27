@@ -9,7 +9,7 @@ class ProductVariant extends Model
 {
     public $timestamps = false;
 
-    protected $fillable = ['name', 'price', 'sku', 'stock', 'position'];
+    protected $fillable = ['name', 'price', 'sku', 'stock', 'position', 'weight'];
 
-    protected $casts = ['price' => 'integer', 'stock' => 'integer', 'position' => 'integer'];
+    protected $casts = ['price' => 'integer', 'stock' => 'integer', 'position' => 'integer', 'weight' => 'float'];
 }

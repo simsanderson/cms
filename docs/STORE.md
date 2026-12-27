@@ -60,6 +60,10 @@ If a package is preferred: **Lunar core** is the one to take. It runs on our PHP
   and check a held payment with PayPal.
 - Sales tax (item 96): rates written under Settings, Store by country, state and start of postal code; the closest fits.
   Products can be marked not taxable, and shipping may be taxed. Filing and deciding where to collect are the owner's.
-- To come: USPS rates (97), Pirate Ship (98), then the shared catalogue (99 and 100).
+- USPS (item 97): domestic prices from the developer portal's Domestic Prices API, for the services chosen, by the weight
+  of the items plus packing in one box. Keys are the owner's. **Not yet tried against USPS**: the request follows their
+  published example, and the values for Ground Advantage, Priority and Media Mail are to be confirmed with real keys
+  (Settings, Store, "Ask USPS for a test price").
+- To come: Pirate Ship (98), then the shared catalogue (99 and 100).
 - Not built: refunds from here, a list of past orders for signed-in buyers, and editable layouts for the cart,
   checkout and order pages.

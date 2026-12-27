@@ -21,6 +21,8 @@ type Props = {
         currency: string; currencies: string[]; priced: boolean; people: { id: number; name: string }[]; notify: number[]; emails: string;
         shipping: { name: string; price: string; extra: string; free_over: string; countries: string }[];
         tax_rates: string; tax_name: string; tax_shipping: boolean;
+        usps: { origin: string; services: string[]; length: number | string; width: number | string; height: number | string; packing: number | string };
+        services: Record<string, string>; keys: { client_id: string; saved: boolean } | null;
     } | null;
     icon: Icon | null;
     appearance: Appearance | null;
@@ -68,7 +70,9 @@ function MailTab({ mail }: { mail: Mail }) {
 type Appearance = { style: string; design: Design; drafted: boolean; history: Version[]; fields: DesignField[]; styles: { key: string; name: string; tokens: Design }[] };
 
 function StoreTab({ store }: { store: NonNullable<Props['store']> }) {
-    const form = useForm({ currency: store.currency, notify: store.notify, emails: store.emails, shipping: store.shipping, tax_rates: store.tax_rates, tax_name: store.tax_name, tax_shipping: store.tax_shipping });
+    const form = useForm({ currency: store.currency, notify: store.notify, emails: store.emails, shipping: store.shipping, tax_rates: store.tax_rates, tax_name: store.tax_name, tax_shipping: store.tax_shipping, usps: store.usps });
+    const usps = form.data.usps;
+    const setUsps = (change: Partial<typeof usps>) => form.setData('usps', { ...usps, ...change });
     const errors = form.errors as Record<string, string>;
     const ways = form.data.shipping;
     const setWay = (at: number, change: Partial<(typeof ways)[number]>) => form.setData('shipping', ways.map((one, i) => (i === at ? { ...one, ...change } : one)));
@@ -98,6 +102,24 @@ function StoreTab({ store }: { store: NonNullable<Props['store']> }) {
                     ))}
                     <div><Button type="button" variant="outline" size="sm" onClick={() => form.setData('shipping', [...ways, { name: '', price: '', extra: '', free_over: '', countries: '' }])}>{__('Add a way of sending')}</Button></div>
                 </fieldset>
+                <fieldset className="grid gap-2">
+                    <legend className="mb-1 text-sm font-medium">{__('USPS prices at checkout')}</legend>
+                    <p className="text-muted-foreground text-sm">{__('For addresses in the United States, when prices are in USD and every item has a weight.')}</p>
+                    {Object.entries(store.services).map(([code, name]) => (
+                        <Toggle key={code} label={name} checked={usps.services.includes(code)}
+                            onChange={(on) => setUsps({ services: on ? [...usps.services, code] : usps.services.filter((other) => other !== code) })} />
+                    ))}
+                    <div className="grid items-start gap-4 sm:grid-cols-2">
+                        <Row label={__('ZIP code you send from')} htmlFor="usps-origin" error={errors['usps.origin']}>
+                            <Input id="usps-origin" inputMode="numeric" maxLength={5} value={usps.origin} onChange={(e) => setUsps({ origin: e.target.value })} />
+                        </Row>
+                        {([['length', __('Box length (inches)')], ['width', __('Box width (inches)')], ['height', __('Box height (inches)')], ['packing', __('Weight of packing (ounces)')]] as const).map(([key, label]) => (
+                            <Row key={key} label={label} htmlFor={`usps-${key}`} error={errors[`usps.${key}`]}>
+                                <Input id={`usps-${key}`} type="number" step="any" min={0} value={usps[key]} onChange={(e) => setUsps({ [key]: e.target.value })} />
+                            </Row>
+                        ))}
+                    </div>
+                </fieldset>
                 <Row label={__('Sales tax rates')} htmlFor="tax-rates" help={__('One on each line: country, state, start of postal code, percent. Leave the state or postal code empty to cover the whole of it, such as “US, TX, , 6.25”. Where no line fits, no tax is charged. You are responsible for where you collect and at what rate.')} error={errors.tax_rates}>
                     <textarea id="tax-rates" className={`${boxed} font-mono`} rows={5} placeholder={'US, TX, , 6.25\nUS, TX, 750, 8.25'} value={form.data.tax_rates} onChange={(e) => form.setData('tax_rates', e.target.value)} />
                 </Row>
@@ -117,7 +139,28 @@ function StoreTab({ store }: { store: NonNullable<Props['store']> }) {
                 </Row>
                 <div><Button type="submit" disabled={form.processing || !form.isDirty}>{__('Save')}</Button></div>
             </form>
+            {store.keys && <UspsKeys keys={store.keys} />}
         </Card>
+    );
+}
+
+function UspsKeys({ keys }: { keys: { client_id: string; saved: boolean } }) {
+    const form = useForm({ client_id: keys.client_id, secret: '' });
+
+    return (
+        <form className="grid gap-4 border-t pt-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/usps', { preserveScroll: true, onSuccess: () => form.setData('secret', '') }); }}>
+            <p className="text-muted-foreground text-sm">{__('USPS keys, from an app you make at developers.usps.com.')}</p>
+            <Row label={__('Consumer key')} htmlFor="usps-key" error={form.errors.client_id}>
+                <Input id="usps-key" autoComplete="off" value={form.data.client_id} onChange={(e) => form.setData('client_id', e.target.value)} />
+            </Row>
+            <Row label={__('Consumer secret')} htmlFor="usps-secret" help={keys.saved ? __('Saved. Leave empty to keep it.') : undefined} error={form.errors.secret}>
+                <Input id="usps-secret" type="password" autoComplete="new-password" value={form.data.secret} onChange={(e) => form.setData('secret', e.target.value)} />
+            </Row>
+            <div className="flex flex-wrap gap-2">
+                <Button type="submit" disabled={form.processing}>{__('Save keys')}</Button>
+                {keys.saved && <Button type="button" variant="outline" onClick={() => router.post('/admin/settings/usps/check', {}, { preserveScroll: true })}>{__('Ask USPS for a test price')}</Button>}
+            </div>
+        </form>
     );
 }
 

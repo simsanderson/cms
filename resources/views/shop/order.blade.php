@@ -26,7 +26,7 @@
                     <fieldset>
                         <legend>{{ __('How should we send it?') }}</legend>
                         @foreach ($methods as $i => $method)
-                            <label class="check"><input type="radio" name="method" value="{{ $i }}" @checked($i === 0)>
+                            <label class="check"><input type="radio" name="method" value="{{ $method['name'] }}" @checked($i === 0)>
                                 {{ \App\Support\Own::t($method['name']) }} — {{ $order->money($method['price']) }} · @if ($tax = $order->taxWith($method['price'])){{ \App\Support\Own::t(\App\Support\Tax::name()) }} {{ $order->money($tax) }} · @endif{{ __('Total: :total', ['total' => $order->money($order->subtotal + $method['price'] + $tax)]) }}</label>
                         @endforeach
                     </fieldset>

@@ -123,6 +123,9 @@ class ProductsController extends ListController
             'file_id' => ['nullable', 'required_if:kind,download', 'exists:media,id'],
             'published' => ['boolean'],
             'taxable' => ['boolean'],
+            'weight' => ['nullable', 'numeric', 'min:0', 'max:1120'],
+            'media_mail' => ['boolean'],
+            'variants.*.weight' => ['nullable', 'numeric', 'min:0', 'max:1120'],
             'audience' => ['sometimes', Rule::in([...array_keys(Audience::options()), $product->audience ?? 'all'])],
             'variants' => ['array', 'max:100'],
             'variants.*.id' => ['nullable', 'integer'],
@@ -162,7 +165,7 @@ class ProductsController extends ListController
             foreach (array_values($data['variants'] ?? []) as $position => $one) {
                 $variant = $product->variants()->findOrNew($one['id'] ?? 0);
                 $variant->fill([
-                    'name' => $one['name'], 'sku' => $one['sku'] ?? null, 'stock' => $one['stock'] ?? null, 'position' => $position,
+                    'name' => $one['name'], 'weight' => $one['weight'] ?? null, 'sku' => $one['sku'] ?? null, 'stock' => $one['stock'] ?? null, 'position' => $position,
                     'price' => filled($one['price'] ?? null) ? Money::keep($one['price']) : null,
                 ]);
                 $variant->product_id = $product->id;
@@ -191,8 +194,8 @@ class ProductsController extends ListController
                 'excerpt' => $product->excerpt ?? '', 'body' => $product->body ?? '', 'kind' => $product->kind ?? 'physical',
                 'price' => $product->exists ? Money::typed($product->price) : '', 'was_price' => Money::typed($product->was_price),
                 'sku' => $product->sku ?? '', 'stock' => $product->stock ?? '', 'image_id' => $product->image_id,
-                'pictures' => $product->pictures ?? [], 'file_id' => $product->file_id, 'published' => (bool) $product->published, 'taxable' => $product->taxable ?? true, 'audience' => $product->audience ?? 'all',
-                'variants' => $product->variants->map(fn ($one) => ['id' => $one->id, 'name' => $one->name, 'price' => Money::typed($one->price), 'sku' => $one->sku ?? '', 'stock' => $one->stock ?? ''])->all(),
+                'pictures' => $product->pictures ?? [], 'file_id' => $product->file_id, 'published' => (bool) $product->published, 'taxable' => $product->taxable ?? true, 'weight' => $product->weight ?? '', 'media_mail' => (bool) $product->media_mail, 'audience' => $product->audience ?? 'all',
+                'variants' => $product->variants->map(fn ($one) => ['id' => $one->id, 'name' => $one->name, 'price' => Money::typed($one->price), 'sku' => $one->sku ?? '', 'stock' => $one->stock ?? '', 'weight' => $one->weight ?? ''])->all(),
                 'translations' => (object) collect(Languages::others())->map(fn ($name, $code) => [
                     'title' => $product->translations[$code]['title'] ?? '', 'excerpt' => $product->translations[$code]['excerpt'] ?? '',
                     'body' => $product->translations[$code]['body'] ?? '',

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use App\Services\Orders;
 use App\Services\PayPal;
+use App\Services\Usps;
 use App\Support\Cart;
 use App\Support\Countries;
 use App\Support\Money;
@@ -35,7 +36,7 @@ class CheckoutController extends Controller
         return view('shop.checkout', ['lines' => $lines, 'physical' => $physical, 'where' => $physical || Tax::rates() !== [], 'countries' => Countries::all()]);
     }
 
-    public function store(Request $request)
+    public function store(Request $request, Usps $usps)
     {
         $lines = Cart::lines($request->user());
 
@@ -75,7 +76,13 @@ class CheckoutController extends Controller
 
         $subtotal = $lines->sum(fn ($line) => $line->price * $line->quantity);
 
-        if ($physical && Shipping::methods() !== [] && Shipping::for($data['address']['country'], 1, $subtotal) === []) {
+        $byUsps = $country === 'US' && $usps->on();
+
+        if ($byUsps && $physical && ! preg_match('/^\s*\d{5}/', (string) ($data['address']['postcode'] ?? ''))) {
+            return back()->withInput()->withErrors(['address.postcode' => __('Enter your ZIP code.')]);
+        }
+
+        if ($physical && ! $byUsps && $this->charged($usps) && Shipping::for($country, 1, $subtotal) === []) {
             return back()->withInput()->withErrors(['address.country' => __('We do not send to that country.')]);
         }
 
@@ -95,6 +102,7 @@ class CheckoutController extends Controller
                     'product_id' => $line->product->id, 'variant_id' => $line->choice?->id, 'title' => $line->product->shown('title'),
                     'choice' => $line->choice?->name, 'sku' => $line->choice?->sku ?: $line->product->sku, 'kind' => $line->product->kind,
                     'file_id' => $line->product->file_id, 'price' => $line->price, 'quantity' => $line->quantity, 'taxable' => $line->product->taxable,
+                    'weight' => $line->choice?->weight ?? $line->product->weight, 'media_mail' => $line->product->media_mail,
                 ]);
             }
 
@@ -130,11 +138,13 @@ class CheckoutController extends Controller
 
         $methods = $this->methods($order);
 
-        if ($order->shipped() && Shipping::methods() !== []) {
-            $method = $methods[(int) $request->input('method', 0)] ?? $methods[0] ?? null;
+        if ($order->shipped() && $this->charged(app(Usps::class))) {
+            $wanted = $request->input('method');
+            // The one they picked, at today's price; never another in its place.
+            $method = $wanted === null ? ($methods[0] ?? null) : collect($methods)->firstWhere('name', $wanted);
 
             if (! $method) {
-                return $back(__('We do not send to that country.'));
+                return $back($methods ? __('That way of sending is not available just now. Please choose again.') : __('We could not work out the cost of sending. Please try again later.'));
             }
 
             $order->fill(['shipping' => $method['price'], 'shipping_name' => $method['name']]);
@@ -249,12 +259,28 @@ class CheckoutController extends Controller
         return Order::with('items.file')->where('token', $token)->firstOrFail();
     }
 
+    /** Whether this site charges for sending at all. */
+    private function charged(Usps $usps): bool
+    {
+        return Shipping::methods() !== [] || $usps->on();
+    }
+
+    /** @return list<array{name: string, price: int}> the site's own ways, then what USPS asks */
     private function methods(Order $order): array
     {
         if (! $order->shipped()) {
             return [];
         }
 
-        return Shipping::for($order->address['country'] ?? '', (int) $order->items->where('kind', 'physical')->sum('quantity'), $order->subtotal);
+        $methods = Shipping::for($order->address['country'] ?? '', (int) $order->items->where('kind', 'physical')->sum('quantity'), $order->subtotal);
+
+        // USPS prices are in dollars, and for addresses in the United States.
+        if (($order->address['country'] ?? '') === 'US' && $order->currency === 'USD') {
+            foreach (app(Usps::class)->rates($order->items, $order->address['postcode'] ?? null) as $rate) {
+                $methods[] = ['name' => $rate['name'], 'price' => Money::keep($rate['dollars'], 'USD')];
+            }
+        }
+
+        return $methods;
     }
 }

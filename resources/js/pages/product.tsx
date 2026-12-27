@@ -10,13 +10,13 @@ import { api } from '@/lib/api';
 import { __ } from '@/lib/words';
 
 type Words = { title: string; excerpt: string; body: string };
-type Variant = { id: number | null; name: string; price: string; sku: string; stock: number | string };
+type Variant = { id: number | null; name: string; price: string; sku: string; stock: number | string; weight: number | string };
 /** A file as this screen shows it: `open` when anyone with its address can have it. */
 type Shown = Pick<Media, 'id' | 'thumb_url' | 'title'> & { open: boolean };
 
 type Props = {
     title: string; id: number | null; currency: string; view: string | null; machine: boolean;
-    record: Words & { slug: string; category: string; kind: string; price: string; was_price: string; sku: string; stock: number | string; image_id: number | null; pictures: number[]; file_id: number | null; published: boolean; taxable: boolean; audience: string; variants: Variant[]; translations: Record<string, Words> };
+    record: Words & { slug: string; category: string; kind: string; price: string; was_price: string; sku: string; stock: number | string; image_id: number | null; pictures: number[]; file_id: number | null; published: boolean; taxable: boolean; weight: number | string; media_mail: boolean; audience: string; variants: Variant[]; translations: Record<string, Words> };
     image: Shown | null; gallery: Shown[]; file: Shown | null; categories: string[]; audiences: { value: string; label: string }[]; languages: Record<string, string>;
 };
 
@@ -148,12 +148,13 @@ export default function ProductEditor({ title, id, currency, view, machine, reco
                                 <Input className="w-28" inputMode="decimal" aria-label={__('Price (:currency)', { currency })} placeholder={form.data.price || __('Price')} value={one.price} onChange={(e) => setVariant(i, { price: e.target.value.trim() })} />
                                 <Input className="w-28" aria-label={__('Stock code')} placeholder={__('Stock code')} value={one.sku} onChange={(e) => setVariant(i, { sku: e.target.value })} />
                                 <Input className="w-24" type="number" min={0} aria-label={__('In stock')} placeholder={__('In stock')} value={one.stock} onChange={(e) => setVariant(i, { stock: e.target.value })} />
+                                {form.data.kind === 'physical' && <Input className="w-24" type="number" min={0} step="any" aria-label={__('Weight (ounces)')} placeholder={__('Ounces')} value={one.weight} onChange={(e) => setVariant(i, { weight: e.target.value })} />}
                                 <Button type="button" variant="ghost" size="sm" onClick={() => form.setData('variants', variants.filter((_, at) => at !== i))}>{__('Remove')}</Button>
                             </div>
-                            {['name', 'price', 'sku', 'stock'].map((key) => errors[`variants.${i}.${key}`]).filter(Boolean).map((message) => <p key={message} className="text-destructive text-sm">{message}</p>)}
+                            {['name', 'price', 'sku', 'stock', 'weight'].map((key) => errors[`variants.${i}.${key}`]).filter(Boolean).map((message) => <p key={message} className="text-destructive text-sm">{message}</p>)}
                         </div>
                     ))}
-                    <div><Button type="button" variant="outline" size="sm" onClick={() => form.setData('variants', [...variants, { id: null, name: '', price: '', sku: '', stock: '' }])}>{__('Add a choice')}</Button></div>
+                    <div><Button type="button" variant="outline" size="sm" onClick={() => form.setData('variants', [...variants, { id: null, name: '', price: '', sku: '', stock: '', weight: '' }])}>{__('Add a choice')}</Button></div>
                 </fieldset>
                 <Row label={__('What is it')} htmlFor="kind" error={errors.kind}>
                     <select id="kind" className={boxed} value={form.data.kind} onChange={(e) => form.setData('kind', e.target.value)}>
@@ -161,6 +162,14 @@ export default function ProductEditor({ title, id, currency, view, machine, reco
                         <option value="download">{__('A file to download')}</option>
                     </select>
                 </Row>
+                {form.data.kind === 'physical' && (
+                    <>
+                        <Row label={__('Weight (ounces)')} htmlFor="weight" help={__('Needed for USPS prices. A choice with its own weight uses that.')} error={errors.weight}>
+                            <Input id="weight" type="number" min={0} step="any" className="max-w-40" value={form.data.weight} onChange={(e) => form.setData('weight', e.target.value)} />
+                        </Row>
+                        <Toggle label={__('Books and media')} help={__('May go by Media Mail, which USPS allows only for books, recordings and the like.')} checked={form.data.media_mail} onChange={(value) => form.setData('media_mail', value)} />
+                    </>
+                )}
                 {form.data.kind === 'download' && (
                     <Row label={__('The file people get')} error={errors.file_id}>
                         <div className="flex flex-wrap items-center gap-3">

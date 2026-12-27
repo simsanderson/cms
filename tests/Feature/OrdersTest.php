@@ -65,7 +65,7 @@ test('a visitor buys something: paid, taken from stock, buyer and staff told, th
     $this->get('/cart')->assertSee('Mug');
     $this->get("/order/{$order->token}")->assertOk()->assertSee('Post')->assertSee('$26.00');
 
-    $this->post("/order/{$order->token}/pay", ['method' => 0])->assertRedirect('https://paypal.example/approve');
+    $this->post("/order/{$order->token}/pay", ['method' => 'Post'])->assertRedirect('https://paypal.example/approve');
     expect($order->fresh()->total)->toBe(2600)->and($product->fresh()->stock)->toBe(3);
 
     $this->get("/order/{$order->token}/paid?token=PP1")->assertRedirect("/order/{$order->token}");
@@ -211,4 +211,44 @@ test('sales tax follows the closest rate, and only taxable things', function () 
     $this->post("/order/{$order->token}/pay");
 
     expect($order->fresh()->tax)->toBe(83)->and($order->fresh()->total)->toBe(3083);
+});
+
+test('USPS prices are offered by weight, and Media Mail only for books', function () {
+    Setting::saveGroup('usps', ['client_id' => 'k', 'secret' => 's']);
+    $this->actingAs(person(Role::Admin))->post('/admin/settings/store', [
+        'currency' => 'USD',
+        'usps' => ['origin' => '78664', 'services' => ['USPS_GROUND_ADVANTAGE', 'MEDIA_MAIL'], 'length' => 9, 'width' => 6, 'height' => 2, 'packing' => 4],
+    ])->assertSessionHasNoErrors();
+    auth()->logout();
+    Http::fake([
+        '*oauth2/v3/token' => Http::response(['access_token' => 't']),
+        '*v1/oauth2/token' => Http::response(['access_token' => 'p', 'expires_in' => 3600]),
+        '*base-rates/search' => fn (Request $request) => Http::response(['totalBasePrice' => $request['mailClass'] === 'MEDIA_MAIL' ? 4.63 : 8.02]),
+        '*' => Http::response(['id' => 'PP1', 'links' => [['rel' => 'payer-action', 'href' => 'https://paypal.example/approve']]]),
+    ]);
+    $mug = shopMug(['weight' => 12]);
+    $this->post('/cart', ['product' => $mug->id, 'quantity' => 2]);
+    $this->post('/checkout', shopBuyer())->assertSessionHasErrors('address.postcode');
+    $this->post('/checkout', ['address' => ['line1' => '1 Main', 'city' => 'Austin', 'country' => 'US', 'postcode' => '78701-1234']] + shopBuyer())->assertSessionHasNoErrors();
+    $order = Order::sole();
+
+    $this->get("/order/{$order->token}")->assertSee('USPS Ground Advantage')->assertSee('$8.02')->assertDontSee('USPS Media Mail');
+    Http::assertSent(fn (Request $request) => str_contains($request->url(), 'base-rates') && $request['weight'] === 1.75 && $request['destinationZIPCode'] === '78701');
+    $this->post("/order/{$order->token}/pay", ['method' => 'USPS Ground Advantage'])->assertRedirect('https://paypal.example/approve');
+    expect($order->fresh()->shipping)->toBe(802);
+
+    $this->post("/order/{$order->token}/pay", ['method' => 'USPS Media Mail'])->assertSessionHasErrors('order');
+});
+
+test('without a weight or an answer from USPS there is nothing to guess', function () {
+    Setting::saveGroup('usps', ['client_id' => 'k', 'secret' => 's']);
+    Setting::saveGroup('store', ['currency' => 'USD', 'usps' => ['origin' => '78664', 'services' => ['PRIORITY_MAIL']]]);
+    Http::fake();
+    $mug = shopMug();
+    $this->post('/cart', ['product' => $mug->id]);
+    $this->post('/checkout', ['address' => ['line1' => '1 Main', 'city' => 'Austin', 'country' => 'US', 'postcode' => '78701']] + shopBuyer());
+    $order = Order::sole();
+
+    $this->post("/order/{$order->token}/pay")->assertSessionHasErrors('order');
+    Http::assertNothingSent();
 });
