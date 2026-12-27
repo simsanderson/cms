@@ -253,6 +253,7 @@ abstract class ContentController extends ListController
             'machine' => MachineTranslator::ready(),
             'image' => $record->image_id ? Media::find($record->image_id)?->only(['id', 'thumb_url', 'title']) : null,
             'forms' => Form::orderBy('name')->get(['name', 'slug']),
+            'blockTypes' => Blocks::describe(),
             'view' => $record->exists ? url($this->prefix.$record->slug) : null,
         ]);
     }

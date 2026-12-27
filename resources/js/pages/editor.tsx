@@ -1,5 +1,6 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import { BlockList } from '@/components/block-editor';
 import { boxed, Row, Toggle } from '@/components/field';
 import { MediaPicker, type Media } from '@/components/media-picker';
 import { Confirm } from '@/components/modal';
@@ -7,24 +8,26 @@ import { RichText } from '@/components/rich-text';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { api } from '@/lib/api';
+import { type Block, type BlockType, newId, wording } from '@/lib/blocks';
 import { __ } from '@/lib/words';
 
-type Words = { title: string; excerpt: string; body: string; current: boolean };
+type Words = { title: string; excerpt: string; body: string; blocks: Record<string, string>; current: boolean };
 
 type Props = {
     title: string; path: string; prefix: string; kind: 'page' | 'post'; id: number | null;
-    record: { title: string; slug: string; body: string; excerpt: string; published: boolean; is_home: boolean; image_id: number | null; audience: string; translations: Record<string, Words> };
+    record: { title: string; slug: string; body: string; blocks: Block[] | null; excerpt: string; published: boolean; is_home: boolean; image_id: number | null; audience: string; translations: Record<string, Words> };
     audiences: { value: string; label: string }[]; languages: Record<string, string>;
     behind: string[];
     machine: boolean;
     image: Pick<Media, 'id' | 'thumb_url' | 'title'> | null;
     view: string | null;
     forms: { name: string; slug: string }[];
+    blockTypes: BlockType[];
 };
 
 const slugify = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
-export default function Editor({ title, path, prefix, kind, id, record, image, view, forms, languages, behind, machine, audiences }: Props) {
+export default function Editor({ title, path, prefix, kind, id, record, image, view, forms, languages, behind, machine, audiences, blockTypes }: Props) {
     const form = useForm(record);
     const [picked, setPicked] = useState(image);
     const [picking, setPicking] = useState(false);
@@ -36,17 +39,42 @@ export default function Editor({ title, path, prefix, kind, id, record, image, v
     const [round, setRound] = useState(0);
     const [replacing, setReplacing] = useState(false);
     const words = form.data.translations[language];
+    const blocks = form.data.blocks;
+    const texts = blocks ? wording(blocks, blockTypes) : [];
+    const [unblocking, setUnblocking] = useState(false);
     const errors = form.errors as Record<string, string>;
 
     const setWords = (change: Partial<Words>, at = language) =>
         form.setData((data) => ({ ...data, translations: { ...data.translations, [at]: { ...data.translations[at], ...change } } }));
+
+    // What was written stays, as one block of text, with its translations.
+    const useBlocks = () => {
+        const id = newId();
+        form.setData((data) => ({
+            ...data, body: '',
+            blocks: data.body ? [{ id, type: 'text', props: { html: data.body }, style: {} }] : [],
+            translations: Object.fromEntries(Object.entries(data.translations).map(([code, one]) => [code, { ...one, body: '', blocks: one.body ? { [`${id}.html`]: one.body } : {} }])),
+        }));
+    };
+
+    // Only the text blocks can go back into the writing box.
+    const useWriting = () => {
+        const written = (list: Block[], code?: string): string => list.map((block) => block.type === 'text'
+            ? (code ? form.data.translations[code].blocks[`${block.id}.html`] ?? block.props.html : block.props.html)
+            : Object.values(block.slots ?? {}).map((inside) => written(inside, code)).join('')).join('');
+        form.setData((data) => ({
+            ...data, blocks: null, body: written(data.blocks ?? []),
+            translations: Object.fromEntries(Object.entries(data.translations).map(([code, one]) => [code, { ...one, body: Object.keys(one.blocks).length ? written(data.blocks ?? [], code) : '', blocks: {} }])),
+        }));
+        setRound((n) => n + 1);
+    };
 
     const translate = async () => {
         setTranslating(true);
         setProblem('');
         try {
             const done = await api<Partial<Words>>(`${path}/translate`, {
-                method: 'POST', body: JSON.stringify({ locale: language, title: form.data.title, excerpt: form.data.excerpt, body: form.data.body }),
+                method: 'POST', body: JSON.stringify({ locale: language, title: form.data.title, excerpt: form.data.excerpt, body: form.data.body, blocks: Object.fromEntries(texts.map((one) => [one.path, one.value])) }),
             });
             setWords(done);
             setRound((n) => n + 1);
@@ -93,7 +121,7 @@ export default function Editor({ title, path, prefix, kind, id, record, image, v
                             <Toggle label={__('This translation is up to date')} checked={words.current} onChange={(value) => setWords({ current: value })} />
                         </div>
                     )}
-                    {machine && <div><Button type="button" variant="outline" onClick={() => (words.title || words.excerpt || words.body ? setReplacing(true) : translate())} disabled={translating || !form.data.title}>{translating ? __('Translating…') : __('Translate from the original')}</Button></div>}
+                    {machine && <div><Button type="button" variant="outline" onClick={() => (words.title || words.excerpt || words.body || Object.keys(words.blocks).length ? setReplacing(true) : translate())} disabled={translating || !form.data.title}>{translating ? __('Translating…') : __('Translate from the original')}</Button></div>}
                     {problem && <p role="alert" className="text-destructive text-sm">{problem}</p>}
                     <Row label={__('Title')} htmlFor="title-translated" error={errors[`translations.${language}.title`]}>
                         <Input id="title-translated" value={words.title} placeholder={form.data.title} onChange={(e) => setWords({ title: e.target.value })} />
@@ -103,9 +131,22 @@ export default function Editor({ title, path, prefix, kind, id, record, image, v
                             <textarea id="excerpt-translated" className={boxed} rows={2} maxLength={500} value={words.excerpt} placeholder={form.data.excerpt ?? ''} onChange={(e) => setWords({ excerpt: e.target.value })} />
                         </Row>
                     )}
-                    <Row label={__('Body')} error={errors[`translations.${language}.body`]}>
-                        <RichText key={`${language}-${round}`} forms={forms} value={words.body} onChange={(body) => setWords({ body }, language)} />
-                    </Row>
+                    {!blocks && (
+                        <Row label={__('Body')} error={errors[`translations.${language}.body`]}>
+                            <RichText key={`${language}-${round}`} forms={forms} value={words.body} onChange={(body) => setWords({ body }, language)} />
+                        </Row>
+                    )}
+                    {texts.map((one) => (
+                        <Row key={`${language}-${round}-${one.path}`} label={one.label} htmlFor={one.path}>
+                            {one.rich ? (
+                                <RichText forms={forms} value={words.blocks[one.path] ?? ''} onChange={(text) => setWords({ blocks: { ...words.blocks, [one.path]: text } })} />
+                            ) : (
+                                <textarea id={one.path} className={boxed} rows={one.value.length > 80 ? 3 : 1} value={words.blocks[one.path] ?? ''} placeholder={one.value}
+                                    onChange={(e) => setWords({ blocks: { ...words.blocks, [one.path]: e.target.value } })} />
+                            )}
+                            {one.rich && <p className="text-muted-foreground text-xs">{one.value.replace(/<[^>]*>/g, ' ').slice(0, 300)}</p>}
+                        </Row>
+                    ))}
                 </>
             )}
             <div className={words ? 'hidden' : 'contents'}>
@@ -132,9 +173,21 @@ export default function Editor({ title, path, prefix, kind, id, record, image, v
                     {picked && <Button type="button" variant="ghost" onClick={() => { setPicked(null); form.setData('image_id', null); }}>{__('Remove')}</Button>}
                 </div>
             </Row>
-            <Row label={__('Body')} error={form.errors.body}>
-                <RichText forms={forms} value={form.data.body} onChange={(body) => form.setData('body', body)} />
-            </Row>
+            {blocks ? (
+                <div className="grid gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <span className="me-auto text-sm font-medium">{__('Blocks')}</span>
+                        <Button type="button" variant="ghost" size="sm" onClick={() => setUnblocking(true)}>{__('Use the writing box instead')}</Button>
+                    </div>
+                    <BlockList types={blockTypes} forms={forms} blocks={blocks} onChange={(next) => form.setData('blocks', next)} />
+                    {errors.blocks && <p className="text-destructive text-sm">{errors.blocks}</p>}
+                </div>
+            ) : (
+                <Row label={__('Body')} error={form.errors.body}>
+                    <RichText key={round} forms={forms} value={form.data.body} onChange={(body) => form.setData('body', body)} />
+                    <div><Button type="button" variant="outline" size="sm" onClick={useBlocks}>{__('Use blocks instead')}</Button></div>
+                </Row>
+            )}
             <Toggle label={__('Published')} help={__('Off keeps it a draft.')} checked={form.data.published} onChange={(value) => form.setData('published', value)} />
             <Row label={__('Who can read it')} htmlFor="audience" error={form.errors.audience}>
                 <select id="audience" className={boxed} value={form.data.audience} onChange={(e) => form.setData('audience', e.target.value)}>
@@ -146,6 +199,8 @@ export default function Editor({ title, path, prefix, kind, id, record, image, v
             </div>
             <Confirm open={replacing} title={__('Translate from the original')} question={__('This replaces what is written for this language. Nothing is kept until you save.')}
                 onClose={() => setReplacing(false)} onYes={translate} />
+            <Confirm open={unblocking} danger title={__('Use the writing box instead')} question={__('Only the words in text blocks are kept. Other blocks and the layout are lost when you save.')}
+                onClose={() => setUnblocking(false)} onYes={useWriting} />
             {picking && <MediaPicker onClose={() => setPicking(false)} onPick={(file) => { setPicked(file); form.setData('image_id', file.id); setPicking(false); }} />}
         </form>
     );
