@@ -5,6 +5,7 @@ use App\Http\Controllers\EmailChangeController;
 use App\Http\Controllers\AppManifestController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\FormController;
+use App\Http\Controllers\InviteController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\RegisterController;
@@ -48,6 +49,10 @@ Route::middleware('guest')->group(function () {
     Route::get('/register/confirm/{user}', [RegisterController::class, 'confirm'])->middleware(['signed:relative', 'throttle:20,1'])->name('register.confirm');
     Route::post('/register/confirm/{user}', [RegisterController::class, 'confirmed'])->middleware(['signed:relative', 'throttle:10,1']);
 });
+
+// Someone staff let into a group, making their account.
+Route::get('/invite/{user}', [InviteController::class, 'show'])->middleware(['signed:relative', 'throttle:20,1'])->name('invite.show');
+Route::post('/invite/{user}', [InviteController::class, 'accept'])->middleware(['signed:relative', 'throttle:10,1']);
 
 // Arriving from a connected site, with a pass it asked for in your name.
 Route::get('/admin/enter/{ticket}', function (OneSignIn $signIn, string $ticket) {

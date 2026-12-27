@@ -52,6 +52,12 @@ and a number is never given twice. Members can sign in with it.
 
 For someone you add yourself, use **Users, Give number**.
 
+## Adding a form sender to a group
+
+In a form, choose a group under **Add the sender to a group**. Each entry then has a button to approve the
+sender. Someone with an account is added; anyone else is emailed a link (good for seven days) to make one with
+their own password. Nothing happens to anyone you do not approve.
+
 ## Your language and notices
 
 Under **Profile**, each person picks their language and, for form entries and new accounts, whether they are told

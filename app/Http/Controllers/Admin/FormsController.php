@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Support\SafeAddress;
 use App\Models\Form;
+use App\Services\GroupJoin;
+use App\Models\Group;
 use App\Models\FormEntry;
 use App\Models\User;
 use App\Services\Languages;
@@ -114,11 +116,24 @@ class FormsController extends ListController
     {
         $form = Form::findOrFail($id);
         $page = $form->entries()->latest('id')->paginate(25);
+        $group = Gate::allows('users') ? Group::find($form->automations['group']['id'] ?? 0) : null;
+        $known = $group ? User::whereIn('email', collect($page->items())->map(fn (FormEntry $entry) => GroupJoin::address($form, $entry))->filter())->with('groups')->get()->keyBy('email') : collect();
+        // Where each sender stands with the group: not yet, invited, or in.
+        $standing = function (FormEntry $entry) use ($form, $group, $known): ?string {
+            if (! $group || ! ($email = GroupJoin::address($form, $entry))) {
+                return null;
+            }
+
+            $user = $known->get($email);
+
+            return $user?->groups->contains($group) ? ($user->pending === 'invite' ? 'invited' : 'in') : 'no';
+        };
         $rows = collect($page->items())->map(fn (FormEntry $entry) => [
             'id' => $entry->id,
             'when' => $entry->created_at->translatedFormat('j M Y, H:i'),
             'unread' => $entry->read_at === null,
             'answers' => $entry->answers,
+            'standing' => $standing($entry),
             'payment' => $entry->payment ? [
                 'amount' => $entry->payment['amount'].' '.$entry->payment['currency'],
                 'status' => $entry->payment['status'],
@@ -132,10 +147,27 @@ class FormsController extends ListController
 
         return Inertia::render('form-entries', [
             'form' => $form->only('id', 'name'),
+            'group' => $group?->name,
             'entries' => $rows,
             'page' => $page->currentPage(),
             'lastPage' => $page->lastPage(),
         ]);
+    }
+
+    /** Lets this sender into the form's group, inviting them if they have no account. */
+    public function join(int $id, int $entry, GroupJoin $join)
+    {
+        $form = Form::findOrFail($id);
+        $group = Group::findOrFail($form->automations['group']['id'] ?? 0);
+        [$did, $failed] = $join->approve($group, $form, $form->entries()->findOrFail($entry));
+
+        if ($failed) {
+            Notice::error(__('Done, but the message to them was not sent'), implode(', ', $failed));
+        } else {
+            Notice::success($did === 'invited' ? __('Invitation sent') : __('Added to :group', ['group' => $group->name]));
+        }
+
+        return back();
     }
 
     public function deleteEntry(int $id, int $entry)
@@ -222,6 +254,7 @@ class FormsController extends ListController
                 'name' => $form->name ?? '', 'slug' => $form->slug ?? '', 'fields' => $form->fields,
                 'button' => $form->button ?? '', 'thanks' => $form->thanks ?? '', 'notify' => array_values(array_intersect($form->notify ?? [], $staff)), 'open' => (bool) $form->open,
                 'reply' => ['on' => isset($form->automations['reply'])] + ($form->automations['reply'] ?? ['field' => '', 'subject' => '', 'message' => '']),
+                'group' => ['id' => (string) (Group::whereKey($form->automations['group']['id'] ?? 0)->value('id') ?? ''), 'field' => $form->automations['group']['field'] ?? ''],
                 'routes' => array_values(array_filter($form->automations['routes'] ?? [], fn ($route) => empty($route['user']) || in_array($route['user'], $staff))),
                 'also' => Gate::allows('users') ? implode("\n", $form->automations['also'] ?? []) : '',
                 'webhook' => $form->automations['webhook']['url'] ?? '',
@@ -229,6 +262,7 @@ class FormsController extends ListController
             ],
             // Where entries are sent, and who by answer, are for those who manage people.
             'manager' => Gate::allows('users'),
+            'groups' => Gate::allows('users') ? Group::orderBy('name')->get(['id', 'name']) : [],
             'secret' => Gate::allows('users') ? ($form->automations['webhook']['secret'] ?? null) : null,
             'currencies' => PayPal::CURRENCIES,
             'paypalReady' => app(PayPal::class)->configured(),
@@ -259,6 +293,8 @@ class FormsController extends ListController
             'reply.field' => ['required_if_accepted:reply.on', 'nullable', 'string'],
             'reply.subject' => ['required_if_accepted:reply.on', 'nullable', 'string', 'max:200'],
             'reply.message' => ['required_if_accepted:reply.on', 'nullable', 'string', 'max:5000'],
+            'group.id' => ['nullable', 'integer', 'exists:groups,id'],
+            'group.field' => ['nullable', 'string'],
             'routes' => ['array', 'max:50'],
             'routes.*.field' => ['required', 'string'],
             'routes.*.match' => ['nullable', 'in:is,contains'],
@@ -277,7 +313,7 @@ class FormsController extends ListController
         $data['fields'] = Questions::clean($data['fields']);
 
         $kept = $form?->automations ?? [];
-        $automations = array_intersect_key($kept, ['routes' => 1, 'webhook' => 1, 'also' => 1]);
+        $automations = array_intersect_key($kept, ['routes' => 1, 'webhook' => 1, 'also' => 1, 'group' => 1]);
 
         if ($data['reply']['on'] ?? false) {
             if (! collect($data['fields'])->contains(fn ($field) => $field['key'] === $data['reply']['field'] && $field['type'] === 'email')) {
@@ -292,7 +328,15 @@ class FormsController extends ListController
                 'field' => $route['field'], 'match' => $route['match'] ?? 'is', 'value' => $route['value'],
                 'user' => empty($route['user']) ? null : (int) $route['user'], 'email' => empty($route['user']) ? $route['email'] : null,
             ], $data['routes'] ?? []));
-            unset($automations['webhook'], $automations['also']);
+            unset($automations['webhook'], $automations['also'], $automations['group']);
+
+            if ($group = $data['group']['id'] ?? null) {
+                if (! collect($data['fields'])->contains(fn ($field) => $field['key'] === ($data['group']['field'] ?? null) && $field['type'] === 'email')) {
+                    throw ValidationException::withMessages(['group.field' => __('Choose the email question that says who to add.')]);
+                }
+
+                $automations['group'] = ['id' => (int) $group, 'field' => $data['group']['field']];
+            }
 
             if ($also = Addresses::parse($data['also'] ?? null, 'also')) {
                 $automations['also'] = $also;

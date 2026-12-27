@@ -13,12 +13,14 @@ type Props = {
         name: string; slug: string; fields: FieldRow[]; button: string; thanks: string; notify: number[]; open: boolean;
         reply: { on: boolean; field: string; subject: string; message: string };
         routes: Route[];
+        group: { id: string; field: string };
         webhook: string;
         also: string;
         payment: { on: boolean; type: string; amount: string; currency: string; description: string };
     };
     people: { id: number; name: string }[];
     manager: boolean;
+    groups: { id: number; name: string }[];
     secret: string | null;
     currencies: string[];
     paypalReady: boolean;
@@ -30,7 +32,7 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
 
 const slugify = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
-export default function FormEditor({ title, id, record, people, manager, secret, currencies, paypalReady }: Props) {
+export default function FormEditor({ title, id, record, people, manager, groups, secret, currencies, paypalReady }: Props) {
     const form = useForm(record);
     const errors = form.errors as Record<string, string>;
     const setFields = (fields: FieldRow[]) => form.setData('fields', fields);
@@ -99,6 +101,25 @@ export default function FormEditor({ title, id, record, people, manager, secret,
                     </>
                 )}
             </Section>
+            {manager && (
+                <Section title={__('Add the sender to a group')}>
+                    <p className="text-muted-foreground text-sm">{__('Each entry gets a button to approve. Someone with no account is then emailed an invitation.')}</p>
+                    <Row label={__('Group')} htmlFor="group" help={groups.length ? undefined : __('Make a group under Groups first.')} error={errors['group.id']}>
+                        <select id="group" className={boxed} value={form.data.group.id} onChange={(e) => form.setData('group', { id: e.target.value, field: form.data.group.field || emails[0]?.key || '' })}>
+                            <option value="">{__('None')}</option>
+                            {groups.map((group) => <option key={group.id} value={String(group.id)}>{group.name}</option>)}
+                        </select>
+                    </Row>
+                    {form.data.group.id && (
+                        <Row label={__('To the address given in')} htmlFor="group-field" error={errors['group.field']}>
+                            <select id="group-field" className={boxed} required value={form.data.group.field} onChange={(e) => form.setData('group', { ...form.data.group, field: e.target.value })}>
+                                <option value="">{__('Choose')}</option>
+                                {emails.map((field) => <option key={field.key} value={field.key}>{field.label}</option>)}
+                            </select>
+                        </Row>
+                    )}
+                </Section>
+            )}
             {manager && (
                 <Section title={__('Depending on the answer')}>
                     <p className="text-muted-foreground text-sm">{__('Particular answers can also go to particular people or email addresses.')}</p>

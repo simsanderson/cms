@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 69. Add a form sender to a group
+**Next:** 70. Warn about likely duplicate sign-ups; decline a sign-up; let each site word its sign-up messages
 
 ## Built
 
@@ -95,7 +95,7 @@ Read this before starting work.
 - [x] 66. Translate page and post content, and your own menu links, header buttons, announcements, forms and sign-up questions
 - [x] 67. Each site's own app icon, from the media library
 - [x] 68. Each person chooses which notices they get, and in which language
-- [ ] 69. Add a form sender to a group
+- [x] 69. Add a form sender to a group
 - [ ] 70. Warn about likely duplicate sign-ups; decline a sign-up; let each site word its sign-up messages
 - [ ] 71. Menus by member level
 - [ ] 72. Pages, posts and files for signed-in people or a member level only

@@ -8,10 +8,12 @@ import { __ } from '@/lib/words';
 
 type Entry = {
     id: number; when: string; unread: boolean; answers: { label: string; value: string }[];
+    standing: 'no' | 'invited' | 'in' | null;
     payment: { amount: string; status: string; label: string; test: boolean } | null;
 };
 
-export default function FormEntries({ form, entries, page, lastPage }: { form: { id: number; name: string }; entries: Entry[]; page: number; lastPage: number }) {
+export default function FormEntries({ form, group, entries, page, lastPage }: { form: { id: number; name: string }; group: string | null; entries: Entry[]; page: number; lastPage: number }) {
+    const [joining, setJoining] = useState<number | null>(null);
     const [removing, setRemoving] = useState<number | null>(null);
 
     return (
@@ -48,9 +50,22 @@ export default function FormEntries({ form, entries, page, lastPage }: { form: {
                             </div>
                         ))}
                     </dl>
+                    {group && entry.standing && (
+                        <div className="flex flex-wrap items-center gap-2">
+                            {entry.standing === 'in' && <Badge>{__('In :group', { group })}</Badge>}
+                            {entry.standing === 'invited' && <Badge variant="outline">{__('Invited to :group', { group })}</Badge>}
+                            {entry.standing !== 'in' && (
+                                <Button variant="outline" size="sm" onClick={() => setJoining(entry.id)}>
+                                    {entry.standing === 'invited' ? __('Send the invitation again') : __('Approve for :group', { group })}
+                                </Button>
+                            )}
+                        </div>
+                    )}
                 </article>
             ))}
             <Pager page={page} lastPage={lastPage} />
+            <Confirm open={joining !== null} title={__('Add the sender to a group')} question={__('Let them into :group? Someone with no account is emailed an invitation.', { group: group ?? '' })}
+                onClose={() => setJoining(null)} onYes={() => router.post(`/admin/forms/${form.id}/entries/${joining}/join`, {}, { preserveScroll: true })} />
             <Confirm open={removing !== null} danger title={__('Delete')} question={__('Delete this entry?')}
                 onClose={() => setRemoving(null)} onYes={() => router.delete(`/admin/forms/${form.id}/entries/${removing}`, { preserveScroll: true })} />
         </div>

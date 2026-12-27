@@ -51,6 +51,7 @@ class UsersController extends ListController
         return ['name' => $user->name, 'number' => $user->number, 'email' => $user->email, 'role' => $user->role->label(), 'level' => $user->memberLevel?->name, 'status' => match ($user->pending) {
             'approval' => __('Waiting for approval'),
             'email' => __('Email not confirmed'),
+            'invite' => __('Invited'),
             default => __('Active'),
         }];
     }

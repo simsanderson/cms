@@ -58,6 +58,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::get('/forms/{id}/export', [FormsController::class, 'export']);
         Route::post('/forms/{id}/entries/{entry}/payment', [FormsController::class, 'checkPayment']);
         Route::delete('/forms/{id}/entries/{entry}', [FormsController::class, 'deleteEntry']);
+        Route::post('/forms/{id}/entries/{entry}/join', [FormsController::class, 'join'])->middleware(['can:users', 'throttle:30,1']);
 
         Route::resource('announcements', AnnouncementsController::class)->only('index', 'store', 'update', 'destroy')->parameters(['announcements' => 'id']);
 
