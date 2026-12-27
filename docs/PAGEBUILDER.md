@@ -50,8 +50,9 @@ Roadmap 76 to 80.
 - The saved shape and the block types are in `app/Blocks`; one Blade view each in `resources/views/blocks`.
 - The builder is `resources/js/pages/builder.tsx`. `resources/js/lib/builder.ts` converts between our JSON and Puck's, so what is saved never depends on Puck.
 - Blocks without others inside are drawn by the server (`/admin/blocks/draw`); sections and columns are laid out in React with the same class names, so they can be dropped into.
+- Text is typed straight onto the page. The server marks each piece of wording (`data-edit`) when drawing for the builder, so there is still one set of views; `components/inline-block.tsx` writes what is typed back to the block. Editor slots are called, not rendered as elements, and Puck's `overrides` never change, or the preview is rebuilt under the cursor.
 - Style is set per screen size and saved as `style.desktop`, `style.tablet`, `style.phone`. A smaller screen follows the larger one until told otherwise.
 - The preview is an iframe dressed with the public page's own styles (`theme-tokens`, `site-styles`, `block-styles`).
 - Saving in the builder changes a published page at once. Drafts and history are roadmap 82.
 
-Still to do: saved blocks and page layouts (81), undo after saving, drafts and history (82). Text is edited in the side panel, not in place.
+Still to do: saved blocks and page layouts (81), undo after saving, drafts and history (82).

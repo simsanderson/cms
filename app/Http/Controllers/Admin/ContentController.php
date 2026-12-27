@@ -281,7 +281,7 @@ abstract class ContentController extends ListController
 
     public function draw(Request $request)
     {
-        return response()->json(['html' => Blocks::render($request->validate(['blocks' => ['required', 'array', 'max:1']])['blocks'])]);
+        return response()->json(['html' => Blocks::render($request->validate(['blocks' => ['required', 'array', 'max:1']])['blocks'], editing: true)]);
     }
 
     private function editor(Model $record)

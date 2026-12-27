@@ -3,6 +3,6 @@
         @if (filled($p['url']))<a href="{{ $p['url'] }}">@endif
         <img src="{{ $p['src'] }}" alt="{{ $p['alt'] }}" loading="lazy">
         @if (filled($p['url']))</a>@endif
-        @if (filled($p['caption']))<figcaption>{{ $p['caption'] }}</figcaption>@endif
+        @if ($show($p['caption']))<figcaption{{ $at('caption') }}>{{ $p['caption'] }}</figcaption>@endif
     </figure>
 @endif

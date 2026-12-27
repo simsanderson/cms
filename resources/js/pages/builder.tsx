@@ -1,11 +1,12 @@
 import '@puckeditor/core/puck.css';
 import puckStyles from '@puckeditor/core/puck.css?inline';
 import { Head, router, usePage } from '@inertiajs/react';
-import { type Config, createUsePuck, Puck } from '@puckeditor/core';
+import { type Config, createUsePuck, Puck, useGetPuck } from '@puckeditor/core';
 import { Monitor, Smartphone, Tablet } from 'lucide-react';
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { BlockFields, type FormChoice, StyleFields } from '@/components/block-fields';
+import { InlineBlock, inlineStyles } from '@/components/inline-block';
 import { Confirm } from '@/components/modal';
 import { Notices } from '@/components/notice';
 import { Button } from '@/components/ui/button';
@@ -24,8 +25,27 @@ const useBuilder = createUsePuck();
 const Forms = createContext<FormChoice[]>([]);
 const drawn = new Map<string, string>();
 
-/** A block as the server draws it, which is how the public page will show it. */
-function ServerBlock({ block, label }: { block: Block; label: string }) {
+/** A block as the server draws it, which is how the public page will show it, with its text there to be typed over. */
+function ServerBlock({ id, block, label }: { id: string; block: Block; label: string }) {
+    const getPuck = useGetPuck();
+    const selected = useBuilder((s) => s.selectedItem?.props.id === id);
+    const select = () => {
+        const { dispatch, getSelectorForId } = getPuck();
+        dispatch({ type: 'setUi', ui: { itemSelector: getSelectorForId(id) ?? null } });
+    };
+    // Puts what was typed where the settings panel and saving will find it.
+    const write = (path: string, value: string) => {
+        const { dispatch, getItemById, getSelectorForId } = getPuck();
+        const item = getItemById(id);
+        const at = getSelectorForId(id);
+        if (!item || !at) return;
+
+        const [name, index, sub] = path.split('.');
+        const props: Record<string, any> = { ...item.props };
+        props[name] = sub === undefined ? value : props[name].map((one: object, i: number) => (i === Number(index) ? { ...one, [sub]: value } : one));
+        dispatch({ type: 'replace', destinationIndex: at.index, destinationZone: at.zone, data: { ...item, props: { ...props, id } } });
+    };
+
     const asked = JSON.stringify(block);
     const [html, setHtml] = useState(drawn.get(asked) ?? null);
 
@@ -46,10 +66,7 @@ function ServerBlock({ block, label }: { block: Block; label: string }) {
         return () => clearTimeout(timer);
     }, [asked]);
 
-    // Until it has something to show, its name keeps a place that can be clicked.
-    if (!html) return <div className="builder-empty">{label}</div>;
-
-    return <div className="builder-block" dangerouslySetInnerHTML={{ __html: html }} />;
+    return <InlineBlock html={html} label={label} selected={selected} onSelect={select} onWrite={write} />;
 }
 
 /** The style settings follow whichever screen size is being looked at. */
@@ -102,14 +119,15 @@ function makeConfig(types: BlockType[]): Config {
             ...Object.fromEntries(type.slots.map((slot) => [slot, []])),
             _style: {},
         },
-        render: ({ puck: _, id, _style, ...props }: any) => {
+        render: ({ puck: _, id, _style, editMode: _mode, ...props }: any) => {
             const classes = (extra: string) => `blk blk-${type.key} ${extra} ${classNames(_style ?? {})}`;
 
             // What holds other blocks is laid out here, with places to drop into; the rest the server draws.
             if (type.key === 'columns') {
                 return (
                     <div className={classes('columns-' + props.count)}><div className="in"><div className="grid">
-                        {type.slots.slice(0, Number(props.count) || 2).map((slot) => { const Slot = props[slot]; return <div key={slot} className="col"><Slot minEmptyHeight={80} /></div>; })}
+                        {type.slots.slice(0, Number(props.count) || 2).map((slot) => { const Slot = props[slot]; // Called, not drawn as an element: it is a new function each time, which would rebuild what is inside and lose the cursor.
+                        return <div key={slot} className="col">{Slot({ minEmptyHeight: 80 })}</div>; })}
                     </div></div></div>
                 );
             }
@@ -117,10 +135,10 @@ function makeConfig(types: BlockType[]): Config {
             if (type.slots.length) {
                 const Slot = props[type.slots[0]];
 
-                return <div className={classes('')}><div className="in"><Slot minEmptyHeight={80} /></div></div>;
+                return <div className={classes('')}><div className="in">{Slot({ minEmptyHeight: 80 })}</div></div>;
             }
 
-            return <ServerBlock label={type.label} block={{ id: 'preview-block', type: type.key, style: _style ?? {}, props: Object.fromEntries(type.fields.map((f) => [f.name, props[f.name]])) }} />;
+            return <ServerBlock id={id} label={type.label} block={{ id: 'preview-block', type: type.key, style: _style ?? {}, props: Object.fromEntries(type.fields.map((f) => [f.name, props[f.name]])) }} />;
         },
     }]));
 
@@ -131,7 +149,7 @@ function makeConfig(types: BlockType[]): Config {
 
 /** Puts our styles inside the preview, which is a page of its own. */
 function PreviewStyles({ styles, document: inside, children }: { styles: string; document?: Document; children: React.ReactNode }) {
-    const extra = `<style>${puckStyles}</style>${styles}<style>.builder-block { pointer-events: none; } .builder-empty { margin: .5rem 1.25rem; padding: 1.5rem; border: 2px dashed var(--color-line); border-radius: 8px; text-align: center; color: var(--color-muted); } main.blocks { min-height: 60vh; padding-bottom: 6rem; }</style>`;
+    const extra = `<style>${puckStyles}</style>${styles}<style>${inlineStyles} .builder-empty { margin: .5rem 1.25rem; padding: 1.5rem; border: 2px dashed var(--color-line); border-radius: 8px; text-align: center; color: var(--color-muted); } main.blocks { min-height: 60vh; padding-bottom: 6rem; }</style>`;
 
     useEffect(() => {
         if (!inside) return;
@@ -171,7 +189,11 @@ export default function Builder({ title, path, view, published, blocks, blockTyp
     };
     const back = () => router.visit(`${path}/edit`);
 
+    const wording = useMemo(() => dictionary(), []);
+    const top = { styles, published, view, changed, busy, save, back: () => (changed ? setLeaving(true) : back()) };
+
     return (
+        <Top.Provider value={top}>
         <Forms.Provider value={forms}>
             <Head title={title} />
             <div className="builder">
@@ -188,25 +210,39 @@ export default function Builder({ title, path, view, published, blocks, blockTyp
                         { width: 1280, height: 'auto', label: __('Computer'), icon: <Monitor size={16} /> },
                     ]}
                     ui={{ viewports: { current: { width: 1280, height: 'auto' }, controlsVisible: true, options: [] } } as any}
-                    dictionary={dictionary()}
-                    overrides={{
-                        iframe: ({ children, document: inside }: any) => <PreviewStyles styles={styles} document={inside}>{children}</PreviewStyles>,
-                        headerActions: () => (
-                            <>
-                                {published && <span className="text-muted-foreground text-xs">{__('Saving changes the live page.')}</span>}
-                                <Button type="button" variant="ghost" size="sm" onClick={() => (changed ? setLeaving(true) : back())}>{__('Back')}</Button>
-                                <Button asChild variant="outline" size="sm"><a href={view} target="_blank" rel="noopener">{__('View')}</a></Button>
-                                <Button type="button" size="sm" disabled={!changed || busy} onClick={save}>{__('Save')}</Button>
-                            </>
-                        ),
-                    }}
+                    dictionary={wording}
+                    overrides={overrides}
                 />
             </div>
             <Confirm open={leaving} danger title={__('Leave without saving')} question={__('What you changed here is not saved and will be lost.')} onClose={() => setLeaving(false)} onYes={back} />
             <Notices />
         </Forms.Provider>
+        </Top.Provider>
     );
 }
+
+type TopState = { styles: string; published: boolean; view: string; changed: boolean; busy: boolean; save: () => void; back: () => void };
+const Top = createContext<TopState>(null!);
+
+function HeaderActions() {
+    const { published, view, changed, busy, save, back } = useContext(Top);
+
+    return (
+        <>
+            {published && <span className="text-muted-foreground text-xs">{__('Saving changes the live page.')}</span>}
+            <Button type="button" variant="ghost" size="sm" onClick={back}>{__('Back')}</Button>
+            <Button asChild variant="outline" size="sm"><a href={view} target="_blank" rel="noopener">{__('View')}</a></Button>
+            <Button type="button" size="sm" disabled={!changed || busy} onClick={save}>{__('Save')}</Button>
+        </>
+    );
+}
+
+function Frame({ children, document: inside }: { children: React.ReactNode; document?: Document }) {
+    return <PreviewStyles styles={useContext(Top).styles} document={inside}>{children}</PreviewStyles>;
+}
+
+// These stay the same functions for good: a new one would make the editor build its preview again, losing the cursor.
+const overrides = { iframe: Frame, headerActions: () => <HeaderActions /> };
 
 /** The editor's own wording, in the reader's language. */
 function dictionary() {

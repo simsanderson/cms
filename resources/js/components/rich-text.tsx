@@ -2,7 +2,7 @@ import Image from '@tiptap/extension-image';
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { Bold, Heading2, Heading3, ImagePlus, Inbox, Italic, Link2, List, ListOrdered, Quote, Redo2, Underline, Undo2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { MediaPicker } from '@/components/media-picker';
 import { Modal } from '@/components/modal';
 import { Button } from '@/components/ui/button';
@@ -22,6 +22,11 @@ export function RichText({ value, onChange, forms = [] }: { value: string; onCha
         editorProps: { attributes: { class: 'rich min-h-64 px-3 py-2 outline-none', 'aria-label': __('Body') } },
         onUpdate: ({ editor }) => onChange(editor.isEmpty ? '' : editor.getHTML()),
     });
+
+    // Follow what was typed elsewhere, such as straight onto the page in the builder.
+    useEffect(() => {
+        if (editor && !editor.isFocused && value !== (editor.isEmpty ? '' : editor.getHTML())) editor.commands.setContent(value, { emitUpdate: false });
+    }, [value]);
 
     const on = useEditorState({
         editor,

@@ -25,7 +25,7 @@ host's file manager to make `storage/app/two-step-off.txt` containing just your 
 A page or post can be written in one box, or made of blocks: banner, columns, cards, team, questions, form, latest posts and others.
 
 - On the edit screen, **Use blocks instead** turns what you wrote into a text block. Add, move, copy and remove blocks there. Each language's words are typed in under its own button.
-- **Open the page builder** shows the whole screen: drag blocks from the left onto the page, click one to change it on the right.
+- **Open the page builder** shows the whole screen: drag blocks from the left onto the page, click any words on the page to type over them, and use the panel on the right for pictures, links and lists. Formatted text shows its own small toolbar.
 - The phone, tablet and computer buttons show each size. **Spacing and style** then applies to the size you are looking at; a smaller one follows the larger until you change it. Choose *Hidden* to leave a block off that size.
 - Save in the page builder changes a published page at once.
 

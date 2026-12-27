@@ -108,7 +108,7 @@ Read this before starting work.
 
 ### Editors
 - [x] 77. Block editor
-- [x] 78. Page builder: full-screen editor on Puck, blocks drawn by the server ([notes](PAGEBUILDER.md))
+- [x] 78. Page builder: full-screen editor on Puck, blocks drawn by the server, text typed straight onto the page ([notes](PAGEBUILDER.md))
 - [x] 79. Page builder: drag, drop and reorder sections and blocks, with live preview
 - [x] 80. Page builder: columns, spacing and style for each block, on phone, tablet and desktop
 - [ ] 81. Page builder: saved blocks and ready-made page layouts

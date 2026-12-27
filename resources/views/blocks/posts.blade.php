@@ -1,4 +1,4 @@
-@if (filled($p['title']))<h2>{{ $p['title'] }}</h2>@endif
+@if ($show($p['title']))<h2{{ $at('title') }}>{{ $p['title'] }}</h2>@endif
 <div class="cards">
     @forelse ($posts as $post)
         <div class="card">

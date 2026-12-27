@@ -2,6 +2,8 @@
 
 namespace App\Blocks;
 
+use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 
 /**
@@ -177,30 +179,46 @@ class Blocks
      * The blocks as the page shows them.
      *
      * @param  array<string, string>  $words  translations by path, laid over what was written
+     * @param  bool  $editing  for the builder: each piece of wording is marked so it can be typed over
      */
-    public static function render(?array $blocks, array $words = []): string
+    public static function render(?array $blocks, array $words = [], bool $editing = false): string
     {
-        return implode('', array_map(fn (array $block) => self::draw($block, $words), self::clean(self::translated($blocks ?? [], $words))));
+        return implode('', array_map(fn (array $block) => self::draw($block, $editing), self::clean(self::translated($blocks ?? [], $words))));
     }
 
-    private static function draw(array $block, array $words): string
+    private static function draw(array $block, bool $editing): string
     {
         $type = self::all()[$block['type']];
 
-        if ($type->isEmpty($block['props'])) {
+        if (! $editing && $type->isEmpty($block['props'])) {
             return '';
         }
 
         $slots = [];
 
         foreach ($type->slots() as $slot) {
-            $slots[$slot] = implode('', array_map(fn (array $child) => self::draw($child, $words), $block['slots'][$slot]));
+            $slots[$slot] = implode('', array_map(fn (array $child) => self::draw($child, $editing), $block['slots'][$slot]));
         }
 
-        $inner = view('blocks.'.$type->key(), ['p' => $block['props'], 'slots' => $slots] + $type->data($block['props']))->render();
+        $inner = view('blocks.'.$type->key(), [
+            'p' => $block['props'], 'slots' => $slots, 'editing' => $editing,
+            // What is left empty is not shown, except where it can be typed into.
+            'show' => fn (mixed $value): bool => $editing || filled($value),
+            'at' => fn (string $path): Htmlable => new HtmlString($editing ? ' data-edit="'.e($path).'" data-label="'.e(self::labelAt($type, $path)).'"' : ''),
+        ] + $type->data($block['props']))->render();
         $columns = $type->key() === 'columns' ? ' columns-'.$block['props']['count'] : '';
 
         return '<div class="'.trim('blk blk-'.$type->key().$columns.' '.self::classes($block['style'])).'"><div class="in">'.$inner.'</div></div>';
+    }
+
+    /** What the field at "title" or "items.2.text" is called. */
+    private static function labelAt(Block $type, string $path): string
+    {
+        $parts = explode('.', $path);
+        $field = collect($type->fields())->firstWhere('name', $parts[0]);
+        $field = count($parts) === 3 ? collect($field['fields'] ?? [])->firstWhere('name', $parts[2]) : $field;
+
+        return (string) ($field['label'] ?? '');
     }
 
     /**

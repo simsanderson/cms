@@ -62,3 +62,16 @@ it('keeps the builder from those who may not edit', function () {
     $this->get("/admin/pages/{$page->id}/builder")->assertRedirect();
     $this->postJson('/admin/blocks/draw', ['blocks' => []])->assertUnauthorized();
 });
+
+it('marks each piece of wording in the preview so it can be typed over, and never on the public page', function () {
+    $hero = ['id' => 'hero-one', 'type' => 'hero', 'props' => ['title' => 'Welcome', 'text' => '', 'image' => '', 'button' => '', 'url' => ''], 'style' => []];
+
+    $html = $this->actingAs(person(Role::Editor))->postJson('/admin/blocks/draw', ['blocks' => [$hero]])->assertOk()->json('html');
+
+    // Empty fields are there to be filled in.
+    expect($html)->toContain('data-edit="title"', 'data-edit="text"', 'data-edit="button"');
+
+    blocksPage([$hero]);
+
+    $this->get('/about')->assertOk()->assertSee('Welcome')->assertDontSee('data-edit')->assertDontSee('<p class="lines"', false);
+});
