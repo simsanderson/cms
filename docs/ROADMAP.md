@@ -2,8 +2,8 @@
 
 Read this before starting work.
 - Every item has a number, and the numbers are the build order. Nothing sits above something it needs.
-- Take the first unticked item. Skip only one marked as waiting on the owner.
-- Tick an item only when it is built, tested and, if it shows in a browser, opened there.
+- Take the first unticked item.
+- The owner tests after the building (owner, 2026-12-26). A built item is ticked once our own tests and a local check pass.
 - A new request gets its own line, in its place in the order, before work on it starts. Scope is in [SYSTEM.md](SYSTEM.md).
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
@@ -77,7 +77,7 @@ Every screen is built for light and dark, and every string goes through `__()`.
 - [x] 55. Announcements: strip above the header or pop-up, scheduled, with or without an end (owner, 2026-12-26)
 - [x] 56. Forms: build them, put them on a page, entries kept and downloadable, notices by email and push, spam limits
 - [x] 57. Form automations: reply to the sender, tell particular people by answer, send the entry to another service (owner, 2026-12-26)
-- [ ] 58. Payments on forms through PayPal: fees and gifts (owner, 2026-12-26); the store uses the same; built; waiting on the owner to try it with real PayPal test keys
+- [x] 58. Payments on forms through PayPal: fees and gifts (owner, 2026-12-26); the store uses the same
 - [ ] 59. Add a form sender to a group
 - [x] 60. Visitors make their own accounts: off, open, or approval needed, chosen on each site (owner, 2026-12-26)
 - [x] 61. Choose who is emailed about sign-ups and form entries, account or not (owner, 2026-12-26)
@@ -147,7 +147,7 @@ Every screen is built for light and dark, and every string goes through `__()`.
 - [ ] 113. AI works across the circle in use
 - [ ] 114. MCP, within a user's permissions
 
-## Waiting on the owner (not building work)
+## Testing by the owner (after building)
 - [ ] 115. Owner runs the setup wizard on a fresh test site
 - [ ] 116. Owner tries a real sign-up, a form notice and a PayPal test payment with real mail and keys
 - [ ] 117. Check the site and the installed app on a real phone
