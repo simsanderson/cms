@@ -88,7 +88,7 @@ function StoreTab({ store }: { store: NonNullable<Props['store']> }) {
                 {store.priced && <p className="text-muted-foreground text-sm">{__('Changing the currency does not convert your prices: check each one afterwards.')}</p>}
                 <fieldset className="grid gap-2">
                     <legend className="mb-1 text-sm font-medium">{__('Shipping')}</legend>
-                    <p className="text-muted-foreground text-sm">{__('Each way of sending, and what it costs. Give two-letter country codes (such as US, CA) to offer it only there; leave them empty for everywhere else. With none set up, nothing is charged for sending.')}</p>
+                    <p className="text-muted-foreground text-sm">{__('Each way of sending, and what it costs. Give two-letter country codes (such as US, CA) to offer it only there; leave them empty for everywhere else. With none set up and no USPS service chosen, nothing is charged for sending.')}</p>
                     {ways.map((one, i) => (
                         <div key={i} className="grid gap-2 rounded-md border p-3 sm:grid-cols-2">
                             <Input aria-label={__('Name, such as Standard post')} placeholder={__('Name, such as Standard post')} required value={one.name} onChange={(e) => setWay(i, { name: e.target.value })} />

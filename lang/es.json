@@ -265,7 +265,7 @@
     "Duplicate": "Duplicar",
     "Each different beginning counts on its own. A number is never given twice.": "Cada comienzo distinto se cuenta por separado. Un número nunca se da dos veces.",
     "Each entry gets a button to approve. Someone with no account is then emailed an invitation.": "Cada entrada tiene un botón para aprobar. A quien no tenga cuenta se le envía entonces una invitación.",
-    "Each way of sending, and what it costs. Give two-letter country codes (such as US, CA) to offer it only there; leave them empty for everywhere else. With none set up, nothing is charged for sending.": "Cada forma de envío y su precio. Ponga códigos de país de dos letras (como US, CA) para ofrecerla solo allí; déjelos vacíos para el resto. Si no configura ninguna, no se cobra el envío.",
+    "Each way of sending, and what it costs. Give two-letter country codes (such as US, CA) to offer it only there; leave them empty for everywhere else. With none set up and no USPS service chosen, nothing is charged for sending.": "Cada forma de envío y su precio. Ponga códigos de país de dos letras (como US, CA) para ofrecerla solo allí; déjelos vacíos para el resto. Si no configura ninguna ni elige un servicio de USPS, no se cobra el envío.",
     "Earlier price": "Precio anterior",
     "Edge to edge": "De borde a borde",
     "Edit": "Editar",
