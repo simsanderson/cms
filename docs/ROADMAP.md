@@ -146,7 +146,7 @@ Read this before starting work.
 
 ### Memberships
 - [ ] 107. Paid and free access to content and video
-- [ ] 108. Video library, separate from courses in look and sorting: paid monthly or yearly, and a switch on each program or other thing sold says whether it includes the library
+- [ ] 108. Video library, separate from courses in look and sorting: paid monthly or yearly, and a switch on each program or other thing sold says whether it includes the library, and for how long after finishing
 
 ### Ministry pieces
 - [ ] 109. Events
