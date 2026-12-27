@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\MailConfig;
 use App\Services\Languages;
 use App\Enums\Role;
 use App\Mail\SiteNotice;
@@ -30,16 +29,14 @@ class RegisterController extends Controller
 {
     public function show()
     {
-        // No email, no confirming, and failing to send would tell who has an account.
-        abort_unless(Registration::allowed() && MailConfig::ready(), 404);
+        abort_unless(Registration::allowed(), 404);
 
         return view('register.show', ['questions' => Registration::questions()]);
     }
 
     public function store(Request $request)
     {
-        // No email, no confirming, and failing to send would tell who has an account.
-        abort_unless(Registration::allowed() && MailConfig::ready(), 404);
+        abort_unless(Registration::allowed(), 404);
 
         $sent = fn () => redirect('/register')->with('register_sent', true);
 

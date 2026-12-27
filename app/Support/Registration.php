@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Services\MailConfig;
 use App\Enums\Role;
 use App\Models\Setting;
 use App\Models\User;
@@ -52,6 +53,7 @@ class Registration
 
     public static function allowed(): bool
     {
-        return self::mode() !== 'closed';
+        // Without email nobody can confirm, so no link offers it and the page is not there.
+        return self::mode() !== 'closed' && MailConfig::ready();
     }
 }
