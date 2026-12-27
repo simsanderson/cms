@@ -4,6 +4,8 @@ use App\Models\PushSubscription;
 use App\Http\Controllers\EmailChangeController;
 use App\Http\Controllers\AppManifestController;
 use App\Http\Controllers\BlogController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\FormController;
 use App\Http\Controllers\InviteController;
 use App\Http\Controllers\PageController;
@@ -47,6 +49,16 @@ Route::get('/blog/{slug}', [BlogController::class, 'show']);
 
 Route::get('/shop', [ShopController::class, 'index']);
 Route::get('/shop/{slug}', [ShopController::class, 'show']);
+
+Route::get('/cart', [CartController::class, 'show']);
+Route::post('/cart', [CartController::class, 'add'])->middleware('throttle:60,1');
+Route::post('/cart/update', [CartController::class, 'update'])->middleware('throttle:60,1');
+Route::get('/checkout', [CheckoutController::class, 'show']);
+Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:checkout');
+Route::get('/order/{token}', [CheckoutController::class, 'order'])->middleware('throttle:60,1');
+Route::post('/order/{token}/pay', [CheckoutController::class, 'pay'])->middleware('throttle:checkout');
+Route::get('/order/{token}/paid', [CheckoutController::class, 'paid'])->middleware('throttle:20,1');
+Route::get('/order/{token}/file/{item}', [CheckoutController::class, 'file'])->whereNumber('item')->middleware('throttle:60,1');
 
 Route::get('/form/{slug}', [FormController::class, 'show']);
 Route::post('/form/{slug}', [FormController::class, 'send'])->middleware('throttle:form');

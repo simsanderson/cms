@@ -18,6 +18,7 @@ class Notices
     {
         return array_filter([
             'form' => Gate::forUser($user)->allows('content') ? __('Someone sends a form') : null,
+            'order' => Gate::forUser($user)->allows('users') ? __('Someone buys something') : null,
             'signup' => in_array($user->role, Registration::STAFF, true) ? __('Someone makes an account') : null,
         ]);
     }

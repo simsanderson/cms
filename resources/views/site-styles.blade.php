@@ -76,6 +76,15 @@
         .shop-pictures img { width: 6rem; height: 6rem; object-fit: cover; }
         .choices { list-style: none; padding: 0; }
         .choices li { display: flex; justify-content: space-between; gap: var(--space-4); border-bottom: 1px solid var(--color-line); padding-block: var(--space-2); }
+        .cart { list-style: none; padding: 0; }
+        .cart li { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-4); border-bottom: 1px solid var(--color-line); padding-block: var(--space-2); }
+        .cart-what { flex: 1 1 12rem; }
+        .form ul.cart input[type=number] { display: inline-block; width: 5rem; }
+        .form label.check input[type=radio] { display: inline-block; width: auto; margin-inline-end: var(--space-2); }
+        .form .cart button.plain { margin: 0; padding: 0; background: none; color: var(--color-muted); text-decoration: underline; font-weight: 400; }
+        .form a.button { display: inline-block; margin-inline-start: var(--space-4); padding: var(--button-space); border-radius: var(--button-corner); background: var(--color-accent); color: var(--color-on-accent); text-decoration: none; font-weight: var(--button-weight); }
+        .form fieldset { border: 0; padding: 0; margin: 0; }
+        header .cart-link { display: inline-flex; align-items: center; gap: .2rem; color: inherit; padding: .25rem; text-decoration: none; }
         article + article { border-top: 1px solid var(--color-line); margin-top: var(--space-6); }
         table { display: block; overflow-x: auto; }
         .form label { display: block; margin-top: .9rem; font-weight: var(--button-weight); }

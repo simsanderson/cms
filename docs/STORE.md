@@ -53,4 +53,10 @@ If a package is preferred: **Lunar core** is the one to take. It runs on our PHP
 - The shop is at `/shop`, a product at `/shop/{address}`; both layouts are templates. Add `/shop` to a menu to link it.
 - Each product says who can buy it (item 91): everyone, anyone signed in, or a member level and higher. Others do not
   see it in the shop or in search, and its address asks a visitor to sign in.
-- Nothing can be bought yet: orders, payments, shipping and the cart are items 92 to 95.
+- Cart (`/cart`, a page), checkout and the order page (items 92 to 95). A guest may buy. The buyer gets a private link to
+  the order by email, with download links once paid. Payment is PayPal, with the keys under Settings, Payments.
+- Shipping: flat prices by way of sending and country, with a charge per further item and free above an amount.
+- Staff see Store, Orders: mark as sent with a tracking number, cancel (stock goes back; refunds are made in PayPal),
+  and check a held payment with PayPal.
+- Not built: sales tax, refunds from here, a list of past orders for signed-in buyers, and editable layouts for the cart,
+  checkout and order pages.

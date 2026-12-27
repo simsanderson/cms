@@ -82,7 +82,7 @@ class Templates
     {
         $block = fn (string $kind, array $more = []) => ['type' => $kind] + $more;
         $row = fn (array $inside, string $align = 'start') => ['type' => 'section', 'slots' => ['content' => $inside], 'style' => ['desktop' => ['align' => $align]]];
-        $side = [$block('search-link'), $block('languages'), $block('theme-toggle')];
+        $side = [$block('cart-link'), $block('search-link'), $block('languages'), $block('theme-toggle')];
 
         $layouts = match ($type) {
             'header' => [

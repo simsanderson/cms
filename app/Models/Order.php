@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Models;
+
+use App\Support\Money;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/**
+ * Something bought. It waits to be paid, may be held by PayPal, is paid, then sent; or it is
+ * cancelled.
+ */
+class Order extends Model
+{
+    protected $fillable = [
+        'token', 'user_id', 'name', 'email', 'phone', 'address', 'language', 'status', 'currency', 'subtotal', 'shipping',
+        'shipping_name', 'total', 'paypal_order', 'capture', 'live', 'stock_taken', 'tracking', 'paid_at', 'sent_at',
+    ];
+
+    protected $casts = [
+        'address' => 'array', 'subtotal' => 'integer', 'shipping' => 'integer', 'total' => 'integer',
+        'live' => 'boolean', 'stock_taken' => 'boolean', 'paid_at' => 'datetime', 'sent_at' => 'datetime',
+    ];
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
+    /** What the buyer and staff call it. */
+    public function number(): string
+    {
+        return (string) (1000 + $this->id);
+    }
+
+    public function money(int $kept): string
+    {
+        return Money::show($kept, $this->currency);
+    }
+
+    public function shipped(): bool
+    {
+        return $this->items->contains('kind', 'physical');
+    }
+
+    /** Whether the files bought may be had. */
+    public function open(): bool
+    {
+        return in_array($this->status, ['paid', 'sent'], true);
+    }
+
+    public function statusLabel(): string
+    {
+        return match ($this->status) {
+            'waiting' => __('Waiting for payment'),
+            'held' => __('Held by PayPal'),
+            'paid' => __('Paid'),
+            'sent' => __('Sent'),
+            default => __('Cancelled'),
+        };
+    }
+
+    /**
+     * Records what PayPal says about it. Paid only if it took the amount asked, in the currency
+     * asked.
+     */
+    public function settle(array $paypal): bool
+    {
+        $capture = $paypal['purchase_units'][0]['payments']['captures'][0] ?? null;
+
+        if (! $capture || ! in_array($this->status, ['waiting', 'held'], true)
+            || ($capture['amount']['currency_code'] ?? null) !== $this->currency
+            || Money::keep($capture['amount']['value'] ?? 0, $this->currency) !== $this->total) {
+            return false;
+        }
+
+        $status = match ($capture['status'] ?? null) {
+            'COMPLETED' => 'paid',
+            'PENDING' => 'held',
+            default => null,
+        };
+
+        if (! $status) {
+            return false;
+        }
+
+        $this->update(['status' => $status, 'capture' => $capture['id'] ?? null, 'paid_at' => $status === 'paid' ? now() : null]);
+
+        return true;
+    }
+}

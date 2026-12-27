@@ -45,7 +45,7 @@ class Blocks
         Types\Site\LanguageSwitch::class, Types\Site\ThemeToggle::class, Types\Site\MemberNumber::class,
         Types\Site\FooterMenu::class, Types\Site\Copyright::class,
         Types\Site\PostDate::class, Types\Site\PostList::class, Types\Site\SearchResults::class,
-        Types\Site\ProductList::class, Types\Site\ProductPictures::class, Types\Site\ProductPrice::class,
+        Types\Site\ProductList::class, Types\Site\ProductPictures::class, Types\Site\ProductPrice::class, Types\Site\CartLink::class,
     ];
 
     /** @return array<string, Block> */

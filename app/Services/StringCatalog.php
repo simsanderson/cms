@@ -10,6 +10,7 @@ use App\Models\Page;
 use App\Models\Post;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Support\Shipping;
 use App\Models\Template;
 use App\Blocks\Blocks;
 use App\Models\Translation;
@@ -81,6 +82,8 @@ class StringCatalog
 
         // What is said about a product in the shop besides its own words.
         array_push($texts, ...Product::whereNotNull('category')->distinct()->pluck('category')->all(), ...ProductVariant::distinct()->pluck('name')->all());
+
+        array_push($texts, ...array_column(Shipping::methods(), 'name'));
 
         foreach (MenuItem::pluck('label') as $label) {
             $texts[] = $label;

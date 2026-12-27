@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 92. Orders
+**Next:** 96. Shared catalogue: manage products on one site and send them to connected sites
 
 ## Built
 
@@ -126,10 +126,10 @@ Read this before starting work.
 - [x] 89. Check existing Laravel store packages ([findings](STORE.md))
 - [x] 90. Products
 - [x] 91. Products for everyone or for registered users only
-- [ ] 92. Orders
-- [ ] 93. Payments
-- [ ] 94. Shipping
-- [ ] 95. Cart and checkout
+- [x] 92. Orders
+- [x] 93. Payments
+- [x] 94. Shipping
+- [x] 95. Cart and checkout
 - [ ] 96. Shared catalogue: manage products on one site and send them to connected sites (owner, 2026-12-26)
 - [ ] 97. Each site's own price and discount codes for a shared product
 

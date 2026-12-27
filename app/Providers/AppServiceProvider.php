@@ -59,6 +59,11 @@ class AppServiceProvider extends ServiceProvider
             Limit::perDay(200)->by('register-day:'.$request->ip()),
             Limit::perMinute(120)->by('register'),
         ]);
+        RateLimiter::for('checkout', fn (Request $request) => [
+            Limit::perMinute(10)->by($request->ip()),
+            Limit::perDay(300)->by('checkout-day:'.$request->ip()),
+            Limit::perMinute(120)->by('checkout'),
+        ]);
         RateLimiter::for('form', fn (Request $request) => [
             Limit::perMinute(5)->by($request->ip()),
             Limit::perDay(300)->by('form-day:'.$request->ip()),

@@ -1,0 +1,162 @@
+<?php
+
+namespace App\Services;
+
+use App\Mail\SiteNotice;
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\ProductVariant;
+use App\Models\Setting;
+use App\Models\User;
+use App\Support\Audience;
+use App\Support\Money;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Mail;
+
+/** Stock and telling people, for orders. */
+class Orders
+{
+    /** Whether what is in it is still for sale to this person, at the price written on it. */
+    public function stillOffered(Order $order, ?User $user): bool
+    {
+        $audience = new Audience($user);
+
+        foreach ($order->items as $item) {
+            $product = $item->product_id ? Product::with('variants')->find($item->product_id) : null;
+
+            if (! $product || ! $product->published || ! $audience->allows($product->audience) || $order->currency !== Money::currency()) {
+                return false;
+            }
+
+            $choice = $item->variant_id ? $product->variants->firstWhere('id', $item->variant_id) : null;
+
+            if (($item->variant_id && ! $choice) || (! $item->variant_id && $product->variants->isNotEmpty()) || ($choice?->price ?? $product->price) !== $item->price) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /** Sets aside what was ordered. False, and nothing taken, when there is not enough. */
+    public function takeStock(Order $order): bool
+    {
+        if ($order->stock_taken) {
+            return true;
+        }
+
+        try {
+            DB::transaction(function () use ($order) {
+                foreach ($order->items as $item) {
+                    $row = $this->stockRow($item);
+
+                    if (! $row || (clone $row)->value('stock') === null) {
+                        continue;
+                    }
+
+                    // One statement, so two buyers cannot both have the last one.
+                    if (! (clone $row)->where('stock', '>=', $item->quantity)->decrement('stock', $item->quantity)) {
+                        throw new \UnderflowException;
+                    }
+                }
+
+                $order->update(['stock_taken' => true]);
+            });
+        } catch (\UnderflowException) {
+            $order->stock_taken = false;
+
+            return false;
+        }
+
+        return true;
+    }
+
+    public function giveStockBack(Order $order): void
+    {
+        if (! $order->stock_taken) {
+            return;
+        }
+
+        DB::transaction(function () use ($order) {
+            foreach ($order->items as $item) {
+                $this->stockRow($item)?->whereNotNull('stock')->increment('stock', $item->quantity);
+            }
+
+            $order->update(['stock_taken' => false]);
+        });
+    }
+
+    private function stockRow($item)
+    {
+        return match (true) {
+            $item->variant_id !== null => ProductVariant::whereKey($item->variant_id),
+            $item->product_id !== null => Product::whereKey($item->product_id),
+            default => null,
+        };
+    }
+
+    /** After a payment: the buyer gets their receipt and staff hear of the order. */
+    public function paid(Order $order): void
+    {
+        $this->afterwards(function () use ($order) {
+            $this->tellBuyer($order, fn () => __('Your order :number', ['number' => $order->number()]),
+                fn () => ($order->status === 'held' ? __('PayPal is holding your payment. We will write again when it clears.') : __('Thank you. We have your payment.'))."\n\n".$this->lines($order));
+            $this->tellStaff($order);
+        });
+    }
+
+    public function sent(Order $order): void
+    {
+        $this->afterwards(fn () => $this->tellBuyer($order, fn () => __('Your order :number is on its way', ['number' => $order->number()]),
+            fn () => ($order->tracking ? __('Tracking: :tracking', ['tracking' => $order->tracking])."\n\n" : '').$this->lines($order)));
+    }
+
+    /** After the answer has gone, so a slow mail server keeps no one waiting. */
+    private function afterwards(\Closure $tell): void
+    {
+        defer(function () use ($tell) {
+            $before = app()->getLocale();
+
+            try {
+                $tell();
+            } catch (\Throwable $e) {
+                report($e);
+            } finally {
+                app()->setLocale($before);
+            }
+        });
+    }
+
+    private function lines(Order $order): string
+    {
+        $lines = $order->items->map(fn ($item) => $item->quantity.' × '.$item->label().' — '.$order->money($item->price * $item->quantity));
+
+        if ($order->shipping_name) {
+            $lines->push($order->shipping_name.' — '.$order->money($order->shipping));
+        }
+
+        return $lines->push(__('Total: :total', ['total' => $order->money($order->total)]))->implode("\n");
+    }
+
+    private function tellBuyer(Order $order, \Closure $title, \Closure $body): void
+    {
+        Languages::in($order->language, fn () => Mail::to($order->email, $order->name)->send(new SiteNotice($title(), $body(), url("/order/{$order->token}"))));
+    }
+
+    private function tellStaff(Order $order): void
+    {
+        $store = Setting::group('store');
+        $chosen = User::whereIn('id', $store['notify'] ?? [])->get()->filter(fn (User $user) => Gate::forUser($user)->allows('users'));
+        $addresses = $store['emails'] ?? [];
+
+        // With nobody chosen, those who run the site are told.
+        if ($chosen->isEmpty() && $addresses === []) {
+            $chosen = User::all()->filter(fn (User $user) => Gate::forUser($user)->allows('users'));
+        }
+
+        app()->setLocale(Languages::site());
+        app(Notifier::class)->send($chosen, fn () => __('New order :number', ['number' => $order->number()]),
+            fn () => $order->name."\n".$this->lines($order), url("/admin/orders/{$order->id}"), $addresses, 'order');
+    }
+}

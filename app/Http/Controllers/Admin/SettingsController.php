@@ -22,6 +22,9 @@ use App\Services\SelfUpdate;
 use App\Services\Theme;
 use App\Models\Product;
 use App\Support\Money;
+use Illuminate\Support\Facades\Gate;
+use App\Support\Shipping;
+use App\Support\Countries;
 use App\Services\Design;
 use App\Support\Addresses;
 use App\Support\MemberNumber;
@@ -61,7 +64,7 @@ class SettingsController extends Controller
                 'media' => Media::whereKey(AppIcon::saved()['media'] ?? 0)->value('id'),
             ] : null,
             'appearance' => $user->can('owner') ? $this->look() : null,
-            'store' => $user->can('users') ? ['currency' => Money::currency(), 'currencies' => PayPal::CURRENCIES, 'priced' => Product::exists()] : null,
+            'store' => $user->can('users') ? $this->store() : null,
             'mail' => $user->can('owner') ? $this->mailValues() : null,
             'templates' => $user->can('users') ? $this->templates() : null,
             'stickyHeader' => (bool) (Setting::group('header')['sticky'] ?? false),
@@ -111,9 +114,56 @@ class SettingsController extends Controller
         ])->values()->all();
     }
 
+    private function store(): array
+    {
+        $saved = Setting::group('store');
+
+        return [
+            'currency' => Money::currency(), 'currencies' => PayPal::CURRENCIES, 'priced' => Product::exists(),
+            'people' => User::all()->filter(fn (User $user) => Gate::forUser($user)->allows('users'))->map->only(['id', 'name'])->values(),
+            'notify' => $saved['notify'] ?? [], 'emails' => implode("\n", $saved['emails'] ?? []),
+            'shipping' => array_map(fn (array $one) => [
+                'name' => $one['name'], 'price' => Money::typed($one['price']), 'extra' => $one['extra'] ? Money::typed($one['extra']) : '',
+                'free_over' => Money::typed($one['free_over']), 'countries' => implode(', ', $one['countries']),
+            ], Shipping::methods()),
+        ];
+    }
+
     public function saveStore(Request $request)
     {
-        Setting::saveGroup('store', $request->validate(['currency' => ['required', Rule::in(PayPal::CURRENCIES)]]));
+        $currency = (string) $request->input('currency');
+        $amount = ['numeric', 'min:0', 'max:1000000', 'decimal:0,'.PayPal::decimals($currency)];
+        $data = $request->validate([
+            'currency' => ['required', Rule::in(PayPal::CURRENCIES)],
+            'notify' => ['array'], 'notify.*' => ['integer'],
+            'emails' => ['nullable', 'string', 'max:2000'],
+            'shipping' => ['array', 'max:30'],
+            'shipping.*.name' => ['required', 'string', 'max:100'],
+            'shipping.*.price' => ['required', ...$amount],
+            'shipping.*.extra' => ['nullable', ...$amount],
+            'shipping.*.free_over' => ['nullable', ...$amount],
+            'shipping.*.countries' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $shipping = [];
+
+        foreach (array_values($data['shipping'] ?? []) as $i => $one) {
+            $countries = array_values(array_unique(array_filter(preg_split('/[\s,]+/', strtoupper($one['countries'] ?? '')))));
+
+            if ($wrong = array_filter($countries, fn (string $code) => ! Countries::has($code))) {
+                throw ValidationException::withMessages(["shipping.$i.countries" => __('Not a country code: :codes', ['codes' => implode(', ', $wrong)])]);
+            }
+
+            $shipping[] = [
+                'name' => $one['name'], 'price' => Money::keep($one['price'], $currency), 'extra' => Money::keep($one['extra'] ?? 0, $currency),
+                'free_over' => filled($one['free_over'] ?? null) ? Money::keep($one['free_over'], $currency) : null, 'countries' => $countries,
+            ];
+        }
+
+        Setting::saveGroup('store', [
+            'currency' => $currency, 'notify' => array_map(intval(...), $data['notify'] ?? []),
+            'emails' => Addresses::parse($data['emails'] ?? null, 'emails'), 'shipping' => $shipping,
+        ]);
         Notice::success(__('Saved'));
 
         return back();

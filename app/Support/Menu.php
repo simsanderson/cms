@@ -29,6 +29,7 @@ class Menu
                 $item('users', __('Translations'), '/admin/translations', 'languages'),
             ]],
             [__('Store'), [
+                $item('users', __('Orders'), '/admin/orders', 'receipt'),
                 $item('users', __('Products'), '/admin/products', 'package'),
             ]],
             [__('People'), [

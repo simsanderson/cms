@@ -1,0 +1,245 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Order;
+use App\Services\Orders;
+use App\Services\PayPal;
+use App\Support\Cart;
+use App\Support\Countries;
+use App\Support\Money;
+use App\Support\Shipping;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Throwable;
+
+/** From the cart to a paid order: who it is for, how it is sent, then PayPal. */
+class CheckoutController extends Controller
+{
+    public function show(Request $request)
+    {
+        $lines = Cart::lines($request->user());
+
+        if ($lines->isEmpty()) {
+            return redirect('/cart');
+        }
+
+        return view('shop.checkout', ['lines' => $lines, 'physical' => $lines->contains(fn ($line) => $line->product->kind === 'physical'), 'countries' => Countries::all()]);
+    }
+
+    public function store(Request $request)
+    {
+        $lines = Cart::lines($request->user());
+
+        if ($lines->isEmpty()) {
+            return redirect('/cart');
+        }
+
+        if ($lines->contains(fn ($line) => $line->stock !== null && $line->quantity > $line->stock)) {
+            return redirect('/cart')->withErrors(['cart' => __('There is not enough left of something in your cart.')]);
+        }
+
+        $physical = $lines->contains(fn ($line) => $line->product->kind === 'physical');
+        $sent = fn (array $more) => [Rule::excludeIf(! $physical), ...$more];
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'email' => ['required', 'email', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:50'],
+            'address.line1' => $sent(['required', 'string', 'max:200']),
+            'address.line2' => $sent(['nullable', 'string', 'max:200']),
+            'address.city' => $sent(['required', 'string', 'max:100']),
+            'address.region' => $sent(['nullable', 'string', 'max:100']),
+            'address.postcode' => $sent(['nullable', 'string', 'max:30']),
+            'address.country' => $sent(['required', Rule::in(explode(' ', Countries::CODES))]),
+        ], [], [
+            'name' => __('Name'), 'email' => __('Email'), 'address.line1' => __('Address'), 'address.city' => __('Town or city'), 'address.country' => __('Country'),
+        ]);
+
+        $subtotal = $lines->sum(fn ($line) => $line->price * $line->quantity);
+
+        if ($physical && Shipping::methods() !== [] && Shipping::for($data['address']['country'], 1, $subtotal) === []) {
+            return back()->withInput()->withErrors(['address.country' => __('We do not send to that country.')]);
+        }
+
+        $order = DB::transaction(function () use ($request, $data, $lines, $subtotal) {
+            // Going back to change something keeps one order, not a pile of them.
+            $order = Order::where('token', (string) $request->session()->get('order'))->where('status', 'waiting')->where('stock_taken', false)->first()
+                ?? new Order(['token' => Str::random(40)]);
+            $order->fill([
+                'user_id' => $request->user()?->id, 'name' => $data['name'], 'email' => $data['email'], 'phone' => $data['phone'] ?? null,
+                'address' => $data['address'] ?? null, 'language' => app()->getLocale(), 'status' => 'waiting', 'currency' => Money::currency(),
+                'subtotal' => $subtotal, 'shipping' => 0, 'shipping_name' => null, 'total' => $subtotal, 'paypal_order' => null,
+            ])->save();
+            $order->items()->delete();
+
+            foreach ($lines as $line) {
+                $order->items()->create([
+                    'product_id' => $line->product->id, 'variant_id' => $line->choice?->id, 'title' => $line->product->shown('title'),
+                    'choice' => $line->choice?->name, 'sku' => $line->choice?->sku ?: $line->product->sku, 'kind' => $line->product->kind,
+                    'file_id' => $line->product->file_id, 'price' => $line->price, 'quantity' => $line->quantity,
+                ]);
+            }
+
+            return $order;
+        });
+
+        $request->session()->put('order', $order->token);
+
+        return redirect('/order/'.$order->token);
+    }
+
+    public function order(string $token)
+    {
+        $order = $this->find($token);
+
+        return response()->view('shop.order', ['order' => $order, 'methods' => $this->methods($order)])
+            // The address is the only key to it, so it is passed on to no one.
+            ->header('Referrer-Policy', 'no-referrer')->header('Cache-Control', 'private, no-store');
+    }
+
+    public function pay(Request $request, string $token, Orders $orders, PayPal $paypal)
+    {
+        $order = $this->find($token);
+        $back = fn (string $why) => redirect('/order/'.$order->token)->withErrors(['order' => $why]);
+
+        if ($order->status !== 'waiting') {
+            return redirect('/order/'.$order->token);
+        }
+
+        if (! $orders->stillOffered($order, $request->user())) {
+            return redirect('/cart')->withErrors(['cart' => __('Something has changed since you made this order. Please check your cart and order again.')]);
+        }
+
+        $methods = $this->methods($order);
+
+        if ($order->shipped() && Shipping::methods() !== []) {
+            $method = $methods[(int) $request->input('method', 0)] ?? $methods[0] ?? null;
+
+            if (! $method) {
+                return $back(__('We do not send to that country.'));
+            }
+
+            $order->fill(['shipping' => $method['price'], 'shipping_name' => $method['name']]);
+        } else {
+            $order->fill(['shipping' => 0, 'shipping_name' => null]);
+        }
+
+        $order->fill(['total' => $order->subtotal + $order->shipping])->save();
+
+        // Nothing to pay: it is done.
+        if ($order->total === 0) {
+            if (! $orders->takeStock($order)) {
+                return $back(__('There is not enough left of something in your cart.'));
+            }
+
+            $order->update(['status' => 'paid', 'paid_at' => now()]);
+            Cart::clear();
+            $orders->paid($order);
+
+            return redirect('/order/'.$order->token);
+        }
+
+        if (! $paypal->configured()) {
+            return $back(__('This site cannot take payments yet.'));
+        }
+
+        try {
+            $made = $paypal->createOrder(Money::typed($order->total, $order->currency), $order->currency, __('Order :number', ['number' => $order->number()]),
+                url("/order/{$order->token}/paid"), url("/order/{$order->token}"), 'shop-'.Str::uuid());
+        } catch (Throwable $e) {
+            report($e);
+
+            return $back(__('The payment could not be started. Please try again later.'));
+        }
+
+        $order->update(['paypal_order' => $made['id'], 'live' => $paypal->live()]);
+
+        return redirect()->away($made['url']);
+    }
+
+    /** PayPal sends the buyer back here once they approve; only now is the money taken. */
+    public function paid(Request $request, string $token, Orders $orders, PayPal $paypal)
+    {
+        $order = $this->find($token);
+        $page = redirect('/order/'.$order->token);
+
+        if ($order->paypal_order === null || $order->paypal_order !== (string) $request->query('token')) {
+            return $page;
+        }
+
+        // One request at a time, or a double load would tell everyone twice.
+        $lock = Cache::lock('order:'.$order->id, 60);
+
+        if (! $lock->get()) {
+            return $page;
+        }
+
+        try {
+            $order->refresh()->load('items');
+
+            if ($order->status !== 'waiting') {
+                return $page;
+            }
+
+            if (! $orders->takeStock($order)) {
+                return $page->withErrors(['order' => __('Sorry, something in your order has just sold out. You have not been charged.')]);
+            }
+
+            try {
+                $answer = $paypal->capture($order->paypal_order, 'capture-'.$order->paypal_order);
+            } catch (Throwable $e) {
+                report($e);
+
+                // The answer may have been lost after the money moved, so ask what happened.
+                try {
+                    $answer = $paypal->order($order->paypal_order);
+                } catch (Throwable $again) {
+                    report($again);
+
+                    return $page->withErrors(['order' => __('We could not confirm the payment. Please do not pay again; we will check it.')]);
+                }
+            }
+
+            if (! $order->settle($answer)) {
+                $orders->giveStockBack($order);
+
+                return $page->withErrors(['order' => __('The payment did not go through. Please try again.')]);
+            }
+
+            Cart::clear();
+            $orders->paid($order);
+
+            return $page;
+        } finally {
+            $lock->release();
+        }
+    }
+
+    public function file(string $token, int $item)
+    {
+        $order = $this->find($token);
+        abort_unless($order->open(), 404);
+        $file = $order->items->firstWhere('id', $item)?->file;
+        abort_unless($file && Storage::disk($file->disk)->exists($file->path), 404);
+
+        return Storage::disk($file->disk)->download($file->path, $file->name.'.'.$file->ext, ['X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-store']);
+    }
+
+    private function find(string $token): Order
+    {
+        return Order::with('items.file')->where('token', $token)->firstOrFail();
+    }
+
+    private function methods(Order $order): array
+    {
+        if (! $order->shipped()) {
+            return [];
+        }
+
+        return Shipping::for($order->address['country'] ?? '', (int) $order->items->where('kind', 'physical')->sum('quantity'), $order->subtotal);
+    }
+}

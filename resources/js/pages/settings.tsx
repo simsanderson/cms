@@ -17,7 +17,10 @@ type Props = {
     tab: string;
     templates: { key: string; label: string; changed: boolean; drafted: boolean; history: Version[] }[] | null;
     stickyHeader: boolean;
-    store: { currency: string; currencies: string[]; priced: boolean } | null;
+    store: {
+        currency: string; currencies: string[]; priced: boolean; people: { id: number; name: string }[]; notify: number[]; emails: string;
+        shipping: { name: string; price: string; extra: string; free_over: string; countries: string }[];
+    } | null;
     icon: Icon | null;
     appearance: Appearance | null;
     exposed: boolean;
@@ -64,17 +67,46 @@ function MailTab({ mail }: { mail: Mail }) {
 type Appearance = { style: string; design: Design; drafted: boolean; history: Version[]; fields: DesignField[]; styles: { key: string; name: string; tokens: Design }[] };
 
 function StoreTab({ store }: { store: NonNullable<Props['store']> }) {
-    const form = useForm({ currency: store.currency });
+    const form = useForm({ currency: store.currency, notify: store.notify, emails: store.emails, shipping: store.shipping });
+    const errors = form.errors as Record<string, string>;
+    const ways = form.data.shipping;
+    const setWay = (at: number, change: Partial<(typeof ways)[number]>) => form.setData('shipping', ways.map((one, i) => (i === at ? { ...one, ...change } : one)));
 
     return (
         <Card>
             <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/store', { preserveScroll: true }); }}>
-                <Row label={__('Currency of your prices')} htmlFor="currency" error={form.errors.currency}>
+                <Row label={__('Currency of your prices')} htmlFor="currency" error={errors.currency}>
                     <select id="currency" className={boxed} value={form.data.currency} onChange={(e) => form.setData('currency', e.target.value)}>
                         {store.currencies.map((code) => <option key={code} value={code}>{code}</option>)}
                     </select>
                 </Row>
                 {store.priced && <p className="text-muted-foreground text-sm">{__('Changing the currency does not convert your prices: check each one afterwards.')}</p>}
+                <fieldset className="grid gap-2">
+                    <legend className="mb-1 text-sm font-medium">{__('Shipping')}</legend>
+                    <p className="text-muted-foreground text-sm">{__('Each way of sending, and what it costs. Give two-letter country codes (such as US, CA) to offer it only there; leave them empty for everywhere else. With none set up, nothing is charged for sending.')}</p>
+                    {ways.map((one, i) => (
+                        <div key={i} className="grid gap-2 rounded-md border p-3 sm:grid-cols-2">
+                            <Input aria-label={__('Name, such as Standard post')} placeholder={__('Name, such as Standard post')} required value={one.name} onChange={(e) => setWay(i, { name: e.target.value })} />
+                            <Input inputMode="decimal" aria-label={__('Price')} placeholder={__('Price')} required value={one.price} onChange={(e) => setWay(i, { price: e.target.value.trim() })} />
+                            <Input inputMode="decimal" aria-label={__('Added for each further item')} placeholder={__('Added for each further item')} value={one.extra} onChange={(e) => setWay(i, { extra: e.target.value.trim() })} />
+                            <Input inputMode="decimal" aria-label={__('Free for orders of at least')} placeholder={__('Free for orders of at least')} value={one.free_over} onChange={(e) => setWay(i, { free_over: e.target.value.trim() })} />
+                            <Input aria-label={__('Country codes')} placeholder={__('Country codes')} value={one.countries} onChange={(e) => setWay(i, { countries: e.target.value })} />
+                            <div><Button type="button" variant="ghost" size="sm" onClick={() => form.setData('shipping', ways.filter((_, at) => at !== i))}>{__('Remove')}</Button></div>
+                            {['name', 'price', 'extra', 'free_over', 'countries'].map((key) => errors[`shipping.${i}.${key}`]).filter(Boolean).map((message) => <p key={message} className="text-destructive text-sm sm:col-span-2">{message}</p>)}
+                        </div>
+                    ))}
+                    <div><Button type="button" variant="outline" size="sm" onClick={() => form.setData('shipping', [...ways, { name: '', price: '', extra: '', free_over: '', countries: '' }])}>{__('Add a way of sending')}</Button></div>
+                </fieldset>
+                <fieldset className="grid gap-2">
+                    <legend className="mb-1 text-sm font-medium">{__('Tell these people about new orders')}</legend>
+                    {store.people.map((person) => (
+                        <Toggle key={person.id} label={person.name} checked={form.data.notify.includes(person.id)}
+                            onChange={(on) => form.setData('notify', on ? [...form.data.notify, person.id] : form.data.notify.filter((other) => other !== person.id))} />
+                    ))}
+                </fieldset>
+                <Row label={__('Also email these addresses')} htmlFor="store-emails" help={__('One on each line. With nobody chosen, owners and admins are told.')} error={errors.emails}>
+                    <textarea id="store-emails" className={boxed} rows={3} value={form.data.emails} onChange={(e) => form.setData('emails', e.target.value)} />
+                </Row>
                 <div><Button type="submit" disabled={form.processing || !form.isDirty}>{__('Save')}</Button></div>
             </form>
         </Card>

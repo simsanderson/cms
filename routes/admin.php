@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\GroupsController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\MemberLevelsController;
 use App\Http\Controllers\Admin\MenusController;
+use App\Http\Controllers\Admin\OrdersController;
 use App\Http\Controllers\Admin\PagesController;
 use App\Http\Controllers\Admin\PostsController;
 use App\Http\Controllers\Admin\ProductsController;
@@ -63,6 +64,12 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
     });
 
     Route::middleware('can:users')->group(function () {
+        Route::get('/orders', [OrdersController::class, 'index']);
+        Route::get('/orders/{id}', [OrdersController::class, 'show']);
+        Route::post('/orders/{id}/send', [OrdersController::class, 'send']);
+        Route::post('/orders/{id}/cancel', [OrdersController::class, 'cancel']);
+        Route::post('/orders/{id}/check', [OrdersController::class, 'check']);
+        Route::delete('/orders/{id}', [OrdersController::class, 'destroy']);
         Route::resource('products', ProductsController::class)->except('show')->parameters(['products' => 'id']);
     });
 

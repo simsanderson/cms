@@ -1,0 +1,41 @@
+<x-site :title="__('Order :number', ['number' => $order->number()])" :draft="false">
+    <h1>{{ __('Order :number', ['number' => $order->number()]) }}</h1>
+    <div class="form">
+        @error('order')<p class="errors" role="alert">{{ $message }}</p>@enderror
+        <p class="{{ $order->status === 'waiting' ? 'note' : 'sent' }}" role="status">{{ $order->statusLabel() }}@if ($order->tracking) · {{ __('Tracking: :tracking', ['tracking' => $order->tracking]) }}@endif</p>
+        <ul class="cart">
+            @foreach ($order->items as $item)
+                <li>
+                    <span class="cart-what">{{ $item->quantity }} × {{ $item->label() }}
+                        @if ($order->open() && $item->file) <a href="{{ url('/order/'.$order->token.'/file/'.$item->id) }}">{{ __('Download') }}</a>@endif
+                    </span>
+                    <span>{{ $order->money($item->price * $item->quantity) }}</span>
+                </li>
+            @endforeach
+            @if ($order->status !== 'waiting' && $order->shipping_name)
+                <li><span class="cart-what">{{ \App\Support\Own::t($order->shipping_name) }}</span> <span>{{ $order->money($order->shipping) }}</span></li>
+            @endif
+        </ul>
+        @if ($order->status === 'waiting')
+            <form method="post" action="{{ url('/order/'.$order->token.'/pay') }}">
+                @csrf
+                @if ($methods)
+                    <fieldset>
+                        <legend>{{ __('How should we send it?') }}</legend>
+                        @foreach ($methods as $i => $method)
+                            <label class="check"><input type="radio" name="method" value="{{ $i }}" @checked($i === 0)>
+                                {{ \App\Support\Own::t($method['name']) }} — {{ $order->money($method['price']) }} · {{ __('Total: :total', ['total' => $order->money($order->subtotal + $method['price'])]) }}</label>
+                        @endforeach
+                    </fieldset>
+                @else
+                    <p class="price">{{ __('Total: :total', ['total' => $order->money($order->subtotal)]) }}</p>
+                @endif
+                <p class="note">{{ __('You will pay on PayPal and then come back here.') }}</p>
+                <button type="submit">{{ __('Pay with PayPal') }}</button>
+            </form>
+            <p><a href="{{ url('/cart') }}">{{ __('Back to the cart') }}</a></p>
+        @else
+            <p class="price">{{ __('Total: :total', ['total' => $order->money($order->total)]) }}</p>
+        @endif
+    </div>
+</x-site>

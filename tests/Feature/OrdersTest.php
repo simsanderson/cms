@@ -1,0 +1,190 @@
+<?php
+
+use App\Enums\Role;
+use App\Mail\SiteNotice;
+use App\Models\Media;
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\Setting;
+use Illuminate\Http\Client\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
+
+beforeEach(function () {
+    Mail::fake();
+    Setting::saveGroup('paypal', ['client_id' => 'id', 'secret' => 'secret', 'mode' => 'sandbox']);
+});
+
+/** PayPal that takes whatever amount the order was made for. */
+function shopPayPal(string $status = 'COMPLETED', ?string $value = null): void
+{
+    $asked = null;
+    Http::fake(function (Request $request) use (&$asked, $status, $value) {
+        if (str_contains($request->url(), 'oauth2')) {
+            return Http::response(['access_token' => 't', 'expires_in' => 3600]);
+        }
+
+        if (str_ends_with($request->url(), '/v2/checkout/orders')) {
+            $asked = $request['purchase_units'][0]['amount'];
+
+            return Http::response(['id' => 'PP1', 'links' => [['rel' => 'payer-action', 'href' => 'https://paypal.example/approve']]]);
+        }
+
+        return Http::response(['purchase_units' => [['payments' => ['captures' => [['id' => 'C1', 'status' => $status, 'amount' => ['currency_code' => $asked['currency_code'], 'value' => $value ?? $asked['value']]]]]]]]);
+    });
+}
+
+function shopMug(array $more = []): Product
+{
+    return Product::create($more + ['title' => 'Mug', 'slug' => 'mug', 'price' => 1000, 'published' => true, 'stock' => 3]);
+}
+
+function shopBuyer(): array
+{
+    return ['name' => 'Pat Buyer', 'email' => 'pat@example.com', 'address' => ['line1' => '1 Main St', 'city' => 'Springfield', 'country' => 'US']];
+}
+
+/** Fills a cart and goes as far as the order page. */
+function shopOrdered($test, Product $product, int $quantity = 2): Order
+{
+    $test->post('/cart', ['product' => $product->id, 'quantity' => $quantity])->assertRedirect('/cart');
+    $test->post('/checkout', shopBuyer())->assertSessionHasNoErrors();
+
+    return Order::latest('id')->first();
+}
+
+test('a visitor buys something: paid, taken from stock, buyer and staff told, then sent', function () {
+    shopPayPal();
+    Setting::saveGroup('store', ['currency' => 'USD', 'shipping' => [['name' => 'Post', 'price' => 500, 'extra' => 100, 'free_over' => null, 'countries' => []]]]);
+    $admin = person(Role::Admin);
+    $product = shopMug();
+    $this->get('/shop/mug')->assertSee('Add to cart');
+    $order = shopOrdered($this, $product);
+    $this->get('/cart')->assertSee('Mug');
+    $this->get("/order/{$order->token}")->assertOk()->assertSee('Post')->assertSee('$26.00');
+
+    $this->post("/order/{$order->token}/pay", ['method' => 0])->assertRedirect('https://paypal.example/approve');
+    expect($order->fresh()->total)->toBe(2600)->and($product->fresh()->stock)->toBe(3);
+
+    $this->get("/order/{$order->token}/paid?token=PP1")->assertRedirect("/order/{$order->token}");
+    $this->get("/order/{$order->token}/paid?token=PP1");
+
+    expect($order->fresh()->status)->toBe('paid')->and($product->fresh()->stock)->toBe(1)->and(session('cart'))->toBeNull();
+    Mail::assertSent(SiteNotice::class, fn ($mail) => $mail->hasTo('pat@example.com') && str_contains($mail->body, 'Mug'));
+    Mail::assertSent(SiteNotice::class, fn ($mail) => $mail->hasTo($admin->email));
+    Mail::assertSentCount(2);
+
+    $this->actingAs($admin)->get('/admin/orders')->assertOk();
+    $this->get("/admin/orders/{$order->id}")->assertOk();
+    $this->delete("/admin/orders/{$order->id}")->assertStatus(409);
+    $this->post("/admin/orders/{$order->id}/send", ['tracking' => 'TRACK9'])->assertSessionHasNoErrors();
+
+    expect($order->fresh()->status)->toBe('sent');
+    Mail::assertSent(SiteNotice::class, fn ($mail) => str_contains($mail->body, 'TRACK9'));
+
+    $this->post("/admin/orders/{$order->id}/cancel");
+    expect($order->fresh()->status)->toBe('cancelled')->and($product->fresh()->stock)->toBe(3);
+});
+
+test('money that does not match leaves the order unpaid and the stock in place', function () {
+    shopPayPal(value: '0.01');
+    $product = shopMug();
+    $order = shopOrdered($this, $product);
+    $this->post("/order/{$order->token}/pay");
+    $this->get("/order/{$order->token}/paid?token=PP1")->assertSessionHasErrors('order');
+
+    expect($order->fresh()->status)->toBe('waiting')->and($product->fresh()->stock)->toBe(3);
+    Mail::assertNothingSent();
+});
+
+test('the last one is not sold twice', function () {
+    shopPayPal();
+    $product = shopMug(['stock' => 2]);
+    $order = shopOrdered($this, $product);
+    $this->post("/order/{$order->token}/pay");
+    $product->update(['stock' => 1]);
+
+    $this->get("/order/{$order->token}/paid?token=PP1")->assertSessionHasErrors('order');
+
+    expect($order->fresh()->status)->toBe('waiting')->and($product->fresh()->stock)->toBe(1);
+    Http::assertNotSent(fn (Request $request) => str_contains($request->url(), 'capture'));
+});
+
+test('the cart takes no more than there is, and asks which choice', function () {
+    $product = shopMug(['stock' => 1]);
+    $this->post('/cart', ['product' => $product->id, 'quantity' => 2])->assertSessionHasErrors('cart');
+    $product->variants()->create(['name' => 'Blue']);
+    $this->post('/cart', ['product' => $product->id])->assertSessionHasErrors('cart');
+    expect(session('cart'))->toBeNull();
+});
+
+test('a price that has changed is not paid at the old one', function () {
+    shopPayPal();
+    $product = shopMug();
+    $order = shopOrdered($this, $product);
+    $product->update(['price' => 1200]);
+
+    $this->post("/order/{$order->token}/pay")->assertRedirect('/cart')->assertSessionHasErrors('cart');
+    Http::assertNothingSent();
+});
+
+test('shipping depends on the country', function () {
+    Setting::saveGroup('store', ['currency' => 'USD', 'shipping' => [['name' => 'Home', 'price' => 300, 'extra' => 0, 'free_over' => 2000, 'countries' => ['CA']]]]);
+    $product = shopMug();
+    $this->post('/cart', ['product' => $product->id]);
+    $this->post('/checkout', shopBuyer())->assertSessionHasErrors('address.country');
+
+    $this->post('/checkout', ['address' => ['line1' => 'x', 'city' => 'y', 'country' => 'CA']] + shopBuyer())->assertSessionHasNoErrors();
+    $this->get('/order/'.Order::sole()->token)->assertSee('$13.00');
+});
+
+test('a download is for whoever paid, and only then', function () {
+    shopPayPal();
+    Storage::fake('uploads');
+    $this->actingAs(person(Role::Admin))->post('/admin/media', ['files' => [UploadedFile::fake()->image('book.jpg')]]);
+    auth()->logout();
+    $product = shopMug(['kind' => 'download', 'file_id' => Media::sole()->id, 'stock' => null]);
+
+    $this->post('/cart', ['product' => $product->id, 'quantity' => 5]);
+    $this->post('/checkout', ['name' => 'Pat', 'email' => 'pat@example.com'])->assertSessionHasNoErrors();
+    $order = Order::sole();
+    $link = "/order/{$order->token}/file/{$order->items->first()->id}";
+
+    expect($order->total)->toBe(1000);
+    $this->get($link)->assertNotFound();
+    $this->post("/order/{$order->token}/pay");
+    $this->get("/order/{$order->token}/paid?token=PP1");
+    $this->get($link)->assertOk()->assertDownload();
+});
+
+test('a held payment is finished when staff check it', function () {
+    shopPayPal('PENDING');
+    $product = shopMug();
+    $order = shopOrdered($this, $product);
+    $this->post("/order/{$order->token}/pay");
+    $this->get("/order/{$order->token}/paid?token=PP1");
+    expect($order->fresh()->status)->toBe('held');
+
+    Http::swap(new \Illuminate\Http\Client\Factory);
+    Http::fake([
+        '*oauth2*' => Http::response(['access_token' => 't', 'expires_in' => 3600]),
+        '*' => Http::response(['purchase_units' => [['payments' => ['captures' => [['id' => 'C1', 'status' => 'COMPLETED', 'amount' => ['currency_code' => 'USD', 'value' => '20.00']]]]]]]),
+    ]);
+    $this->actingAs(person(Role::Admin))->post("/admin/orders/{$order->id}/check");
+
+    expect($order->fresh()->status)->toBe('paid')->and($product->fresh()->stock)->toBe(1);
+});
+
+test('store settings keep shipping and who is told, and only administrators see orders', function () {
+    $this->actingAs(person(Role::Admin))->post('/admin/settings/store', [
+        'currency' => 'USD', 'notify' => [], 'emails' => 'shop@example.com',
+        'shipping' => [['name' => 'Post', 'price' => '4.50', 'extra' => '', 'free_over' => '', 'countries' => 'us, ca']],
+    ])->assertSessionHasNoErrors();
+
+    expect(Setting::group('store')['shipping'][0])->toMatchArray(['price' => 450, 'free_over' => null, 'countries' => ['US', 'CA']]);
+    $this->get('/admin/settings?tab=store')->assertOk();
+    $this->post('/admin/settings/store', ['currency' => 'USD', 'shipping' => [['name' => 'Post', 'price' => '1', 'countries' => 'XX']]])->assertSessionHasErrors('shipping.0.countries');
+    $this->actingAs(person(Role::Editor))->get('/admin/orders')->assertForbidden();
+});

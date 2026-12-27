@@ -1,0 +1,74 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\Product;
+use App\Models\User;
+use Illuminate\Support\Collection;
+
+/** What a visitor has picked out, kept with their visit as "product:choice" => how many. */
+class Cart
+{
+    public const MOST = 99;
+
+    public const LINES = 50;
+
+    /** @return array<string, int> */
+    public static function raw(): array
+    {
+        return session('cart', []);
+    }
+
+    public static function put(string $key, int $quantity): void
+    {
+        $cart = self::raw();
+
+        if ($quantity < 1) {
+            unset($cart[$key]);
+        } elseif (isset($cart[$key]) || count($cart) < self::LINES) {
+            $cart[$key] = min($quantity, self::MOST);
+        }
+
+        session(['cart' => $cart]);
+    }
+
+    public static function clear(): void
+    {
+        session()->forget(['cart', 'order']);
+    }
+
+    /**
+     * Each line as it stands now. What has gone from sale, or is not for this person, is left out.
+     *
+     * @return Collection<int, object{key: string, product: Product, choice: ?\App\Models\ProductVariant, quantity: int, price: int, stock: ?int}>
+     */
+    public static function lines(?User $user): Collection
+    {
+        $cart = self::raw();
+        $audience = new Audience($user);
+        $products = Product::with(['variants', 'image'])->where('published', true)->whereIn('id', array_map(intval(...), array_keys($cart)))->get()->keyBy('id');
+
+        return collect($cart)->map(function (int $quantity, string $key) use ($products, $audience) {
+            [$id, $variant] = array_map(intval(...), explode(':', $key.':0'));
+            $product = $products->get($id);
+
+            if (! $product || ! $audience->allows($product->audience)) {
+                return null;
+            }
+
+            $choice = $variant ? $product->variants->firstWhere('id', $variant) : null;
+
+            if (($variant && ! $choice) || (! $variant && $product->variants->isNotEmpty())) {
+                return null;
+            }
+
+            return (object) [
+                'key' => $key, 'product' => $product, 'choice' => $choice,
+                // A file is bought once.
+                'quantity' => $product->kind === 'download' ? 1 : $quantity,
+                'price' => $choice?->price ?? $product->price,
+                'stock' => $choice ? $choice->stock : $product->stock,
+            ];
+        })->filter()->values();
+    }
+}
