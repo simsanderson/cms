@@ -1,0 +1,40 @@
+# Store
+
+## Existing packages (checked 2026-12-27)
+
+Versions and requirements were read from Packagist and GitHub. Lunar and Vanilo were resolved against this project's
+`composer.json` with a dry run (PHP 8.4 assumed); Aimeos did not resolve. **None was installed or tried**, so what follows
+says what each one is made of, not how well it works.
+
+| Package | Latest stable | Needs | Admin | Tested on | What it would add |
+|---|---|---|---|---|---|
+| [Lunar core](https://github.com/lunarphp/lunar) | 1.5.1 (2.0 in beta, PHP 8.4) | PHP 8.3, Laravel 12 or 13 | Filament, in a separate package we would leave out | SQLite (its tests) | 15 packages, its own products, carts, orders, discounts and customers |
+| [Vanilo](https://github.com/vanilophp/framework) | 6.1.0 | **PHP 8.4**, Laravel 12.69+ or 13 | Optional, separate | SQLite, MySQL, PostgreSQL | 21 packages; smaller set of parts, its own customers and users modules |
+| [Aimeos](https://github.com/aimeos/aimeos-laravel) | 2026.10.2 | Laravel 10 to 13 | Its own (Vue) | not checked | A whole shop system. **Does not install here**: it needs a PDF library version that Composer blocks for security advisories |
+| [Bagisto](https://github.com/bagisto/bagisto) | 2.5.3 | PHP 8.4, Laravel 13 | Its own (Vue) | not checked | A complete application, not a package to add to one |
+| [Shopper](https://github.com/shopperlabs/shopper) | 2.12.4 | PHP 8.3 | Filament | not checked | Filament is required, which the owner ruled out |
+
+All are MIT licensed.
+
+## What our store has to do that they do not know about
+
+- Prices and product words in the site's languages, through the Translations screen and machine translation we have.
+- "For everyone" or "for registered users only", using member levels.
+- A shared catalogue copied to connected sites, each with its own price and discount codes.
+- Pictures and files from our media library, including private files for things that are bought.
+- Admin screens in React, inside the one menu. No package gives us these.
+- Later: courses, programs paid in instalments and a video subscription, sold through the same checkout.
+- Runs on ordinary shared hosting, updates itself from one zip, PHP 8.3 and newer.
+
+## Recommendation: build our own
+
+The packages' largest piece of work already done is data and money rules: variants, carts, taxes, discounts. Their admin screens
+are unusable to us (Filament) or bring a second front end. We would still write every screen, then bridge their products,
+customers, media and translations to ours, and follow their upgrades inside our one-zip update.
+
+Our own store is a smaller set of tables that fits what is built: PayPal, media, translations, member levels, connected sites
+and notices. Money is kept as whole cents. The cost is that taxes, discounts and shipping rules are ours to write and test.
+
+If a package is preferred: **Lunar core** is the one to take. It runs on our PHP floor, is active, and is separate from its admin.
+
+**Decided:** not yet. The owner chooses before item 90 starts.
