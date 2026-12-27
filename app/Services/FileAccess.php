@@ -8,6 +8,7 @@ use App\Models\Media;
 use App\Models\MenuItem;
 use App\Models\Page;
 use App\Models\Post;
+use App\Models\Revision;
 use App\Models\SavedBlock;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -68,10 +69,12 @@ class FileAccess
         $swap = fn (?string $text) => $text === null ? null : strtr($text, $addresses);
 
         foreach ([Page::class, Post::class] as $model) {
+            $model::unrecorded(function () use ($model, $swap) {
             foreach ($model::query()->lazyById(100) as $record) {
                 $mark = $record->wordsMark();
                 $record->body = $swap($record->body);
                 $record->blocks = Blocks::rewrite($record->blocks, $swap);
+                $record->draft = Blocks::rewrite($record->draft, $swap);
                 $translations = $record->translations;
 
                 foreach ($translations ?? [] as $code => $one) {
@@ -94,6 +97,16 @@ class FileAccess
                 $record->translations = $translations;
                 $record->save();
             }
+            });
+        }
+
+        // Earlier versions too, so bringing one back does not bring back an old address.
+        foreach (Revision::query()->lazyById(100) as $revision) {
+            $data = $revision->data;
+            array_walk_recursive($data, function (&$value) use ($swap) {
+                $value = is_string($value) ? $swap($value) : $value;
+            });
+            $revision->update(['data' => $data]);
         }
 
         foreach (SavedBlock::all() as $saved) {

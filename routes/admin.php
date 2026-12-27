@@ -53,6 +53,10 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
             Route::post("/$path/translate", [$controller, 'translate'])->middleware('throttle:20,1');
             Route::get("/$path/{id}/builder", [$controller, 'builder']);
             Route::put("/$path/{id}/blocks", [$controller, 'saveBlocks']);
+            Route::delete("/$path/{id}/draft", [$controller, 'discardDraft']);
+            Route::get("/$path/{id}/preview", [$controller, 'preview']);
+            Route::get("/$path/{id}/history/{revision}", [$controller, 'version']);
+            Route::post("/$path/{id}/history/{revision}", [$controller, 'restore']);
             Route::resource($path, $controller)->except('show')->parameters([$path => 'id']);
             Route::post("/$path/{id}/send", [$controller, 'send'])->middleware('can:sites');
         }

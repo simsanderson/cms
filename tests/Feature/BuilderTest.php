@@ -33,7 +33,7 @@ it('saves blocks with their style for each screen size', function () {
     $page = blocksPage([heading('head-one', 'Hello'), heading('head-two', 'Gone')], ['translations' => ['es' => ['blocks' => ['head-one.text' => 'Hola', 'head-two.text' => 'Ido']]]]);
     $style = ['desktop' => ['align' => 'center'], 'phone' => ['hide' => 'yes']];
 
-    $this->actingAs(person(Role::Editor))->put("/admin/pages/{$page->id}/blocks", ['blocks' => [heading('head-one', 'Hello', $style)]])->assertSessionHasNoErrors();
+    $this->actingAs(person(Role::Editor))->put("/admin/pages/{$page->id}/blocks", ['publish' => true,'blocks' => [heading('head-one', 'Hello', $style)]])->assertSessionHasNoErrors();
 
     expect($page->fresh()->blocks[0]['style'])->toEqual($style)
         ->and($page->fresh()->translations['es']['blocks'])->toBe(['head-one.text' => 'Hola']);
@@ -46,7 +46,7 @@ it('saves nothing when there are more blocks than a page holds', function () {
     $section = ['id' => 's1', 'type' => 'section', 'props' => [], 'style' => [], 'slots' => ['content' => $many]];
     $more = ['id' => 's2', 'type' => 'section', 'props' => [], 'style' => [], 'slots' => ['content' => $many]];
 
-    $this->actingAs(person(Role::Editor))->put("/admin/pages/{$page->id}/blocks", ['blocks' => [$section, $more]])->assertSessionHasErrors('blocks');
+    $this->actingAs(person(Role::Editor))->put("/admin/pages/{$page->id}/blocks", ['publish' => true,'blocks' => [$section, $more]])->assertSessionHasErrors('blocks');
 
     expect($page->fresh()->blocks)->toHaveCount(1);
 });
@@ -103,4 +103,44 @@ it('draws every ready-made layout', function () {
 
 it('keeps saved blocks from those who may not edit', function () {
     $this->actingAs(person(Role::Member))->post('/admin/blocks/saved', ['name' => 'x', 'kind' => 'page', 'blocks' => [heading('head-one', 'A')]])->assertForbidden();
+});
+
+it('keeps a published page as it is while a draft is worked on', function () {
+    $page = blocksPage([heading('head-one', 'Old words')]);
+    $this->actingAs(person(Role::Editor))->put("/admin/pages/{$page->id}/blocks", ['blocks' => [heading('head-one', 'New words')]])->assertSessionHasNoErrors();
+
+    $this->get('/about')->assertSee('Old words')->assertDontSee('New words');
+    $this->get("/admin/pages/{$page->id}/preview")->assertOk()->assertSee('New words');
+    $this->get("/admin/pages/{$page->id}/builder")->assertInertia(fn ($inertia) => $inertia->where('drafted', true)->where('blocks.0.props.text', 'New words'));
+
+    $this->put("/admin/pages/{$page->id}/blocks", ['publish' => true, 'blocks' => [heading('head-one', 'New words')]]);
+
+    $this->get('/about')->assertSee('New words');
+    expect($page->fresh()->draft)->toBeNull();
+
+    $this->put("/admin/pages/{$page->id}/blocks", ['blocks' => [heading('head-one', 'Third')]]);
+    $this->delete("/admin/pages/{$page->id}/draft");
+    expect($page->fresh()->draft)->toBeNull();
+});
+
+it('keeps earlier versions and brings one back', function () {
+    $page = blocksPage([heading('head-one', 'First')]);
+    $this->actingAs(person(Role::Editor))->put("/admin/pages/{$page->id}/blocks", ['publish' => true, 'blocks' => [heading('head-one', 'Second')]]);
+
+    $first = $page->revisions()->oldest('id')->first();
+    expect($page->revisions()->count())->toBe(2);
+
+    $this->get("/admin/pages/{$page->id}/history/{$first->id}")->assertOk()->assertSee('First');
+    $this->post("/admin/pages/{$page->id}/history/{$first->id}")->assertSessionHasNoErrors();
+
+    $this->get('/about')->assertSee('First')->assertDontSee('Second');
+    expect($page->revisions()->count())->toBe(3);
+});
+
+it('does not give one page the history of another', function () {
+    $page = blocksPage([heading('head-one', 'Here')]);
+    $other = Page::create(['title' => 'Other', 'slug' => 'other', 'body' => 'Secret']);
+
+    $this->actingAs(person(Role::Editor))->get("/admin/pages/{$page->id}/history/".$other->revisions()->value('id'))->assertNotFound();
+    $this->post("/admin/pages/{$page->id}/history/".$other->revisions()->value('id'))->assertNotFound();
 });

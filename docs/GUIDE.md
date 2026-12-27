@@ -28,7 +28,8 @@ A page or post can be written in one box, or made of blocks: banner, columns, ca
 - **Open the page builder** shows the whole screen: drag blocks from the left onto the page, click any words on the page to type over them, and use the panel on the right for pictures, links and lists. Formatted text shows its own small toolbar.
 - The phone, tablet and computer buttons show each size. **Spacing and style** then applies to the size you are looking at; a smaller one follows the larger until you change it. Choose *Hidden* to leave a block off that size.
 - **Layouts** adds a ready-made page or something you kept earlier. **Keep this block** and **Keep this page** save it for another time.
-- Save in the page builder changes a published page at once.
+- On a published page, **Save draft** keeps your work without showing it; **View** shows the draft and **Publish** puts it live. **Discard draft** throws it away.
+- **History** on the edit screen shows how the page read after each save, and can bring one back.
 
 ## Forms
 

@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 82. Page builder: undo, drafts and page history
+**Next:** 83. Search the public site: pages and posts, showing each person only what they may read
 
 ## Built
 
@@ -112,7 +112,7 @@ Read this before starting work.
 - [x] 79. Page builder: drag, drop and reorder sections and blocks, with live preview
 - [x] 80. Page builder: columns, spacing and style for each block, on phone, tablet and desktop
 - [x] 81. Page builder: saved blocks and ready-made page layouts
-- [ ] 82. Page builder: undo, drafts and page history
+- [x] 82. Page builder: undo, drafts and page history
 
 ### Theming ([design](THEMING.md))
 - [ ] 83. Search the public site: pages and posts, showing each person only what they may read

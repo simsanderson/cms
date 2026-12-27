@@ -18,7 +18,7 @@ import { setWords, __ } from '@/lib/words';
 import type { Shared } from '@/types';
 
 type Props = {
-    title: string; path: string; view: string; published: boolean;
+    title: string; path: string; view: string; published: boolean; drafted: boolean;
     blocks: Block[]; blockTypes: BlockType[]; forms: FormChoice[]; styles: string; library: Library;
 };
 
@@ -167,7 +167,7 @@ function PreviewStyles({ styles, document: inside, children }: { styles: string;
     return <>{children}</>;
 }
 
-export default function Builder({ title, path, view, published, blocks, blockTypes, forms, styles, library }: Props) {
+export default function Builder({ title, path, view, published, drafted, blocks, blockTypes, forms, styles, library }: Props) {
     const { words } = usePage<Shared>().props;
     setWords(words);
     const start = useMemo<Data>(() => ({ content: toEditor(blocks, blockTypes), root: { props: {} } }), []);
@@ -179,9 +179,10 @@ export default function Builder({ title, path, view, published, blocks, blockTyp
     const now = JSON.stringify(fromEditor(content, blockTypes));
     const changed = now !== saved;
 
-    const save = () => {
+    const [discarding, setDiscarding] = useState(false);
+    const save = (publish: boolean) => {
         setBusy(true);
-        router.put(`${path}/blocks`, { blocks: JSON.parse(now) }, {
+        router.put(`${path}/blocks`, { blocks: JSON.parse(now), publish }, {
             preserveScroll: true, preserveState: true,
             onSuccess: () => setSaved(now),
             onError: (errors) => import('sonner').then(({ toast }) => toast.error(Object.values(errors)[0])),
@@ -191,7 +192,7 @@ export default function Builder({ title, path, view, published, blocks, blockTyp
     const back = () => router.visit(`${path}/edit`);
 
     const wording = useMemo(() => dictionary(), []);
-    const top = { library, types: blockTypes, styles, published, view, changed, busy, save, back: () => (changed ? setLeaving(true) : back()) };
+    const top = { library, types: blockTypes, styles, published, drafted, preview: `${path}/preview`, discard: () => setDiscarding(true), view, changed, busy, save, back: () => (changed ? setLeaving(true) : back()) };
 
     return (
         <Top.Provider value={top}>
@@ -216,17 +217,19 @@ export default function Builder({ title, path, view, published, blocks, blockTyp
                 />
             </div>
             <Confirm open={leaving} danger title={__('Leave without saving')} question={__('What you changed here is not saved and will be lost.')} onClose={() => setLeaving(false)} onYes={back} />
+            <Confirm open={discarding} danger title={__('Discard draft')} question={__('The unpublished changes are thrown away and the page stays as it is now public.')}
+                onClose={() => setDiscarding(false)} onYes={() => router.delete(`${path}/draft`, { preserveState: false })} />
             <Notices />
         </Forms.Provider>
         </Top.Provider>
     );
 }
 
-type TopState = { library: Library; types: BlockType[]; styles: string; published: boolean; view: string; changed: boolean; busy: boolean; save: () => void; back: () => void };
+type TopState = { library: Library; types: BlockType[]; styles: string; published: boolean; drafted: boolean; preview: string; discard: () => void; view: string; changed: boolean; busy: boolean; save: (publish: boolean) => void; back: () => void };
 const Top = createContext<TopState>(null!);
 
 function HeaderActions() {
-    const { library, types, published, view, changed, busy, save, back } = useContext(Top);
+    const { library, types, published, drafted, preview, discard, view, changed, busy, save, back } = useContext(Top);
     const getPuck = useGetPuck();
     const selected = useBuilder((s) => s.selectedItem);
     const [choosing, setChoosing] = useState(false);
@@ -243,12 +246,20 @@ function HeaderActions() {
 
     return (
         <>
-            {published && <span className="text-muted-foreground text-xs">{__('Saving changes the live page.')}</span>}
+            {drafted && <span className="text-muted-foreground text-xs">{__('Unpublished draft')}</span>}
+            {drafted && <Button type="button" variant="ghost" size="sm" onClick={discard}>{__('Discard draft')}</Button>}
             <Button type="button" variant="ghost" size="sm" onClick={() => setChoosing(true)}>{__('Layouts')}</Button>
             <Button type="button" variant="ghost" size="sm" onClick={() => keep(selected ? 'block' : 'page')}>{selected ? __('Keep this block') : __('Keep this page')}</Button>
             <Button type="button" variant="ghost" size="sm" onClick={back}>{__('Back')}</Button>
-            <Button asChild variant="outline" size="sm"><a href={view} target="_blank" rel="noopener">{__('View')}</a></Button>
-            <Button type="button" size="sm" disabled={!changed || busy} onClick={save}>{__('Save')}</Button>
+            <Button asChild variant="outline" size="sm"><a href={drafted ? preview : view} target="_blank" rel="noopener">{__('View')}</a></Button>
+            {published ? (
+                <>
+                    <Button type="button" variant="outline" size="sm" disabled={!changed || busy} onClick={() => save(false)}>{__('Save draft')}</Button>
+                    <Button type="button" size="sm" disabled={(!changed && !drafted) || busy} onClick={() => save(true)}>{__('Publish')}</Button>
+                </>
+            ) : (
+                <Button type="button" size="sm" disabled={!changed || busy} onClick={() => save(false)}>{__('Save')}</Button>
+            )}
             {choosing && <LibraryModal library={library} onClose={() => setChoosing(false)} onAdd={add} />}
             {keeping && <KeepModal kind={keeping.kind} blocks={keeping.blocks} onClose={() => setKeeping(null)} />}
         </>
@@ -265,7 +276,7 @@ const overrides = { iframe: Frame, headerActions: () => <HeaderActions /> };
 /** The editor's own wording, in the reader's language. */
 function dictionary() {
     return {
-        'header-publish': __('Save'), 'header-undo': __('Undo'), 'header-redo': __('Redo'),
+        'header-publish': __('Publish'), 'header-undo': __('Undo'), 'header-redo': __('Redo'),
         'header-toggle-leftsidebar': __('Show or hide the block list'), 'header-toggle-rightsidebar': __('Show or hide the settings'), 'header-toggle-menubar': __('Show or hide the menu'),
         'action-selectparent': __('Select the block around it'), 'action-drag': __('Drag to move'), 'action-duplicate': __('Duplicate'), 'action-delete': __('Remove'),
         'label-page': __('Page'), 'label-component': __('Block'),

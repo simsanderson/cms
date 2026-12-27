@@ -7,6 +7,7 @@ use App\Blocks\Layouts;
 use App\Models\Form;
 use App\Models\Media;
 use App\Models\Page;
+use App\Models\Revision;
 use App\Models\SavedBlock;
 use App\Services\ContentSharing;
 use App\Services\Languages;
@@ -172,6 +173,12 @@ abstract class ContentController extends ListController
         }
 
         $record->translations = $kept ?: null;
+
+        // Back in the writing box, a draft of blocks has nothing to belong to.
+        if ($record->blocks === null) {
+            $record->draft = null;
+        }
+
         $record->save();
     }
 
@@ -244,7 +251,9 @@ abstract class ContentController extends ListController
             'path' => "{$this->path}/{$record->id}",
             'view' => url($this->prefix.$record->slug),
             'published' => (bool) $record->published,
-            'blocks' => Blocks::clean($record->blocks),
+            'drafted' => $record->draft !== null,
+            // Work goes on from the draft, where there is one.
+            'blocks' => Blocks::clean($record->draft ?? $record->blocks),
             'blockTypes' => Blocks::describe(),
             'library' => $this->library(),
             'forms' => Form::orderBy('name')->get(['name', 'slug']),
@@ -264,6 +273,16 @@ abstract class ContentController extends ListController
             throw ValidationException::withMessages(['blocks' => __('Too many blocks, or blocks nested too deeply. Nothing was saved.')]);
         }
 
+        // A page people can read keeps showing what it did until this is published.
+        if ($record->published && ! $request->boolean('publish')) {
+            $record->draft = $clean;
+            $record->save();
+            Notice::success(__('Draft saved. The public page is unchanged.'));
+
+            return back();
+        }
+
+        $record->draft = null;
         $record->blocks = $clean;
         $places = Blocks::words($clean);
         $translations = $record->translations;
@@ -277,9 +296,56 @@ abstract class ContentController extends ListController
 
         $record->translations = $translations;
         $record->save();
-        Notice::success(__('Saved'));
+        Notice::success($record->published ? __('Published') : __('Saved'));
 
         return back();
+    }
+
+    public function discardDraft(int $id)
+    {
+        $record = $this->model::findOrFail($id);
+        $record->draft = null;
+        $record->save();
+        Notice::success(__('Draft thrown away'));
+
+        return back();
+    }
+
+    /** The page as it will look once the draft is published. */
+    public function preview(int $id)
+    {
+        $record = $this->model::findOrFail($id);
+
+        return $this->shownAs($record, $record->draft === null ? [] : ['blocks' => $record->draft]);
+    }
+
+    public function version(int $id, int $revision)
+    {
+        $record = $this->model::findOrFail($id);
+
+        return $this->shownAs($record, $record->revisions()->findOrFail($revision)->data);
+    }
+
+    public function restore(int $id, int $revision)
+    {
+        $record = $this->model::findOrFail($id);
+        $data = $record->revisions()->findOrFail($revision)->data;
+
+        $record->fill($data);
+        $record->draft = null;
+        $record->save();
+        Notice::success(__('Brought back'));
+
+        return back();
+    }
+
+    /** Nothing is saved: a copy is dressed with other words and drawn, marked as not public. */
+    private function shownAs(Model $record, array $data)
+    {
+        $copy = (clone $record)->fill($data + ['published' => false]);
+
+        return response()->view($copy instanceof Page ? 'page' : 'blog.show', [$copy instanceof Page ? 'page' : 'post' => $copy])
+            ->header('Cache-Control', 'no-store, private');
     }
 
     /** What has been kept for later, and the pages that come ready made. */
@@ -325,6 +391,12 @@ abstract class ContentController extends ListController
             'blockTypes' => Blocks::describe(),
             'library' => $this->library(),
             'view' => $record->exists ? url($this->prefix.$record->slug) : null,
+            'drafted' => $record->draft !== null,
+            'history' => $record->exists ? $record->revisions()->with('user:id,name')->latest('id')->get()->map(fn (Revision $one) => [
+                'id' => $one->id,
+                'when' => $one->created_at->translatedFormat('j M Y, H:i'),
+                'who' => $one->user?->name,
+            ])->all() : [],
         ]);
     }
 

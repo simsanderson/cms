@@ -1,10 +1,10 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { BlockList } from '@/components/block-editor';
 import { boxed, Row, Toggle } from '@/components/field';
 import { type Library, LibraryModal } from '@/components/library';
 import { MediaPicker, type Media } from '@/components/media-picker';
-import { Confirm } from '@/components/modal';
+import { Confirm, Modal } from '@/components/modal';
 import { RichText } from '@/components/rich-text';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -25,11 +25,15 @@ type Props = {
     forms: { name: string; slug: string }[];
     blockTypes: BlockType[];
     library: Library;
+    drafted: boolean;
+    history: { id: number; when: string; who: string | null }[];
 };
 
 const slugify = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
-export default function Editor({ title, path, prefix, kind, id, record, image, view, forms, languages, behind, machine, audiences, blockTypes, library }: Props) {
+export default function Editor({ title, path, prefix, kind, id, record, image, view, forms, languages, behind, machine, audiences, blockTypes, library, drafted, history }: Props) {
+    const [looking, setLooking] = useState(false);
+    const [restoring, setRestoring] = useState<number | null>(null);
     const [choosing, setChoosing] = useState(false);
     const form = useForm(record);
     const [picked, setPicked] = useState(image);
@@ -104,9 +108,17 @@ export default function Editor({ title, path, prefix, kind, id, record, image, v
             <div className="flex flex-wrap items-center gap-2">
                 <h1 className="me-auto text-2xl font-bold">{title}</h1>
                 <Button asChild variant="ghost"><Link href={path}>{__('Back')}</Link></Button>
+                {history.length > 0 && <Button type="button" variant="outline" onClick={() => setLooking(true)}>{__('History')}</Button>}
                 {view && <Button asChild variant="outline"><a href={view} target="_blank" rel="noopener">{__('View')}</a></Button>}
                 <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
             </div>
+            {drafted && (
+                <div className="border-input flex flex-wrap items-center gap-2 rounded-md border p-3 text-sm">
+                    <p className="me-auto">{__('The page builder has changes that are not published. What you see here is the public page; publishing the draft replaces its blocks.')}</p>
+                    <Button asChild size="sm"><Link href={`${path}/${id}/builder`}>{__('Open the page builder')}</Link></Button>
+                    <Button asChild size="sm" variant="outline"><a href={`${path}/${id}/preview`} target="_blank" rel="noopener">{__('View draft')}</a></Button>
+                </div>
+            )}
             {Object.keys(languages).length > 0 && (
                 <div className="flex flex-wrap gap-1" role="group" aria-label={__('Language')}>
                     {[['en', __('Original')], ...Object.entries(languages)].map(([code, name]) => (
@@ -209,6 +221,19 @@ export default function Editor({ title, path, prefix, kind, id, record, image, v
             <Confirm open={unblocking} danger title={__('Use the writing box instead')} question={__('Only the words in text blocks are kept. Other blocks and the layout are lost when you save.')}
                 onClose={() => setUnblocking(false)} onYes={useWriting} />
             {choosing && <LibraryModal library={library} onClose={() => setChoosing(false)} onAdd={(added) => form.setData('blocks', [...(blocks ?? []), ...added])} />}
+            <Modal open={looking} onClose={() => setLooking(false)} title={__('History')} description={__('How it read after each save, newest first.')}>
+                <ul className="grid gap-1">
+                    {history.map((one, i) => (
+                        <li key={one.id} className="flex flex-wrap items-center gap-2 text-sm">
+                            <span className="me-auto">{one.when}{one.who ? ` · ${one.who}` : ''}{i === 0 ? ` · ${__('Current')}` : ''}</span>
+                            <Button asChild size="sm" variant="ghost"><a href={`${path}/${id}/history/${one.id}`} target="_blank" rel="noopener">{__('View')}</a></Button>
+                            {i > 0 && <Button type="button" size="sm" variant="outline" onClick={() => setRestoring(one.id)}>{__('Bring back')}</Button>}
+                        </li>
+                    ))}
+                </ul>
+            </Modal>
+            <Confirm open={restoring !== null} title={__('Bring back')} question={__('The words and blocks go back to how they were then, at once. What is there now stays in the history. Unsaved changes and drafts are dropped.')}
+                onClose={() => setRestoring(null)} onYes={() => router.post(`${path}/${id}/history/${restoring}`, {}, { preserveState: false })} />
             {picking && <MediaPicker onClose={() => setPicking(false)} onPick={(file) => { setPicked(file); form.setData('image_id', file.id); setPicking(false); }} />}
         </form>
     );

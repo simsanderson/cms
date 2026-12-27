@@ -53,8 +53,7 @@ Roadmap 76 to 80.
 - Text is typed straight onto the page. The server marks each piece of wording (`data-edit`) when drawing for the builder, so there is still one set of views; `components/inline-block.tsx` writes what is typed back to the block. Editor slots are called, not rendered as elements, and Puck's `overrides` never change, or the preview is rebuilt under the cursor.
 - Style is set per screen size and saved as `style.desktop`, `style.tablet`, `style.phone`. A smaller screen follows the larger one until told otherwise.
 - The preview is an iframe dressed with the public page's own styles (`theme-tokens`, `site-styles`, `block-styles`).
-- Saving in the builder changes a published page at once. Drafts and history are roadmap 82.
+- On a published page the builder saves a draft (`draft` on pages and posts) until **Publish**. Undo and redo are the builder's own.
+- `HasHistory` keeps the last 30 versions of a page or post (`revisions`), whatever saved it.
 
 Saved blocks and page layouts are rows in `saved_blocks`; using one makes a copy. Ready-made layouts are in `app/Blocks/Layouts.php`.
-
-Still to do: undo after saving, drafts and history (82).
