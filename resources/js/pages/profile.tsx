@@ -1,6 +1,6 @@
 import { Head, router, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
-import { Row } from '@/components/field';
+import { boxed, Row, Toggle } from '@/components/field';
 import { Modal } from '@/components/modal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -110,7 +110,42 @@ function TwoStep({ enabled }: { enabled: boolean }) {
     );
 }
 
-export default function Profile() {
+type Choice = { kind: string; label: string; mail: boolean; push: boolean };
+
+/** What this person is told, and in which language. */
+function Notices({ languages, language, notices }: { languages: Record<string, string>; language: string; notices: Choice[] }) {
+    const form = useForm({ language, notices });
+    const set = (kind: string, way: 'mail' | 'push', on: boolean) =>
+        form.setData('notices', form.data.notices.map((one) => (one.kind === kind ? { ...one, [way]: on } : one)));
+
+    return (
+        <Card title={__('Language and notices')}>
+            <form className="grid gap-4" onSubmit={(e) => {
+                e.preventDefault();
+                // The screens' own wording is read when the page loads, so a new language loads it again.
+                form.put('/admin/profile/notices', { preserveScroll: true, onSuccess: () => { if (form.data.language !== language) window.location.reload(); } });
+            }}>
+                <Row label={__('Your language')} htmlFor="language" help={__('For these screens and for what is sent to you.')} error={form.errors.language}>
+                    <select id="language" className={boxed} value={form.data.language} onChange={(e) => form.setData('language', e.target.value)}>
+                        <option value="">{__('The site\'s language')}</option>
+                        {Object.entries(languages).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+                    </select>
+                </Row>
+                {form.data.notices.map((one) => (
+                    <fieldset key={one.kind} className="grid gap-2">
+                        <legend className="mb-2 text-sm font-medium">{one.label}</legend>
+                        <Toggle label={__('By email')} checked={one.mail} onChange={(on) => set(one.kind, 'mail', on)} />
+                        <Toggle label={__('On your devices')} checked={one.push} onChange={(on) => set(one.kind, 'push', on)} />
+                    </fieldset>
+                ))}
+                <p className="text-muted-foreground text-sm">{__('Messages that protect your account are always sent.')}</p>
+                <div><Button type="submit" disabled={form.processing}>{__('Save')}</Button></div>
+            </form>
+        </Card>
+    );
+}
+
+export default function Profile(props: { languages: Record<string, string>; language: string; notices: Choice[] }) {
     const { user } = usePage<Shared>().props;
     const details = useForm({ name: user!.name, email: user!.email, current_password: '' });
     const password = useForm({ current_password: '', password: '', password_confirmation: '' });
@@ -137,6 +172,7 @@ export default function Profile() {
                     <div><Button type="submit" disabled={password.processing}>{__('Save')}</Button></div>
                 </form>
             </Card>
+            <Notices {...props} />
             <TwoStep enabled={user!.twoStep} />
         </div>
     );

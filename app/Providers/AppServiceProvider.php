@@ -22,6 +22,7 @@ use App\Services\DatabaseLoader;
 use App\Services\MailConfig;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Contracts\Translation\Loader;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -37,6 +38,13 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Signing in brings the account's language to this device, over whoever used it last.
+        Event::listen(Login::class, function (Login $event) {
+            if ($event->user->locale) {
+                Cookie::queue(cookie()->forever('locale', $event->user->locale));
+            }
+        });
+
         // A secure site makes secure links, whatever stands in front of it.
         if (str_starts_with((string) config('app.url'), 'https://')) {
             URL::forceScheme('https');

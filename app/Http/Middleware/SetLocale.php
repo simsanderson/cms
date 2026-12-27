@@ -11,7 +11,8 @@ class SetLocale
 {
     public function handle(Request $request, Closure $next)
     {
-        $locale = $request->cookie('locale');
+        // What was picked on this device, or else with the account, or else the site's.
+        $locale = $request->cookie('locale') ?? $request->user()?->locale;
 
         app()->setLocale(is_string($locale) && isset(Languages::all()[$locale]) ? $locale : Languages::site());
 

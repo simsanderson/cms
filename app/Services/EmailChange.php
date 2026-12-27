@@ -41,8 +41,8 @@ class EmailChange
         }
 
         // The old address hears about it, in case it was not them. It may no longer work.
-        app(Notifier::class)->send([$user], __('Your email address is being changed'),
-            __('Someone signed in to your account asked to change its email to :email. If that was not you, change your password.', ['email' => $email]));
+        app(Notifier::class)->send([$user], fn () => __('Your email address is being changed'),
+            fn () => __('Someone signed in to your account asked to change its email to :email. If that was not you, change your password.', ['email' => $email]));
 
         return true;
     }

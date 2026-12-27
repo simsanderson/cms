@@ -52,6 +52,11 @@ and a number is never given twice. Members can sign in with it.
 
 For someone you add yourself, use **Users, Give number**.
 
+## Your language and notices
+
+Under **Profile**, each person picks their language and, for form entries and new accounts, whether they are told
+by email, on their devices, both or not at all. Messages that protect an account are always sent.
+
 ## Your app icon
 
 Under **Settings, App icon**, the owner picks a picture from the library (square, at least 512 pixels).

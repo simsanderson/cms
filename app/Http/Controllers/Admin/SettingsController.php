@@ -111,8 +111,8 @@ class SettingsController extends Controller
     {
         $failed = $notifier->send(
             [$request->user()],
-            __('Notifications are working'),
-            __('You will be told here when something at :site needs you.', ['site' => config('app.name')]),
+            fn () => __('Notifications are working'),
+            fn () => __('You will be told here when something at :site needs you.', ['site' => config('app.name')]),
             url('/admin/settings?tab=notifications'),
         );
 

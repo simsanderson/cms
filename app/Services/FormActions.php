@@ -63,15 +63,20 @@ class FormActions
             return;
         }
 
-        $lines = collect($entry->answers)->map(fn ($answer) => $answer['label'].': '.$answer['value']);
+        $body = function () use ($entry) {
+            $lines = collect($entry->answers)->map(fn ($answer) => Own::t($answer['label']).': '.$answer['value']);
 
-        if ($entry->payment) {
-            $lines->prepend(__('Payment: :amount :currency (:status)', [
-                'amount' => $entry->payment['amount'], 'currency' => $entry->payment['currency'], 'status' => $entry->paymentLabel(),
-            ]));
-        }
+            if ($entry->payment) {
+                $lines->prepend(__('Payment: :amount :currency (:status)', [
+                    'amount' => $entry->payment['amount'], 'currency' => $entry->payment['currency'], 'status' => $entry->paymentLabel(),
+                ]));
+            }
 
-        app(Notifier::class)->send($users, __('New entry: :form', ['form' => $form->name]), Str::limit($lines->implode("\n"), 600), url("/admin/forms/{$form->id}/entries"), $addresses);
+            return Str::limit($lines->implode("\n"), 600);
+        };
+
+        app(Notifier::class)->send($users, fn () => __('New entry: :form', ['form' => Own::t($form->name)]), $body,
+            url("/admin/forms/{$form->id}/entries"), $addresses, 'form');
     }
 
     /**

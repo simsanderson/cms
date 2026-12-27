@@ -81,8 +81,13 @@ class Languages
     /** Runs something in the site's language, whoever set it off. */
     public static function inSiteLanguage(callable $work): mixed
     {
+        return self::in(self::site(), $work);
+    }
+
+    public static function in(string $code, callable $work): mixed
+    {
         $before = app()->getLocale();
-        app()->setLocale(self::site());
+        app()->setLocale($code);
 
         try {
             return $work();

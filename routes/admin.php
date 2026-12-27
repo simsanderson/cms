@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\MemberLevelsController;
 use App\Http\Controllers\Admin\MenusController;
 use App\Http\Controllers\Admin\PagesController;
 use App\Http\Controllers\Admin\PostsController;
+use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\TranslationsController;
 use App\Http\Controllers\Admin\UsersController;
@@ -20,7 +21,8 @@ use Inertia\Inertia;
 // Sign-in, password reset and two-step addresses (also under /admin) come from Fortify.
 Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
     Route::get('/', fn () => Inertia::render('dashboard'))->name('dashboard');
-    Route::get('/profile', fn () => Inertia::render('profile'));
+    Route::get('/profile', [ProfileController::class, 'show']);
+    Route::put('/profile/notices', [ProfileController::class, 'notices']);
 
     Route::get('/settings', [SettingsController::class, 'index']);
     Route::post('/settings/test-notification', [SettingsController::class, 'testNotification']);

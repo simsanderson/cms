@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Contracts\Translation\HasLocalePreference;
+use App\Services\Languages;
 use App\Services\MailConfig;
 use Illuminate\Support\Str;
 use App\Enums\Role;
@@ -17,7 +19,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 
-class User extends Authenticatable
+class User extends Authenticatable implements HasLocalePreference
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
@@ -35,6 +37,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'role' => Role::class,
             'answers' => 'array',
+            'notices' => 'array',
             'two_factor_confirmed_at' => 'datetime',
         ];
     }
@@ -42,6 +45,12 @@ class User extends Authenticatable
     protected function email(): Attribute
     {
         return Attribute::set(fn (?string $email) => $email === null ? null : mb_strtolower(trim($email)));
+    }
+
+    /** What this person is written to in, the password reset included. */
+    public function preferredLocale(): string
+    {
+        return isset(Languages::all()[$this->locale ?? '']) ? $this->locale : Languages::site();
     }
 
     public function turnOffTwoStepSignIn(): void

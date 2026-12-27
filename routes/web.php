@@ -24,6 +24,12 @@ Route::post('/setup', [SetupController::class, 'store']);
 Route::get('/language/{code}', function (string $code) {
     abort_unless(isset(Languages::all()[$code]), 404);
 
+    // Kept with the account too, so what is sent to them is in it.
+    // Another site's link may change what this device shows, but not the account.
+    if (request()->headers->get('sec-fetch-site') !== 'cross-site') {
+        Auth::user()?->forceFill(['locale' => $code])->save();
+    }
+
     return back()->withCookie(cookie()->forever('locale', $code));
 });
 

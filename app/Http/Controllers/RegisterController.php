@@ -7,6 +7,7 @@ use App\Enums\Role;
 use App\Mail\SiteNotice;
 use App\Models\User;
 use App\Services\Notifier;
+use App\Support\Own;
 use App\Support\MemberNumber;
 use App\Support\Questions;
 use App\Support\Registration;
@@ -75,8 +76,8 @@ class RegisterController extends Controller
         RateLimiter::attempt('register-mail:'.sha1(mb_strtolower($data['email'])), 3, function () use ($user, $data, $answers) {
             if ($user && $user->pending !== 'email') {
                 try {
-                    Mail::to($user->email)->send(new SiteNotice(__('You already have an account'),
-                        __('Someone, perhaps you, tried to make an account with this address. You already have one: sign in, or reset your password.'), route('login')));
+                    Languages::in($user->preferredLocale(), fn () => Mail::to($user->email)->send(new SiteNotice(__('You already have an account'),
+                        __('Someone, perhaps you, tried to make an account with this address. You already have one: sign in, or reset your password.'), route('login'))));
                 } catch (Throwable $e) {
                     report($e);
                 }
@@ -86,7 +87,7 @@ class RegisterController extends Controller
 
             // Signing up again replaces an unconfirmed try, and ends its link.
             $account = $user ?? new User;
-            $account->forceFill(['name' => $data['name'], 'email' => $data['email'], 'password' => $data['password'], 'role' => Role::Member, 'pending' => 'email', 'answers' => $answers ?: null])->save();
+            $account->forceFill(['name' => $data['name'], 'email' => $data['email'], 'password' => $data['password'], 'role' => Role::Member, 'pending' => 'email', 'answers' => $answers ?: null, 'locale' => app()->getLocale()])->save();
 
             $link = url(URL::temporarySignedRoute('register.confirm', now()->addDay(), ['user' => $account->id, 'v' => sha1($account->password)], absolute: false));
 
@@ -130,14 +131,16 @@ class RegisterController extends Controller
         [$users, $addresses] = Registration::told();
 
         // Staff are written to in the site's language, not whichever the newcomer was reading.
-        defer(fn () => Languages::inSiteLanguage(fn () => $notifier->send(
+        defer(fn () => $notifier->send(
             $users,
-            $open ? __('Someone made an account') : __('Someone is waiting for approval'),
-            collect([['label' => __('Name'), 'value' => $user->name], ['label' => __('Email'), 'value' => $user->email], ...($user->answers ?? [])])
+            fn () => $open ? __('Someone made an account') : __('Someone is waiting for approval'),
+            fn () => collect([['label' => __('Name'), 'value' => $user->name], ['label' => __('Email'), 'value' => $user->email]])
+                ->merge(collect($user->answers)->map(fn ($answer) => ['label' => Own::t($answer['label'])] + $answer))
                 ->map(fn ($answer) => $answer['label'].': '.$answer['value'])->implode("\n"),
             url('/admin/users'),
             $addresses,
-        )));
+            'signup',
+        ));
 
         return view('register.done', ['open' => $open, 'number' => $user->number]);
     }

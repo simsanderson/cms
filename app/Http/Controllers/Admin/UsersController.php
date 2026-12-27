@@ -171,8 +171,8 @@ class UsersController extends ListController
     {
         $user->turnOffTwoStepSignIn();
 
-        app(Notifier::class)->send([$user], __('Two-step sign-in was turned off'),
-            __('An owner turned off two-step sign-in for your account at :site. Turn it on again from your profile.', ['site' => config('app.name')]), route('login'));
+        app(Notifier::class)->send([$user], fn () => __('Two-step sign-in was turned off'),
+            fn () => __('An owner turned off two-step sign-in for your account at :site. Turn it on again from your profile.', ['site' => config('app.name')]), route('login'));
 
         Notice::success(__('Two-step sign-in is off for them.'));
 
@@ -185,8 +185,8 @@ class UsersController extends ListController
         $user->forceFill(['pending' => null])->save();
         MemberNumber::issue($user);
 
-        $failed = app(Notifier::class)->send([$user], __('Your account is approved'),
-            __('You can now sign in at :site.', ['site' => config('app.name')])
+        $failed = app(Notifier::class)->send([$user], fn () => __('Your account is approved'),
+            fn () => __('You can now sign in at :site.', ['site' => config('app.name')])
                 .($user->number ? "\n".__('Your number is :number.', ['number' => $user->number]) : ''), route('login'));
 
         $failed

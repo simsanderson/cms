@@ -73,7 +73,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: ['locale']);
         // A changed password signs the account out everywhere else.
         $middleware->authenticateSessions();
-        $middleware->web(append: [HandleInertiaRequests::class]);
+        // Again once the session is read, so the language kept with an account counts.
+        $middleware->web(append: [SetLocale::class, HandleInertiaRequests::class]);
         $middleware->redirectUsersTo(fn (Request $request) => $request->user()?->can('staff') ? '/admin' : '/');
     })
     ->withExceptions(function (Exceptions $exceptions): void {

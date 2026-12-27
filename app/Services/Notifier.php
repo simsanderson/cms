@@ -5,6 +5,8 @@ namespace App\Services;
 use App\Models\PushSubscription;
 use App\Mail\SiteNotice;
 use App\Models\User;
+use App\Support\Notices;
+use Closure;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
 
@@ -17,18 +19,24 @@ class Notifier
     public function __construct(private Push $push) {}
 
     /**
+     * Each person is written to in their own language, by the ways they have left on. Words that
+     * need translating are given as a function, which is run again for each language.
+     *
      * @param  iterable<User>  $users
      * @param  array<string>  $addresses  people without an account, told by email only
+     * @param  ?string  $kind  one of the notices a person may turn off; null is always sent
      * @return array<string> what did not go out, for the caller to show
      */
-    public function send(iterable $users, string $title, string $body, ?string $url = null, array $addresses = []): array
+    public function send(iterable $users, string|Closure $title, string|Closure $body, ?string $url = null, array $addresses = [], ?string $kind = null): array
     {
         $users = collect($users);
         $failed = [];
+        $words = fn (string|Closure $text): string => $text instanceof Closure ? $text() : $text;
+        $mail = fn () => new SiteNotice($words($title), $words($body), $url);
 
-        foreach ($users as $user) {
+        foreach ($users->filter(fn (User $user) => Notices::wants($user, $kind, 'mail')) as $user) {
             try {
-                Mail::to($user->email, $user->name)->send(new SiteNotice($title, $body, $url));
+                Languages::in($user->preferredLocale(), fn () => Mail::to($user->email, $user->name)->send($mail()));
             } catch (Throwable $e) {
                 report($e);
                 $failed[] = __('Email to :email', ['email' => $user->email]);
@@ -43,7 +51,7 @@ class Notifier
             }
 
             try {
-                Mail::to($address)->send(new SiteNotice($title, $body, $url));
+                Languages::inSiteLanguage(fn () => Mail::to($address)->send($mail()));
             } catch (Throwable $e) {
                 report($e);
                 $failed[] = __('Email to :email', ['email' => $address]);
@@ -51,9 +59,15 @@ class Notifier
         }
 
         try {
-            $ids = $users->pluck('id');
+            $refused = false;
 
-            if ($this->push->send($ids, $title, $body, $url) === 0 && PushSubscription::whereIn('user_id', $ids)->exists()) {
+            foreach ($users->filter(fn (User $user) => Notices::wants($user, $kind, 'push'))->groupBy(fn (User $user) => $user->preferredLocale()) as $code => $group) {
+                $ids = $group->pluck('id');
+                $taken = Languages::in($code, fn () => $this->push->send($ids, $words($title), $words($body), $url));
+                $refused = $refused || ($taken === 0 && PushSubscription::whereIn('user_id', $ids)->exists());
+            }
+
+            if ($refused) {
                 $failed[] = __('Push notifications');
             }
         } catch (Throwable $e) {
