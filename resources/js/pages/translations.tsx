@@ -67,7 +67,7 @@ function SendFixes({ onClose }: { onClose: () => void }) {
 
     useEffect(() => {
         api<{ fixes: Fix[] }>('/admin/translations/fixes')
-            .then((found) => { setData(found); })
+            .then((found) => { setData(found); setChosen(found.fixes.map((fix) => fix.key)); })
             .catch((e) => setError((e as Error).message));
     }, []);
 
@@ -93,7 +93,7 @@ function SendFixes({ onClose }: { onClose: () => void }) {
                 <p className="text-sm">{__('Your Spanish matches what shipped, so there is nothing to send.')}</p>
             ) : data ? (
                 <div className="grid gap-3">
-                    <p className="text-sm">{__('The repository is public: anyone can read what you send. Tick only wording that suits every site.')}</p>
+                    <p className="text-sm">{__('These go to the public repository for every site. Untick any meant only for this one.')}</p>
                     <ul className="grid max-h-64 gap-2 overflow-y-auto">
                         {data.fixes.map((fix) => (
                             <li key={fix.key}>
