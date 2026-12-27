@@ -140,7 +140,7 @@ Read this before starting work.
 - [ ] 101. Enrollment
 - [ ] 102. Progress that survives re-enrollment
 - [ ] 103. Approval that sends the payment link and enrolls
-- [ ] 104. Pay for a program in full or in set payments over time; a missed payment tells staff by email and push, and they decide
+- [ ] 104. Pay for a program in full or in set payments over time; a missed payment tells staff and the student by email and push, and staff decide
 - [ ] 105. Certificates
 - [ ] 106. Orders and courses across sites
 
