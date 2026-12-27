@@ -1,16 +1,18 @@
 # Working list (for Claude)
 
 Read this before starting work.
-- Every item has a number, and the numbers are the build order. Nothing sits above something it needs.
+- Finished items are listed first, open ones after them in build order. Nothing sits above something it needs.
 - Take the first unticked item.
 - The owner tests after the building (owner, 2026-12-26). A built item is ticked once our own tests and a local check pass.
 - A new request gets its own line, in its place in the order, before work on it starts. Scope is in [SYSTEM.md](SYSTEM.md).
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 38. Translate page and post content, and your own menu links, header buttons, announcements, forms and sign-up questions
+**Next:** 64. Fix what the security review of the built parts finds
 
-## Setup and deployment
+## Done
+
+### Setup and deployment
 - [x] 1. Commit and push the move to plain PHP hosting
 - [x] 2. Owner sets a password on both test sites and signs in
 - [x] 3. Enter SMTP details and send a real test email
@@ -30,7 +32,7 @@ Read this before starting work.
 - [x] 17. Updates screen in the admin that installs from GitHub (tried on an old copy, 2026-12-26)
 - [x] 18. Updating removes files the new version no longer has
 
-## Users and access
+### Users and access
 - [x] 19. Staff roles
 - [x] 20. Member levels
 - [x] 21. Church and group accounts
@@ -39,7 +41,7 @@ Read this before starting work.
 - [x] 24. Password reset
 - [x] 25. Mail (SMTP) settings screen
 
-## Connected sites
+### Connected sites
 - [x] 26. Connect sites with a one-time code
 - [x] 27. Circles
 - [x] 28. Site status check
@@ -49,108 +51,125 @@ Read this before starting work.
 - [x] 32. One sign-in across connected sites
 - [x] 33. Users and content across sites
 
-## Languages and appearance
-Every screen is built for light and dark, and every string goes through `__()`.
+### Languages and appearance
 - [x] 34. Light and dark on the public site and admin, with a switch
 - [x] 35. All strings translatable, managed on one screen
 - [x] 36. Add languages, and a language switch
 - [x] 37. Edit the English, then click to translate into the other languages
-- [ ] 38. Translate page and post content, and your own menu links, header buttons, announcements, forms and sign-up questions
-- [x] 39. Public site and admin install as apps (PWA), with an offline page
-- [ ] 40. Each site's own app icon, from the media library
-- [x] 41. Pop-ups to install and to turn on notifications, as site modals
-- [x] 42. Push notifications to installed apps
-- [x] 43. Notices go out by push and email from one place
-- [ ] 44. Each person chooses which notices they get, and in which language
-- [x] 45. Settings are one page with tabs, at the foot of the menu
-- [x] 46. This device shows on or off, with a way to turn it off
-- [x] 47. Styled email and notifications
+- [x] 38. Public site and admin install as apps (PWA), with an offline page
+- [x] 39. Pop-ups to install and to turn on notifications, as site modals
+- [x] 40. Push notifications to installed apps
+- [x] 41. Notices go out by push and email from one place
+- [x] 42. Settings are one page with tabs, at the foot of the menu
+- [x] 43. This device shows on or off, with a way to turn it off
+- [x] 44. Styled email and notifications
 
-## Content
-- [x] 48. Pages
-- [x] 49. Posts
-- [x] 50. Media library
-- [x] 51. Menus: header and footer, one level of submenu, drag to order
-- [x] 52. Menu button on phones; links that do not fit move under More on wide screens (owner, 2026-12-26)
-- [x] 53. Menu links for everyone, signed-in people or visitors; sign in and out link (owner, 2026-12-26)
-- [x] 54. Header buttons with your own wording, link and colour (owner, 2026-12-26)
-- [x] 55. Announcements: strip above the header or pop-up, scheduled, with or without an end (owner, 2026-12-26)
-- [x] 56. Forms: build them, put them on a page, entries kept and downloadable, notices by email and push, spam limits
-- [x] 57. Form automations: reply to the sender, tell particular people by answer, send the entry to another service (owner, 2026-12-26)
-- [x] 58. Payments on forms through PayPal: fees and gifts (owner, 2026-12-26); the store uses the same
-- [ ] 59. Add a form sender to a group
-- [x] 60. Visitors make their own accounts: off, open, or approval needed, chosen on each site (owner, 2026-12-26)
-- [x] 61. Choose who is emailed about sign-ups and form entries, account or not (owner, 2026-12-26)
-- [x] 62. Form rules on any question, telling a person or any email address (owner, 2026-12-26)
-- [x] 63. Custom sign-up forms: each site asks its own questions when someone makes an account (owner, 2026-12-26)
-- [x] 64. Member numbers each site can design: its own pattern, what each count runs within, where it starts, issued at sign-up or on approval ([design](SYSTEM.md#member-numbers-owner-2026-12-26))
-- [x] 65. Sign in with a member number as well as email, and show the number to its member
-- [x] 66. Give number button for people added by hand (owner, 2026-12-26)
-- [ ] 67. Warn about likely duplicate sign-ups; decline a sign-up; let each site word its sign-up messages
-- [ ] 68. Menus by member level
-- [ ] 69. Pages, posts and files for signed-in people or a member level only
-- [ ] 70. Block editor
-- [x] 71. Page builder: check existing packages
-- [ ] 72. Page builder: full-screen editor on Puck, blocks drawn by the server ([notes](PAGEBUILDER.md))
-- [ ] 73. Page builder: drag, drop and reorder sections and blocks, with live preview
-- [ ] 74. Page builder: columns, spacing and style for each block, on phone, tablet and desktop
-- [ ] 75. Page builder: saved blocks and ready-made page layouts
-- [ ] 76. Page builder: undo, drafts and page history
+### Content
+- [x] 45. Pages
+- [x] 46. Posts
+- [x] 47. Media library
+- [x] 48. Menus: header and footer, one level of submenu, drag to order
+- [x] 49. Menu button on phones; links that do not fit move under More on wide screens (owner, 2026-12-26)
+- [x] 50. Menu links for everyone, signed-in people or visitors; sign in and out link (owner, 2026-12-26)
+- [x] 51. Header buttons with your own wording, link and colour (owner, 2026-12-26)
+- [x] 52. Announcements: strip above the header or pop-up, scheduled, with or without an end (owner, 2026-12-26)
+- [x] 53. Forms: build them, put them on a page, entries kept and downloadable, notices by email and push, spam limits
+- [x] 54. Form automations: reply to the sender, tell particular people by answer, send the entry to another service (owner, 2026-12-26)
+- [x] 55. Payments on forms through PayPal: fees and gifts (owner, 2026-12-26); the store uses the same
+- [x] 56. Visitors make their own accounts: off, open, or approval needed, chosen on each site (owner, 2026-12-26)
+- [x] 57. Choose who is emailed about sign-ups and form entries, account or not (owner, 2026-12-26)
+- [x] 58. Form rules on any question, telling a person or any email address (owner, 2026-12-26)
+- [x] 59. Custom sign-up forms: each site asks its own questions when someone makes an account (owner, 2026-12-26)
+- [x] 60. Member numbers each site can design: its own pattern, what each count runs within, where it starts, issued at sign-up or on approval ([design](SYSTEM.md#member-numbers-owner-2026-12-26))
+- [x] 61. Sign in with a member number as well as email, and show the number to its member
+- [x] 62. Give number button for people added by hand (owner, 2026-12-26)
+- [x] 63. Page builder: check existing packages
 
-## Theming ([design](THEMING.md))
-- [ ] 77. Open and try live theme demos (ThemeForest and others), and record layouts and features worth having. Not done: only four demos, home pages only
+## To build, in order
+
+### Fix first: what is already built
+- [ ] 64. Fix what the security review of the built parts finds
+- [ ] 65. Ask for the password again before an account's email can be changed
+- [ ] 66. An update that fails leaves the site as it was
+- [ ] 67. Groups screen stays quick with thousands of accounts
+- [ ] 68. Test notification says when the push service refused it
+- [ ] 69. New user is offered the next number when the pattern needs an answer
+
+### Languages, app and accounts
+- [ ] 70. Translate page and post content, and your own menu links, header buttons, announcements, forms and sign-up questions
+- [ ] 71. Each site's own app icon, from the media library
+- [ ] 72. Each person chooses which notices they get, and in which language
+- [ ] 73. Add a form sender to a group
+- [ ] 74. Warn about likely duplicate sign-ups; decline a sign-up; let each site word its sign-up messages
+- [ ] 75. Menus by member level
+- [ ] 76. Pages, posts and files for signed-in people or a member level only
+
+### Design foundation
+- [ ] 77. Open and try live theme demos (ThemeForest and others), and record layouts and features worth having (four home pages opened so far; inner pages and a recovery ministry design still to see)
 - [ ] 78. Design tokens
 - [ ] 79. Style variations, light and dark
-- [ ] 80. Sections and blocks
-- [ ] 81. Templates per page type
-- [ ] 82. Header and footer builder
-- [ ] 83. Theme, site and page layers
-- [ ] 84. Updating never overwrites theme and layout customizations (with the theme layers)
-- [ ] 85. Starter sites
-- [ ] 86. Finished themes, good-looking and checked on phone and desktop: church
-- [ ] 87. Finished theme: recovery ministry
-- [ ] 88. Finished theme: nonprofit
-- [ ] 89. Live preview, draft and rollback
-- [ ] 90. Theme import, export and sharing across a circle
+- [ ] 80. Sections and blocks: the one block model the editors, themes, translation and AI all use
 
-## Store
-- [ ] 91. Check existing Laravel store packages
-- [ ] 92. Products
-- [ ] 93. Shared catalogue: manage products on one site and send them to connected sites (owner, 2026-12-26)
+### Editors
+- [ ] 81. Block editor
+- [ ] 82. Page builder: full-screen editor on Puck, blocks drawn by the server ([notes](PAGEBUILDER.md))
+- [ ] 83. Page builder: drag, drop and reorder sections and blocks, with live preview
+- [ ] 84. Page builder: columns, spacing and style for each block, on phone, tablet and desktop
+- [ ] 85. Page builder: saved blocks and ready-made page layouts
+- [ ] 86. Page builder: undo, drafts and page history
+
+### Theming ([design](THEMING.md))
+- [ ] 87. Templates per page type, for what exists; each later part adds its own
+- [ ] 88. Header and footer builder
+- [ ] 89. Theme, site and page layers
+- [ ] 90. Updating never overwrites theme and layout customizations (with the theme layers)
+- [ ] 91. Live preview, draft and rollback
+
+### Store
+- [ ] 92. Check existing Laravel store packages
+- [ ] 93. Products
 - [ ] 94. Products for everyone or for registered users only
-- [ ] 95. Cart and checkout
+- [ ] 95. Orders
 - [ ] 96. Payments
 - [ ] 97. Shipping
-- [ ] 98. Orders
-- [ ] 99. Each site's own price and discount codes for a shared product
-- [ ] 100. Finished theme: store
+- [ ] 98. Cart and checkout
+- [ ] 99. Shared catalogue: manage products on one site and send them to connected sites (owner, 2026-12-26)
+- [ ] 100. Each site's own price and discount codes for a shared product
 
-## Courses (LMS)
+### Courses (LMS)
 - [ ] 101. Courses and lesson player
 - [ ] 102. Enrollment
 - [ ] 103. Progress that survives re-enrollment
 - [ ] 104. Approval that sends the payment link and enrolls
 - [ ] 105. Certificates
-- [ ] 106. Finished theme: school and courses
-- [ ] 107. Orders and courses across sites
+- [ ] 106. Orders and courses across sites
 
-## Memberships
-- [ ] 108. Paid and free access to content and video
+### Memberships
+- [ ] 107. Paid and free access to content and video
 
-## Ministry pieces
-- [ ] 109. Events
-- [ ] 110. Prayer letters
+### Ministry pieces
+- [ ] 108. Events
+- [ ] 109. Prayer letters
 
-## AI and MCP
-- [ ] 111. AI companion through OpenRouter, able to change anything, code included
-- [ ] 112. Log of every AI change, with undo
-- [ ] 113. AI works across the circle in use
-- [ ] 114. MCP, within a user's permissions
+### Finished themes and starter sites
+- [ ] 110. Finished theme, good-looking and checked on phone and desktop: church
+- [ ] 111. Finished theme: recovery ministry
+- [ ] 112. Finished theme: nonprofit
+- [ ] 113. Finished theme: store
+- [ ] 114. Finished theme: school and courses
+- [ ] 115. Starter sites
+- [ ] 116. Theme import, export and sharing across a circle
 
-## Testing by the owner (after building)
-- [ ] 115. Owner runs the setup wizard on a fresh test site
-- [ ] 116. Owner tries a real sign-up, a form notice and a PayPal test payment with real mail and keys
-- [ ] 117. Check the site and the installed app on a real phone
+### AI and MCP
+- [ ] 117. Log of every AI change, with undo
+- [ ] 118. AI companion through OpenRouter, able to change anything, code included
+- [ ] 119. AI works across the circle in use
+- [ ] 120. MCP, within a user's permissions
 
-## Migration (owner: after the system is built)
-- [ ] 118. Rebuild an existing WordPress site in full here, with its pages, posts, media, members and the numbers they already have, forms, events and store (owner, 2026-12-26)
+### Testing by the owner (after building)
+- [ ] 121. Owner runs the setup wizard on a fresh test site
+- [ ] 122. Owner tries a real sign-up, a form notice and a PayPal test payment with real mail and keys
+- [ ] 123. Check the site and the installed app on a real phone
+
+### Migration (owner: after the system is built)
+- [ ] 124. Rebuild an existing WordPress site in full here, with its pages, posts, media, members and the numbers they already have, forms, events and store (owner, 2026-12-26)
