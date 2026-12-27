@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 32. One sign-in across connected sites
+**Next:** 33. Users and content across sites
 
 ## Setup and deployment
 - [x] 1. Commit and push the move to plain PHP hosting
@@ -45,8 +45,8 @@ Read this before starting work.
 - [x] 28. Site status check
 - [x] 29. Remote calls say who is acting, and the receiving site logs it
 - [x] 30. Screen to grant one site, one circle or all
-- [x] 31. Site switcher (opens that site's admin; you sign in there)
-- [ ] 32. One sign-in across connected sites
+- [x] 31. Site switcher (opens that site's admin)
+- [x] 32. One sign-in across connected sites
 - [ ] 33. Users and content across sites
 
 ## Languages and appearance

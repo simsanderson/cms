@@ -1,0 +1,80 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\Role;
+use App\Models\ConnectedSite;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Throwable;
+
+/**
+ * Signing in once: the site you are on vouches for you, server to server, and the other site
+ * hands back a one-time address. The other site's owner has to allow it, it only ever opens
+ * an account that already exists there with the same email, and never one that ranks higher
+ * than the role you hold here.
+ */
+class OneSignIn
+{
+    public const SECONDS = 60;
+
+    private const RANK = ['member' => 0, 'instructor' => 1, 'editor' => 2, 'admin' => 3, 'owner' => 4];
+
+    public function __construct(private SiteConnector $connector) {}
+
+    /** Where to send the browser to reach that site signed in, or its sign-in page if it will not. */
+    public function address(ConnectedSite $site, User $user): string
+    {
+        try {
+            $url = $this->connector->to($site)->post('/api/sign-in', ['email' => $user->email, 'role' => $user->role->value])->json('url');
+        } catch (Throwable $e) {
+            report($e);
+            $url = null;
+        }
+
+        // Only ever somewhere on that site.
+        return is_string($url) && str_starts_with($url, $site->url.'/') ? $url : $site->url.'/admin';
+    }
+
+    /** The other side: a one-time address for this person, or null. */
+    public function issue(ConnectedSite $from, string $email, Role $held): ?string
+    {
+        if (! $from->may_sign_in) {
+            return null;
+        }
+
+        $user = User::where('email', $email)->whereNull('pending')->first();
+
+        if (! $user || ! $user->role->isStaff() || self::RANK[$user->role->value] > self::RANK[$held->value]) {
+            return null;
+        }
+
+        DB::table('sign_in_tickets')->where('expires_at', '<', now())->delete();
+        $ticket = Str::random(48);
+        DB::table('sign_in_tickets')->insert([
+            'hash' => SiteConnector::hash($ticket), 'user_id' => $user->id,
+            'connected_site_id' => $from->id, 'expires_at' => now()->addSeconds(self::SECONDS),
+        ]);
+
+        return SiteConnector::normalizeUrl(config('app.url')).'/admin/enter/'.$ticket;
+    }
+
+    /** Spends a ticket. Null if it was used, has run out, or signing in from there was switched off. */
+    public function redeem(string $ticket): ?User
+    {
+        $hash = SiteConnector::hash($ticket);
+        $row = DB::table('sign_in_tickets')->where('hash', $hash)->where('expires_at', '>=', now())->first();
+
+        // Deleting is what spends it, so two requests cannot both use one.
+        if (! $row || DB::table('sign_in_tickets')->where('hash', $hash)->delete() !== 1) {
+            return null;
+        }
+
+        if (! ConnectedSite::where('id', $row->connected_site_id)->where('may_sign_in', true)->exists()) {
+            return null;
+        }
+
+        return User::whereNull('pending')->find($row->user_id);
+    }
+}

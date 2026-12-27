@@ -79,6 +79,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
 
     Route::middleware('can:sites')->group(function () {
         Route::get('/connected-sites', [ConnectedSitesController::class, 'index']);
+        Route::get('/connected-sites/{id}/open', [ConnectedSitesController::class, 'open']);
         Route::post('/connected-sites/{id}/check', [ConnectedSitesController::class, 'check']);
         Route::middleware('can:owner')->group(function () {
             Route::post('/connected-sites', [ConnectedSitesController::class, 'store']);

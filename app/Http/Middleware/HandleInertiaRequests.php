@@ -25,7 +25,7 @@ class HandleInertiaRequests extends Middleware
             'appName' => config('app.name'),
             'user' => fn () => $user ? ['name' => $user->name, 'email' => $user->email, 'twoStep' => $user->hasTwoStepSignIn()] : null,
             'menu' => fn () => $user?->role->isStaff() ? Menu::for($user) : [],
-            'sites' => fn () => $user?->can('sites') ? $user->reachableSites()->orderBy('name')->get(['name', 'url']) : [],
+            'sites' => fn () => $user?->can('sites') ? $user->reachableSites()->orderBy('name')->get(['id', 'name', 'url']) : [],
             'locale' => app()->getLocale(),
             'languages' => fn () => Languages::all(),
             'words' => fn () => $this->words(),

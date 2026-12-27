@@ -6,6 +6,9 @@ use App\Http\Controllers\FormController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\RegisterController;
+use App\Services\OneSignIn;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\SetupController;
 use App\Models\Page;
 use App\Services\Languages;
@@ -37,6 +40,20 @@ Route::middleware('guest')->group(function () {
     Route::get('/register/confirm/{user}', [RegisterController::class, 'confirm'])->middleware(['signed', 'throttle:20,1'])->name('register.confirm');
     Route::post('/register/confirm/{user}', [RegisterController::class, 'confirmed'])->middleware(['signed', 'throttle:10,1']);
 });
+
+// Arriving from a connected site, with a pass it asked for in your name.
+Route::get('/admin/enter/{ticket}', function (Request $request, OneSignIn $signIn, string $ticket) {
+    $user = $signIn->redeem($ticket);
+
+    if (! $user) {
+        return redirect('/admin/login');
+    }
+
+    Auth::login($user);
+    $request->session()->regenerate();
+
+    return redirect('/admin')->header('Referrer-Policy', 'no-referrer');
+})->middleware('throttle:20,1');
 
 // Installing as an app.
 Route::get('/app-manifest', [AppManifestController::class, 'site']);

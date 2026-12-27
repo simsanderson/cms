@@ -65,3 +65,9 @@ so the other side can no longer call it.
 Each call also carries the name and email of the person acting, and the receiving site logs it under Connected sites >
 Activity. It is that site's claim, not proof: before remote sites can be *changed*, the receiving side must still decide
 what each connected site is allowed to do.
+
+**One sign-in.** Open (and the Sites switcher) asks the other site, server to server, for a one-time address that signs the
+person in there. It is off until the receiving site's owner allows that connection. The pass works once, for one minute, and
+only for a staff account that already exists there with the same email and a role no higher than the person holds on the
+asking site. The asking site only lets people with two-step sign-in use it; the receiving site does not ask for its own
+two-step code, so allowing a site means trusting it with those accounts.

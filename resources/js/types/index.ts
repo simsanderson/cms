@@ -27,7 +27,7 @@ export type Shared = {
     memberNumbers: boolean;
     user: { name: string; email: string; twoStep: boolean } | null;
     menu: MenuGroup[];
-    sites: { name: string; url: string }[];
+    sites: { id: number; name: string; url: string }[];
     locale: string;
     languages: Record<string, string>;
     words: Record<string, string>;

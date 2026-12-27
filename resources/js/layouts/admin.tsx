@@ -64,8 +64,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild><Button variant="ghost" size="sm"><ArrowRightLeft /> {__('Sites')}</Button></DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                                {/* Switching sites opens the other site's admin; you sign in there. */}
-                                {sites.map((site) => <DropdownMenuItem key={site.url} asChild><a href={site.url + '/admin'}><Globe /> {site.name}</a></DropdownMenuItem>)}
+                                {/* Opens the other site's admin, signed in where that site allows it. */}
+                                {sites.map((site) => <DropdownMenuItem key={site.url} asChild><a href={'/admin/connected-sites/' + site.id + '/open'}><Globe /> {site.name}</a></DropdownMenuItem>)}
                             </DropdownMenuContent>
                         </DropdownMenu>
                     )}

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Models\Circle;
 use App\Models\ConnectedSite;
+use App\Services\OneSignIn;
 use App\Services\SiteConnector;
 use App\Support\Act;
 use App\Support\Field;
@@ -64,14 +65,23 @@ class ConnectedSitesController extends ListController
         $url = "/admin/connected-sites/{$site->id}";
 
         return [
-            Act::go(__('Open'), $site->url.'/admin', true),
+            Act::go(__('Open'), "$url/open", true),
             Act::send(__('Check'), "$url/check"),
             $owner ? Act::form(__('Edit'), $url, [
                 Field::make('name', __('Name')),
+                Field::make('may_sign_in', __('People from that site may sign in here without a password. Only allow a site you run: whoever controls it can get into staff accounts here.'), 'toggle'),
                 Field::make('circles', __('Circles'), 'multiselect', Circle::orderBy('name')->pluck('name', 'id')->all()),
-            ], ['name' => $site->name, 'circles' => $site->circles->pluck('id')->map(strval(...))->all()], 'put') : null,
+            ], ['name' => $site->name, 'may_sign_in' => (bool) $site->may_sign_in, 'circles' => $site->circles->pluck('id')->map(strval(...))->all()], 'put') : null,
             $owner ? Act::delete($url, __('Disconnect :name?', ['name' => $site->name]), __('Disconnect')) : null,
         ];
+    }
+
+    /** Goes to that site, signed in if it allows that. */
+    public function open(Request $request, int $id, OneSignIn $signIn)
+    {
+        $site = $request->user()->reachableSites()->findOrFail($id);
+
+        return redirect()->away($signIn->address($site, $request->user()))->header('Referrer-Policy', 'no-referrer');
     }
 
     public function code(SiteConnector $connector)
@@ -113,10 +123,11 @@ class ConnectedSitesController extends ListController
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
+            'may_sign_in' => ['boolean'],
             'circles' => ['array'], 'circles.*' => ['integer', 'exists:circles,id'],
         ]);
 
-        $site->update(['name' => $data['name']]);
+        $site->update(['name' => $data['name'], 'may_sign_in' => (bool) ($data['may_sign_in'] ?? false)]);
         $site->circles()->sync($data['circles'] ?? []);
         Notice::success(__('Saved'));
 
