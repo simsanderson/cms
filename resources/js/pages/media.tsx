@@ -1,6 +1,6 @@
 import { Head, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
-import { Row } from '@/components/field';
+import { boxed, Row } from '@/components/field';
 import { Thumb, type Media } from '@/components/media-picker';
 import { Confirm, Modal } from '@/components/modal';
 import { Pager } from '@/components/pager';
@@ -8,8 +8,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { __ } from '@/lib/words';
 
-function Details({ file, onClose }: { file: Media; onClose: () => void }) {
-    const form = useForm({ title: file.title ?? '', alt: file.alt ?? '' });
+type Choice = { value: string; label: string };
+
+function Details({ file, audiences, onClose }: { file: Media; audiences: Choice[]; onClose: () => void }) {
+    const form = useForm({ title: file.title ?? '', alt: file.alt ?? '', audience: file.audience ?? 'all' });
     const [asking, setAsking] = useState(false);
 
     return (
@@ -20,6 +22,13 @@ function Details({ file, onClose }: { file: Media; onClose: () => void }) {
                 <p className="text-muted-foreground text-xs">{file.type} · {__(':size KB', { size: Math.ceil(file.size / 1024) })}{file.width ? ` · ${file.width}×${file.height}` : ''}</p>
                 <Row label={__('Title')} htmlFor="title" error={form.errors.title}><Input id="title" value={form.data.title} onChange={(e) => form.setData('title', e.target.value)} /></Row>
                 <Row label={__('Description for screen readers')} htmlFor="alt" error={form.errors.alt}><Input id="alt" value={form.data.alt} onChange={(e) => form.setData('alt', e.target.value)} /></Row>
+                <Row label={__('Who can open it')} htmlFor="audience" error={form.errors.audience}
+                    help={__('Keeping it to members changes its address. Links to it in pages, posts, menus and announcements are changed with it.')}>
+                    <select id="audience" className={boxed} value={form.data.audience} onChange={(e) => form.setData('audience', e.target.value)}>
+                        {audiences.map((choice) => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
+                        {!audiences.some((choice) => choice.value === form.data.audience) && <option value={form.data.audience}>{__('a level that was removed')}</option>}
+                    </select>
+                </Row>
                 <div className="flex justify-between gap-2">
                     <Button type="button" variant="ghost" className="text-destructive" onClick={() => setAsking(true)}>{__('Delete')}</Button>
                     <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
@@ -31,7 +40,7 @@ function Details({ file, onClose }: { file: Media; onClose: () => void }) {
     );
 }
 
-export default function MediaLibrary({ files, page, lastPage, search }: { files: Media[]; page: number; lastPage: number; search: string }) {
+export default function MediaLibrary({ files, audiences, page, lastPage, search }: { files: Media[]; audiences: Choice[]; page: number; lastPage: number; search: string }) {
     const [term, setTerm] = useState(search);
     const [open, setOpen] = useState<Media | null>(null);
     const upload = useForm<{ files: File[] }>({ files: [] });
@@ -70,7 +79,7 @@ export default function MediaLibrary({ files, page, lastPage, search }: { files:
                 ))}
             </div>
             <Pager page={page} lastPage={lastPage} />
-            {open && <Details key={open.id} file={open} onClose={() => setOpen(null)} />}
+            {open && <Details key={open.id} file={open} audiences={audiences} onClose={() => setOpen(null)} />}
         </>
     );
 }

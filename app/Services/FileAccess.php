@@ -1,0 +1,98 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Announcement;
+use App\Models\Media;
+use App\Models\MenuItem;
+use App\Models\Page;
+use App\Models\Post;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use RuntimeException;
+
+/**
+ * Keeping a file to members means taking it out of the public folder: the web server would
+ * otherwise hand it to anyone. Its address changes with it, and what links to it is rewritten.
+ */
+class FileAccess
+{
+    public function set(Media $media, string $audience): void
+    {
+        $disk = $audience === 'all' ? 'uploads' : 'local';
+
+        if ($disk === $media->disk) {
+            $media->update(['audience' => $audience]);
+
+            return;
+        }
+
+        $before = [$media->url, $media->thumb_url];
+        $files = array_filter([$media->path, $media->thumbPath()], fn (string $path) => Storage::disk($media->disk)->exists($path));
+
+        foreach ($files as $path) {
+            $stream = Storage::disk($media->disk)->readStream($path);
+
+            if (! $stream || ! Storage::disk($disk)->writeStream($path, $stream)) {
+                throw new RuntimeException("Could not move $path");
+            }
+        }
+
+        $from = $media->disk;
+
+        // All or nothing, so that saving again can finish what failed. The originals go last.
+        DB::transaction(function () use ($media, $audience, $disk, $before) {
+            $media->update(['audience' => $audience, 'disk' => $disk]);
+            $addresses = [];
+
+            foreach (array_combine($before, [$media->url, $media->thumb_url]) as $old => $new) {
+                if ($old !== '' && $new !== null) {
+                    // In full first, so a full address is not left half changed.
+                    $addresses += [url($old) => url($new), $old => $new];
+                }
+            }
+
+            $this->relink($addresses);
+        });
+
+        if (! Storage::disk($from)->delete($files) && $disk === 'local') {
+            throw new RuntimeException('The public copy could not be removed: '.implode(', ', $files));
+        }
+    }
+
+    /** @param array<string, string> $addresses old => new */
+    private function relink(array $addresses): void
+    {
+        $swap = fn (?string $text) => $text === null ? null : strtr($text, $addresses);
+
+        foreach ([Page::class, Post::class] as $model) {
+            foreach ($model::query()->lazyById(100) as $record) {
+                $mark = $record->wordsMark();
+                $record->body = $swap($record->body);
+                $translations = $record->translations;
+
+                foreach ($translations ?? [] as $code => $one) {
+                    if (isset($one['body'])) {
+                        $translations[$code]['body'] = $swap($one['body']);
+                    }
+                }
+
+                // Only the address moved, so a translation that was current stays current.
+                foreach ($translations ?? [] as $code => $one) {
+                    if (($one['mark'] ?? null) === $mark) {
+                        $translations[$code]['mark'] = $record->wordsMark();
+                    }
+                }
+
+                $record->translations = $translations;
+                $record->save();
+            }
+        }
+
+        foreach ([MenuItem::class => 'url', Announcement::class => 'link_url'] as $model => $column) {
+            foreach ($model::whereIn($column, array_keys($addresses))->get() as $record) {
+                $record->update([$column => $addresses[$record->$column]]);
+            }
+        }
+    }
+}

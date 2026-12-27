@@ -2,16 +2,23 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ReadsContent;
 use App\Models\Page;
 
 class PageController extends Controller
 {
+    use ReadsContent;
+
     public function home()
     {
         $page = Page::where('is_home', true)->first();
 
         if ($page && $this->mayRead($page)) {
             return view('page', ['page' => $page]);
+        }
+
+        if ($page?->published) {
+            return $this->refuse($page);
         }
 
         // Staff go to the admin to make one; anyone else would meet a locked door there.
@@ -22,14 +29,6 @@ class PageController extends Controller
     {
         $page = Page::where('slug', $slug)->firstOrFail();
 
-        abort_unless($this->mayRead($page), 404);
-
-        return view('page', ['page' => $page]);
-    }
-
-    /** Drafts are visible only to people who can edit them, as a preview. */
-    private function mayRead(Page $page): bool
-    {
-        return $page->published || (bool) auth()->user()?->role->editsContent();
+        return $this->mayRead($page) ? view('page', ['page' => $page]) : $this->refuse($page);
     }
 }

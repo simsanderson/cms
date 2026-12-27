@@ -99,3 +99,13 @@ test('the automatic reply is in the language the visitor was reading', function 
 
     Mail::assertSent(SiteNotice::class, fn (SiteNotice $mail) => $mail->heading === 'Gracias por escribir');
 });
+
+test('a members page sent from another site arrives for members only, and is never loosened', function () {
+    siteNamed('caller')->update(['may_send_content' => true]);
+    $send = fn (array $more) => $this->withToken('caller')->postJson('/api/content', $more + ['kind' => 'page', 'id' => 4, 'title' => 'Room', 'slug' => 'room'])->assertOk();
+    $send(['members' => true]);
+    expect(Page::sole()->audience)->toBe('members');
+
+    $send(['members' => false]);
+    expect(Page::sole()->audience)->toBe('members');
+});

@@ -8,11 +8,11 @@ use Illuminate\Support\Facades\Storage;
 /** A file in the media library. */
 class Media extends Model
 {
-    protected $fillable = ['disk', 'directory', 'visibility', 'name', 'path', 'width', 'height', 'size', 'type', 'ext', 'alt', 'title'];
+    protected $fillable = ['disk', 'directory', 'visibility', 'name', 'path', 'width', 'height', 'size', 'type', 'ext', 'alt', 'title', 'audience'];
 
     public function getUrlAttribute(): string
     {
-        return Storage::disk($this->disk)->url($this->path);
+        return $this->disk === 'local' ? "/private/{$this->id}/file" : Storage::disk($this->disk)->url($this->path);
     }
 
     /** The small copy made at upload, where there is one. */
@@ -27,6 +27,10 @@ class Media extends Model
             return null;
         }
 
-        return Storage::disk($this->disk)->exists($this->thumbPath()) ? Storage::disk($this->disk)->url($this->thumbPath()) : $this->url;
+        if (! Storage::disk($this->disk)->exists($this->thumbPath())) {
+            return $this->url;
+        }
+
+        return $this->disk === 'local' ? "/private/{$this->id}/thumb" : Storage::disk($this->disk)->url($this->thumbPath());
     }
 }

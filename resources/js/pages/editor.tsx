@@ -13,8 +13,8 @@ type Words = { title: string; excerpt: string; body: string; current: boolean };
 
 type Props = {
     title: string; path: string; prefix: string; kind: 'page' | 'post'; id: number | null;
-    record: { title: string; slug: string; body: string; excerpt: string; published: boolean; is_home: boolean; image_id: number | null; translations: Record<string, Words> };
-    languages: Record<string, string>;
+    record: { title: string; slug: string; body: string; excerpt: string; published: boolean; is_home: boolean; image_id: number | null; audience: string; translations: Record<string, Words> };
+    audiences: { value: string; label: string }[]; languages: Record<string, string>;
     behind: string[];
     machine: boolean;
     image: Pick<Media, 'id' | 'thumb_url' | 'title'> | null;
@@ -24,7 +24,7 @@ type Props = {
 
 const slugify = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
-export default function Editor({ title, path, prefix, kind, id, record, image, view, forms, languages, behind, machine }: Props) {
+export default function Editor({ title, path, prefix, kind, id, record, image, view, forms, languages, behind, machine, audiences }: Props) {
     const form = useForm(record);
     const [picked, setPicked] = useState(image);
     const [picking, setPicking] = useState(false);
@@ -136,6 +136,12 @@ export default function Editor({ title, path, prefix, kind, id, record, image, v
                 <RichText forms={forms} value={form.data.body} onChange={(body) => form.setData('body', body)} />
             </Row>
             <Toggle label={__('Published')} help={__('Off keeps it a draft.')} checked={form.data.published} onChange={(value) => form.setData('published', value)} />
+            <Row label={__('Who can read it')} htmlFor="audience" error={form.errors.audience}>
+                <select id="audience" className={boxed} value={form.data.audience} onChange={(e) => form.setData('audience', e.target.value)}>
+                    {audiences.map((choice) => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
+                    {!audiences.some((choice) => choice.value === form.data.audience) && <option value={form.data.audience}>{__('a level that was removed')}</option>}
+                </select>
+            </Row>
             {kind === 'page' && <Toggle label={__('Use as the home page')} checked={form.data.is_home} onChange={(value) => form.setData('is_home', value)} />}
             </div>
             <Confirm open={replacing} title={__('Translate from the original')} question={__('This replaces what is written for this language. Nothing is kept until you save.')}

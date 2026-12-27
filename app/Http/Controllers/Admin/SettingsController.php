@@ -86,6 +86,11 @@ class SettingsController extends Controller
                 ['small' => AppIcon::SMALLEST, 'large' => AppIcon::LARGEST])]);
         }
 
+        // The icon is public, so a picture kept for members cannot become it.
+        if ($media->disk === 'local') {
+            throw ValidationException::withMessages(['media' => __('That picture is kept for members, and the icon is seen by everyone.')]);
+        }
+
         try {
             $icon->use($media, $data['color']);
         } catch (Throwable $e) {

@@ -7,6 +7,7 @@ use App\Http\Controllers\BlogController;
 use App\Http\Controllers\FormController;
 use App\Http\Controllers\InviteController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\PrivateFileController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\RegisterController;
 use App\Services\OneSignIn;
@@ -33,6 +34,9 @@ Route::get('/language/{code}', function (string $code) {
 
     return back()->withCookie(cookie()->forever('locale', $code));
 });
+
+// A file kept for members.
+Route::get('/private/{media}/{kind}', PrivateFileController::class)->whereIn('kind', ['file', 'thumb']);
 
 Route::get('/blog', [BlogController::class, 'index']);
 Route::get('/blog/{slug}', [BlogController::class, 'show']);

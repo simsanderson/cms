@@ -9,6 +9,7 @@ use App\Services\ContentSharing;
 use App\Services\Languages;
 use App\Services\MachineTranslator;
 use App\Support\Act;
+use App\Support\Audience;
 use App\Support\Field;
 use App\Support\Notice;
 use Illuminate\Database\Eloquent\Builder;
@@ -33,6 +34,11 @@ abstract class ContentController extends ListController
     protected array $searchable = ['title'];
 
     abstract protected function newLabel(): string;
+
+    protected function who(Model $record): string
+    {
+        return Audience::options()[$record->audience ?? 'all'] ?? __('a level that was removed');
+    }
 
     /** @return array<string, mixed> rules for what only this kind has */
     protected function extraRules(): array
@@ -203,12 +209,13 @@ abstract class ContentController extends ListController
             'record' => [
                 'title' => $record->title ?? '', 'slug' => $record->slug ?? '', 'body' => $record->body ?? '',
                 'excerpt' => $record->excerpt ?? '', 'published' => (bool) $record->published,
-                'is_home' => (bool) $record->is_home, 'image_id' => $record->image_id,
+                'is_home' => (bool) $record->is_home, 'image_id' => $record->image_id, 'audience' => $record->audience ?? 'all',
                 'translations' => (object) collect(Languages::others())->map(fn ($name, $code) => [
                     'title' => $record->translations[$code]['title'] ?? '', 'excerpt' => $record->translations[$code]['excerpt'] ?? '',
                     'body' => $record->translations[$code]['body'] ?? '', 'current' => false,
                 ])->all(),
             ],
+            'audiences' => collect(Audience::options())->map(fn (string $label, string $value) => compact('value', 'label'))->values(),
             'languages' => (object) Languages::others(),
             'behind' => array_keys(array_filter($record->translations ?? [], fn ($one) => ($one['mark'] ?? null) !== $record->wordsMark())),
             'machine' => MachineTranslator::ready(),
@@ -230,6 +237,7 @@ abstract class ContentController extends ListController
             ]),
             'body' => ['nullable', 'string'],
             'published' => ['boolean'],
+            'audience' => ['sometimes', Rule::in([...array_keys(Audience::options()), $record?->audience ?? 'all'])],
             'image_id' => ['nullable', 'exists:media,id'],
             'translations' => ['array'],
             'translations.*.title' => ['nullable', 'string', 'max:200'],

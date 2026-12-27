@@ -78,8 +78,8 @@ class MenuItem extends Model
         $audience = new Audience(auth()->user());
         $live = fn (self $item) => $audience->allows($item->audience)
             && ($item->url !== self::REGISTER || (auth()->guest() && Registration::allowed()))
-            && ($item->page_id === null || $item->page?->published)
-            && ($item->post_id === null || $item->post?->published);
+            && ($item->page_id === null || ($item->page?->published && $audience->allows($item->page->audience)))
+            && ($item->post_id === null || ($item->post?->published && $audience->allows($item->post->audience)));
 
         return $items->whereNull('parent_id')->filter($live)->values()->map(fn (self $top) => [
             'item' => $top,

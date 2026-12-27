@@ -64,6 +64,13 @@ Under **Users**, someone waiting can be approved or declined. Declining emails t
 one) and removes the account. A warning appears when the name, mailbox or telephone number matches another account.
 What sign-ups are told can be worded under **Settings**, on the accounts tab.
 
+## Keeping things to members
+
+Pages and posts have **Who can read it**, and files under **Media** have **Who can open it**: everyone, anyone
+signed in, or a member level and higher. Visitors are asked to sign in. A file kept to members is moved out of the
+public folder and gets a new address; links in pages, posts, menus and announcements follow it. A copy a browser or
+cache took while it was public may stay there for a while.
+
 ## Your language and notices
 
 Under **Profile**, each person picks their language and, for form entries and new accounts, whether they are told

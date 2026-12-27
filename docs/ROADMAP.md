@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 72. Pages, posts and files for signed-in people or a member level only
+**Next:** 73. Open and try live theme demos (ThemeForest and others), and record layouts and features worth having (four home pages opened so far; inner pages and a recovery ministry design still to see)
 
 ## Built
 
@@ -98,7 +98,7 @@ Read this before starting work.
 - [x] 69. Add a form sender to a group
 - [x] 70. Warn about likely duplicate sign-ups; decline a sign-up; let each site word its sign-up messages
 - [x] 71. Menus by member level
-- [ ] 72. Pages, posts and files for signed-in people or a member level only
+- [x] 72. Pages, posts and files for signed-in people or a member level only
 
 ### Design foundation
 - [ ] 73. Open and try live theme demos (ThemeForest and others), and record layouts and features worth having (four home pages opened so far; inner pages and a recovery ministry design still to see)

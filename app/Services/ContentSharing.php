@@ -32,12 +32,16 @@ class ContentSharing
                 'id' => $record->id,
                 'title' => $record->title,
                 'slug' => $record->slug,
-                'body' => $record->body,
+                'body' => $this->fromHere($record->body),
+                // Levels are each site's own, so there it is kept to anyone signed in.
+                'members' => $record->audience !== 'all',
                 'excerpt' => $record->excerpt,
                 // Each says whether it was behind here, so it is not taken for current there.
-                'translations' => collect($record->translations ?? [])->map(fn (array $one) => Arr::except($one, 'mark')
+                'translations' => collect($record->translations ?? [])->map(fn (array $one) => array_merge(Arr::except($one, 'mark'), isset($one['body']) ? ['body' => $this->fromHere($one['body'])] : [])
                     + ['behind' => ($one['mark'] ?? null) !== $record->wordsMark()])->all(),
-                'image' => $record->image?->url,
+                // A picture kept for members cannot be fetched, so their copy keeps what it has.
+                'keep_image' => $record->image?->disk === 'local',
+                'image' => $record->image?->disk === 'local' ? null : $record->image?->url,
                 'image_alt' => $record->image?->alt,
             ])->status();
         } catch (Throwable $e) {
@@ -45,6 +49,12 @@ class ContentSharing
 
             return 0;
         }
+    }
+
+    /** A file kept for members stays here, so its link there has to name this site. */
+    private function fromHere(?string $body): ?string
+    {
+        return $body === null ? null : str_replace(['src="/private/', 'href="/private/'], ['src="'.url('/private').'/', 'href="'.url('/private').'/'], $body);
     }
 
     /** @param array<string, mixed> $data */
@@ -59,6 +69,11 @@ class ContentSharing
         }
 
         $record->title = $data['title'];
+
+        // Only ever tightened: what this site chose for its copy is not loosened.
+        if (! empty($data['members']) && ($record->audience ?? 'all') === 'all') {
+            $record->audience = 'members';
+        }
         $record->body = $this->bringFiles($from, (string) ($data['body'] ?? ''));
 
         if ($record instanceof Post) {
@@ -75,7 +90,11 @@ class ContentSharing
         $record->translations = ($new + ($record->translations ?? [])) ?: null;
 
         $image = $data['image'] ?? null;
-        $record->image_id = $image ? $this->bring($from, $image, $data['image_alt'] ?? null)?->id : null;
+        if (empty($data['keep_image'])) {
+            $brought = $image ? $this->bring($from, $image, $data['image_alt'] ?? null)?->id : null;
+            // A picture that could not be fetched leaves theirs alone.
+            $record->image_id = $image ? ($brought ?? $record->image_id) : null;
+        }
         $record->save();
 
         return $record;

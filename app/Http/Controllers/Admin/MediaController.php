@@ -5,10 +5,15 @@ namespace App\Http\Controllers\Admin;
 use App\Support\Search;
 use App\Http\Controllers\Controller;
 use App\Models\Media;
+use App\Services\FileAccess;
 use App\Services\MediaLibrary;
+use App\Support\Audience;
 use App\Support\Notice;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
+use RuntimeException;
 
 class MediaController extends Controller
 {
@@ -42,9 +47,22 @@ class MediaController extends Controller
         return back();
     }
 
-    public function update(Request $request, Media $media)
+    public function update(Request $request, Media $media, FileAccess $access)
     {
-        $media->update($request->validate(['title' => ['nullable', 'string', 'max:200'], 'alt' => ['nullable', 'string', 'max:200']]));
+        $data = $request->validate(['title' => ['nullable', 'string', 'max:200'], 'alt' => ['nullable', 'string', 'max:200'],
+            'audience' => ['sometimes', Rule::in([...array_keys(Audience::options()), $media->audience ?? 'all'])]]);
+        $media->update(Arr::except($data, 'audience'));
+
+        if (isset($data['audience'])) {
+            try {
+                $access->set($media, $data['audience']);
+            } catch (RuntimeException $e) {
+                report($e);
+                Notice::stay(__('The file could not be moved'), __('It may still be open to anyone. Check the server’s permissions on the uploads folder.'));
+
+                return back();
+            }
+        }
         Notice::success(__('Saved'));
 
         return back();
@@ -69,6 +87,7 @@ class MediaController extends Controller
 
         return [
             'files' => collect($page->items())->map($this->shape(...)),
+            'audiences' => collect(Audience::options())->map(fn (string $label, string $value) => compact('value', 'label'))->values(),
             'page' => $page->currentPage(),
             'lastPage' => $page->lastPage(),
             'search' => trim((string) $request->query('search')),
@@ -78,6 +97,6 @@ class MediaController extends Controller
     /** @return array<string, mixed> */
     private function shape(Media $media): array
     {
-        return $media->only(['id', 'title', 'alt', 'type', 'ext', 'url', 'thumb_url', 'width', 'height', 'size']);
+        return $media->only(['id', 'title', 'alt', 'type', 'ext', 'url', 'thumb_url', 'width', 'height', 'size', 'audience']);
     }
 }

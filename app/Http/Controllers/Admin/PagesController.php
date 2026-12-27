@@ -27,13 +27,13 @@ class PagesController extends ContentController
 
     protected function columns(): array
     {
-        return ['title' => __('Title'), 'slug' => __('Address'), 'published' => __('Published'), 'home' => __('Home'), 'updated_at' => __('Changed')];
+        return ['title' => __('Title'), 'slug' => __('Address'), 'published' => __('Published'), 'audience' => __('Who can read it'), 'home' => __('Home'), 'updated_at' => __('Changed')];
     }
 
     protected function cells(Model $page): array
     {
         return [
-            'title' => $page->title, 'slug' => '/'.$page->slug, 'published' => $page->published,
+            'title' => $page->title, 'slug' => '/'.$page->slug, 'published' => $page->published, 'audience' => $this->who($page),
             'home' => $page->is_home, 'updated_at' => $page->updated_at->diffForHumans(),
         ];
     }

@@ -7,7 +7,7 @@ import { __ } from '@/lib/words';
 
 export type Media = {
     id: number; title: string | null; alt: string | null; type: string; ext: string;
-    url: string; thumb_url: string | null; width: number | null; height: number | null; size: number;
+    url: string; thumb_url: string | null; audience?: string; width: number | null; height: number | null; size: number;
 };
 
 export function Thumb({ file }: { file: Pick<Media, 'thumb_url' | 'title'> & { ext?: string } }) {

@@ -7,11 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 class Page extends Model
 {
     /** Addresses the system itself uses, so no page may take them. */
-    public const RESERVED = ['admin', 'api', 'setup', 'up', 'livewire', 'storage', 'vendor', 'css', 'js', 'fonts', 'language', 'menus', 'offline', 'register', 'app-manifest', 'admin-manifest', 'push-subscription', 'blog', 'form', 'invite', 'uploads', 'build', 'app-icons'];
+    public const RESERVED = ['admin', 'api', 'setup', 'up', 'livewire', 'storage', 'vendor', 'css', 'js', 'fonts', 'language', 'menus', 'offline', 'register', 'app-manifest', 'admin-manifest', 'push-subscription', 'blog', 'form', 'invite', 'uploads', 'private', 'build', 'app-icons'];
 
     use HasMainImage, HasTranslations;
 
-    protected $fillable = ['image_id', 'title', 'slug', 'body', 'published', 'is_home'];
+    protected $fillable = ['audience', 'image_id', 'title', 'slug', 'body', 'published', 'is_home'];
 
     protected $casts = ['published' => 'boolean', 'is_home' => 'boolean'];
 

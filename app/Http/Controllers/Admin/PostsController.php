@@ -31,12 +31,12 @@ class PostsController extends ContentController
 
     protected function columns(): array
     {
-        return ['title' => __('Title'), 'published' => __('Published'), 'published_at' => __('Date')];
+        return ['title' => __('Title'), 'published' => __('Published'), 'audience' => __('Who can read it'), 'published_at' => __('Date')];
     }
 
     protected function cells(Model $post): array
     {
-        return ['title' => $post->title, 'published' => $post->published, 'published_at' => $post->published_at?->translatedFormat('j M Y')];
+        return ['title' => $post->title, 'published' => $post->published, 'audience' => $this->who($post), 'published_at' => $post->published_at?->translatedFormat('j M Y')];
     }
 
     protected function extraRules(): array
