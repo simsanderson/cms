@@ -7,11 +7,14 @@ use App\Services\Orders;
 use App\Services\PayPal;
 use App\Support\Act;
 use App\Support\Countries;
+use App\Support\Field;
+use App\Support\PirateShip;
 use App\Support\Notice;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Throwable;
 
@@ -46,6 +49,54 @@ class OrdersController extends ListController
             'id' => $order->number(), 'date' => $order->created_at->translatedFormat('j M Y'), 'name' => $order->name,
             'total' => $order->money($order->total), 'status' => $order->statusLabel().($order->live || $order->paypal_order === null ? '' : ' · '.__('Test')),
         ];
+    }
+
+    protected function headerActions(): array
+    {
+        return [
+            Act::go(__('Spreadsheet for Pirate Ship'), '/admin/orders/pirate-ship', true),
+            Act::form(__('Add tracking numbers'), '/admin/orders/tracking', [
+                Field::make('tracking', __('Paste them here'), 'textarea', help: __('One order on each line: order number, tracking number. A spreadsheet with its headings, naming the order and tracking columns, works too. Each buyer is told by email.')),
+            ], ['tracking' => ''], submit: __('Mark as sent')),
+        ];
+    }
+
+    /** Paid orders still to be sent, for Pirate Ship to make labels from. */
+    public function spreadsheet()
+    {
+        $orders = Order::with('items')->where('status', 'paid')->orderBy('id')->get()->filter->shipped();
+
+        return response()->streamDownload(fn () => print (PirateShip::sheet($orders)), 'orders-'.now()->format('Y-m-d').'.csv',
+            ['Content-Type' => 'text/csv; charset=UTF-8', 'Cache-Control' => 'private, no-store']);
+    }
+
+    public function tracking(Request $request, Orders $orders)
+    {
+        $found = PirateShip::tracking($request->validate(['tracking' => ['required', 'string', 'max:100000']])['tracking']);
+        $sent = 0;
+        $missed = [];
+
+        foreach ($found as $number => $tracking) {
+            $order = Order::with('items')->where('status', 'paid')->find($number - 1000);
+
+            if (! $order) {
+                $missed[] = $number;
+
+                continue;
+            }
+
+            $order->update(['status' => 'sent', 'tracking' => $tracking, 'sent_at' => now()]);
+            $orders->sent($order);
+            $sent++;
+        }
+
+        if (! $found) {
+            throw ValidationException::withMessages(['tracking' => __('No order numbers with tracking numbers were found in that.')]);
+        }
+
+        Notice::success(__(':count marked as sent', ['count' => $sent]), $missed ? __('Not waiting to be sent: :orders', ['orders' => implode(', ', $missed)]) : null);
+
+        return back();
     }
 
     protected function actions(Model $order): array

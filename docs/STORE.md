@@ -64,6 +64,8 @@ If a package is preferred: **Lunar core** is the one to take. It runs on our PHP
   of the items plus packing in one box. Keys are the owner's. **Not yet tried against USPS**: the request follows their
   published example, and the values for Ground Advantage, Priority and Media Mail are to be confirmed with real keys
   (Settings, Store, "Ask USPS for a test price").
-- To come: Pirate Ship (98), then the shared catalogue (99 and 100).
+- Pirate Ship (item 98): Store, Orders downloads paid unsent orders as a spreadsheet; tracking numbers are pasted back
+  as "order, tracking" or as a spreadsheet with those headings. Not yet tried in Pirate Ship itself.
+- To come:  (98), then the shared catalogue (99 and 100).
 - Not built: refunds from here, a list of past orders for signed-in buyers, and editable layouts for the cart,
   checkout and order pages.

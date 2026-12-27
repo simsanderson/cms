@@ -67,6 +67,8 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
 
     Route::middleware('can:users')->group(function () {
         Route::get('/orders', [OrdersController::class, 'index']);
+        Route::get('/orders/pirate-ship', [OrdersController::class, 'spreadsheet']);
+        Route::post('/orders/tracking', [OrdersController::class, 'tracking']);
         Route::get('/orders/{id}', [OrdersController::class, 'show']);
         Route::post('/orders/{id}/send', [OrdersController::class, 'send']);
         Route::post('/orders/{id}/cancel', [OrdersController::class, 'cancel']);

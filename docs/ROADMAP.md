@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 98. Pirate Ship
+**Next:** 99. Shared catalogue: manage products on one site and send them to connected sites
 
 ## Built
 
@@ -132,7 +132,7 @@ Read this before starting work.
 - [x] 95. Cart and checkout
 - [x] 96. Sales tax: rates you set by country, state and postal code, charged at checkout and shown on the order (owner, 2026-12-27)
 - [x] 97. USPS rates at checkout, from each product's weight, beside your own flat ways of sending (owner, 2026-12-27)
-- [ ] 98. Pirate Ship: send paid orders to it as a spreadsheet and bring tracking numbers back; it has no connection a site like ours can use directly (owner, 2026-12-27)
+- [x] 98. Pirate Ship: send paid orders to it as a spreadsheet and bring tracking numbers back; it has no connection a site like ours can use directly (owner, 2026-12-27)
 - [ ] 99. Shared catalogue: manage products on one site and send them to connected sites (owner, 2026-12-26)
 - [ ] 100. Each site's own price and discount codes for a shared product
 

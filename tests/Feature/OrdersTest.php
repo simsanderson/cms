@@ -252,3 +252,25 @@ test('without a weight or an answer from USPS there is nothing to guess', functi
     $this->post("/order/{$order->token}/pay")->assertSessionHasErrors('order');
     Http::assertNothingSent();
 });
+
+test('paid orders go out as a spreadsheet, and tracking numbers come back', function () {
+    $admin = person(Role::Admin);
+    $order = fn (string $name, string $status) => tap(Order::create([
+        'token' => \Illuminate\Support\Str::random(40), 'name' => $name, 'email' => 'a@example.com', 'language' => 'en', 'status' => $status,
+        'currency' => 'USD', 'subtotal' => 100, 'total' => 100, 'address' => ['line1' => '1 Main', 'city' => 'Austin', 'region' => 'Texas', 'postcode' => '78701', 'country' => 'US'],
+    ]), fn (Order $made) => $made->items()->create(['title' => 'Mug', 'kind' => 'physical', 'price' => 100, 'quantity' => 2, 'weight' => 12]));
+    $paid = $order('=HYPERLINK("x")', 'paid');
+    $second = $order('Sam', 'paid');
+    $order('Unpaid Person', 'waiting');
+
+    $sheet = $this->actingAs($admin)->get('/admin/orders/pirate-ship')->assertOk()->streamedContent();
+
+    expect($sheet)->toContain('Order ID')->toContain("'=HYPERLINK")->toContain('TX')->toContain('28')->not->toContain('Unpaid Person');
+
+    $this->post('/admin/orders/tracking', ['tracking' => 'nothing here'])->assertSessionHasErrors('tracking');
+    $this->post('/admin/orders/tracking', ['tracking' => "{$paid->number()}, 9400AAA\n9999, 9400BBB"])->assertSessionHasNoErrors();
+    $this->post('/admin/orders/tracking', ['tracking' => "Recipient,Tracking Number,Order ID\nSam,9400CCC,{$second->number()}"])->assertSessionHasNoErrors();
+
+    expect($paid->fresh()->tracking)->toBe('9400AAA')->and($paid->fresh()->status)->toBe('sent')->and($second->fresh()->tracking)->toBe('9400CCC');
+    Mail::assertSentCount(2);
+});
