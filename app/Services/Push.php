@@ -80,7 +80,8 @@ class Push
         $gone = $this->deliver($subscriptions, json_encode([
             // A push holds about 4000 bytes, so a long notice is cut; the email has all of it.
             'title' => self::cut($title, 200), 'body' => self::cut($body, 1500),
-            'url' => SiteUrl::own($url ?? url('/')), 'open' => __('Open'),
+            'url' => SiteUrl::own($url ?? url('/')), 'open' => __('Open'), // Held to this site's own address, like the link.
+            'icon' => SiteUrl::own(AppIcon::url('icon-192.png')), 'badge' => SiteUrl::own(AppIcon::url('badge.png')),
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 
         PushSubscription::whereIn('endpoint_hash', array_map(fn (string $endpoint) => hash('sha256', $endpoint), $gone))->delete();

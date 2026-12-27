@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { DeviceNotifications } from '@/components/device-notifications';
 import { boxed, Row, Toggle } from '@/components/field';
 import { QuestionList, type FieldRow } from '@/components/questions';
+import { MediaPicker, type Media } from '@/components/media-picker';
 import { Confirm } from '@/components/modal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,6 +12,7 @@ import { __ } from '@/lib/words';
 type Mail = Record<'host' | 'port' | 'username' | 'password' | 'from_address' | 'from_name', string | number>;
 type Props = {
     tab: string;
+    icon: Icon | null;
     exposed: boolean;
     devices: number;
     mail: Mail | null;
@@ -222,6 +224,40 @@ function LanguagesTab({ choices, translator, github }: { choices: NonNullable<Pr
     );
 }
 
+type Icon = { preview: string; chosen: boolean; color: string; smallest: number; media: number | null };
+
+function IconTab({ icon }: { icon: Icon }) {
+    const form = useForm<{ media: number | null; color: string }>({ media: icon.media, color: icon.color });
+    const [picked, setPicked] = useState<Media | null>(null);
+    const [picking, setPicking] = useState(false);
+    const [removing, setRemoving] = useState(false);
+
+    return (
+        <Card>
+            <p className="text-sm">{__('Shown on the home screen where the site is installed as an app, on the browser tab and on notifications.')}</p>
+            <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/icon', { preserveScroll: true, onSuccess: () => setPicked(null) }); }}>
+                <Row label={__('Picture')} help={__('Square works best, at least :size pixels on each side.', { size: icon.smallest })} error={form.errors.media}>
+                    <div className="flex items-center gap-3">
+                        <img src={picked?.thumb_url ?? icon.preview} alt="" className="size-20 rounded-xl border object-contain" />
+                        <Button type="button" variant="outline" onClick={() => setPicking(true)}>{__('Choose image')}</Button>
+                    </div>
+                </Row>
+                <Row label={__('Background colour')} htmlFor="icon-color" help={__('Fills the space around the picture where a phone needs a full square.')} error={form.errors.color}>
+                    <input id="icon-color" type="color" className="h-9 w-16 cursor-pointer rounded border" value={form.data.color} onChange={(e) => form.setData('color', e.target.value)} />
+                </Row>
+                <div className="flex gap-2">
+                    <Button type="submit" disabled={form.processing || !form.data.media || (icon.chosen && form.data.media === icon.media && form.data.color === icon.color)}>{__('Save')}</Button>
+                    {icon.chosen && <Button type="button" variant="ghost" onClick={() => setRemoving(true)}>{__('Use the built-in icon')}</Button>}
+                </div>
+            </form>
+            <p className="text-muted-foreground text-sm">{__('Where the app is already installed, the icon can take a day to change. On an iPhone or iPad, remove it and install it again.')}</p>
+            {picking && <MediaPicker onClose={() => setPicking(false)} onPick={(file) => { setPicked(file); form.setData('media', file.id); setPicking(false); }} />}
+            <Confirm open={removing} title={__('Use the built-in icon')} question={__('Your icon is no longer used. The picture stays in Media.')}
+                onClose={() => setRemoving(false)} onYes={() => router.delete('/admin/settings/icon', { preserveScroll: true })} />
+        </Card>
+    );
+}
+
 function UpdatesTab({ updates }: { updates: NonNullable<Props['updates']> }) {
     const [asking, setAsking] = useState(false);
     const [busy, setBusy] = useState(false);
@@ -245,9 +281,10 @@ function UpdatesTab({ updates }: { updates: NonNullable<Props['updates']> }) {
     );
 }
 
-export default function Settings({ github, exposed, tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
+export default function Settings({ icon, github, exposed, tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
     const tabs = [
         ['notifications', __('Notifications'), true],
+        ['icon', __('App icon'), icon !== null],
         ['mail', __('Mail'), mail !== null],
         ['accounts', __('Accounts'), accounts !== null],
         ['payments', __('Payments'), paypal !== null],
@@ -278,6 +315,7 @@ export default function Settings({ github, exposed, tab, devices, mail, language
                     <div><Button variant="outline" onClick={() => router.post('/admin/settings/test-notification', {}, { preserveScroll: true })}>{__('Send me a test')}</Button></div>
                 </Card>
             )}
+            {current === 'icon' && icon && <IconTab icon={icon} />}
             {current === 'mail' && mail && <MailTab mail={mail} />}
             {current === 'accounts' && accounts && <AccountsTab accounts={accounts} />}
             {current === 'payments' && paypal && <PaymentsTab paypal={paypal} />}

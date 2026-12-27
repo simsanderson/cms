@@ -60,7 +60,7 @@ test('a notice goes by email and push, and dead devices are forgotten', function
     $failed = app(Notifier::class)->send([$user], 'Approval needed', 'A form is waiting.', 'https://site.test/x');
 
     expect($failed)->toBe([])
-        ->and($push->sent[0][1])->toBe(['title' => 'Approval needed', 'body' => 'A form is waiting.', 'url' => 'https://site.test/x', 'open' => 'Open'])
+        ->and($push->sent[0][1])->toBe(['title' => 'Approval needed', 'body' => 'A form is waiting.', 'url' => 'https://site.test/x', 'open' => 'Open', 'icon' => App\Services\AppIcon::url('icon-192.png'), 'badge' => App\Services\AppIcon::url('badge.png')])
         ->and(PushSubscription::count())->toBe(0);
     Mail::assertSent(SiteNotice::class, fn (SiteNotice $mail) => $mail->hasTo($user->email) && $mail->heading === 'Approval needed');
 });

@@ -6,7 +6,9 @@ use App\Services\WordingContribution;
 use App\Services\Installer;
 use App\Http\Controllers\Controller;
 use App\Mail\SiteNotice;
+use App\Models\Media;
 use App\Models\PushSubscription;
+use App\Services\AppIcon;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\Languages;
@@ -26,6 +28,7 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Inertia;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -44,6 +47,12 @@ class SettingsController extends Controller
             // Looked at once a day: a site moved or set up by hand may be showing its own folder.
             'exposed' => $user->can('owner') && ! app()->environment('local', 'testing')
                 && Cache::remember('folder-on-show', 86400, fn () => Installer::folderIsOnShow((string) config('app.url'))),
+            'icon' => $user->can('owner') ? [
+                'preview' => AppIcon::url('icon-192.png'), 'chosen' => filled(AppIcon::saved()['folder'] ?? null),
+                'color' => AppIcon::saved()['color'] ?? '#ffffff', 'smallest' => AppIcon::SMALLEST,
+                // Kept so the colour can be changed alone, while that picture is still in the library.
+                'media' => Media::whereKey(AppIcon::saved()['media'] ?? 0)->value('id'),
+            ] : null,
             'mail' => $user->can('owner') ? $this->mailValues() : null,
             'languageChoices' => $user->can('users') ? [
                 'added' => (object) Languages::others(),
@@ -60,6 +69,42 @@ class SettingsController extends Controller
             ] : null,
             'updates' => $user->can('owner') ? $this->release() : null,
         ]);
+    }
+
+    public function saveIcon(Request $request, AppIcon $icon)
+    {
+        $data = $request->validate([
+            'media' => ['required', 'integer'],
+            'color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
+        ]);
+        $media = Media::find($data['media']);
+        $sides = [$media?->width, $media?->height];
+
+        if (! $media || ! str_starts_with($media->type, 'image/') || min($sides) < AppIcon::SMALLEST || max($sides) > AppIcon::LARGEST) {
+            throw ValidationException::withMessages(['media' => __('Choose a picture between :small and :large pixels on each side.',
+                ['small' => AppIcon::SMALLEST, 'large' => AppIcon::LARGEST])]);
+        }
+
+        try {
+            $icon->use($media, $data['color']);
+        } catch (Throwable $e) {
+            report($e);
+
+            throw ValidationException::withMessages(['media' => $e instanceof RuntimeException && str_contains($e->getFile(), 'AppIcon')
+                ? $e->getMessage() : __('That picture could not be read. Try a PNG or JPEG.')]);
+        }
+
+        Notice::success(__('Saved'));
+
+        return back();
+    }
+
+    public function removeIcon(AppIcon $icon)
+    {
+        $icon->reset();
+        Notice::success(__('The built-in icon is back.'));
+
+        return back();
     }
 
     public function testNotification(Request $request, Notifier $notifier)

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\AppIcon;
+
 /** The public site and the admin install as two separate apps. */
 class AppManifestController extends Controller
 {
@@ -17,8 +19,8 @@ class AppManifestController extends Controller
 
     private function manifest(string $name, string $start)
     {
-        $icon = fn (int $size, string $purpose) => [
-            'src' => asset("app-icons/icon-$size.png"), 'sizes' => "{$size}x$size", 'type' => 'image/png', 'purpose' => $purpose,
+        $icon = fn (int $size, string $purpose, string $file) => [
+            'src' => AppIcon::url($file), 'sizes' => "{$size}x$size", 'type' => 'image/png', 'purpose' => $purpose,
         ];
 
         return response()->json([
@@ -30,7 +32,7 @@ class AppManifestController extends Controller
             'display' => 'standalone',
             'theme_color' => '#b45309',
             'background_color' => '#ffffff',
-            'icons' => [$icon(192, 'any'), $icon(512, 'any'), $icon(512, 'maskable')],
+            'icons' => [$icon(192, 'any', 'icon-192.png'), $icon(512, 'any', 'icon-512.png'), $icon(512, 'maskable', 'maskable-512.png')],
         ], headers: ['Content-Type' => 'application/manifest+json']);
     }
 }

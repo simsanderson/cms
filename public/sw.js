@@ -24,9 +24,9 @@ self.addEventListener('push', (event) => {
 
     event.waitUntil(self.registration.showNotification(notice.title || '', {
         body: notice.body || '',
-        icon: new URL('app-icons/icon-192.png', self.registration.scope).href,
+        icon: notice.icon || new URL('app-icons/icon-192.png', self.registration.scope).href,
         // The small mark in the phone's status bar: a white shape, or the phone shows a blank square.
-        badge: new URL('app-icons/badge.png', self.registration.scope).href,
+        badge: notice.badge || new URL('app-icons/badge.png', self.registration.scope).href,
         actions: notice.open ? [{ action: 'open', title: notice.open }] : [],
         data: { url: notice.url },
     }));

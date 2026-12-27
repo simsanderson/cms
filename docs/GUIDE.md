@@ -52,6 +52,12 @@ and a number is never given twice. Members can sign in with it.
 
 For someone you add yourself, use **Users, Give number**.
 
+## Your app icon
+
+Under **Settings, App icon**, the owner picks a picture from the library (square, at least 512 pixels).
+It is used for the installed app, the browser tab and notifications. A picture with a see-through
+background also gives the small mark in an Android phone's status bar; a solid one keeps the built-in mark.
+
 ## Languages
 
 Add languages under **Settings, Languages**. **Translations** holds every word the site shows.

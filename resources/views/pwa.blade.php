@@ -1,6 +1,7 @@
 {{-- What a browser needs to offer "Install app", and our own pop-ups that ask first. $manifest names which of the two apps this page belongs to. --}}
 <link rel="manifest" href="{{ url($manifest) }}">
-<link rel="apple-touch-icon" href="{{ asset('app-icons/apple-touch-icon.png') }}">
+<link rel="apple-touch-icon" href="{{ \App\Services\AppIcon::url('apple-touch-icon.png') }}">
+<link rel="icon" type="image/png" href="{{ \App\Services\AppIcon::url('icon-192.png') }}">
 <meta name="theme-color" content="#b45309">
 <meta name="apple-mobile-web-app-title" content="{{ config('app.name') }}">
 <style>
