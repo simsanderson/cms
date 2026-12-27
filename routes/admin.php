@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\PostsController;
 use App\Http\Controllers\Admin\SavedBlocksController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\DesignController;
 use App\Http\Controllers\Admin\TemplatesController;
 use App\Http\Controllers\Admin\TranslationsController;
 use App\Http\Controllers\Admin\UsersController;
@@ -29,7 +30,12 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
     Route::get('/settings', [SettingsController::class, 'index']);
     Route::post('/settings/test-notification', [SettingsController::class, 'testNotification']);
     Route::middleware('can:users')->group(function () {
+        Route::get('/design/preview', [DesignController::class, 'preview']);
+        Route::get('/design/preview/stop', [DesignController::class, 'stop']);
+        Route::post('/design/history/{version}', [DesignController::class, 'restore']);
         Route::post('/templates/options', [TemplatesController::class, 'options']);
+        Route::get('/templates/{type}/preview', [TemplatesController::class, 'preview']);
+        Route::delete('/templates/{type}/draft', [TemplatesController::class, 'discardDraft']);
         Route::get('/templates/{type}/builder', [TemplatesController::class, 'builder']);
         Route::put('/templates/{type}/blocks', [TemplatesController::class, 'save']);
         Route::delete('/templates/{type}', [TemplatesController::class, 'reset']);
@@ -39,8 +45,8 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::delete('/settings/languages/{code}', [SettingsController::class, 'removeLanguage']);
     });
     Route::middleware('can:owner')->group(function () {
-        Route::post('/settings/appearance', [SettingsController::class, 'saveAppearance']);
-        Route::post('/settings/design', [SettingsController::class, 'saveDesign']);
+        Route::post('/settings/look', [DesignController::class, 'save']);
+        Route::delete('/settings/look/draft', [DesignController::class, 'discard']);
         Route::post('/settings/icon', [SettingsController::class, 'saveIcon']);
         Route::delete('/settings/icon', [SettingsController::class, 'removeIcon']);
         Route::post('/settings/mail', [SettingsController::class, 'saveMail']);

@@ -39,6 +39,8 @@ The magnifying glass at the top of the site searches pages and posts in the lang
 
 **Settings, Appearance** (the owner) picks a style, and under **Your own changes** sets any colour, font, size, width or corner over it. A warning shows when words would be hard to read. One page or post can differ again under **Design of this page** on its edit screen. What is left empty follows the level above, and updates never overwrite your changes.
 
+**Trying changes first.** Appearance and each template have **Save draft** and **Publish**. A draft is not public; **Preview** shows you the whole site with your drafts on, until you press **Stop previewing**. **History** lists what was published before, to look at or bring back. A single page's design is saved with the page, and its history is the page's own.
+
 ## Templates
 
 **Settings, Templates** (owners and admins) lays out each kind of page: home, pages, posts, the blog, search, form pages and the not-found page. Change one and every page of that kind follows. **Reset** goes back to the built-in layout.

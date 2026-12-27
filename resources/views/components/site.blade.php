@@ -14,9 +14,10 @@
 </head>
 <body>
     @if ($draft)<div class="draft">{{ __('Draft: only editors can see this page.') }}</div>@endif
+    @if (\App\Services\Design::previewing())<div class="draft">{{ __('Preview: you are seeing a design the public does not see.') }} <a href="{{ url('/admin/design/preview/stop') }}">{{ __('Stop previewing') }}</a></div>@endif
     @include('announcements')
     @php($header = \App\Blocks\Templates::render('header'))
-    <div @class(['top', 'sticky' => \App\Models\Setting::group('header')['sticky'] ?? false])>
+    <div @class(['top', 'sticky' => \App\Services\Design::shown('template:header')['sticky']])>
         <header>
             {!! $header !!}
         </header>

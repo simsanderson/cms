@@ -20,6 +20,7 @@ use App\Services\Notifier;
 use App\Services\PayPal;
 use App\Services\SelfUpdate;
 use App\Services\Theme;
+use App\Services\Design;
 use App\Support\Addresses;
 use App\Support\MemberNumber;
 use App\Support\Questions;
@@ -57,18 +58,7 @@ class SettingsController extends Controller
                 // Kept so the colour can be changed alone, while that picture is still in the library.
                 'media' => Media::whereKey(AppIcon::saved()['media'] ?? 0)->value('id'),
             ] : null,
-            'appearance' => $user->can('owner') ? [
-                'style' => Theme::chosen(),
-                'design' => (object) Theme::site(),
-                'fields' => Theme::fields(),
-                // What each value is while the site has not changed it.
-                'inherited' => Theme::style(),
-                'styles' => collect(Theme::styles())->map(function (string $name, string $key) {
-                    $tokens = Theme::style($key);
-
-                    return ['key' => $key, 'name' => $name, 'color' => $tokens['color'], 'font' => $tokens['font']['heading']];
-                })->values(),
-            ] : null,
+            'appearance' => $user->can('owner') ? $this->look() : null,
             'mail' => $user->can('owner') ? $this->mailValues() : null,
             'templates' => $user->can('users') ? $this->templates() : null,
             'stickyHeader' => (bool) (Setting::group('header')['sticky'] ?? false),
@@ -89,12 +79,33 @@ class SettingsController extends Controller
         ]);
     }
 
-    /** @return list<array{key: string, label: string, changed: bool}> */
+    /** The style and own changes being worked on: the draft where there is one. */
+    private function look(): array
+    {
+        $draft = Design::draft('look');
+        $look = $draft ?? Design::live('look');
+
+        return [
+            'style' => isset(Theme::styles()[$look['style']]) ? $look['style'] : Theme::BASE,
+            'design' => (object) Theme::clean($look['design']),
+            'drafted' => $draft !== null,
+            'history' => Design::history('look'),
+            'fields' => Theme::fields(),
+            // Each style's own values: what shows while the site has not changed them.
+            'styles' => collect(Theme::styles())->map(fn (string $name, string $key) => ['key' => $key, 'name' => $name, 'tokens' => Theme::style($key)])->values(),
+        ];
+    }
+
     private function templates(): array
     {
         $changed = Template::pluck('type')->all();
 
-        return collect(Templates::labels())->map(fn (string $label, string $key) => ['key' => $key, 'label' => $label, 'changed' => in_array($key, $changed, true)])->values()->all();
+        $drafts = Design::drafts();
+
+        return collect(Templates::labels())->map(fn (string $label, string $key) => [
+            'key' => $key, 'label' => $label, 'changed' => in_array($key, $changed, true),
+            'drafted' => isset($drafts["template:$key"]), 'history' => Design::history("template:$key"),
+        ])->values()->all();
     }
 
     public function saveIcon(Request $request, AppIcon $icon)
@@ -138,14 +149,6 @@ class SettingsController extends Controller
         return back();
     }
 
-    public function saveAppearance(Request $request)
-    {
-        Setting::saveGroup('appearance', $request->validate(['style' => ['required', Rule::in(array_keys(Theme::styles()))]]));
-        Notice::success(__('Saved'));
-
-        return back();
-    }
-
     public function testNotification(Request $request, Notifier $notifier)
     {
         $failed = $notifier->send(
@@ -162,22 +165,6 @@ class SettingsController extends Controller
         } else {
             Notice::success(__('Sent'));
         }
-
-        return back();
-    }
-
-    /** The site's own changes over its theme. */
-    public function saveDesign(Request $request)
-    {
-        $bad = [];
-        $clean = Theme::clean($request->validate(['design' => ['present', 'array']])['design'], $bad);
-
-        if ($bad !== []) {
-            throw ValidationException::withMessages(collect($bad)->mapWithKeys(fn (string $name) => ["design.$name" => __('This value does not fit here. Nothing was saved.')])->all());
-        }
-
-        Setting::saveGroup('design', $clean);
-        Notice::success(__('Saved'));
 
         return back();
     }

@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\Setting;
 use Throwable;
 
 /**
@@ -112,7 +111,7 @@ class Theme
     public static function site(): array
     {
         try {
-            return self::clean(Setting::group('design'));
+            return self::clean(Design::shown('look')['design']);
         } catch (Throwable) {
             return []; // not set up yet
         }
@@ -155,7 +154,7 @@ class Theme
     public static function chosen(): string
     {
         try {
-            $key = Setting::group('appearance')['style'] ?? self::BASE;
+            $key = Design::shown('look')['style'];
         } catch (Throwable) {
             return self::BASE; // not set up yet
         }

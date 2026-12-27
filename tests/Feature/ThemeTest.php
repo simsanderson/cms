@@ -63,11 +63,11 @@ it('keeps the theme readable in light and in dark', function () {
 
 it('lets only the owner choose a style, and shows it on the site and in emails', function () {
     $this->actingAs(User::factory()->create(['role' => 'editor']))
-        ->post('/admin/settings/appearance', ['style' => 'ocean'])->assertForbidden();
+        ->post('/admin/settings/look', ['style' => 'ocean', 'design' => []])->assertForbidden();
 
     $this->actingAs(User::factory()->create(['role' => 'owner']));
-    $this->post('/admin/settings/appearance', ['style' => 'nonsense'])->assertSessionHasErrors('style');
-    $this->post('/admin/settings/appearance', ['style' => 'ocean'])->assertSessionHasNoErrors();
+    $this->post('/admin/settings/look', ['style' => 'nonsense', 'design' => []])->assertSessionHasErrors('style');
+    $this->post('/admin/settings/look', ['style' => 'ocean', 'design' => []])->assertSessionHasNoErrors();
 
     $this->get('/offline')->assertSee('--color-accent:#1d4ed8;', false);
     $this->get('/app-manifest')->assertJsonPath('theme_color', '#1d4ed8');

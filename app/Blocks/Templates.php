@@ -6,6 +6,7 @@ use App\Models\Form;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\Template;
+use App\Services\Design;
 use App\Support\Own;
 use Illuminate\Pagination\Paginator;
 
@@ -39,6 +40,14 @@ class Templates
     public static function blocks(string $type): array
     {
         $saved = Template::pluck('blocks', 'type');
+
+        // In a preview, what is being looked at stands in for what is saved.
+        foreach (Design::overlay() as $piece => $data) {
+            if (str_starts_with($piece, 'template:') && array_key_exists('blocks', $data)) {
+                $name = substr($piece, strlen('template:'));
+                $data['blocks'] === null ? $saved->forget($name) : $saved->put($name, $data['blocks']);
+            }
+        }
 
         // The home page is laid out as other pages are, until it is given its own.
         $own = $saved[$type] ?? ($type === 'home' ? ($saved['page'] ?? null) : null);

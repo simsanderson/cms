@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 88. Live preview, draft and rollback
+**Next:** 89. Check existing Laravel store packages
 
 ## Built
 
@@ -120,7 +120,7 @@ Read this before starting work.
 - [x] 85. Header and footer builder
 - [x] 86. Theme, site and page layers
 - [x] 87. Updating never overwrites theme and layout customizations (with the theme layers)
-- [ ] 88. Live preview, draft and rollback
+- [x] 88. Live preview, draft and rollback
 
 ### Store
 - [ ] 89. Check existing Laravel store packages

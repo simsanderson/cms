@@ -10,7 +10,7 @@ use Illuminate\Support\Arr;
 trait HasHistory
 {
     /** What a version holds. Where it lives and who may read it are not turned back. */
-    public const VERSIONED = ['title', 'excerpt', 'body', 'blocks', 'translations'];
+    public const VERSIONED = ['title', 'excerpt', 'body', 'blocks', 'design', 'translations'];
 
     public const KEPT = 30;
 

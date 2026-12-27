@@ -4,6 +4,7 @@ use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\ApplyUpdates;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\LowercaseEmail;
+use App\Http\Middleware\PreviewDesign;
 use App\Http\Middleware\RunSetupFirst;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
@@ -74,7 +75,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // A changed password signs the account out everywhere else.
         $middleware->authenticateSessions();
         // Again once the session is read, so the language kept with an account counts.
-        $middleware->web(append: [SetLocale::class, HandleInertiaRequests::class]);
+        $middleware->web(append: [SetLocale::class, HandleInertiaRequests::class, PreviewDesign::class]);
         $middleware->redirectUsersTo(fn (Request $request) => $request->user()?->can('staff') ? '/admin' : '/');
     })
     ->withExceptions(function (Exceptions $exceptions): void {

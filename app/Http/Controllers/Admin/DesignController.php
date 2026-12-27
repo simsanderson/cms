@@ -1,0 +1,83 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\DesignVersion;
+use App\Services\Design;
+use App\Services\Theme;
+use App\Support\Notice;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+
+/** The site's style and own changes, previewing the site, and bringing earlier designs back. */
+class DesignController extends Controller
+{
+    public function save(Request $request)
+    {
+        $data = $request->validate([
+            'style' => ['required', Rule::in(array_keys(Theme::styles()))],
+            'design' => ['present', 'array'],
+            'draft' => ['boolean'],
+        ]);
+        $bad = [];
+        $clean = Theme::clean($data['design'], $bad);
+
+        if ($bad !== []) {
+            throw ValidationException::withMessages(collect($bad)->mapWithKeys(fn (string $name) => ["design.$name" => __('This value does not fit here. Nothing was saved.')])->all());
+        }
+
+        $look = ['style' => $data['style'], 'design' => $clean];
+
+        if ($request->boolean('draft')) {
+            Design::saveDraft('look', $look);
+            Notice::success(__('Draft saved. The public site is unchanged.'));
+        } else {
+            Design::publish('look', $look);
+            Design::discard('look');
+            Notice::success(__('Published'));
+        }
+
+        return back();
+    }
+
+    public function discard()
+    {
+        Design::discard('look');
+        Notice::success(__('Draft thrown away'));
+
+        return back();
+    }
+
+    /** Turns the preview on and goes to a public page. */
+    public function preview(Request $request)
+    {
+        $data = $request->validate(['to' => ['nullable', 'string', 'max:300'], 'version' => ['nullable', 'integer']]);
+        $request->session()->put('design_preview', isset($data['version']) ? (int) $data['version'] : 'drafts');
+        $to = $data['to'] ?? '/';
+
+        // Only ever a page of this site.
+        return redirect(preg_match('~^/(?![/\\\\])[^\\\\\s]*$~', $to) ? url($to) : url('/'));
+    }
+
+    public function stop(Request $request)
+    {
+        $request->session()->forget('design_preview');
+
+        return redirect('/admin/settings?tab=appearance');
+    }
+
+    public function restore(Request $request, DesignVersion $version)
+    {
+        abort_if($version->draft, 404);
+        abort_if($version->piece === 'look' && ! $request->user()->can('owner'), 403);
+
+        Design::publish($version->piece, $version->data);
+        Design::discard($version->piece);
+        $request->session()->forget('design_preview');
+        Notice::success(__('Brought back'));
+
+        return back();
+    }
+}

@@ -59,7 +59,7 @@ Pages are edited with the [page builder](PAGEBUILDER.md).
 5. **Header and footer builder**, with several layouts, mega menu, sticky and mobile menu.
 6. **Layers.** Theme, then the site's child changes, then one page's changes. A theme update never writes to the site's layers. **Built:** the theme file, then the `design` setting, then a page's or post's `design` column (`App\Services\Theme::current()`); each holds only what it changes.
 7. **Starter sites.** Ready-made sets of theme, pages and sample content (church, recovery ministry, store, school, nonprofit).
-8. **Live preview, draft and rollback** for every theme change, including ones the AI makes.
+8. **Live preview, draft and rollback** for every theme change, including ones the AI makes. **Built:** `App\Services\Design` (drafts and history for the look and each template); anything that changes the design goes through it. A page's own design has live preview and is kept in the page's history.
 9. **Content belongs to the system, not the theme**, so switching themes loses nothing.
 10. **Speed and access.** No page builder scripts on the public site; readable contrast checked when colours are picked; phone first.
 11. **AI and MCP** read and write tokens, templates and sections through the same files and checks as the editor.

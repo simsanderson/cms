@@ -2,6 +2,7 @@ import { Head, Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { BlockList } from '@/components/block-editor';
 import { type Design, type DesignField, DesignFields } from '@/components/design-fields';
+import { DesignPreview, layer } from '@/components/design-preview';
 import { boxed, Row, Toggle } from '@/components/field';
 import { type Library, LibraryModal } from '@/components/library';
 import { MediaPicker, type Media } from '@/components/media-picker';
@@ -36,6 +37,7 @@ const slugify = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]
 
 export default function Editor({ title, path, prefix, kind, id, record, image, view, forms, languages, behind, machine, audiences, blockTypes, library, drafted, history, designFields, designInherited }: Props) {
     const [looking, setLooking] = useState(false);
+    const [designing, setDesigning] = useState(false);
     const [restoring, setRestoring] = useState<number | null>(null);
     const [choosing, setChoosing] = useState(false);
     const form = useForm(record);
@@ -217,10 +219,11 @@ export default function Editor({ title, path, prefix, kind, id, record, image, v
                     {!audiences.some((choice) => choice.value === form.data.audience) && <option value={form.data.audience}>{__('a level that was removed')}</option>}
                 </select>
             </Row>
-            <details className="border-input rounded-md border p-3" open={Object.keys(errors).some((key) => key.startsWith('design.')) || undefined}>
+            <details className="border-input rounded-md border p-3" open={Object.keys(errors).some((key) => key.startsWith('design.')) || undefined} onToggle={(event) => setDesigning(event.currentTarget.open)}>
                 <summary className="cursor-pointer text-sm font-medium">{__('Design of this page')}</summary>
                 <div className="mt-3 grid gap-4">
                     <p className="text-muted-foreground text-sm">{__('Only this page. What you leave empty looks like the rest of the site.')}</p>
+                    {designing && id && view && <div className="sticky top-2 z-10"><DesignPreview url={record.published ? view : `${path}/${id}/preview`} tokens={layer(designInherited, form.data.design)} /></div>}
                     <DesignFields fields={designFields} inherited={designInherited} value={form.data.design} errors={errors} onChange={(design) => form.setData('design', design)} />
                 </div>
             </details>
@@ -242,7 +245,7 @@ export default function Editor({ title, path, prefix, kind, id, record, image, v
                     ))}
                 </ul>
             </Modal>
-            <Confirm open={restoring !== null} title={__('Bring back')} question={__('The words and blocks go back to how they were then, at once. What is there now stays in the history. Unsaved changes and drafts are dropped.')}
+            <Confirm open={restoring !== null} title={__('Bring back')} question={__('The words, blocks and design go back to how they were then, at once. What is there now stays in the history. Unsaved changes and drafts are dropped.')}
                 onClose={() => setRestoring(null)} onYes={() => router.post(`${path}/${id}/history/${restoring}`, {}, { preserveState: false })} />
             {picking && <MediaPicker onClose={() => setPicking(false)} onPick={(file) => { setPicked(file); form.setData('image_id', file.id); setPicking(false); }} />}
         </form>

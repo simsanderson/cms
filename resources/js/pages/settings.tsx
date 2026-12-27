@@ -1,6 +1,8 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { type Design, type DesignField, DesignFields } from '@/components/design-fields';
+import { DesignHistory, type Version } from '@/components/design-history';
+import { DesignPreview, layer } from '@/components/design-preview';
 import { DeviceNotifications } from '@/components/device-notifications';
 import { boxed, Row, Toggle } from '@/components/field';
 import { QuestionList, type FieldRow } from '@/components/questions';
@@ -13,7 +15,7 @@ import { __ } from '@/lib/words';
 type Mail = Record<'host' | 'port' | 'username' | 'password' | 'from_address' | 'from_name', string | number>;
 type Props = {
     tab: string;
-    templates: { key: string; label: string; changed: boolean }[] | null;
+    templates: { key: string; label: string; changed: boolean; drafted: boolean; history: Version[] }[] | null;
     stickyHeader: boolean;
     icon: Icon | null;
     appearance: Appearance | null;
@@ -58,11 +60,11 @@ function MailTab({ mail }: { mail: Mail }) {
     );
 }
 
-type Style = { key: string; name: string; font: string; color: Record<string, [string, string]> };
-type Appearance = { style: string; styles: Style[]; design: Design; fields: DesignField[]; inherited: Design };
+type Appearance = { style: string; design: Design; drafted: boolean; history: Version[]; fields: DesignField[]; styles: { key: string; name: string; tokens: Design }[] };
 
 function TemplatesTab({ templates, stickyHeader }: { templates: NonNullable<Props['templates']>; stickyHeader: boolean }) {
     const [resetting, setResetting] = useState<{ key: string; label: string } | null>(null);
+    const [looking, setLooking] = useState<string | null>(null);
 
     return (
         <Card>
@@ -70,40 +72,43 @@ function TemplatesTab({ templates, stickyHeader }: { templates: NonNullable<Prop
             <ul className="grid gap-2">
                 {templates.map((one) => (
                     <li key={one.key} className="flex flex-wrap items-center gap-2 border-b pb-2 last:border-0 last:pb-0">
-                        <span className="me-auto text-sm font-medium">{one.label}</span>
+                        <span className="me-auto text-sm font-medium">{one.label}{one.drafted && <span className="text-muted-foreground font-normal"> · {__('Unpublished draft')}</span>}</span>
+                        {one.drafted && <Button asChild variant="ghost" size="sm"><a href={`/admin/templates/${one.key}/preview`} target="_blank" rel="noopener">{__('Preview')}</a></Button>}
+                        {one.history.length > 0 && <Button type="button" variant="ghost" size="sm" onClick={() => setLooking(one.key)}>{__('History')}</Button>}
                         {one.changed && <Button type="button" variant="ghost" size="sm" onClick={() => setResetting(one)}>{__('Reset')}</Button>}
                         <Button asChild variant="outline" size="sm"><Link href={`/admin/templates/${one.key}/builder`}>{__('Edit')}</Link></Button>
                     </li>
                 ))}
             </ul>
             <Toggle label={__('Keep the header at the top while scrolling')} checked={stickyHeader} onChange={(sticky) => router.post('/admin/templates/options', { sticky }, { preserveScroll: true })} />
-            <Confirm open={resetting !== null} danger title={__('Reset')} question={__('Go back to the built-in layout for “:name”? Your changes to it are lost.', { name: resetting?.label ?? '' })}
+            <DesignHistory open={looking !== null} versions={templates.find((one) => one.key === looking)?.history ?? []} to="/" onClose={() => setLooking(null)} />
+            <Confirm open={resetting !== null} danger title={__('Reset')} question={__('Go back to the built-in layout for “:name”? You can bring yours back from History.', { name: resetting?.label ?? '' })}
                 onClose={() => setResetting(null)} onYes={() => router.delete(`/admin/templates/${resetting!.key}`, { preserveScroll: true })} />
         </Card>
     );
 }
 
-function DesignCard({ appearance }: { appearance: Appearance }) {
-    const form = useForm({ design: appearance.design });
-
-    return (
-        <Card>
-            <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/design', { preserveScroll: true, onSuccess: () => form.setDefaults() }); }}>
-                <h2 className="font-semibold">{__('Your own changes')}</h2>
-                <p className="text-muted-foreground text-sm">{__('These are laid over whichever style you choose. What you leave empty follows the style, and updates never overwrite them.')}</p>
-                <DesignFields fields={appearance.fields} inherited={appearance.inherited} value={form.data.design} errors={form.errors as Record<string, string>} onChange={(design) => form.setData('design', design)} />
-                <div><Button type="submit" disabled={form.processing || !form.isDirty}>{__('Save')}</Button></div>
-            </form>
-        </Card>
-    );
-}
-
 function AppearanceTab({ appearance }: { appearance: Appearance }) {
-    const form = useForm({ style: appearance.style });
+    const form = useForm({ style: appearance.style, design: appearance.design, draft: false });
+    const [looking, setLooking] = useState(false);
+    const [discarding, setDiscarding] = useState(false);
+    const chosen = appearance.styles.find((style) => style.key === form.data.style)!.tokens;
+    const send = (draft: boolean) => {
+        form.transform((data) => ({ ...data, draft }));
+        form.post('/admin/settings/look', { preserveScroll: true, onSuccess: () => form.setDefaults() });
+    };
 
     return (
-        <Card>
-            <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/appearance', { preserveScroll: true }); }}>
+        <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); send(false); }}>
+            <div className="bg-card flex flex-wrap items-center gap-2 rounded-xl border p-3">
+                <span className="text-muted-foreground me-auto text-sm">{appearance.drafted ? __('There is a draft. The public site does not show it yet.') : ''}</span>
+                {appearance.history.length > 0 && <Button type="button" variant="ghost" size="sm" onClick={() => setLooking(true)}>{__('History')}</Button>}
+                {appearance.drafted && <Button type="button" variant="ghost" size="sm" onClick={() => setDiscarding(true)}>{__('Discard draft')}</Button>}
+                {appearance.drafted && !form.isDirty && <Button asChild variant="outline" size="sm"><a href="/admin/design/preview?to=/" target="_blank" rel="noopener">{__('Preview the whole site')}</a></Button>}
+                <Button type="button" variant="outline" size="sm" disabled={form.processing || !form.isDirty} onClick={() => send(true)}>{__('Save draft')}</Button>
+                <Button type="submit" size="sm" disabled={form.processing || (!form.isDirty && !appearance.drafted)}>{__('Publish')}</Button>
+            </div>
+            <Card>
                 <p className="text-muted-foreground text-sm">{__('The colours and fonts of your public pages and emails. This admin keeps its own look.')}</p>
                 <fieldset className="grid gap-3 sm:grid-cols-2">
                     <legend className="sr-only">{__('Style')}</legend>
@@ -115,10 +120,10 @@ function AppearanceTab({ appearance }: { appearance: Appearance }) {
                             </span>
                             <span className="grid grid-cols-2 overflow-hidden rounded-md border">
                                 {([0, 1] as const).map((mode) => (
-                                    <span key={mode} className="grid justify-items-start gap-1 p-2" style={{ background: style.color.background[mode], color: style.color.text[mode], fontFamily: style.font }}>
+                                    <span key={mode} className="grid justify-items-start gap-1 p-2" style={{ background: style.tokens.color.background[mode], color: style.tokens.color.text[mode], fontFamily: style.tokens.font.heading }}>
                                         <span className="text-lg font-bold">{mode === 0 ? __('Light') : __('Dark')}</span>
-                                        <span className="text-xs underline" style={{ color: style.color.link[mode] }}>{__('Link')}</span>
-                                        <span className="rounded px-2 py-0.5 text-xs" style={{ background: style.color.accent[mode], color: style.color['on-accent'][mode] }}>{__('Button')}</span>
+                                        <span className="text-xs underline" style={{ color: style.tokens.color.link[mode] }}>{__('Link')}</span>
+                                        <span className="rounded px-2 py-0.5 text-xs" style={{ background: style.tokens.color.accent[mode], color: style.tokens.color['on-accent'][mode] }}>{__('Button')}</span>
                                     </span>
                                 ))}
                             </span>
@@ -126,9 +131,18 @@ function AppearanceTab({ appearance }: { appearance: Appearance }) {
                     ))}
                 </fieldset>
                 {form.errors.style && <p className="text-destructive text-sm">{form.errors.style}</p>}
-                <div><Button type="submit" disabled={form.processing || form.data.style === appearance.style}>{__('Save')}</Button></div>
-            </form>
-        </Card>
+            </Card>
+            {/* Stays in sight while the values under it are changed. */}
+            <div className="sticky top-2 z-10"><DesignPreview url="/" tokens={layer(chosen, form.data.design)} /></div>
+            <Card>
+                <h2 className="font-semibold">{__('Your own changes')}</h2>
+                <p className="text-muted-foreground text-sm">{__('These are laid over whichever style you choose. What you leave empty follows the style, and updates never overwrite them.')}</p>
+                <DesignFields fields={appearance.fields} inherited={chosen} value={form.data.design} errors={form.errors as Record<string, string>} onChange={(design) => form.setData('design', design)} />
+            </Card>
+            <DesignHistory open={looking} versions={appearance.history} to="/" onClose={() => setLooking(false)} />
+            <Confirm open={discarding} danger title={__('Discard draft')} question={__('The unpublished changes are thrown away and the site stays as it is now public.')}
+                onClose={() => setDiscarding(false)} onYes={() => router.delete('/admin/settings/look/draft', { preserveState: false, preserveScroll: true })} />
+        </form>
     );
 }
 
@@ -412,7 +426,7 @@ export default function Settings({ stickyHeader, templates, appearance, icon, gi
                     <div><Button variant="outline" onClick={() => router.post('/admin/settings/test-notification', {}, { preserveScroll: true })}>{__('Send me a test')}</Button></div>
                 </Card>
             )}
-            {current === 'appearance' && appearance && <div className="grid gap-4"><AppearanceTab appearance={appearance} /><DesignCard appearance={appearance} /></div>}
+            {current === 'appearance' && appearance && <AppearanceTab appearance={appearance} />}
             {current === 'templates' && templates && <TemplatesTab templates={templates} stickyHeader={stickyHeader} />}
             {current === 'icon' && icon && <IconTab icon={icon} />}
             {current === 'mail' && mail && <MailTab mail={mail} />}

@@ -10,6 +10,7 @@ use App\Models\Page;
 use App\Models\Post;
 use App\Models\Revision;
 use App\Models\SavedBlock;
+use App\Models\DesignVersion;
 use App\Models\Template;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -112,6 +113,11 @@ class FileAccess
 
         foreach (Template::all() as $template) {
             $template->update(['blocks' => Blocks::rewrite($template->blocks, $swap)]);
+        }
+
+        // Drafts and earlier designs point at the same files.
+        foreach (DesignVersion::all() as $version) {
+            $version->update(['data' => Blocks::rewrite($version->data, $swap)]);
         }
 
         foreach (SavedBlock::all() as $saved) {

@@ -5,6 +5,7 @@ use App\Models\Page;
 use App\Models\SavedBlock;
 use App\Models\Setting;
 use App\Models\Template;
+use App\Services\Design;
 use App\Services\SelfUpdate;
 use App\Services\Theme;
 use Illuminate\Support\Facades\File;
@@ -18,23 +19,23 @@ it('lays the site\'s changes over whichever style is chosen', function () {
     plainPage('about');
     $owner = person(Role::Owner);
 
-    $this->actingAs($owner)->post('/admin/settings/design', ['design' => ['color' => ['accent' => ['#123456', null]], 'width' => ['content' => '50rem']]])->assertSessionHasNoErrors();
+    $this->actingAs($owner)->post('/admin/settings/look', ['style' => 'plain', 'design' => ['color' => ['accent' => ['#123456', null]], 'width' => ['content' => '50rem']]])->assertSessionHasNoErrors();
     $this->get('/about')->assertSee('--color-accent:light-dark(#123456,#b45309)', false)->assertSee('--width-content:50rem', false);
 
     // A colour that was not changed follows the style, the changed one stays.
-    $this->post('/admin/settings/appearance', ['style' => 'ocean']);
+    $this->post('/admin/settings/look', ['style' => 'ocean', 'design' => ['color' => ['accent' => ['#123456', null]]]]);
     $this->get('/about')->assertSee('--color-accent:light-dark(#123456,#1d4ed8)', false);
 
-    $this->post('/admin/settings/design', ['design' => []])->assertSessionHasNoErrors();
+    $this->post('/admin/settings/look', ['style' => 'ocean', 'design' => []])->assertSessionHasNoErrors();
     $this->get('/about')->assertDontSee('#123456', false);
 });
 
 it('takes no design value that could break out of the style', function () {
-    $this->actingAs(person(Role::Owner))->post('/admin/settings/design', ['design' => ['font' => ['body' => 'x;}</style><script>'], 'nonsense' => ['a' => 'b']]])
+    $this->actingAs(person(Role::Owner))->post('/admin/settings/look', ['style' => 'plain', 'design' => ['font' => ['body' => 'x;}</style><script>'], 'nonsense' => ['a' => 'b']]])
         ->assertSessionHasErrors('design.font.body');
 
     expect(Theme::site())->toBe([]);
-    $this->actingAs(person(Role::Admin))->post('/admin/settings/design', ['design' => []])->assertForbidden();
+    $this->actingAs(person(Role::Admin))->post('/admin/settings/look', ['style' => 'plain', 'design' => []])->assertForbidden();
 });
 
 it('gives one page its own look and leaves the rest alone', function () {
@@ -112,4 +113,67 @@ it('keeps a site\'s design and layouts through an update', function () {
 
     File::deleteDirectory($into);
     File::delete([$release, $marker, $marker.'.lock', $marker.'-files']);
+});
+
+it('keeps a design draft off the site until it is published, and shows it in a preview', function () {
+    plainPage('about');
+    $owner = person(Role::Owner);
+    $look = ['style' => 'plain', 'design' => ['color' => ['accent' => ['#123456', null]]]];
+
+    $this->actingAs($owner)->post('/admin/settings/look', $look + ['draft' => true])->assertSessionHasNoErrors();
+    $this->put('/admin/templates/footer/blocks', ['publish' => false, 'blocks' => [['type' => 'copyright', 'props' => ['text' => 'Drafted Footer']]]])->assertSessionHasNoErrors();
+    $this->get('/about')->assertDontSee('#123456', false)->assertDontSee('Drafted Footer');
+
+    $this->get('/admin/design/preview?to=/about')->assertRedirect(url('/about'));
+    $this->get('/about')->assertSee('#123456', false)->assertSee('Drafted Footer')->assertSee('Stop previewing')->assertHeader('Cache-Control', 'no-store, private');
+    $this->get('/admin/design/preview/stop');
+    $this->get('/about')->assertDontSee('Drafted Footer');
+
+    $this->post('/admin/settings/look', $look);
+    $this->get('/about')->assertSee('#123456', false)->assertDontSee('Drafted Footer');
+    expect(Design::draft('look'))->toBeNull()->and(Design::draft('template:footer'))->not->toBeNull();
+
+    $this->delete('/admin/templates/footer/draft');
+    expect(Design::draft('template:footer'))->toBeNull();
+});
+
+it('shows the preview to nobody else', function () {
+    plainPage('about');
+    Design::saveDraft('look', ['style' => 'plain', 'design' => ['color' => ['accent' => ['#123456', null]]]]);
+
+    $this->withSession(['design_preview' => 'drafts'])->get('/about')->assertDontSee('#123456', false);
+    $this->actingAs(person(Role::Member))->withSession(['design_preview' => 'drafts'])->get('/about')->assertDontSee('#123456', false);
+    $this->get('/admin/design/preview')->assertForbidden();
+});
+
+it('brings an earlier design back, the built-in one too', function () {
+    plainPage('about');
+    $this->actingAs(person(Role::Owner));
+    $this->put('/admin/templates/footer/blocks', ['blocks' => [['type' => 'copyright', 'props' => ['text' => 'First Footer']]]]);
+    $this->put('/admin/templates/footer/blocks', ['blocks' => [['type' => 'copyright', 'props' => ['text' => 'Second Footer']]]]);
+    [$second, $first, $builtIn] = array_column(Design::history('template:footer'), 'id');
+
+    // Looking at an earlier one changes nothing.
+    $this->get("/admin/design/preview?version=$first&to=/about");
+    $this->get('/about')->assertSee('First Footer');
+    $this->get('/admin/design/preview/stop');
+    $this->get('/about')->assertSee('Second Footer');
+
+    $this->post("/admin/design/history/$first")->assertSessionHasNoErrors();
+    $this->get('/about')->assertSee('First Footer');
+    $this->post("/admin/design/history/$builtIn");
+    $this->get('/about')->assertDontSee('First Footer')->assertDontSee('<footer', false);
+});
+
+it('lets only the owner bring back the site style, and remembers a page\'s design', function () {
+    $page = plainPage('camp');
+    $this->actingAs(person(Role::Owner))->post('/admin/settings/look', ['style' => 'ocean', 'design' => []]);
+    $id = Design::history('look')[0]['id'];
+    $this->actingAs(person(Role::Admin))->post("/admin/design/history/$id")->assertForbidden();
+
+    $page->update(['design' => ['width' => ['content' => '50rem']]]);
+    $page->update(['design' => null]);
+    $before = $page->revisions()->latest('id')->skip(1)->first();
+    $this->post("/admin/pages/{$page->id}/history/{$before->id}")->assertSessionHasNoErrors();
+    expect($page->refresh()->design)->toBe(['width' => ['content' => '50rem']]);
 });
