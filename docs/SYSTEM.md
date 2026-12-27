@@ -17,7 +17,7 @@ What is built and what is left: [ROADMAP.md](ROADMAP.md).
 | Store | Products, cart, checkout, payments, shipping, orders |
 | LMS | Courses, progress that survives re-enrollment, enrollment, approvals that send the payment link and enroll, certificates |
 | Memberships | Paid and free access to content and video |
-| Ministry pieces | Events, prayer letters |
+| Ministry pieces | Events; prayer letters and several blogs, one for each missionary or evangelist |
 | AI companion | OpenRouter; can modify anything, code included; log every change with undo; works across the circle in use |
 | MCP | So Claude can modify it, within a user's permissions |
 | Deployment | Easy on a new site; updates never overwrite a site's customizations |

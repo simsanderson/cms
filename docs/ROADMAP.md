@@ -145,7 +145,7 @@ Read this before starting work.
 
 ### Ministry pieces
 - [ ] 104. Events
-- [ ] 105. Prayer letters
+- [ ] 105. Prayer letters and several blogs: each missionary or evangelist has their own page and address, writes only their own, and people can follow the ones they choose by email
 
 ### Finished themes and starter sites
 - [ ] 106. Finished theme, good-looking and checked on phone and desktop: church
