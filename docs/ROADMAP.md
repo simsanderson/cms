@@ -160,12 +160,13 @@ Read this before starting work.
 - [ ] 113. Log of every AI change, with undo
 - [ ] 114. AI companion through OpenRouter, able to change anything, code included
 - [ ] 115. AI works across the circle in use
-- [ ] 116. MCP, within a user's permissions
+- [ ] 116. AI makes pictures through OpenRouter, the app icon first: describe it, see choices, keep one in Media
+- [ ] 117. MCP, within a user's permissions
 
 ### Testing by the owner (after building)
-- [ ] 117. Owner runs the setup wizard on a fresh test site
-- [ ] 118. Owner tries a real sign-up, a form notice and a PayPal test payment with real mail and keys
-- [ ] 119. Check the site and the installed app on a real phone
+- [ ] 118. Owner runs the setup wizard on a fresh test site
+- [ ] 119. Owner tries a real sign-up, a form notice and a PayPal test payment with real mail and keys
+- [ ] 120. Check the site and the installed app on a real phone
 
 ### Migration (owner: after the system is built)
-- [ ] 120. Rebuild an existing WordPress site in full here, with its pages, posts, media, members and the numbers they already have, forms, events and store (owner, 2026-12-26)
+- [ ] 121. Rebuild an existing WordPress site in full here, with its pages, posts, media, members and the numbers they already have, forms, events and store (owner, 2026-12-26)
