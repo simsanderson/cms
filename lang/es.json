@@ -1,6 +1,7 @@
 {
     "...": "...",
     "12 characters or more.": "12 caracteres o más.",
+    ":level and higher": ":level y superiores",
     ":name answered": ":name respondió",
     ":name at :site asked to use this address. Open the link to agree. If that was not you, ignore this.": ":name en :site pidió usar esta dirección. Abre el enlace para aceptar. Si no fuiste tú, ignora este mensaje.",
     ":name did not answer": ":name no respondió",
@@ -685,6 +686,7 @@
     "Your own wording": "Tus propios textos",
     "Your password": "Tu contraseña",
     "Your site and owner account": "Tu sitio y la cuenta de propietario",
+    "a level that was removed": "un nivel que se eliminó",
     "active": "activo",
     "address": "dirección",
     "also tell": "también avisar a",

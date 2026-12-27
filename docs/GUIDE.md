@@ -16,7 +16,7 @@ host's file manager to make `storage/app/two-step-off.txt` containing just your 
 
 - **Pages** and **Posts:** write, keep as a draft or publish. Posts show at `/blog`.
 - **Media:** upload once, use anywhere.
-- **Menus:** header, header buttons and footer. Drag to order. Each link can show to everyone, signed-in people or visitors.
+- **Menus:** header, header buttons and footer. Drag to order. Each link can show to everyone, visitors, signed-in people, or a member level and higher (a person’s own level or their group’s).
   Sign in / out and Create account are ready-made links.
 - **Announcements:** a strip above the header or a pop-up, with a start and an optional end.
 

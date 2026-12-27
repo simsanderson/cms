@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\MenuItem;
 use App\Models\Page;
 use App\Models\Post;
+use App\Support\Audience;
 use App\Support\Colors;
 use App\Support\Notice;
 use Illuminate\Http\Request;
@@ -33,6 +34,7 @@ class MenusController extends Controller
             'menus' => $menus,
             'pages' => Page::orderBy('title')->get(['id', 'title', 'published']),
             'posts' => Post::latest('id')->get(['id', 'title', 'published']),
+            'audiences' => collect(Audience::options(visitors: true))->map(fn (string $label, string $value) => compact('value', 'label'))->values(),
             'colors' => collect(Colors::names())->map(fn ($name, $key) => ['key' => $key, 'name' => $name, 'hex' => Colors::ALL[$key]])->values(),
         ]);
     }
@@ -49,7 +51,7 @@ class MenusController extends Controller
             'items.*.post_id' => ['nullable', 'integer', 'exists:posts,id'],
             'items.*.url' => ['nullable', 'string', 'max:500', 'regex:'.MenuItem::ADDRESS],
             'items.*.new_tab' => ['boolean'],
-            'items.*.audience' => ['nullable', Rule::in(MenuItem::AUDIENCES)],
+            'items.*.audience' => ['nullable', Rule::in(array_keys(Audience::options(visitors: true)))],
             'items.*.style' => ['nullable', 'in:solid,outline'],
             'items.*.color' => ['nullable', Rule::in(array_keys(Colors::ALL))],
         ], ['items.*.url.regex' => __('An address starts with https://, /, #, mailto: or tel:.')])['items'];

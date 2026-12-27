@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Audience;
 use App\Support\Own;
 use App\Support\Registration;
 use Illuminate\Database\Eloquent\Model;
@@ -16,7 +17,7 @@ class MenuItem extends Model
     /** Only addresses that go somewhere: never javascript: or the like. */
     public const ADDRESS = '~^(https?://|mailto:|tel:|#|/(?![/\\\\]))[^\s]*$~i';
 
-    /** Who sees a link: everyone, only people signed in, or only those who are not. */
+    /** Who sees an announcement. A link may also be for a member level: see Audience. */
     public const AUDIENCES = ['all', 'members', 'visitors'];
 
     /** An address that stands for "Sign in" to visitors and "Sign out" to those signed in. */
@@ -74,8 +75,8 @@ class MenuItem extends Model
     public static function tree(string $location): Collection
     {
         $items = static::where('location', $location)->with(['page', 'post'])->orderBy('position')->get();
-        $who = auth()->check() ? 'members' : 'visitors';
-        $live = fn (self $item) => in_array($item->audience, ['all', $who], true)
+        $audience = new Audience(auth()->user());
+        $live = fn (self $item) => $audience->allows($item->audience)
             && ($item->url !== self::REGISTER || (auth()->guest() && Registration::allowed()))
             && ($item->page_id === null || $item->page?->published)
             && ($item->post_id === null || $item->post?->published);

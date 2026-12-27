@@ -17,6 +17,7 @@ type Item = Stored & { key: string };
 type Target = { id: number; title: string; published: boolean };
 type Location = 'header' | 'buttons' | 'footer';
 type Color = { key: string; name: string; hex: string };
+type Choice = { value: string; label: string };
 
 // Stands for "Sign in" to visitors and "Sign out" to those signed in.
 const ACCOUNT = '#account';
@@ -51,8 +52,8 @@ function Line({ item, name, note, flat, canIndent, onEdit, onRemove, onDepth }: 
 }
 
 /** A new link, or one being changed. */
-function LinkForm({ item, pages, posts, colors, button, onClose, onSave }: {
-    item: Item | null; pages: Target[]; posts: Target[]; colors: Color[]; button: boolean; onClose: () => void; onSave: (item: Item) => void;
+function LinkForm({ item, pages, posts, colors, audiences, button, onClose, onSave }: {
+    item: Item | null; pages: Target[]; posts: Target[]; colors: Color[]; audiences: Choice[]; button: boolean; onClose: () => void; onSave: (item: Item) => void;
 }) {
     const [type, setType] = useState(item?.post_id ? 'post' : item?.url === ACCOUNT ? 'account' : item?.url === REGISTER ? 'register' : item && !item.page_id ? 'url' : 'page');
     const [data, setData] = useState<Item>(item ?? { key: 'item-' + next++, label: '', page_id: null, post_id: null, url: '', new_tab: false, audience: 'all', style: 'solid', color: 'amber', depth: 0 });
@@ -103,9 +104,9 @@ function LinkForm({ item, pages, posts, colors, button, onClose, onSave }: {
                     <>
                         <Row label={__('Who sees it')} htmlFor="audience">
                             <select id="audience" className={boxed} value={data.audience} onChange={(e) => setData({ ...data, audience: e.target.value })}>
-                                <option value="all">{__('Everyone')}</option>
-                                <option value="members">{__('Only people signed in')}</option>
-                                <option value="visitors">{__('Only visitors not signed in')}</option>
+                                {audiences.map((choice) => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
+                                {/* Shown as it is, so it is not mistaken for Everyone. */}
+                                {!audiences.some((choice) => choice.value === data.audience) && <option value={data.audience}>{__('a level that was removed')}</option>}
                             </select>
                         </Row>
                         <Toggle label={__('Open in a new tab')} checked={data.new_tab} onChange={(new_tab) => setData({ ...data, new_tab })} />
@@ -139,7 +140,7 @@ function LinkForm({ item, pages, posts, colors, button, onClose, onSave }: {
     );
 }
 
-export default function Menus({ menus, pages, posts, colors }: { menus: Record<Location, Stored[]>; pages: Target[]; posts: Target[]; colors: Color[] }) {
+export default function Menus({ menus, pages, posts, colors, audiences }: { menus: Record<Location, Stored[]>; pages: Target[]; posts: Target[]; colors: Color[]; audiences: Choice[] }) {
     const [location, setLocation] = useState<Location>('header');
     const [items, setItems] = useState<Item[]>(() => keyed(menus.header));
     const [editing, setEditing] = useState<Item | 'new' | null>(null);
@@ -190,7 +191,8 @@ export default function Menus({ menus, pages, posts, colors }: { menus: Record<L
         if (item.url === ACCOUNT) return [__('Sign in / Sign out'), __('Changes with who is looking')];
 
         const [name, note] = target(item);
-        const who = item.audience === 'members' ? __('signed in only') : item.audience === 'visitors' ? __('visitors only') : '';
+        // A level that has since been removed shows the link to staff alone.
+        const who = item.audience === 'all' ? '' : audiences.find((choice) => choice.value === item.audience)?.label ?? __('a level that was removed');
 
         return [name, who ? note + ' · ' + who : note];
     };
@@ -243,7 +245,7 @@ export default function Menus({ menus, pages, posts, colors }: { menus: Record<L
             </DndContext>
             {items.length > 1 && <p className="text-muted-foreground text-xs">{__('Drag to put them in order.')}</p>}
             {editing && (
-                <LinkForm item={editing === 'new' ? null : editing} pages={pages} posts={posts} colors={colors} button={location === 'buttons'} onClose={() => setEditing(null)}
+                <LinkForm item={editing === 'new' ? null : editing} pages={pages} posts={posts} colors={colors} audiences={audiences} button={location === 'buttons'} onClose={() => setEditing(null)}
                     onSave={(saved) => {
                         change(editing === 'new' ? [...items, saved] : items.map((item) => (item.key === saved.key ? saved : item)));
                         setEditing(null);
