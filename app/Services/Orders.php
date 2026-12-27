@@ -10,6 +10,7 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Support\Audience;
 use App\Support\Money;
+use App\Support\Own;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
@@ -134,6 +135,10 @@ class Orders
 
         if ($order->shipping_name) {
             $lines->push($order->shipping_name.' — '.$order->money($order->shipping));
+        }
+
+        if ($order->tax) {
+            $lines->push(Own::t($order->tax_name).' — '.$order->money($order->tax));
         }
 
         return $lines->push(__('Total: :total', ['total' => $order->money($order->total)]))->implode("\n");

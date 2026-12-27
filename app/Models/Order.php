@@ -14,11 +14,11 @@ class Order extends Model
 {
     protected $fillable = [
         'token', 'user_id', 'name', 'email', 'phone', 'address', 'language', 'status', 'currency', 'subtotal', 'shipping',
-        'shipping_name', 'total', 'paypal_order', 'capture', 'live', 'stock_taken', 'tracking', 'paid_at', 'sent_at',
+        'shipping_name', 'total', 'paypal_order', 'capture', 'live', 'stock_taken', 'tracking', 'paid_at', 'sent_at', 'tax', 'tax_name',
     ];
 
     protected $casts = [
-        'address' => 'array', 'subtotal' => 'integer', 'shipping' => 'integer', 'total' => 'integer',
+        'address' => 'array', 'subtotal' => 'integer', 'shipping' => 'integer', 'total' => 'integer', 'tax' => 'integer',
         'live' => 'boolean', 'stock_taken' => 'boolean', 'paid_at' => 'datetime', 'sent_at' => 'datetime',
     ];
 
@@ -36,6 +36,15 @@ class Order extends Model
     public function money(int $kept): string
     {
         return Money::show($kept, $this->currency);
+    }
+
+    /** The tax on what is taxable in it, and on sending where that is taxed, for this address. */
+    public function taxWith(int $shipping): int
+    {
+        $rate = \App\Support\Tax::rate($this->address);
+        $goods = (int) $this->items->where('taxable', true)->sum(fn (OrderItem $item) => $item->price * $item->quantity);
+
+        return \App\Support\Tax::on($goods + (\App\Support\Tax::onShipping() ? $shipping : 0), $rate);
     }
 
     public function shipped(): bool

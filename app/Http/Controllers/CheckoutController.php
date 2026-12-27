@@ -8,7 +8,9 @@ use App\Services\PayPal;
 use App\Support\Cart;
 use App\Support\Countries;
 use App\Support\Money;
+use App\Support\Regions;
 use App\Support\Shipping;
+use App\Support\Tax;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -28,7 +30,9 @@ class CheckoutController extends Controller
             return redirect('/cart');
         }
 
-        return view('shop.checkout', ['lines' => $lines, 'physical' => $lines->contains(fn ($line) => $line->product->kind === 'physical'), 'countries' => Countries::all()]);
+        $physical = $lines->contains(fn ($line) => $line->product->kind === 'physical');
+
+        return view('shop.checkout', ['lines' => $lines, 'physical' => $physical, 'where' => $physical || Tax::rates() !== [], 'countries' => Countries::all()]);
     }
 
     public function store(Request $request)
@@ -45,6 +49,8 @@ class CheckoutController extends Controller
 
         $physical = $lines->contains(fn ($line) => $line->product->kind === 'physical');
         $sent = fn (array $more) => [Rule::excludeIf(! $physical), ...$more];
+        // Tax depends on where the buyer is, even for something that is not sent.
+        $where = fn (array $more) => [Rule::excludeIf(! $physical && Tax::rates() === []), ...$more];
         $data = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'email' => ['required', 'email', 'max:255'],
@@ -52,12 +58,20 @@ class CheckoutController extends Controller
             'address.line1' => $sent(['required', 'string', 'max:200']),
             'address.line2' => $sent(['nullable', 'string', 'max:200']),
             'address.city' => $sent(['required', 'string', 'max:100']),
-            'address.region' => $sent(['nullable', 'string', 'max:100']),
-            'address.postcode' => $sent(['nullable', 'string', 'max:30']),
-            'address.country' => $sent(['required', Rule::in(explode(' ', Countries::CODES))]),
+            'address.region' => $where(['nullable', 'string', 'max:100']),
+            'address.postcode' => $where(['nullable', 'string', 'max:30']),
+            'address.country' => $where(['required', Rule::in(explode(' ', Countries::CODES))]),
         ], [], [
             'name' => __('Name'), 'email' => __('Email'), 'address.line1' => __('Address'), 'address.city' => __('Town or city'), 'address.country' => __('Country'),
         ]);
+
+        $country = $data['address']['country'] ?? '';
+
+        // Where tax goes by state, the state has to be one that can be told.
+        if (Regions::known($country) && collect(Tax::rates())->contains(fn (array $one) => $one['country'] === $country && $one['region'] !== '')
+            && ! Regions::exists($country, Regions::code($country, $data['address']['region'] ?? null))) {
+            return back()->withInput()->withErrors(['address.region' => __('Enter your state or province, such as TX.')]);
+        }
 
         $subtotal = $lines->sum(fn ($line) => $line->price * $line->quantity);
 
@@ -72,7 +86,7 @@ class CheckoutController extends Controller
             $order->fill([
                 'user_id' => $request->user()?->id, 'name' => $data['name'], 'email' => $data['email'], 'phone' => $data['phone'] ?? null,
                 'address' => $data['address'] ?? null, 'language' => app()->getLocale(), 'status' => 'waiting', 'currency' => Money::currency(),
-                'subtotal' => $subtotal, 'shipping' => 0, 'shipping_name' => null, 'total' => $subtotal, 'paypal_order' => null,
+                'subtotal' => $subtotal, 'shipping' => 0, 'shipping_name' => null, 'tax' => 0, 'tax_name' => null, 'total' => $subtotal, 'paypal_order' => null,
             ])->save();
             $order->items()->delete();
 
@@ -80,7 +94,7 @@ class CheckoutController extends Controller
                 $order->items()->create([
                     'product_id' => $line->product->id, 'variant_id' => $line->choice?->id, 'title' => $line->product->shown('title'),
                     'choice' => $line->choice?->name, 'sku' => $line->choice?->sku ?: $line->product->sku, 'kind' => $line->product->kind,
-                    'file_id' => $line->product->file_id, 'price' => $line->price, 'quantity' => $line->quantity,
+                    'file_id' => $line->product->file_id, 'price' => $line->price, 'quantity' => $line->quantity, 'taxable' => $line->product->taxable,
                 ]);
             }
 
@@ -128,7 +142,8 @@ class CheckoutController extends Controller
             $order->fill(['shipping' => 0, 'shipping_name' => null]);
         }
 
-        $order->fill(['total' => $order->subtotal + $order->shipping])->save();
+        $tax = $order->taxWith($order->shipping);
+        $order->fill(['tax' => $tax, 'tax_name' => $tax ? Tax::name() : null, 'total' => $order->subtotal + $order->shipping + $tax])->save();
 
         // Nothing to pay: it is done.
         if ($order->total === 0) {

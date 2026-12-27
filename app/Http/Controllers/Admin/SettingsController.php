@@ -24,6 +24,7 @@ use App\Models\Product;
 use App\Support\Money;
 use Illuminate\Support\Facades\Gate;
 use App\Support\Shipping;
+use App\Support\Tax;
 use App\Support\Countries;
 use App\Services\Design;
 use App\Support\Addresses;
@@ -126,6 +127,7 @@ class SettingsController extends Controller
                 'name' => $one['name'], 'price' => Money::typed($one['price']), 'extra' => $one['extra'] ? Money::typed($one['extra']) : '',
                 'free_over' => Money::typed($one['free_over']), 'countries' => implode(', ', $one['countries']),
             ], Shipping::methods()),
+            'tax_rates' => Tax::written(), 'tax_name' => $saved['tax_name'] ?? '', 'tax_shipping' => Tax::onShipping(),
         ];
     }
 
@@ -138,6 +140,7 @@ class SettingsController extends Controller
             'notify' => ['array'], 'notify.*' => ['integer'],
             'emails' => ['nullable', 'string', 'max:2000'],
             'shipping' => ['array', 'max:30'],
+            'tax_rates' => ['nullable', 'string', 'max:200000'], 'tax_name' => ['nullable', 'string', 'max:60'], 'tax_shipping' => ['boolean'],
             'shipping.*.name' => ['required', 'string', 'max:100'],
             'shipping.*.price' => ['required', ...$amount],
             'shipping.*.extra' => ['nullable', ...$amount],
@@ -160,7 +163,14 @@ class SettingsController extends Controller
             ];
         }
 
+        [$rates, $unread] = Tax::parse($data['tax_rates'] ?? null);
+
+        if ($unread) {
+            throw ValidationException::withMessages(['tax_rates' => __('These lines could not be read: :lines', ['lines' => implode(', ', array_slice($unread, 0, 10))])]);
+        }
+
         Setting::saveGroup('store', [
+            'tax_rates' => $rates, 'tax_name' => $data['tax_name'] ?? '', 'tax_shipping' => (bool) ($data['tax_shipping'] ?? false),
             'currency' => $currency, 'notify' => array_map(intval(...), $data['notify'] ?? []),
             'emails' => Addresses::parse($data['emails'] ?? null, 'emails'), 'shipping' => $shipping,
         ]);

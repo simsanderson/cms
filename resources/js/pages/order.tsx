@@ -12,7 +12,7 @@ type Order = {
     id: number; status: string; statusLabel: string; test: boolean; paypal: boolean; date: string;
     name: string; email: string; phone: string | null; address: string[];
     items: { id: number; label: string; sku: string | null; quantity: number; total: string }[];
-    shipping: { name: string; price: string } | null; total: string; physical: boolean; tracking: string; link: string;
+    shipping: { name: string; price: string } | null; tax: { name: string; price: string } | null; total: string; physical: boolean; tracking: string; link: string;
 };
 
 export default function OrderScreen({ title, order }: { title: string; order: Order }) {
@@ -44,6 +44,7 @@ export default function OrderScreen({ title, order }: { title: string; order: Or
                         </li>
                     ))}
                     {order.shipping && <li className="flex justify-between gap-4 py-2"><span>{order.shipping.name}</span><span>{order.shipping.price}</span></li>}
+                    {order.tax && <li className="flex justify-between gap-4 py-2"><span>{order.tax.name}</span><span>{order.tax.price}</span></li>}
                     <li className="flex justify-between gap-4 py-2 font-bold"><span>{__('Total')}</span><span>{order.total}</span></li>
                 </ul>
             </Card>

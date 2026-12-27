@@ -19,16 +19,18 @@
             <input id="email" type="email" name="email" required autocomplete="email" value="{{ old('email', auth()->user()?->email) }}">
             <label for="phone">{{ __('Phone (optional)') }}</label>
             <input id="phone" type="tel" name="phone" maxlength="50" autocomplete="tel" value="{{ old('phone') }}">
-            @if ($physical)
-                <label for="line1">{{ __('Address') }}</label>
-                <input id="line1" name="address[line1]" required autocomplete="address-line1" value="{{ old('address.line1') }}">
-                <label for="line2">{{ __('Address, second line (optional)') }}</label>
-                <input id="line2" name="address[line2]" autocomplete="address-line2" value="{{ old('address.line2') }}">
-                <label for="city">{{ __('Town or city') }}</label>
-                <input id="city" name="address[city]" required autocomplete="address-level2" value="{{ old('address.city') }}">
-                <label for="region">{{ __('State or region (optional)') }}</label>
+            @if ($where)
+                @if ($physical)
+                    <label for="line1">{{ __('Address') }}</label>
+                    <input id="line1" name="address[line1]" required autocomplete="address-line1" value="{{ old('address.line1') }}">
+                    <label for="line2">{{ __('Address, second line (optional)') }}</label>
+                    <input id="line2" name="address[line2]" autocomplete="address-line2" value="{{ old('address.line2') }}">
+                    <label for="city">{{ __('Town or city') }}</label>
+                    <input id="city" name="address[city]" required autocomplete="address-level2" value="{{ old('address.city') }}">
+                @endif
+                <label for="region">{{ __('State or region') }}</label>
                 <input id="region" name="address[region]" autocomplete="address-level1" value="{{ old('address.region') }}">
-                <label for="postcode">{{ __('Postal code (optional)') }}</label>
+                <label for="postcode">{{ __('Postal code') }}</label>
                 <input id="postcode" name="address[postcode]" autocomplete="postal-code" value="{{ old('address.postcode') }}">
                 <label for="country">{{ __('Country') }}</label>
                 <select id="country" name="address[country]" required autocomplete="country">

@@ -16,7 +16,7 @@ type Shown = Pick<Media, 'id' | 'thumb_url' | 'title'> & { open: boolean };
 
 type Props = {
     title: string; id: number | null; currency: string; view: string | null; machine: boolean;
-    record: Words & { slug: string; category: string; kind: string; price: string; was_price: string; sku: string; stock: number | string; image_id: number | null; pictures: number[]; file_id: number | null; published: boolean; audience: string; variants: Variant[]; translations: Record<string, Words> };
+    record: Words & { slug: string; category: string; kind: string; price: string; was_price: string; sku: string; stock: number | string; image_id: number | null; pictures: number[]; file_id: number | null; published: boolean; taxable: boolean; audience: string; variants: Variant[]; translations: Record<string, Words> };
     image: Shown | null; gallery: Shown[]; file: Shown | null; categories: string[]; audiences: { value: string; label: string }[]; languages: Record<string, string>;
 };
 
@@ -194,6 +194,7 @@ export default function ProductEditor({ title, id, currency, view, machine, reco
                         {!audiences.some((choice) => choice.value === form.data.audience) && <option value={form.data.audience}>{__('a level that was removed')}</option>}
                     </select>
                 </Row>
+                <Toggle label={__('Taxable')} help={__('Off for things you do not charge sales tax on.')} checked={form.data.taxable} onChange={(value) => form.setData('taxable', value)} />
                 <Toggle label={__('Published')} help={__('Off keeps it out of the shop.')} checked={form.data.published} onChange={(value) => form.setData('published', value)} />
             </div>
             <Confirm open={replacing} title={__('Translate from the original')} question={__('This replaces what is written for this language. Nothing is kept until you save.')}

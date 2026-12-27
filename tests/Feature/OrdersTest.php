@@ -188,3 +188,27 @@ test('store settings keep shipping and who is told, and only administrators see 
     $this->post('/admin/settings/store', ['currency' => 'USD', 'shipping' => [['name' => 'Post', 'price' => '1', 'countries' => 'XX']]])->assertSessionHasErrors('shipping.0.countries');
     $this->actingAs(person(Role::Editor))->get('/admin/orders')->assertForbidden();
 });
+
+test('sales tax follows the closest rate, and only taxable things', function () {
+    fakePayPal();
+    $this->actingAs(person(Role::Admin))->post('/admin/settings/store', [
+        'currency' => 'USD', 'tax_name' => 'Sales tax', 'tax_shipping' => false,
+        'tax_rates' => "US, TX, , 6.25\nUS, Texas, 787, 8.25%",
+    ])->assertSessionHasNoErrors();
+    $this->post('/admin/settings/store', ['currency' => 'USD', 'tax_rates' => "US, ZZ, , 5\nnonsense"])->assertSessionHasErrors('tax_rates');
+    auth()->logout();
+
+    $mug = shopMug();
+    $book = shopMug(['title' => 'Book', 'slug' => 'book', 'price' => 2000, 'taxable' => false]);
+    $this->post('/cart', ['product' => $mug->id]);
+    $this->post('/cart', ['product' => $book->id]);
+    $address = ['line1' => '1 Main', 'city' => 'Austin', 'country' => 'US', 'postcode' => '78701'];
+
+    $this->post('/checkout', ['address' => $address + ['region' => 'somewhere']] + shopBuyer())->assertSessionHasErrors('address.region');
+    $this->post('/checkout', ['address' => $address + ['region' => 'texas']] + shopBuyer())->assertSessionHasNoErrors();
+    $order = Order::sole();
+    $this->get("/order/{$order->token}")->assertSee('$0.83')->assertSee('$30.83');
+    $this->post("/order/{$order->token}/pay");
+
+    expect($order->fresh()->tax)->toBe(83)->and($order->fresh()->total)->toBe(3083);
+});

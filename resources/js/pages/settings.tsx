@@ -20,6 +20,7 @@ type Props = {
     store: {
         currency: string; currencies: string[]; priced: boolean; people: { id: number; name: string }[]; notify: number[]; emails: string;
         shipping: { name: string; price: string; extra: string; free_over: string; countries: string }[];
+        tax_rates: string; tax_name: string; tax_shipping: boolean;
     } | null;
     icon: Icon | null;
     appearance: Appearance | null;
@@ -67,7 +68,7 @@ function MailTab({ mail }: { mail: Mail }) {
 type Appearance = { style: string; design: Design; drafted: boolean; history: Version[]; fields: DesignField[]; styles: { key: string; name: string; tokens: Design }[] };
 
 function StoreTab({ store }: { store: NonNullable<Props['store']> }) {
-    const form = useForm({ currency: store.currency, notify: store.notify, emails: store.emails, shipping: store.shipping });
+    const form = useForm({ currency: store.currency, notify: store.notify, emails: store.emails, shipping: store.shipping, tax_rates: store.tax_rates, tax_name: store.tax_name, tax_shipping: store.tax_shipping });
     const errors = form.errors as Record<string, string>;
     const ways = form.data.shipping;
     const setWay = (at: number, change: Partial<(typeof ways)[number]>) => form.setData('shipping', ways.map((one, i) => (i === at ? { ...one, ...change } : one)));
@@ -97,6 +98,13 @@ function StoreTab({ store }: { store: NonNullable<Props['store']> }) {
                     ))}
                     <div><Button type="button" variant="outline" size="sm" onClick={() => form.setData('shipping', [...ways, { name: '', price: '', extra: '', free_over: '', countries: '' }])}>{__('Add a way of sending')}</Button></div>
                 </fieldset>
+                <Row label={__('Sales tax rates')} htmlFor="tax-rates" help={__('One on each line: country, state, start of postal code, percent. Leave the state or postal code empty to cover the whole of it, such as “US, TX, , 6.25”. Where no line fits, no tax is charged. You are responsible for where you collect and at what rate.')} error={errors.tax_rates}>
+                    <textarea id="tax-rates" className={`${boxed} font-mono`} rows={5} placeholder={'US, TX, , 6.25\nUS, TX, 750, 8.25'} value={form.data.tax_rates} onChange={(e) => form.setData('tax_rates', e.target.value)} />
+                </Row>
+                <Row label={__('What the tax is called')} htmlFor="tax-name" error={errors.tax_name}>
+                    <Input id="tax-name" placeholder="Sales tax" value={form.data.tax_name} onChange={(e) => form.setData('tax_name', e.target.value)} />
+                </Row>
+                <Toggle label={__('Charge tax on shipping too')} checked={form.data.tax_shipping} onChange={(value) => form.setData('tax_shipping', value)} />
                 <fieldset className="grid gap-2">
                     <legend className="mb-1 text-sm font-medium">{__('Tell these people about new orders')}</legend>
                     {store.people.map((person) => (
