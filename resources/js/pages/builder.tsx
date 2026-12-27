@@ -18,7 +18,7 @@ import { setWords, __ } from '@/lib/words';
 import type { Shared } from '@/types';
 
 type Props = {
-    title: string; path: string; view: string; published: boolean; drafted: boolean;
+    title: string; path: string; view: string | null; published: boolean; drafted: boolean; back?: string; template?: string;
     blocks: Block[]; blockTypes: BlockType[]; forms: FormChoice[]; styles: string; library: Library;
 };
 
@@ -29,6 +29,7 @@ const drawn = new Map<string, string>();
 /** A block as the server draws it, which is how the public page will show it, with its text there to be typed over. */
 function ServerBlock({ id, block, label }: { id: string; block: Block; label: string }) {
     const getPuck = useGetPuck();
+    const { template } = useContext(Top);
     const selected = useBuilder((s) => s.selectedItem?.props.id === id);
     const select = () => {
         const { dispatch, getSelectorForId } = getPuck();
@@ -59,7 +60,7 @@ function ServerBlock({ id, block, label }: { id: string; block: Block; label: st
 
         // A short wait, so typing does not ask for every letter.
         const timer = setTimeout(() => {
-            api<{ html: string }>('/admin/blocks/draw', { method: 'POST', body: JSON.stringify({ blocks: [block] }) })
+            api<{ html: string }>('/admin/blocks/draw', { method: 'POST', body: JSON.stringify({ blocks: [block], template }) })
                 .then((data) => { drawn.set(asked, data.html); setHtml(data.html); })
                 .catch(() => setHtml(''));
         }, 300);
@@ -167,7 +168,7 @@ function PreviewStyles({ styles, document: inside, children }: { styles: string;
     return <>{children}</>;
 }
 
-export default function Builder({ title, path, view, published, drafted, blocks, blockTypes, forms, styles, library }: Props) {
+export default function Builder({ title, path, view, published, drafted, blocks, blockTypes, forms, styles, library, back: leaveTo, template }: Props) {
     const { words } = usePage<Shared>().props;
     setWords(words);
     const start = useMemo<Data>(() => ({ content: toEditor(blocks, blockTypes), root: { props: {} } }), []);
@@ -189,10 +190,10 @@ export default function Builder({ title, path, view, published, drafted, blocks,
             onFinish: () => setBusy(false),
         });
     };
-    const back = () => router.visit(`${path}/edit`);
+    const back = () => router.visit(leaveTo ?? `${path}/edit`);
 
     const wording = useMemo(() => dictionary(), []);
-    const top = { library, types: blockTypes, styles, published, drafted, preview: `${path}/preview`, discard: () => setDiscarding(true), view, changed, busy, save, back: () => (changed ? setLeaving(true) : back()) };
+    const top = { library, types: blockTypes, styles, published, drafted, preview: `${path}/preview`, template, discard: () => setDiscarding(true), view, changed, busy, save, back: () => (changed ? setLeaving(true) : back()) };
 
     return (
         <Top.Provider value={top}>
@@ -225,7 +226,7 @@ export default function Builder({ title, path, view, published, drafted, blocks,
     );
 }
 
-type TopState = { library: Library; types: BlockType[]; styles: string; published: boolean; drafted: boolean; preview: string; discard: () => void; view: string; changed: boolean; busy: boolean; save: (publish: boolean) => void; back: () => void };
+type TopState = { template?: string; library: Library; types: BlockType[]; styles: string; published: boolean; drafted: boolean; preview: string; discard: () => void; view: string | null; changed: boolean; busy: boolean; save: (publish: boolean) => void; back: () => void };
 const Top = createContext<TopState>(null!);
 
 function HeaderActions() {
@@ -251,7 +252,7 @@ function HeaderActions() {
             <Button type="button" variant="ghost" size="sm" onClick={() => setChoosing(true)}>{__('Layouts')}</Button>
             <Button type="button" variant="ghost" size="sm" onClick={() => keep(selected ? 'block' : 'page')}>{selected ? __('Keep this block') : __('Keep this page')}</Button>
             <Button type="button" variant="ghost" size="sm" onClick={back}>{__('Back')}</Button>
-            <Button asChild variant="outline" size="sm"><a href={drafted ? preview : view} target="_blank" rel="noopener">{__('View')}</a></Button>
+            {view && <Button asChild variant="outline" size="sm"><a href={drafted ? preview : view} target="_blank" rel="noopener">{__('View')}</a></Button>}
             {published ? (
                 <>
                     <Button type="button" variant="outline" size="sm" disabled={!changed || busy} onClick={() => save(false)}>{__('Save draft')}</Button>

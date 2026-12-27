@@ -40,6 +40,18 @@ abstract class Block
         return $this->fields() !== [] && $this->slots() === [];
     }
 
+    /** The kinds of template it is offered in; none means it is offered everywhere. @return list<string> */
+    public function where(): array
+    {
+        return [];
+    }
+
+    /** Whether it is put on the page as it is, with no box around it. */
+    public function bare(array $props): bool
+    {
+        return false;
+    }
+
     /** More for the view than what was typed. @return array<string, mixed> */
     public function data(array $props): array
     {

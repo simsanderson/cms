@@ -8,6 +8,8 @@ use App\Models\Media;
 use App\Models\MenuItem;
 use App\Models\Page;
 use App\Models\Post;
+use App\Models\Template;
+use App\Blocks\Blocks;
 use App\Models\Translation;
 use App\Support\Registration;
 use Illuminate\Support\Arr;
@@ -70,6 +72,10 @@ class StringCatalog
     {
         $questions = Registration::questions();
         $texts = array_values(Registration::settings()['messages'] ?? []);
+
+        foreach (Template::all() as $one) {
+            array_push($texts, ...array_values(Blocks::words($one->blocks)));
+        }
 
         foreach (MenuItem::pluck('label') as $label) {
             $texts[] = $label;

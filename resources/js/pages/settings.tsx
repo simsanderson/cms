@@ -12,6 +12,7 @@ import { __ } from '@/lib/words';
 type Mail = Record<'host' | 'port' | 'username' | 'password' | 'from_address' | 'from_name', string | number>;
 type Props = {
     tab: string;
+    templates: { key: string; label: string; changed: boolean }[] | null;
     icon: Icon | null;
     appearance: Appearance | null;
     exposed: boolean;
@@ -57,6 +58,27 @@ function MailTab({ mail }: { mail: Mail }) {
 
 type Style = { key: string; name: string; font: string; color: Record<string, [string, string]> };
 type Appearance = { style: string; styles: Style[] };
+
+function TemplatesTab({ templates }: { templates: NonNullable<Props['templates']> }) {
+    const [resetting, setResetting] = useState<{ key: string; label: string } | null>(null);
+
+    return (
+        <Card>
+            <p className="text-muted-foreground text-sm">{__('How each kind of page is laid out. Changing one changes every page of that kind.')}</p>
+            <ul className="grid gap-2">
+                {templates.map((one) => (
+                    <li key={one.key} className="flex flex-wrap items-center gap-2 border-b pb-2 last:border-0 last:pb-0">
+                        <span className="me-auto text-sm font-medium">{one.label}</span>
+                        {one.changed && <Button type="button" variant="ghost" size="sm" onClick={() => setResetting(one)}>{__('Reset')}</Button>}
+                        <Button asChild variant="outline" size="sm"><Link href={`/admin/templates/${one.key}/builder`}>{__('Edit')}</Link></Button>
+                    </li>
+                ))}
+            </ul>
+            <Confirm open={resetting !== null} danger title={__('Reset')} question={__('Go back to the built-in layout for “:name”? Your changes to it are lost.', { name: resetting?.label ?? '' })}
+                onClose={() => setResetting(null)} onYes={() => router.delete(`/admin/templates/${resetting!.key}`, { preserveScroll: true })} />
+        </Card>
+    );
+}
 
 function AppearanceTab({ appearance }: { appearance: Appearance }) {
     const form = useForm({ style: appearance.style });
@@ -336,10 +358,11 @@ function UpdatesTab({ updates }: { updates: NonNullable<Props['updates']> }) {
     );
 }
 
-export default function Settings({ appearance, icon, github, exposed, tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
+export default function Settings({ templates, appearance, icon, github, exposed, tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
     const tabs = [
         ['notifications', __('Notifications'), true],
         ['appearance', __('Appearance'), appearance !== null],
+        ['templates', __('Templates'), templates !== null],
         ['icon', __('App icon'), icon !== null],
         ['mail', __('Mail'), mail !== null],
         ['accounts', __('Accounts'), accounts !== null],
@@ -372,6 +395,7 @@ export default function Settings({ appearance, icon, github, exposed, tab, devic
                 </Card>
             )}
             {current === 'appearance' && appearance && <AppearanceTab appearance={appearance} />}
+            {current === 'templates' && templates && <TemplatesTab templates={templates} />}
             {current === 'icon' && icon && <IconTab icon={icon} />}
             {current === 'mail' && mail && <MailTab mail={mail} />}
             {current === 'accounts' && accounts && <AccountsTab accounts={accounts} />}

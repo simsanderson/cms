@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\PostsController;
 use App\Http\Controllers\Admin\SavedBlocksController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\TemplatesController;
 use App\Http\Controllers\Admin\TranslationsController;
 use App\Http\Controllers\Admin\UsersController;
 use Illuminate\Support\Facades\Route;
@@ -28,6 +29,9 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
     Route::get('/settings', [SettingsController::class, 'index']);
     Route::post('/settings/test-notification', [SettingsController::class, 'testNotification']);
     Route::middleware('can:users')->group(function () {
+        Route::get('/templates/{type}/builder', [TemplatesController::class, 'builder']);
+        Route::put('/templates/{type}/blocks', [TemplatesController::class, 'save']);
+        Route::delete('/templates/{type}', [TemplatesController::class, 'reset']);
         Route::post('/settings/accounts', [SettingsController::class, 'saveAccounts']);
         Route::post('/settings/languages', [SettingsController::class, 'addLanguage']);
         Route::put('/settings/languages/site', [SettingsController::class, 'siteLanguage']);

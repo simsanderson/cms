@@ -35,6 +35,10 @@ A page or post can be written in one box, or made of blocks: banner, columns, ca
 
 The magnifying glass at the top of the site searches pages and posts in the language being read. Drafts never show, and what is kept for members shows only to those who may read it.
 
+## Templates
+
+**Settings, Templates** (owners and admins) lays out each kind of page: home, pages, posts, the blog, search, form pages and the not-found page. Change one and every page of that kind follows. **Reset** goes back to the built-in layout.
+
 ## Forms
 
 Make one under **Forms**, then put `[form:its-address]` on a page or link to `/form/its-address`.

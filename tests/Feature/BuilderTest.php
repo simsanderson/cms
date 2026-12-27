@@ -144,3 +144,30 @@ it('does not give one page the history of another', function () {
     $this->actingAs(person(Role::Editor))->get("/admin/pages/{$page->id}/history/".$other->revisions()->value('id'))->assertNotFound();
     $this->post("/admin/pages/{$page->id}/history/".$other->revisions()->value('id'))->assertNotFound();
 });
+
+it('lays each kind of page out by its template, which a site can change', function () {
+    blocksPage([heading('head-one', 'Page words')]);
+    $owner = person(Role::Owner);
+    $this->get('/about')->assertOk()->assertSee('<h1', false)->assertSee('Page words');
+
+    $line = ['id' => 'foot-line', 'type' => 'text', 'props' => ['html' => '<p>Under every page</p>'], 'style' => []];
+    $content = ['id' => 'the-content', 'type' => 'page-content', 'props' => [], 'style' => []];
+    $this->actingAs($owner)->put('/admin/templates/page/blocks', ['blocks' => [$content, $line]])->assertSessionHasNoErrors();
+
+    $this->get('/about')->assertSee('Page words')->assertSee('Under every page')->assertDontSee('<h1', false);
+
+    $this->put('/admin/templates/page/blocks', ['blocks' => [$line]])->assertSessionHasErrors('blocks');
+    $this->delete('/admin/templates/page')->assertSessionHasNoErrors();
+    $this->get('/about')->assertDontSee('Under every page')->assertSee('<h1', false);
+});
+
+it('gives a missing address the site\'s own page', function () {
+    $this->get('/nothing-here')->assertNotFound()->assertSee('Page not found')->assertSee('name="q"', false);
+});
+
+it('opens a template in the builder with its own blocks, for owners and admins only', function () {
+    $this->actingAs(person(Role::Owner))->get('/admin/templates/post/builder')
+        ->assertInertia(fn ($inertia) => $inertia->component('builder')->where('template', 'post')->where('blocks.0.type', 'page-title'));
+    $this->postJson('/admin/blocks/draw', ['template' => 'post', 'blocks' => [['type' => 'page-title']]])->assertOk()->assertSee('Page title');
+    $this->actingAs(person(Role::Editor))->get('/admin/templates/post/builder')->assertForbidden();
+});

@@ -57,3 +57,4 @@ Roadmap 76 to 80.
 - `HasHistory` keeps the last 30 versions of a page or post (`revisions`), whatever saved it.
 
 Saved blocks and page layouts are rows in `saved_blocks`; using one makes a copy. Ready-made layouts are in `app/Blocks/Layouts.php`.
+- Templates (`App\Blocks\Templates`): one block list for each kind of page, with blocks that stand for the page's own parts (`app/Blocks/Types/Site`). A row in `templates` replaces the built-in layout. Their words are translated on the Translations screen.

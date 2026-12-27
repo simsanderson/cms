@@ -11,6 +11,8 @@ use App\Models\PushSubscription;
 use App\Services\AppIcon;
 use App\Models\Setting;
 use App\Models\User;
+use App\Models\Template;
+use App\Blocks\Templates;
 use App\Services\Languages;
 use App\Services\MachineTranslator;
 use App\Services\MailConfig;
@@ -64,6 +66,7 @@ class SettingsController extends Controller
                 })->values(),
             ] : null,
             'mail' => $user->can('owner') ? $this->mailValues() : null,
+            'templates' => $user->can('users') ? $this->templates() : null,
             'languageChoices' => $user->can('users') ? [
                 'added' => (object) Languages::others(),
                 'site' => Languages::site(),
@@ -79,6 +82,14 @@ class SettingsController extends Controller
             ] : null,
             'updates' => $user->can('owner') ? $this->release() : null,
         ]);
+    }
+
+    /** @return list<array{key: string, label: string, changed: bool}> */
+    private function templates(): array
+    {
+        $changed = Template::pluck('type')->all();
+
+        return collect(Templates::labels())->map(fn (string $label, string $key) => ['key' => $key, 'label' => $label, 'changed' => in_array($key, $changed, true)])->values()->all();
     }
 
     public function saveIcon(Request $request, AppIcon $icon)

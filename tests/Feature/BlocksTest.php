@@ -41,7 +41,9 @@ it('draws every kind of block', function () {
     Post::create(['title' => 'News of the week', 'slug' => 'news', 'published' => true]);
     Page::create(['title' => 'Home page', 'slug' => 'start', 'published' => true, 'blocks' => Blocks::clean(everyBlock())]);
 
-    expect(array_values(array_diff(array_keys(Blocks::all()), array_column(everyBlock(), 'type'), ['heading', 'text'])))->toBe([]);
+    // What stands for parts of a page is tried with the templates.
+    $usual = array_keys(array_filter(Blocks::all(), fn ($block) => $block->where() === [] && $block->key() !== 'search-box'));
+    expect(array_values(array_diff($usual, array_column(everyBlock(), 'type'), ['heading', 'text'])))->toBe([]);
 
     $this->get('/start')->assertOk()->assertSeeInOrder(['Inside a section', 'First column', 'A picture', 'Give',
         'youtube-nocookie.com/embed/dQw4w9WgXcQ', 'Welcome', 'The path', 'A card', 'A person', 'It helped', 'When?', 'years',

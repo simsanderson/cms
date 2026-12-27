@@ -10,6 +10,7 @@ use App\Models\Page;
 use App\Models\Post;
 use App\Models\Revision;
 use App\Models\SavedBlock;
+use App\Models\Template;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
@@ -107,6 +108,10 @@ class FileAccess
                 $value = is_string($value) ? $swap($value) : $value;
             });
             $revision->update(['data' => $data]);
+        }
+
+        foreach (Template::all() as $template) {
+            $template->update(['blocks' => Blocks::rewrite($template->blocks, $swap)]);
         }
 
         foreach (SavedBlock::all() as $saved) {

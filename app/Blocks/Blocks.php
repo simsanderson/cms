@@ -39,7 +39,9 @@ class Blocks
         Types\Heading::class, Types\Text::class, Types\Image::class, Types\Buttons::class, Types\Video::class,
         Types\Hero::class, Types\Steps::class, Types\Cards::class, Types\Team::class, Types\Stories::class,
         Types\Questions::class, Types\Numbers::class, Types\HelpLine::class, Types\Times::class,
-        Types\FormBlock::class, Types\LatestPosts::class,
+        Types\FormBlock::class, Types\LatestPosts::class, Types\Site\SearchBox::class,
+        Types\Site\PageTitle::class, Types\Site\PageImage::class, Types\Site\PageContent::class,
+        Types\Site\PostDate::class, Types\Site\PostList::class, Types\Site\SearchResults::class,
     ];
 
     /** @return array<string, Block> */
@@ -51,12 +53,30 @@ class Blocks
     }
 
     /** What the editors need to know, in the reader's language. */
-    public static function describe(): array
+    public static function describe(?string $template = null): array
     {
         return array_values(array_map(fn (Block $block) => [
             'key' => $block->key(), 'label' => $block->label(), 'group' => $block->group(),
             'fields' => $block->fields(), 'slots' => $block->slots(),
-        ], self::all()));
+        ], array_filter(self::all(), fn (Block $block) => $block->where() === [] || in_array($template, $block->where(), true))));
+    }
+
+    /** Whether a block of this kind is anywhere in there. */
+    public static function has(array $blocks, string $type): bool
+    {
+        foreach ($blocks as $block) {
+            if (($block['type'] ?? null) === $type) {
+                return true;
+            }
+
+            foreach ($block['slots'] ?? [] as $inside) {
+                if (self::has($inside, $type)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -206,6 +226,15 @@ class Blocks
             'show' => fn (mixed $value): bool => $editing || filled($value),
             'at' => fn (string $path): Htmlable => new HtmlString($editing ? ' data-edit="'.e($path).'" data-label="'.e(self::labelAt($type, $path)).'"' : ''),
         ] + $type->data($block['props']))->render();
+        // Nothing to show takes no room.
+        if (! $editing && $slots === [] && trim($inner) === '') {
+            return '';
+        }
+
+        if ($type->bare($block['props']) && self::classes($block['style']) === '') {
+            return $inner;
+        }
+
         $columns = $type->key() === 'columns' ? ' columns-'.$block['props']['count'] : '';
 
         return '<div class="'.trim('blk blk-'.$type->key().$columns.' '.self::classes($block['style'])).'"><div class="in">'.$inner.'</div></div>';

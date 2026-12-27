@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Blocks\Blocks;
+use App\Blocks\Context;
+use App\Blocks\Templates;
 use App\Blocks\Layouts;
 use App\Models\Form;
 use App\Models\Media;
@@ -255,7 +257,7 @@ abstract class ContentController extends ListController
             // Work goes on from the draft, where there is one.
             'blocks' => Blocks::clean($record->draft ?? $record->blocks),
             'blockTypes' => Blocks::describe(),
-            'library' => $this->library(),
+            'library' => self::library(),
             'forms' => Form::orderBy('name')->get(['name', 'slug']),
             // The preview is dressed as the public page is.
             'styles' => view('theme-tokens')->render().view('site-styles')->render().view('block-styles')->render(),
@@ -349,7 +351,7 @@ abstract class ContentController extends ListController
     }
 
     /** What has been kept for later, and the pages that come ready made. */
-    private function library(): array
+    public static function library(): array
     {
         return [
             'saved' => SavedBlock::orderBy('name')->get()->map(fn (SavedBlock $one) => ['id' => $one->id, 'name' => $one->name, 'kind' => $one->kind, 'blocks' => Blocks::clean($one->blocks)])->all(),
@@ -359,7 +361,10 @@ abstract class ContentController extends ListController
 
     public function draw(Request $request)
     {
-        return response()->json(['html' => Blocks::render($request->validate(['blocks' => ['required', 'array', 'max:1']])['blocks'], editing: true)]);
+        $data = $request->validate(['blocks' => ['required', 'array', 'max:1'], 'template' => ['nullable', Rule::in(Templates::TYPES)]]);
+        $context = isset($data['template']) ? Templates::sample($data['template']) : [];
+
+        return response()->json(['html' => Context::with($context, fn () => Blocks::render($data['blocks'], editing: true))]);
     }
 
     private function editor(Model $record)
@@ -389,7 +394,7 @@ abstract class ContentController extends ListController
             'image' => $record->image_id ? Media::find($record->image_id)?->only(['id', 'thumb_url', 'title']) : null,
             'forms' => Form::orderBy('name')->get(['name', 'slug']),
             'blockTypes' => Blocks::describe(),
-            'library' => $this->library(),
+            'library' => self::library(),
             'view' => $record->exists ? url($this->prefix.$record->slug) : null,
             'drafted' => $record->draft !== null,
             'history' => $record->exists ? $record->revisions()->with('user:id,name')->latest('id')->get()->map(fn (Revision $one) => [
