@@ -137,7 +137,7 @@ Read this before starting work.
 - [ ] 98. Courses and lesson player
 - [ ] 99. Programs (certificate, master's, doctorate): each holds courses, and a course can be in more than one; a program can require another first, and staff can let a student skip it
 - [ ] 100. Assignments that staff mark, and tests
-- [ ] 101. Enrollment
+- [ ] 101. Enrollment, and selling a course or program in the shop: buying it enrols the buyer (owner, 2026-12-27)
 - [ ] 102. Progress that survives re-enrollment
 - [ ] 103. Approval that sends the payment link and enrolls
 - [ ] 104. Pay for a program in full or in set payments over time; a missed payment tells staff and the student by email and push, and staff decide

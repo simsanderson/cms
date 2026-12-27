@@ -1,5 +1,11 @@
 # Store
 
+## What is sold
+
+Physical goods, digital goods and courses (owner, 2026-12-27), through one shop and one checkout. Physical goods and
+downloads are products now. A course or program is sold the same way once courses exist: buying it enrols the buyer
+([LMS.md](LMS.md)). Orders (item 92) are built to hold all three from the start.
+
 ## Existing packages (checked 2026-12-27)
 
 Versions and requirements were read from Packagist and GitHub. Lunar and Vanilo were resolved against this project's
