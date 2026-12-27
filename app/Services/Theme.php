@@ -98,8 +98,9 @@ class Theme
     {
         foreach (self::clean($changes) as $group => $values) {
             foreach ($values as $key => $value) {
+                // A newer theme may no longer have what the site changed: the change still counts.
                 $under[$group][$key] = $group === 'color'
-                    ? [$value[0] ?? $under[$group][$key][0], $value[1] ?? $under[$group][$key][1]]
+                    ? [$value[0] ?? $under[$group][$key][0] ?? $value[1], $value[1] ?? $under[$group][$key][1] ?? $value[0]]
                     : $value;
             }
         }

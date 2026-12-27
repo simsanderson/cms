@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 87. Updating never overwrites theme and layout customizations (with the theme layers)
+**Next:** 88. Live preview, draft and rollback
 
 ## Built
 
@@ -119,7 +119,7 @@ Read this before starting work.
 - [x] 84. Templates per page type, for what exists; each later part adds its own
 - [x] 85. Header and footer builder
 - [x] 86. Theme, site and page layers
-- [ ] 87. Updating never overwrites theme and layout customizations (with the theme layers)
+- [x] 87. Updating never overwrites theme and layout customizations (with the theme layers)
 - [ ] 88. Live preview, draft and rollback
 
 ### Store

@@ -4,6 +4,8 @@ Needs PHP 8.3 or newer (test sites run 8.5) with intl, zip, mbstring, gd, exif a
 
 Uploads live in `public/uploads`, which must be writable by PHP and belongs to the site: updates never touch it.
 
+Style choice, design changes, templates, header, footer and saved layouts are in the database, so updates keep them. Files that came with the program, `themes/plain/theme.json` among them, are replaced: change the look under Settings, Appearance, not in those files.
+
 ## Install
 
 1. Upload the code, run `composer install --no-dev --optimize-autoloader`, and point the web root at `public/`.
