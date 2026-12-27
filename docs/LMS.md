@@ -16,7 +16,5 @@ Owner, 2026-12-27. The first use is a counseling school, but any site can set up
 - A subscriber who buys a program that includes the library stops being charged for the subscription.
 - Payments over time and subscriptions both use PayPal's recurring billing: a set number of charges, or charges until cancelled.
 - A missed payment on a program locks nothing by itself. Staff and the student are told by email and push, and staff decide what to do (owner, 2026-12-27).
+- Each program can require another to be finished first. Staff can let a particular student skip that (owner, 2026-12-27).
 - Assignments are read and marked by staff; tests can mark themselves where the answers are fixed.
-
-## Still to be decided by the owner
-- Whether one program must be finished before the next can be bought.

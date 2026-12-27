@@ -135,7 +135,7 @@ Read this before starting work.
 
 ### Courses (LMS) ([design](LMS.md))
 - [ ] 98. Courses and lesson player
-- [ ] 99. Programs (certificate, master's, doctorate): each holds courses, and a course can be in more than one
+- [ ] 99. Programs (certificate, master's, doctorate): each holds courses, and a course can be in more than one; a program can require another first, and staff can let a student skip it
 - [ ] 100. Assignments that staff mark, and tests
 - [ ] 101. Enrollment
 - [ ] 102. Progress that survives re-enrollment
