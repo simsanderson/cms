@@ -26,7 +26,7 @@ class SelfUpdate
         $assets = collect($release['assets'] ?? [])->keyBy('name');
 
         if (! $assets->has('cms-update.zip') || ! $assets->has('version.txt')) {
-            throw new RuntimeException('The latest release has no update in it yet.');
+            throw new RuntimeException(__('The latest release has no update in it yet.'));
         }
 
         return [
@@ -41,7 +41,7 @@ class SelfUpdate
         $latest = static::latest();
 
         if (! is_writable(base_path()) || ! is_writable(base_path('app'))) {
-            throw new RuntimeException('The web server cannot write to the site folder. Unzip cms-update.zip over it instead.');
+            throw new RuntimeException(__('The web server cannot write to the site folder. Unzip cms-update.zip over it instead.'));
         }
 
         set_time_limit(300);
@@ -52,7 +52,7 @@ class SelfUpdate
             Http::timeout(240)->sink($zip)->get($latest['url'])->throw();
 
             if ($latest['sha256'] && ! hash_equals($latest['sha256'], hash_file('sha256', $zip))) {
-                throw new RuntimeException('The download does not match what GitHub published. Nothing was changed.');
+                throw new RuntimeException(__('The download does not match what GitHub published. Nothing was changed.'));
             }
 
             static::unpack($zip, base_path());
@@ -68,7 +68,7 @@ class SelfUpdate
         $archive = new ZipArchive;
 
         if ($archive->open($zip) !== true) {
-            throw new RuntimeException('The download is not a zip file. Nothing was changed.');
+            throw new RuntimeException(__('The download is not a zip file. Nothing was changed.'));
         }
 
         $names = [];
@@ -77,7 +77,7 @@ class SelfUpdate
             $name = $archive->getNameIndex($i);
 
             if (str_contains($name, '..') || str_starts_with($name, '/')) {
-                throw new RuntimeException('The download has an unsafe path in it. Nothing was changed.');
+                throw new RuntimeException(__('The download has an unsafe path in it. Nothing was changed.'));
             }
 
             if (! preg_match(self::SITE_OWNED, $name)) {
@@ -86,11 +86,11 @@ class SelfUpdate
         }
 
         if (! in_array('artisan', $names, true)) {
-            throw new RuntimeException('The download is not this program. Nothing was changed.');
+            throw new RuntimeException(__('The download is not this program. Nothing was changed.'));
         }
 
         if (! $archive->extractTo($into, $names)) {
-            throw new RuntimeException('Some files could not be written. Unzip cms-update.zip over the site to finish.');
+            throw new RuntimeException(__('Some files could not be written. Unzip cms-update.zip over the site to finish.'));
         }
 
         $archive->close();

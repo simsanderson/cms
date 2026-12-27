@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 38. Translate page and post content
+**Next:** 38. Translate page and post content, and your own menu links, header buttons, announcements, forms and sign-up questions
 
 ## Setup and deployment
 - [x] 1. Commit and push the move to plain PHP hosting
@@ -55,7 +55,7 @@ Every screen is built for light and dark, and every string goes through `__()`.
 - [x] 35. All strings translatable, managed on one screen
 - [x] 36. Add languages, and a language switch
 - [x] 37. Edit the English, then click to translate into the other languages
-- [ ] 38. Translate page and post content
+- [ ] 38. Translate page and post content, and your own menu links, header buttons, announcements, forms and sign-up questions
 - [x] 39. Public site and admin install as apps (PWA), with an offline page
 - [ ] 40. Each site's own app icon, from the media library
 - [x] 41. Pop-ups to install and to turn on notifications, as site modals
