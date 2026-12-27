@@ -36,6 +36,8 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::post('/settings/paypal', [SettingsController::class, 'savePayPal']);
         Route::post('/settings/paypal/check', [SettingsController::class, 'checkPayPal']);
         Route::post('/settings/translator', [SettingsController::class, 'translator']);
+        Route::post('/settings/github', [SettingsController::class, 'github']);
+        Route::delete('/settings/github', [SettingsController::class, 'forgetGithub']);
         Route::post('/settings/updates/check', [SettingsController::class, 'checkUpdates']);
         Route::post('/settings/updates/install', [SettingsController::class, 'update']);
     });
@@ -78,6 +80,8 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::post('/translations', [TranslationsController::class, 'store']);
         Route::post('/translations/missing', [TranslationsController::class, 'missing']);
         Route::post('/translations/preview', [TranslationsController::class, 'preview']);
+        Route::get('/translations/fixes', [TranslationsController::class, 'fixes'])->middleware('can:owner');
+        Route::post('/translations/fixes', [TranslationsController::class, 'sendFixes'])->middleware(['can:owner', 'throttle:5,1']);
         Route::put('/translations/{id}', [TranslationsController::class, 'update']);
     });
 

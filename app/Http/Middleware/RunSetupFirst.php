@@ -11,7 +11,7 @@ class RunSetupFirst
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (config('cms.needs_setup') && ! $request->is('setup', 'up')) {
+        if (config('cms.needs_setup') && ! $request->is('setup', 'up', 'language/*')) {
             return redirect('/setup');
         }
 

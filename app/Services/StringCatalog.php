@@ -64,12 +64,16 @@ class StringCatalog
     {
         $rows = Translation::where('locale', $locale)->get()->keyBy('key');
         $files = app('translation.loader')->files();
+        // The wording shipped with the system is one flat file per language, framework messages included.
+        $shipped = $files->load($locale, '*', '*');
         $groups = [];
         $strings = $this->all();
 
         foreach ($strings as $key => &$string) {
             $row = $rows->get($key);
             $value = $row?->value;
+
+            $value ??= $shipped[$key] ?? null;
 
             if ($value === null) {
                 [$namespace, $group, $item] = $this->parse($key);

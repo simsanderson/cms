@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 64. Translate page and post content, and your own menu links, header buttons, announcements, forms and sign-up questions
+**Next:** 66. Translate page and post content, and your own menu links, header buttons, announcements, forms and sign-up questions
 
 ## Built
 
@@ -85,83 +85,87 @@ Read this before starting work.
 - [x] 62. Give number button for people added by hand (owner, 2026-12-26)
 - [x] 63. Page builder: check existing packages
 
+### Spanish (owner, 2026-12-26)
+- [x] 64. Ships with English and Spanish; the setup wizard offers either
+- [x] 65. Send wording fixes from a maintainer's site back to the GitHub repository
+
 ## To build, in order
 
 ### Languages, app and accounts
-- [ ] 64. Translate page and post content, and your own menu links, header buttons, announcements, forms and sign-up questions
-- [ ] 65. Each site's own app icon, from the media library
-- [ ] 66. Each person chooses which notices they get, and in which language
-- [ ] 67. Add a form sender to a group
-- [ ] 68. Warn about likely duplicate sign-ups; decline a sign-up; let each site word its sign-up messages
-- [ ] 69. Menus by member level
-- [ ] 70. Pages, posts and files for signed-in people or a member level only
+- [ ] 66. Translate page and post content, and your own menu links, header buttons, announcements, forms and sign-up questions
+- [ ] 67. Each site's own app icon, from the media library
+- [ ] 68. Each person chooses which notices they get, and in which language
+- [ ] 69. Add a form sender to a group
+- [ ] 70. Warn about likely duplicate sign-ups; decline a sign-up; let each site word its sign-up messages
+- [ ] 71. Menus by member level
+- [ ] 72. Pages, posts and files for signed-in people or a member level only
 
 ### Design foundation
-- [ ] 71. Open and try live theme demos (ThemeForest and others), and record layouts and features worth having (four home pages opened so far; inner pages and a recovery ministry design still to see)
-- [ ] 72. Design tokens
-- [ ] 73. Style variations, light and dark
-- [ ] 74. Sections and blocks: the one block model the editors, themes, translation and AI all use
+- [ ] 73. Open and try live theme demos (ThemeForest and others), and record layouts and features worth having (four home pages opened so far; inner pages and a recovery ministry design still to see)
+- [ ] 74. Design tokens
+- [ ] 75. Style variations, light and dark
+- [ ] 76. Sections and blocks: the one block model the editors, themes, translation and AI all use
 
 ### Editors
-- [ ] 75. Block editor
-- [ ] 76. Page builder: full-screen editor on Puck, blocks drawn by the server ([notes](PAGEBUILDER.md))
-- [ ] 77. Page builder: drag, drop and reorder sections and blocks, with live preview
-- [ ] 78. Page builder: columns, spacing and style for each block, on phone, tablet and desktop
-- [ ] 79. Page builder: saved blocks and ready-made page layouts
-- [ ] 80. Page builder: undo, drafts and page history
+- [ ] 77. Block editor
+- [ ] 78. Page builder: full-screen editor on Puck, blocks drawn by the server ([notes](PAGEBUILDER.md))
+- [ ] 79. Page builder: drag, drop and reorder sections and blocks, with live preview
+- [ ] 80. Page builder: columns, spacing and style for each block, on phone, tablet and desktop
+- [ ] 81. Page builder: saved blocks and ready-made page layouts
+- [ ] 82. Page builder: undo, drafts and page history
 
 ### Theming ([design](THEMING.md))
-- [ ] 81. Templates per page type, for what exists; each later part adds its own
-- [ ] 82. Header and footer builder
-- [ ] 83. Theme, site and page layers
-- [ ] 84. Updating never overwrites theme and layout customizations (with the theme layers)
-- [ ] 85. Live preview, draft and rollback
+- [ ] 83. Templates per page type, for what exists; each later part adds its own
+- [ ] 84. Header and footer builder
+- [ ] 85. Theme, site and page layers
+- [ ] 86. Updating never overwrites theme and layout customizations (with the theme layers)
+- [ ] 87. Live preview, draft and rollback
 
 ### Store
-- [ ] 86. Check existing Laravel store packages
-- [ ] 87. Products
-- [ ] 88. Products for everyone or for registered users only
-- [ ] 89. Orders
-- [ ] 90. Payments
-- [ ] 91. Shipping
-- [ ] 92. Cart and checkout
-- [ ] 93. Shared catalogue: manage products on one site and send them to connected sites (owner, 2026-12-26)
-- [ ] 94. Each site's own price and discount codes for a shared product
+- [ ] 88. Check existing Laravel store packages
+- [ ] 89. Products
+- [ ] 90. Products for everyone or for registered users only
+- [ ] 91. Orders
+- [ ] 92. Payments
+- [ ] 93. Shipping
+- [ ] 94. Cart and checkout
+- [ ] 95. Shared catalogue: manage products on one site and send them to connected sites (owner, 2026-12-26)
+- [ ] 96. Each site's own price and discount codes for a shared product
 
 ### Courses (LMS)
-- [ ] 95. Courses and lesson player
-- [ ] 96. Enrollment
-- [ ] 97. Progress that survives re-enrollment
-- [ ] 98. Approval that sends the payment link and enrolls
-- [ ] 99. Certificates
-- [ ] 100. Orders and courses across sites
+- [ ] 97. Courses and lesson player
+- [ ] 98. Enrollment
+- [ ] 99. Progress that survives re-enrollment
+- [ ] 100. Approval that sends the payment link and enrolls
+- [ ] 101. Certificates
+- [ ] 102. Orders and courses across sites
 
 ### Memberships
-- [ ] 101. Paid and free access to content and video
+- [ ] 103. Paid and free access to content and video
 
 ### Ministry pieces
-- [ ] 102. Events
-- [ ] 103. Prayer letters
+- [ ] 104. Events
+- [ ] 105. Prayer letters
 
 ### Finished themes and starter sites
-- [ ] 104. Finished theme, good-looking and checked on phone and desktop: church
-- [ ] 105. Finished theme: recovery ministry
-- [ ] 106. Finished theme: nonprofit
-- [ ] 107. Finished theme: store
-- [ ] 108. Finished theme: school and courses
-- [ ] 109. Starter sites
-- [ ] 110. Theme import, export and sharing across a circle
+- [ ] 106. Finished theme, good-looking and checked on phone and desktop: church
+- [ ] 107. Finished theme: recovery ministry
+- [ ] 108. Finished theme: nonprofit
+- [ ] 109. Finished theme: store
+- [ ] 110. Finished theme: school and courses
+- [ ] 111. Starter sites
+- [ ] 112. Theme import, export and sharing across a circle
 
 ### AI and MCP
-- [ ] 111. Log of every AI change, with undo
-- [ ] 112. AI companion through OpenRouter, able to change anything, code included
-- [ ] 113. AI works across the circle in use
-- [ ] 114. MCP, within a user's permissions
+- [ ] 113. Log of every AI change, with undo
+- [ ] 114. AI companion through OpenRouter, able to change anything, code included
+- [ ] 115. AI works across the circle in use
+- [ ] 116. MCP, within a user's permissions
 
 ### Testing by the owner (after building)
-- [ ] 115. Owner runs the setup wizard on a fresh test site
-- [ ] 116. Owner tries a real sign-up, a form notice and a PayPal test payment with real mail and keys
-- [ ] 117. Check the site and the installed app on a real phone
+- [ ] 117. Owner runs the setup wizard on a fresh test site
+- [ ] 118. Owner tries a real sign-up, a form notice and a PayPal test payment with real mail and keys
+- [ ] 119. Check the site and the installed app on a real phone
 
 ### Migration (owner: after the system is built)
-- [ ] 118. Rebuild an existing WordPress site in full here, with its pages, posts, media, members and the numbers they already have, forms, events and store (owner, 2026-12-26)
+- [ ] 120. Rebuild an existing WordPress site in full here, with its pages, posts, media, members and the numbers they already have, forms, events and store (owner, 2026-12-26)

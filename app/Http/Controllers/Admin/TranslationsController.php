@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\Role;
+use App\Services\WordingContribution;
 use App\Http\Controllers\Controller;
 use App\Models\Translation;
 use App\Services\Languages;
@@ -52,9 +54,28 @@ class TranslationsController extends Controller
             'rows' => $shown->map(fn (array $row) => $row + ['wording' => $wording[$row['id']] ?? (object) []]),
             'filters' => ['language' => $locale, 'status' => $status, 'source' => $source, 'search' => $search],
             'others' => (object) $others,
+            'contribute' => $request->user()->role === Role::Owner && app(WordingContribution::class)->ready(),
             'page' => $page,
             'lastPage' => max(1, (int) ceil($rows->count() / 25)),
         ]);
+    }
+
+    public function fixes(WordingContribution $contribution)
+    {
+        return response()->json(['fixes' => $contribution->changes('es')]);
+    }
+
+    public function sendFixes(Request $request, WordingContribution $contribution)
+    {
+        $keys = $request->validate(['keys' => ['required', 'array'], 'keys.*' => ['string']])['keys'];
+
+        try {
+            return response()->json(['url' => $contribution->send('es', $keys)]);
+        } catch (Throwable $e) {
+            report($e);
+
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
     }
 
     /** A new string added by hand. */

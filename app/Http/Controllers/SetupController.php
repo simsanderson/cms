@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Languages;
 use App\Enums\Role;
 use App\Models\Setting;
 use App\Models\User;
@@ -93,10 +94,14 @@ class SetupController extends Controller
         app()->forgetInstance('encrypter');
         Crypt::clearResolvedInstance('encrypter');
 
+        // The language the wizard was read in becomes the site's.
+        $language = app()->getLocale();
+
         try {
             Artisan::call('migrate', ['--force' => true]);
 
-            DB::transaction(function () use ($data, $settings) {
+            DB::transaction(function () use ($data, $settings, $language) {
+                Languages::useForSite($language);
                 User::create(['name' => $data['name'], 'email' => $data['email'], 'password' => $data['password'], 'role' => Role::Owner]);
 
                 if (! empty($data['mail_host'])) {

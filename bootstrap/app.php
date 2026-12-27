@@ -14,10 +14,15 @@ use Illuminate\Http\Request;
 
 // Per-site settings (secret key, address) live in site.php, written by `php artisan cms:setup`.
 // There is no .env file. Anything already set in the server's environment wins.
-if (is_file($file = dirname(__DIR__).'/site.php')) {
+// Never for tests: they make their own database, and must not be handed the site's to empty.
+$testing = (PHP_SAPI === 'cli' && ($_SERVER['argv'][1] ?? '') === 'test') || getenv('APP_ENV') === 'testing';
+
+if (! $testing && is_file($file = dirname(__DIR__).'/site.php')) {
     foreach (require $file as $key => $value) {
-        $_ENV[$key] ??= $value;
-        $_SERVER[$key] ??= $value;
+        // Set in either place or neither: env() reads one before the other, so filling only the
+        // empty one would let this file override the environment (the tests' own database).
+        $value = $_SERVER[$key] ?? $_ENV[$key] ?? (getenv($key) === false ? $value : getenv($key));
+        $_ENV[$key] = $_SERVER[$key] = $value;
     }
 }
 

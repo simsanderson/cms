@@ -19,13 +19,16 @@ class Languages
         'ko' => '한국어', 'sw' => 'Kiswahili',
     ];
 
+    /** Translated in the box, so a new site has them. */
+    public const SHIPPED = ['es'];
+
     /** @return array<string, string> code => name, English first */
     public static function all(): array
     {
         try {
-            $added = Setting::group('languages')['codes'] ?? [];
+            $added = Setting::group('languages')['codes'] ?? self::SHIPPED;
         } catch (Throwable) {
-            $added = []; // not set up yet
+            $added = self::SHIPPED; // not set up yet
         }
 
         return ['en' => 'English'] + array_intersect_key(self::AVAILABLE, array_flip($added));

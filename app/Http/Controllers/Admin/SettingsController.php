@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\WordingContribution;
 use App\Services\Installer;
 use App\Http\Controllers\Controller;
 use App\Mail\SiteNotice;
@@ -50,6 +51,7 @@ class SettingsController extends Controller
                 'available' => (object) array_diff_key(Languages::AVAILABLE, Languages::all()),
             ] : null,
             'translator' => $user->can('owner') ? ['model' => Setting::group('translator')['model'] ?? MachineTranslator::DEFAULT_MODEL] : null,
+            'github' => $user->can('owner') ? ['saved' => filled(Setting::group('github')['token'] ?? null), 'repository' => config('cms.repository')] : null,
             'accounts' => $user->can('users') ? $this->accountValues() : null,
             'paypal' => $user->can('owner') ? [
                 'client_id' => Setting::group('paypal')['client_id'] ?? '',
@@ -220,6 +222,32 @@ class SettingsController extends Controller
     {
         Languages::useForSite($request->validate(['code' => ['required', 'string']])['code']);
         Notice::success(__('Saved'));
+
+        return back();
+    }
+
+    public function github(Request $request)
+    {
+        $token = trim($request->validate(['token' => ['required', 'string', 'max:255']])['token']);
+
+        // Only the narrow kind, which GitHub ties to chosen repositories.
+        if (! str_starts_with($token, 'github_pat_')) {
+            throw ValidationException::withMessages(['token' => __('Use a fine-grained token: it begins with github_pat_.')]);
+        }
+
+        if (! app(WordingContribution::class)->connect($token)) {
+            throw ValidationException::withMessages(['token' => __('GitHub does not let that token write to :repository, so it was not saved.', ['repository' => config('cms.repository')])]);
+        }
+
+        Notice::success(__('Saved'));
+
+        return back();
+    }
+
+    public function forgetGithub(WordingContribution $contribution)
+    {
+        $contribution->forget();
+        Notice::success(__('The token is removed.'));
 
         return back();
     }

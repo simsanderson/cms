@@ -1,6 +1,6 @@
 import { Head, router, useForm } from '@inertiajs/react';
 import { Sparkles } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { boxed, Row } from '@/components/field';
 import { Modal } from '@/components/modal';
 import { Pager } from '@/components/pager';
@@ -55,7 +55,64 @@ function Edit({ line, others, onClose }: { line: Line; others: Record<string, st
     );
 }
 
-export default function Translations({ rows, filters, others, page, lastPage }: { rows: Line[]; filters: Filters; others: Record<string, string>; page: number; lastPage: number }) {
+type Fix = { key: string; english: string; shipped: string | null; yours: string };
+
+/** Wording corrected here, offered back to the project. Nothing goes until Send is pressed. */
+function SendFixes({ onClose }: { onClose: () => void }) {
+    const [data, setData] = useState<{ fixes: Fix[] } | null>(null);
+    const [chosen, setChosen] = useState<string[]>([]);
+    const [busy, setBusy] = useState(false);
+    const [sent, setSent] = useState('');
+    const [error, setError] = useState('');
+
+    useEffect(() => {
+        api<{ fixes: Fix[] }>('/admin/translations/fixes')
+            .then((found) => { setData(found); })
+            .catch((e) => setError((e as Error).message));
+    }, []);
+
+    const send = async () => {
+        setBusy(true);
+        setError('');
+
+        try {
+            setSent((await api<{ url: string }>('/admin/translations/fixes', { method: 'POST', body: JSON.stringify({ keys: chosen }) })).url);
+        } catch (e) {
+            setError((e as Error).message);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    return (
+        <Modal open onClose={onClose} title={__('Send fixes to GitHub')}>
+            {error && <p className="text-destructive text-sm">{error}</p>}
+            {sent ? (
+                <p className="text-sm">{__('Sent. It waits there for you to accept it:')} <a className="underline" href={sent} target="_blank" rel="noreferrer">{sent}</a></p>
+            ) : data && data.fixes.length === 0 ? (
+                <p className="text-sm">{__('Your Spanish matches what shipped, so there is nothing to send.')}</p>
+            ) : data ? (
+                <div className="grid gap-3">
+                    <p className="text-sm">{__('The repository is public: anyone can read what you send. Tick only wording that suits every site.')}</p>
+                    <ul className="grid max-h-64 gap-2 overflow-y-auto">
+                        {data.fixes.map((fix) => (
+                            <li key={fix.key}>
+                                <label className="flex gap-2 text-sm">
+                                    <input type="checkbox" checked={chosen.includes(fix.key)} onChange={(e) => setChosen(e.target.checked ? [...chosen, fix.key] : chosen.filter((key) => key !== fix.key))} />
+                                    <span><span className="block">{fix.english}</span><span className="text-muted-foreground block">{fix.yours}</span></span>
+                                </label>
+                            </li>
+                        ))}
+                    </ul>
+                    <div className="flex justify-end"><Button disabled={busy || chosen.length === 0} onClick={send}>{__('Send')}</Button></div>
+                </div>
+            ) : null}
+        </Modal>
+    );
+}
+
+export default function Translations({ rows, filters, others, contribute, page, lastPage }: { rows: Line[]; filters: Filters; others: Record<string, string>; contribute: boolean; page: number; lastPage: number }) {
+    const [sending, setSending] = useState(false);
     const [term, setTerm] = useState(filters.search);
     const [editing, setEditing] = useState<Line | null>(null);
     const [adding, setAdding] = useState(false);
@@ -71,6 +128,7 @@ export default function Translations({ rows, filters, others, page, lastPage }: 
             <Head title={__('Translations')} />
             <div className="flex flex-wrap items-center gap-2">
                 <h1 className="me-auto text-2xl font-bold">{__('Translations')}</h1>
+                {contribute && <Button variant="outline" onClick={() => setSending(true)}>{__('Send fixes to GitHub')}</Button>}
                 <Button variant="outline" onClick={() => setAdding(true)}>{__('Add string')}</Button>
                 {Object.keys(others).length > 0 && (
                     <Button disabled={busy} onClick={() => router.post('/admin/translations/missing', {}, { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) })}>
@@ -111,6 +169,7 @@ export default function Translations({ rows, filters, others, page, lastPage }: 
                 {rows.length === 0 && <li className="text-muted-foreground p-6 text-center text-sm">{__('Nothing here yet.')}</li>}
             </ul>
             <Pager page={page} lastPage={lastPage} />
+            {sending && <SendFixes onClose={() => setSending(false)} />}
             {editing && <Edit key={editing.id} line={editing} others={others} onClose={() => setEditing(null)} />}
             <Modal open={adding} onClose={() => setAdding(false)} title={__('Add string')}>
                 <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); added.post('/admin/translations', { onSuccess: () => { setAdding(false); added.reset(); } }); }}>

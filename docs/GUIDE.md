@@ -5,6 +5,10 @@ What is built today. What is still to come: [ROADMAP.md](ROADMAP.md). Installing
 Sign in at `/admin`. Do **Settings, Mail** first (owner): sign-up, password reset and notices all need email.
 Turn on two-step sign-in from your profile; connected sites stay hidden until you do.
 
+If you maintain the project itself, save a GitHub token under Settings, Languages; Translations then offers **Send fixes to
+GitHub**, which opens a pull request with the wording you pick. GitHub must say the token can write to the repository. Such a token can also change the code every site
+installs, so keep it only on a site nobody else controls, and use **Remove token** before handing a site over.
+
 If you lose your phone and backup codes, another owner can turn two-step off under Users. If you are the only owner, use your
 host's file manager to make `storage/app/two-step-off.txt` containing just your email address, then sign in with your password.
 

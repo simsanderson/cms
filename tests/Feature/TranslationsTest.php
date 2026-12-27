@@ -15,41 +15,43 @@ test('the catalog lists our strings, from the server and the screens, and the bu
         ->and($strings['Draft: only editors can see this page.']['source'])->toBe('site')
         ->and($strings['Sign out']['source'])->toBe('site')
         ->and($strings['validation.required']['source'])->toBe('software')
-        ->and(app(StringCatalog::class)->in('es')['Translations']['status'])->toBe('missing');
+        ->and(app(StringCatalog::class)->in('fr')['Translations']['status'])->toBe('missing');
 });
 
 test('reworded and translated strings are what the site shows', function () {
+    Languages::add('fr');
     Translation::put('en', 'Content', 'Writing');
-    Translation::put('es', 'Pages', 'Páginas', 'Pages');
+    Translation::put('fr', 'Pages', 'Páginas', 'Pages');
     Translation::put('en', 'Sign out', 'Leave');
 
     expect(__('Content'))->toBe('Writing')->and(__('Sign out'))->toBe('Leave');
 
-    app()->setLocale('es');
+    app()->setLocale('fr');
     // A language without its own wording falls back to the reworded English.
     expect(__('Content'))->toBe('Writing')->and(__('Pages'))->toBe('Páginas');
 });
 
 test('the menu and pages follow the language a person picks, and changed English is flagged', function () {
-    Languages::add('es');
-    Translation::put('es', 'Content', 'Contenido', 'Content');
-    Translation::put('es', 'pages', 'páginas', 'pages');
+    Languages::add('fr');
+    Translation::put('fr', 'Content', 'Contenido', 'Content');
+    Translation::put('fr', 'pages', 'páginas', 'pages');
 
-    $this->get('/language/es')->assertRedirect()->assertPlainCookie('locale', 'es');
+    $this->get('/language/fr')->assertRedirect()->assertPlainCookie('locale', 'fr');
     $this->get('/language/xx')->assertNotFound();
 
     Page::create(['title' => 'Hola', 'slug' => 'hola', 'published' => true]);
-    $this->withUnencryptedCookie('locale', 'es')->get('/hola')->assertSee('lang="es"', false);
+    $this->withUnencryptedCookie('locale', 'fr')->get('/hola')->assertSee('lang="fr"', false);
 
-    $this->actingAs(person(Role::Owner, twoStep: true))->withUnencryptedCookie('locale', 'es')->get('/admin')
+    $this->actingAs(person(Role::Owner, twoStep: true))->withUnencryptedCookie('locale', 'fr')->get('/admin')
         ->assertInertia(fn ($page) => $page->where('menu.1.label', 'Contenido')->where('menu.1.items.0.label', 'Pages'));
 
     Translation::put('en', 'Content', 'Writing');
-    expect(app(StringCatalog::class)->in('es')['Content']['status'])->toBe('outdated');
+    expect(app(StringCatalog::class)->in('fr')['Content']['status'])->toBe('outdated');
 });
 
 test('missing strings are translated on request, keeping placeholders', function () {
-    Languages::add('es');
+    Languages::add('fr');
+    Languages::remove('es');
     Setting::saveGroup('translator', ['key' => 'test-key']);
     Http::fake(['openrouter.ai/*' => function ($request) {
         $strings = json_decode($request['messages'][1]['content'], true);
@@ -62,9 +64,9 @@ test('missing strings are translated on request, keeping placeholders', function
 
     $this->post('/admin/translations/missing')->assertRedirect();
 
-    app()->setLocale('es');
-    expect(Translation::where('locale', 'es')->count())->toBeGreaterThan(20)
-        ->and(Translation::where('locale', 'es')->where('key', ':name answered')->exists())->toBeFalse();
+    app()->setLocale('fr');
+    expect(Translation::where('locale', 'fr')->count())->toBeGreaterThan(20)
+        ->and(Translation::where('locale', 'fr')->where('key', ':name answered')->exists())->toBeFalse();
 });
 
 test('a string is edited in English and each language together, and strings can be added', function () {

@@ -29,6 +29,7 @@
 <main>
     <button type="button" class="back theme" onclick="toggleTheme()" aria-label="{{ __('Light or dark') }}">&#9680;</button>
     <h1>{{ __('Set up your site') }}</h1>
+    <p>@foreach (\App\Services\Languages::all() as $code => $name)<a href="{{ url('/language/'.$code) }}" lang="{{ $code }}" @if(app()->getLocale() === $code) aria-current="true" style="font-weight:700" @endif>{{ $name }}</a>@if (! $loop->last) &middot; @endif @endforeach</p>
     <p>{{ __('Finish this now: until you do, anyone who finds this address can set the site up.') }}</p>
 
     @if ($errors->any())

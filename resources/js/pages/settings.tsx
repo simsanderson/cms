@@ -15,6 +15,7 @@ type Props = {
     devices: number;
     mail: Mail | null;
     languageChoices: { added: Record<string, string>; site: string; available: Record<string, string> } | null;
+    github: { saved: boolean; repository: string } | null;
     translator: { model: string } | null;
     accounts: { registration: string; notify: number[]; emails: string; people: { id: number; name: string }[]; questions: FieldRow[]; numbers: Numbers } | null;
     paypal: { client_id: string; mode: string; saved: boolean } | null;
@@ -144,7 +145,30 @@ function PaymentsTab({ paypal }: { paypal: NonNullable<Props['paypal']> }) {
     );
 }
 
-function LanguagesTab({ choices, translator }: { choices: NonNullable<Props['languageChoices']>; translator: Props['translator'] }) {
+function GitHubCard({ github }: { github: NonNullable<Props['github']> }) {
+    const form = useForm({ token: '' });
+    const [forgetting, setForgetting] = useState(false);
+
+    return (
+        <Card>
+            <h2 className="font-bold">{__('Sending wording fixes to GitHub')}</h2>
+            <p className="text-sm">{__('Only for those who maintain :repository. With their token, wording corrected here can be sent there from the Translations screen.', { repository: github.repository })}</p>
+            <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/github', { preserveScroll: true, onSuccess: () => form.reset() }); }}>
+                <Row label={__('GitHub token')} htmlFor="github-token" help={github.saved ? __('A token is saved. Enter another to replace it.') : __('A fine-grained token for that repository, with write access to Contents and Pull requests.')} error={form.errors.token}>
+                    <Input id="github-token" type="password" autoComplete="off" required value={form.data.token} onChange={(e) => form.setData('token', e.target.value)} />
+                </Row>
+                <div className="flex gap-2">
+                    <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
+                    {github.saved && <Button type="button" variant="ghost" className="text-destructive" onClick={() => setForgetting(true)}>{__('Remove token')}</Button>}
+                </div>
+            </form>
+            <Confirm open={forgetting} title={__('Remove token')} question={__('This site will no longer be able to send wording to GitHub.')}
+                onClose={() => setForgetting(false)} onYes={() => router.delete('/admin/settings/github', { preserveScroll: true })} />
+        </Card>
+    );
+}
+
+function LanguagesTab({ choices, translator, github }: { choices: NonNullable<Props['languageChoices']>; translator: Props['translator']; github: Props['github'] }) {
     const [code, setCode] = useState('');
     const [removing, setRemoving] = useState<string | null>(null);
     const service = useForm({ key: '', model: translator?.model ?? '' });
@@ -193,6 +217,7 @@ function LanguagesTab({ choices, translator }: { choices: NonNullable<Props['lan
                     </form>
                 </Card>
             )}
+            {github && <GitHubCard github={github} />}
         </>
     );
 }
@@ -220,7 +245,7 @@ function UpdatesTab({ updates }: { updates: NonNullable<Props['updates']> }) {
     );
 }
 
-export default function Settings({ exposed, tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
+export default function Settings({ github, exposed, tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
     const tabs = [
         ['notifications', __('Notifications'), true],
         ['mail', __('Mail'), mail !== null],
@@ -256,7 +281,7 @@ export default function Settings({ exposed, tab, devices, mail, languageChoices,
             {current === 'mail' && mail && <MailTab mail={mail} />}
             {current === 'accounts' && accounts && <AccountsTab accounts={accounts} />}
             {current === 'payments' && paypal && <PaymentsTab paypal={paypal} />}
-            {current === 'languages' && languageChoices && <LanguagesTab choices={languageChoices} translator={translator} />}
+            {current === 'languages' && languageChoices && <LanguagesTab github={github} choices={languageChoices} translator={translator} />}
             {current === 'updates' && updates && <UpdatesTab updates={updates} />}
         </div>
     );

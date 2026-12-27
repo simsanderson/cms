@@ -14,6 +14,11 @@ beforeEach(function () {
 });
 
 afterEach(function () {
+    // The wizard makes a real database file; take away the one this test made.
+    if (is_file($this->siteFile) && ($name = (require $this->siteFile)['DB_DATABASE'] ?? null)) {
+        @unlink(database_path($name));
+    }
+
     @unlink($this->siteFile);
     @unlink($this->codeFile);
 });
