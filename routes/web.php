@@ -10,6 +10,7 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\PrivateFileController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\RegisterController;
+use App\Http\Controllers\SearchController;
 use App\Services\OneSignIn;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -37,6 +38,8 @@ Route::get('/language/{code}', function (string $code) {
 
 // A file kept for members.
 Route::get('/private/{media}/{kind}', PrivateFileController::class)->whereIn('kind', ['file', 'thumb']);
+
+Route::get('/search', SearchController::class)->middleware('throttle:60,1');
 
 Route::get('/blog', [BlogController::class, 'index']);
 Route::get('/blog/{slug}', [BlogController::class, 'show']);

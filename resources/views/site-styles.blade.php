@@ -73,5 +73,9 @@
         .form .hp { position: absolute; inset-inline-start: -10000px; }
         .form .errors { border: 1px solid var(--color-danger); border-radius: var(--corner-small); padding: .6rem 1.6rem; }
         .form .sent { border: 1px solid var(--color-success); border-radius: var(--corner-small); padding: .8rem 1rem; }
+        header .find { display: inline-flex; color: inherit; padding: .25rem; }
+        .search { display: flex; gap: var(--space-2); margin-bottom: var(--space-5); }
+        .search input { flex: 1; min-width: 0; font: inherit; padding: var(--space-2) .65rem; border: 1px solid var(--color-field-line); border-radius: var(--corner-small); background: var(--color-field); color: var(--color-text); }
+        .search button { font: inherit; font-weight: var(--button-weight); padding: var(--button-space); border: 0; border-radius: var(--button-corner); background: var(--color-accent); color: var(--color-on-accent); cursor: pointer; }
         .draft { background: var(--color-notice); color: var(--color-on-notice); text-align: center; padding: .4rem; }
     </style>

@@ -31,6 +31,10 @@ A page or post can be written in one box, or made of blocks: banner, columns, ca
 - On a published page, **Save draft** keeps your work without showing it; **View** shows the draft and **Publish** puts it live. **Discard draft** throws it away.
 - **History** on the edit screen shows how the page read after each save, and can bring one back.
 
+## Search
+
+The magnifying glass at the top of the site searches pages and posts in the language being read. Drafts never show, and what is kept for members shows only to those who may read it.
+
 ## Forms
 
 Make one under **Forms**, then put `[form:its-address]` on a page or link to `/form/its-address`.

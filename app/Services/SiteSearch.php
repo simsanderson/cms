@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Page;
+use App\Models\Post;
+use App\Models\User;
+use App\Support\Audience;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
+
+/** Finds published pages and posts, and only ones the person asking may read. */
+class SiteSearch
+{
+    private const MOST = 200;
+
+    /** @return Collection<int, array{title: string, url: string, excerpt: string, date: mixed, rank: int, order: int}> */
+    public function find(string $query, ?User $user): Collection
+    {
+        $words = array_slice(array_unique(array_filter(explode(' ', Page::fold(Str::squish($query))))), 0, 8);
+
+        if ($words === []) {
+            return collect();
+        }
+
+        $audience = new Audience($user);
+        $allowed = array_values(array_filter(array_keys(Audience::options()), $audience->allows(...)));
+        $found = collect();
+
+        foreach ([Page::class, Post::class] as $model) {
+            $records = $model::where('published', true)
+                ->when(! $user?->role->editsContent(), fn ($query) => $query->whereIn('audience', $allowed))
+                ->where(function ($query) use ($words) {
+                    foreach ($words as $word) {
+                        $query->where('search_text', 'like', '%'.addcslashes($word, '%_\\').'%');
+                    }
+                })
+                ->latest('updated_at')->limit(self::MOST)->get();
+
+            foreach ($records as $record) {
+                // Again in the reader's own language: the column holds them all.
+                $text = $record->words(app()->getLocale());
+                $folded = Page::fold($text);
+
+                if (! collect($words)->every(fn (string $word) => str_contains($folded, $word))) {
+                    continue;
+                }
+
+                $title = (string) $record->shown('title');
+                $rest = trim(Str::after($text, Page::plain($title)));
+                $found->push([
+                    'title' => $title,
+                    'url' => $record instanceof Page ? url($record->is_home ? '/' : $record->slug) : url('blog/'.$record->slug),
+                    'excerpt' => Str::excerpt($rest, $words[0], ['radius' => 90]) ?? Str::limit($rest, 180),
+                    'date' => $record instanceof Post ? $record->published_at : null,
+                    // A word in the title counts for more than one further down.
+                    'rank' => count(array_filter($words, fn (string $word) => str_contains(Page::fold($title), $word))),
+                    'order' => $record->updated_at?->getTimestamp() ?? 0,
+                ]);
+            }
+        }
+
+        return $found->sortBy([['rank', 'desc'], ['order', 'desc']])->values();
+    }
+}
