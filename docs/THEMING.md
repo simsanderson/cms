@@ -13,8 +13,25 @@ ThemeForest blocks automated visitors, so demos were opened on the authors' own 
 | [Flatsome shop](https://demos.flatsome.com/demos/shop-demos/mega-shop/) | Search in the header, category menu, trust strip, slider with side promos, bestsellers, on sale, featured | Header search and cart; product rows as sections; trust strip |
 | [Eduma marketplace](https://eduma.thimpress.com/demo-marketplace/) | Course search on top, popular courses, categories, new releases, events, news, become an instructor, dark mode | Course sections; instructor sign-up; dark mode |
 
-Not seen: inner pages (sermon, product, course, checkout), a recovery ministry design, and the NativeChurch demo (its link is gone).
-Each finished theme needs its inner pages studied before it is built.
+## Recovery designs and inner pages (2026-12-27)
+
+The recovery themes found are rehab clinics, not church ministries. Pages were read in a narrow window (about 750 px), so desktop layouts of these were not seen.
+
+| Demo | Seen | Take |
+|---|---|---|
+| [Reclin](https://demo.awaikenthemes.com/reclin/) | Home: hero with one "start your recovery" button, hours, why us, step-by-step journey, programs, questions, stories. A program page: side list of the other programs, phone box, numbers, questions | The recovery path as numbered steps; a "call us" box beside every program page |
+| [Rehab Clinic](https://rehab-clinic.cmsmasters.studio/main/home-three/) (the fellowship home page) | "Available 24/7", join our groups, upcoming events, stories, questions, "Let today be your Day 1" with a phone number and call-back form. About: team and programs. Events: dated cards, including weekly meetings | A help line always in reach; call-me-back form; weekly meetings as repeating events; team profiles |
+| [Astra church](https://websitedemos.net/church-04/sermons/) inner pages | Sermons: date, title, summary, speaker, passage, service. Events: date, time, address, map link. Give: preset amounts. Get connected: visit, join a group, events. Contact: form, address, map | A sermon carries speaker, passage and service; events carry a place and map link; giving offers set amounts |
+| [Flatsome](https://demos.flatsome.com/shop/) product, cart, checkout | Product with rating, category, reviews and related products. Cart with coupon, shipping estimate and suggestions. Three steps shown: cart, details, done | Show the steps; related products; coupon at cart and checkout |
+| [Eduma](https://eduma.thimpress.com/demo-marketplace/courses/) course list and course | List sorted by newest, price, popular, rating. Course: overview, curriculum in sections with lesson lengths and quizzes, instructor, reviews, related courses | Curriculum outline before enrolling; lesson lengths |
+
+Not seen: a lesson player (needs enrollment), a finished order, the booking forms (they did not load), and the NativeChurch demo (its link is gone).
+
+## What this adds to the plan
+
+- **Sections** for the finished themes: numbered steps, three ways in, help line with call-back, team, stories, questions and answers, impact numbers, service times with a map link, giving with set amounts.
+- **Parts that had no line:** sermons and site search, both now on the [roadmap](ROADMAP.md).
+- **Not planned:** booking a time for an appointment. A form can take the request.
 
 ## Earlier search
 Search results and summaries (not the themes themselves; no demo was opened or tried):

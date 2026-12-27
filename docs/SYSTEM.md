@@ -12,12 +12,12 @@ What is built and what is left: [ROADMAP.md](ROADMAP.md).
 | Users and access | Multiple users, staff roles, member levels, church/group accounts |
 | Connected sites | Connect sites, group them into circles (a site can be in several), one admin across any connected site |
 | Cross-site admin | Site switcher; users, content, orders, courses across sites; grant one site, one circle or all |
-| Content | Pages, posts, media, menus, forms, block editor, robust visual page builder |
+| Content | Pages, posts, media, menus, forms, block editor, robust visual page builder, site search |
 | Theming | Robust: tokens, style variations, sections, templates, header/footer builder, starter sites, several finished good-looking themes ([THEMING.md](THEMING.md)) |
 | Store | Products, cart, checkout, payments, shipping, orders |
 | LMS | Courses, progress that survives re-enrollment, enrollment, approvals that send the payment link and enroll, certificates |
 | Memberships | Paid and free access to content and video |
-| Ministry pieces | Events; prayer letters and several blogs, one for each missionary or evangelist |
+| Ministry pieces | Events; sermons; prayer letters and several blogs, one for each missionary or evangelist |
 | AI companion | OpenRouter; can modify anything, code included; log every change with undo; works across the circle in use |
 | MCP | So Claude can modify it, within a user's permissions |
 | Deployment | Easy on a new site; updates never overwrite a site's customizations |

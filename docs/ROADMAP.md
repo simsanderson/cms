@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 73. Open and try live theme demos (ThemeForest and others), and record layouts and features worth having (four home pages opened so far; inner pages and a recovery ministry design still to see)
+**Next:** 74. Design tokens
 
 ## Built
 
@@ -101,7 +101,7 @@ Read this before starting work.
 - [x] 72. Pages, posts and files for signed-in people or a member level only
 
 ### Design foundation
-- [ ] 73. Open and try live theme demos (ThemeForest and others), and record layouts and features worth having (four home pages opened so far; inner pages and a recovery ministry design still to see)
+- [x] 73. Open and try live theme demos (ThemeForest and others), and record layouts and features worth having ([what was seen](THEMING.md))
 - [ ] 74. Design tokens
 - [ ] 75. Style variations, light and dark
 - [ ] 76. Sections and blocks: the one block model the editors, themes, translation and AI all use
@@ -115,58 +115,60 @@ Read this before starting work.
 - [ ] 82. Page builder: undo, drafts and page history
 
 ### Theming ([design](THEMING.md))
-- [ ] 83. Templates per page type, for what exists; each later part adds its own
-- [ ] 84. Header and footer builder
-- [ ] 85. Theme, site and page layers
-- [ ] 86. Updating never overwrites theme and layout customizations (with the theme layers)
-- [ ] 87. Live preview, draft and rollback
+- [ ] 83. Search the public site: pages and posts, showing each person only what they may read
+- [ ] 84. Templates per page type, for what exists; each later part adds its own
+- [ ] 85. Header and footer builder
+- [ ] 86. Theme, site and page layers
+- [ ] 87. Updating never overwrites theme and layout customizations (with the theme layers)
+- [ ] 88. Live preview, draft and rollback
 
 ### Store
-- [ ] 88. Check existing Laravel store packages
-- [ ] 89. Products
-- [ ] 90. Products for everyone or for registered users only
-- [ ] 91. Orders
-- [ ] 92. Payments
-- [ ] 93. Shipping
-- [ ] 94. Cart and checkout
-- [ ] 95. Shared catalogue: manage products on one site and send them to connected sites (owner, 2026-12-26)
-- [ ] 96. Each site's own price and discount codes for a shared product
+- [ ] 89. Check existing Laravel store packages
+- [ ] 90. Products
+- [ ] 91. Products for everyone or for registered users only
+- [ ] 92. Orders
+- [ ] 93. Payments
+- [ ] 94. Shipping
+- [ ] 95. Cart and checkout
+- [ ] 96. Shared catalogue: manage products on one site and send them to connected sites (owner, 2026-12-26)
+- [ ] 97. Each site's own price and discount codes for a shared product
 
 ### Courses (LMS)
-- [ ] 97. Courses and lesson player
-- [ ] 98. Enrollment
-- [ ] 99. Progress that survives re-enrollment
-- [ ] 100. Approval that sends the payment link and enrolls
-- [ ] 101. Certificates
-- [ ] 102. Orders and courses across sites
+- [ ] 98. Courses and lesson player
+- [ ] 99. Enrollment
+- [ ] 100. Progress that survives re-enrollment
+- [ ] 101. Approval that sends the payment link and enrolls
+- [ ] 102. Certificates
+- [ ] 103. Orders and courses across sites
 
 ### Memberships
-- [ ] 103. Paid and free access to content and video
+- [ ] 104. Paid and free access to content and video
 
 ### Ministry pieces
-- [ ] 104. Events
-- [ ] 105. Prayer letters and several blogs: each missionary or evangelist has their own page and address, writes only their own, a letter typed on the page or an uploaded PDF shown on it (readable on phones too, with a link to download it), and people can follow the ones they choose by email
+- [ ] 105. Events
+- [ ] 106. Sermons: speaker, passage, series and service; sound, video or a PDF; a list people can filter, and a section showing the latest
+- [ ] 107. Prayer letters and several blogs: each missionary or evangelist has their own page and address, writes only their own, a letter typed on the page or an uploaded PDF shown on it (readable on phones too, with a link to download it), and people can follow the ones they choose by email
 
 ### Finished themes and starter sites
-- [ ] 106. Finished theme, good-looking and checked on phone and desktop: church
-- [ ] 107. Finished theme: recovery ministry
-- [ ] 108. Finished theme: nonprofit
-- [ ] 109. Finished theme: store
-- [ ] 110. Finished theme: school and courses
-- [ ] 111. Starter sites
-- [ ] 112. Theme import, export and sharing across a circle
+- [ ] 108. Finished theme, good-looking and checked on phone and desktop: church
+- [ ] 109. Finished theme: recovery ministry
+- [ ] 110. Finished theme: nonprofit
+- [ ] 111. Finished theme: store
+- [ ] 112. Finished theme: school and courses
+- [ ] 113. Starter sites
+- [ ] 114. Theme import, export and sharing across a circle
 
 ### AI and MCP
-- [ ] 113. Log of every AI change, with undo
-- [ ] 114. AI companion through OpenRouter, able to change anything, code included
-- [ ] 115. AI works across the circle in use
-- [ ] 116. AI makes pictures through OpenRouter, the app icon first: describe it, see choices, keep one in Media
-- [ ] 117. MCP, within a user's permissions
+- [ ] 115. Log of every AI change, with undo
+- [ ] 116. AI companion through OpenRouter, able to change anything, code included
+- [ ] 117. AI works across the circle in use
+- [ ] 118. AI makes pictures through OpenRouter, the app icon first: describe it, see choices, keep one in Media
+- [ ] 119. MCP, within a user's permissions
 
 ### Testing by the owner (after building)
-- [ ] 118. Owner runs the setup wizard on a fresh test site
-- [ ] 119. Owner tries a real sign-up, a form notice and a PayPal test payment with real mail and keys
-- [ ] 120. Check the site and the installed app on a real phone
+- [ ] 120. Owner runs the setup wizard on a fresh test site
+- [ ] 121. Owner tries a real sign-up, a form notice and a PayPal test payment with real mail and keys
+- [ ] 122. Check the site and the installed app on a real phone
 
 ### Migration (owner: after the system is built)
-- [ ] 121. Rebuild an existing WordPress site in full here, with its pages, posts, media, members and the numbers they already have, forms, events and store (owner, 2026-12-26)
+- [ ] 123. Rebuild an existing WordPress site in full here, with its pages, posts, media, members and the numbers they already have, forms, events and store (owner, 2026-12-26)
