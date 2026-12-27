@@ -73,7 +73,7 @@ class Installer
 
         if (file_exists($file)) {
             // Never replace the key: connection secrets stored with it could not be read again.
-            throw new RuntimeException('This site is already set up.');
+            throw new RuntimeException(__('This site is already set up.'));
         }
 
         touch($file);
@@ -91,21 +91,21 @@ class Installer
      */
     public static function serverChecks(): array
     {
-        $checks = ['PHP 8.3 or newer (this is '.PHP_VERSION.')' => version_compare(PHP_VERSION, '8.3', '>=')];
+        $checks = [__('PHP 8.3 or newer (this is :version)', ['version' => PHP_VERSION]) => version_compare(PHP_VERSION, '8.3', '>=')];
 
         foreach (['intl', 'zip', 'mbstring', 'openssl', 'dom', 'fileinfo', 'curl', 'gd', 'exif'] as $extension) {
-            $checks["PHP extension: $extension"] = extension_loaded($extension);
+            $checks[__('PHP extension: :name', ['name' => $extension])] = extension_loaded($extension);
         }
 
-        $checks['PHP extension for a database: pdo_sqlite or pdo_mysql'] = extension_loaded('pdo_sqlite') || extension_loaded('pdo_mysql');
+        $checks[__('PHP extension for a database: pdo_sqlite or pdo_mysql')] = extension_loaded('pdo_sqlite') || extension_loaded('pdo_mysql');
 
         foreach (['', 'storage', 'bootstrap/cache', 'database'] as $folder) {
-            $checks['Folder is writable: '.($folder ?: 'the site folder')] = is_writable(base_path($folder));
+            $checks[__('Folder is writable: :folder', ['folder' => $folder ?: __('the site folder')])] = is_writable(base_path($folder));
         }
 
         // Made on the first upload, so until then it is its parent that must allow it.
         $uploads = is_dir(public_path('uploads')) ? public_path('uploads') : public_path();
-        $checks['Folder is writable: uploads'] = is_writable($uploads);
+        $checks[__('Folder is writable: :folder', ['folder' => 'uploads'])] = is_writable($uploads);
 
         return $checks;
     }

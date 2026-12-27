@@ -8,14 +8,17 @@ use Illuminate\Console\Command;
 
 class SetupSite extends Command
 {
-    protected $signature = 'cms:setup {url : The address of the site, with https://} {--name=CMS}';
+    protected $signature = 'cms:setup {url} {--name=CMS}';
 
-    protected $description = 'Set up a new site: write site.php and create the database';
+    public function getDescription(): string
+    {
+        return __('Set up a new site: write site.php and create the database. Give its address, with https://');
+    }
 
     public function handle(): int
     {
         if (file_exists(Installer::file())) {
-            $this->error('site.php already exists. This site is already set up.');
+            $this->error(__('site.php already exists. This site is already set up.'));
 
             return self::FAILURE;
         }

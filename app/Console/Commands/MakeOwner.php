@@ -13,9 +13,12 @@ use function Laravel\Prompts\text;
 
 class MakeOwner extends Command
 {
-    protected $signature = 'cms:owner {--name=} {--email= : With --name, create without a password and print a link to set one}';
+    protected $signature = 'cms:owner {--name=} {--email=}';
 
-    protected $description = 'Create the owner account for a new site';
+    public function getDescription(): string
+    {
+        return __('Create the owner account for a new site. With --name and --email, a link to set the password is printed');
+    }
 
     public function handle(): int
     {
@@ -30,12 +33,12 @@ class MakeOwner extends Command
             return $this->call('cms:password-link', ['email' => $email]);
         }
 
-        $name = text('Name', required: true);
-        $email = text('Email', required: true, validate: ['email' => 'required|email|unique:users,email']);
-        $password = password('Password (12 characters or more)', required: true, validate: ['password' => 'required|min:12']);
+        $name = text(__('Name'), required: true);
+        $email = text(__('Email'), required: true, validate: ['email' => 'required|email|unique:users,email']);
+        $password = password(__('Password (12 characters or more)'), required: true, validate: ['password' => 'required|min:12']);
 
         User::create(['name' => $name, 'email' => $email, 'password' => $password, 'role' => Role::Owner]);
-        $this->info('Owner created. Sign in at '.url('/admin'));
+        $this->info(__('Owner created. Sign in at :address', ['address' => url('/admin')]));
 
         return self::SUCCESS;
     }

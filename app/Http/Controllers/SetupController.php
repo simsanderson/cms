@@ -34,10 +34,10 @@ class SetupController extends Controller
     public function store(Request $request): RedirectResponse
     {
         abort_unless(config('cms.needs_setup'), 404);
-        abort_if(in_array(false, Installer::serverChecks(), true), 422, 'The server check has not passed.');
+        abort_if(in_array(false, Installer::serverChecks(), true), 422, __('The server check has not passed.'));
 
         if (! hash_equals(Installer::setupCode(), mb_strtolower(trim((string) $request->input('code'))))) {
-            throw ValidationException::withMessages(['code' => 'That is not the code in storage/app/setup-code.php.']);
+            throw ValidationException::withMessages(['code' => __('That is not the code in storage/app/setup-code.php.')]);
         }
 
         $data = $request->validate([
@@ -77,7 +77,7 @@ class SetupController extends Controller
         }
 
         if (Installer::folderIsOnShow($request->root()) || Installer::folderIsOnShow($settings['APP_URL'])) {
-            throw ValidationException::withMessages(['site_url' => 'This host lets anyone read the files in the site folder. Point the site at the "public" folder inside it, then try again.']);
+            throw ValidationException::withMessages(['site_url' => __('This host lets anyone read the files in the site folder. Point the site at the "public" folder inside it, then try again.')]);
         }
 
         if ($data['db'] === 'sqlite' && config('database.connections.sqlite.database') !== ':memory:') {
@@ -116,7 +116,7 @@ class SetupController extends Controller
         } catch (Throwable $e) {
             report($e);
 
-            throw ValidationException::withMessages(['db' => 'Setup did not finish: '.$e->getMessage()]);
+            throw ValidationException::withMessages(['db' => __('Setup did not finish: :reason', ['reason' => $e->getMessage()])]);
         }
 
         return redirect('/admin/login');
@@ -152,11 +152,11 @@ class SetupController extends Controller
             DB::connection()->getPdo();
             $taken = Schema::hasTable('users') && User::query()->exists();
         } catch (Throwable $e) {
-            throw ValidationException::withMessages(['db' => 'Could not use that database: '.$e->getMessage()]);
+            throw ValidationException::withMessages(['db' => __('Could not use that database: :reason', ['reason' => $e->getMessage()])]);
         }
 
         if ($taken) {
-            throw ValidationException::withMessages(['db' => 'That database already has accounts. Use an empty one.']);
+            throw ValidationException::withMessages(['db' => __('That database already has accounts. Use an empty one.')]);
         }
     }
 }

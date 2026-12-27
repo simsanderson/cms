@@ -104,3 +104,11 @@ test('framework English, field names and error pages can be translated', functio
     expect($errors->first('email'))->toBe('Falta correo.')->and($errors->first('mail_from'))->toBe('Falta remitente.');
     $this->withCredentials()->withUnencryptedCookie('locale', 'es')->getJson('/admin')->assertJson(['message' => 'Sin sesión.']);
 });
+
+test('the setup wizard and command line wording can be translated', function () {
+    $strings = app(StringCatalog::class)->all();
+
+    foreach (['Set up your site', 'Finish setup', 'Database name', 'PHP extension: :name', 'That database already has accounts. Use an empty one.', 'No account has that email address.'] as $english) {
+        expect($strings)->toHaveKey($english);
+    }
+});

@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ \App\Services\Languages::direction() }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Set up your site</title>
+<title>{{ __('Set up your site') }}</title>
 @include('theme-switch')
 <style>
     :root { color-scheme: light dark; --accent: #b45309; --line: #8884; }
@@ -27,9 +27,9 @@
 </head>
 <body>
 <main>
-    <button type="button" class="back theme" onclick="toggleTheme()" aria-label="Light or dark">&#9680;</button>
-    <h1>Set up your site</h1>
-    <p>Finish this now: until you do, anyone who finds this address can set the site up.</p>
+    <button type="button" class="back theme" onclick="toggleTheme()" aria-label="{{ __('Light or dark') }}">&#9680;</button>
+    <h1>{{ __('Set up your site') }}</h1>
+    <p>{{ __('Finish this now: until you do, anyone who finds this address can set the site up.') }}</p>
 
     @if ($errors->any())
         <div class="errors" role="alert">
@@ -43,55 +43,55 @@
         @csrf
 
         <fieldset data-step>
-            <h2>1. Server check</h2>
+            <h2>1. {{ __('Server check') }}</h2>
             <ul>
-                @foreach ($checks as $label => $ok)<li @class(['bad' => ! $ok])>{{ $label }}{{ $ok ? '' : ' (missing)' }}</li>@endforeach
+                @foreach ($checks as $label => $ok)<li @class(['bad' => ! $ok])>{{ $label }}{{ $ok ? '' : ' ('.__('missing').')' }}</li>@endforeach
             </ul>
-            <label>Setup code <small>Open <code>storage/app/setup-code.php</code> in your host's file manager and copy the code in it.</small> <input name="code" value="{{ old('code') }}" required autocomplete="off"></label>
-            @unless ($passed)<p>Ask your host to fix the items marked missing, then reload this page.</p>@endunless
+            <label>{{ __('Setup code') }} <small>{{ __('Open :file in your host\'s file manager and copy the code in it.', ['file' => 'storage/app/setup-code.php']) }}</small> <input name="code" value="{{ old('code') }}" required autocomplete="off"></label>
+            @unless ($passed)<p>{{ __('Ask your host to fix the items marked missing, then reload this page.') }}</p>@endunless
         </fieldset>
 
         <fieldset data-step>
-            <h2>2. Database</h2>
-            <label>Type
+            <h2>2. {{ __('Database') }}</h2>
+            <label>{{ __('Type') }}
                 <select name="db">
-                    <option value="mysql">Your host's database: MySQL or MariaDB (recommended)</option>
-                    <option value="sqlite" @selected(old('db') === 'sqlite' || ! extension_loaded('pdo_mysql'))>SQLite, a single file, for trying things out</option>
+                    <option value="mysql">{{ __('Your host\'s database: MySQL or MariaDB (recommended)') }}</option>
+                    <option value="sqlite" @selected(old('db') === 'sqlite' || ! extension_loaded('pdo_mysql'))>{{ __('SQLite, a single file, for trying things out') }}</option>
                 </select>
             </label>
             <div data-mysql>
-                <p>Create an empty database and a user for it in your hosting panel, then enter them here.</p>
-                <label>Server <input name="db_host" value="{{ old('db_host', 'localhost') }}"></label>
-                <label>Port <input name="db_port" type="number" value="{{ old('db_port', 3306) }}"></label>
-                <label>Database name <input name="db_name" value="{{ old('db_name') }}"></label>
-                <label>User name <input name="db_user" value="{{ old('db_user') }}" autocomplete="off"></label>
-                <label>Password <input name="db_password" type="password" autocomplete="new-password"></label>
+                <p>{{ __('Create an empty database and a user for it in your hosting panel, then enter them here.') }}</p>
+                <label>{{ __('Server') }} <input name="db_host" value="{{ old('db_host', 'localhost') }}"></label>
+                <label>{{ __('Port') }} <input name="db_port" type="number" value="{{ old('db_port', 3306) }}"></label>
+                <label>{{ __('Database name') }} <input name="db_name" value="{{ old('db_name') }}"></label>
+                <label>{{ __('User name') }} <input name="db_user" value="{{ old('db_user') }}" autocomplete="off"></label>
+                <label>{{ __('Password') }} <input name="db_password" type="password" autocomplete="new-password"></label>
             </div>
         </fieldset>
 
         <fieldset data-step>
-            <h2>3. Your site and owner account</h2>
-            <label>Site name <input name="site_name" value="{{ old('site_name') }}" required></label>
-            <label>Site address <input name="site_url" type="url" value="{{ old('site_url', $address) }}" required></label>
-            <label>Your name <input name="name" value="{{ old('name') }}" required autocomplete="name"></label>
-            <label>Your email <input name="email" type="email" value="{{ old('email') }}" required autocomplete="email"></label>
-            <label>Password <small>12 characters or more</small> <input name="password" type="password" minlength="12" required autocomplete="new-password"></label>
-            <label>Password again <input name="password_confirmation" type="password" minlength="12" required autocomplete="new-password"></label>
+            <h2>3. {{ __('Your site and owner account') }}</h2>
+            <label>{{ __('Site name') }} <input name="site_name" value="{{ old('site_name') }}" required></label>
+            <label>{{ __('Site address') }} <input name="site_url" type="url" value="{{ old('site_url', $address) }}" required></label>
+            <label>{{ __('Your name') }} <input name="name" value="{{ old('name') }}" required autocomplete="name"></label>
+            <label>{{ __('Your email') }} <input name="email" type="email" value="{{ old('email') }}" required autocomplete="email"></label>
+            <label>{{ __('Password') }} <small>{{ __('12 characters or more.') }}</small> <input name="password" type="password" minlength="12" required autocomplete="new-password"></label>
+            <label>{{ __('Password again') }} <input name="password_confirmation" type="password" minlength="12" required autocomplete="new-password"></label>
         </fieldset>
 
         <fieldset data-step>
-            <h2>4. Email</h2>
-            <p>Used for password resets. You can leave this empty and add it later under Settings, Mail.</p>
-            <label>SMTP server <input name="mail_host" value="{{ old('mail_host') }}"></label>
-            <label>Port <input name="mail_port" type="number" value="{{ old('mail_port', 587) }}"></label>
-            <label>User name <input name="mail_username" value="{{ old('mail_username') }}" autocomplete="off"></label>
-            <label>Password <input name="mail_password" type="password" autocomplete="new-password"></label>
-            <label>Send from (email) <input name="mail_from" type="email" value="{{ old('mail_from') }}"></label>
+            <h2>4. {{ __('Email') }}</h2>
+            <p>{{ __('Used for password resets. You can leave this empty and add it later under Settings, Mail.') }}</p>
+            <label>{{ __('SMTP server') }} <input name="mail_host" value="{{ old('mail_host') }}"></label>
+            <label>{{ __('Port') }} <input name="mail_port" type="number" value="{{ old('mail_port', 587) }}"></label>
+            <label>{{ __('User name') }} <input name="mail_username" value="{{ old('mail_username') }}" autocomplete="off"></label>
+            <label>{{ __('Password') }} <input name="mail_password" type="password" autocomplete="new-password"></label>
+            <label>{{ __('Send from (email)') }} <input name="mail_from" type="email" value="{{ old('mail_from') }}"></label>
         </fieldset>
 
-        <button type="button" class="back" data-back hidden>Back</button>
-        <button type="button" data-next hidden @disabled(! $passed)>Next</button>
-        <button type="submit" data-finish @disabled(! $passed)>Finish setup</button>
+        <button type="button" class="back" data-back hidden>{{ __('Back') }}</button>
+        <button type="button" data-next hidden @disabled(! $passed)>{{ __('Next') }}</button>
+        <button type="submit" data-finish @disabled(! $passed)>{{ __('Finish setup') }}</button>
     </form>
 </main>
 <script>

@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Services\Languages;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Auth\Events\Login;
@@ -98,6 +99,11 @@ class AppServiceProvider extends ServiceProvider
 
         // A reset password clears the count of wrong ones.
         Event::listen(PasswordReset::class, fn (PasswordReset $event) => RateLimiter::clear('signin-account:'.$event->user->getAuthIdentifier()));
+
+        // The command line has no visitor to ask, so it uses the site's language.
+        if ($this->app->runningInConsole() && ! $this->app->runningUnitTests() && file_exists(base_path('site.php'))) {
+            app()->setLocale(Languages::site());
+        }
 
         try {
             MailConfig::apply();
