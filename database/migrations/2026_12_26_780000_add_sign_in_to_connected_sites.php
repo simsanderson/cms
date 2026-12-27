@@ -11,7 +11,7 @@ return new class extends Migration
         // Off until this site's owner says people from that site may sign in here.
         Schema::table('connected_sites', fn (Blueprint $table) => $table->boolean('may_sign_in')->default(false));
 
-        // One-time passes: made for one person, used once, gone in a minute.
+        // One-time passes: made for one person, used once, gone in three minutes.
         Schema::create('sign_in_tickets', function (Blueprint $table) {
             $table->string('hash', 64)->primary();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();

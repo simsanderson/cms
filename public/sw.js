@@ -4,7 +4,7 @@ const CACHE = 'cms-offline-v1';
 const offline = new URL('offline', self.registration.scope).href;
 
 self.addEventListener('install', (event) => {
-    event.waitUntil(caches.open(CACHE).then((cache) => cache.add(offline)).then(() => self.skipWaiting()));
+    event.waitUntil(caches.open(CACHE).then((cache) => cache.add(new Request(offline, { cache: 'reload' }))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {

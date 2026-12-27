@@ -31,7 +31,7 @@ class RegisterController extends Controller
     {
         abort_unless(Registration::allowed(), 404);
 
-        return view('register.show', ['questions' => Registration::questions()]);
+        return view('register.show', ['questions' => MemberNumber::asking(Registration::questions())]);
     }
 
     public function store(Request $request)
@@ -45,7 +45,7 @@ class RegisterController extends Controller
             return $sent();
         }
 
-        $questions = Registration::questions();
+        $questions = MemberNumber::asking(Registration::questions());
         [$rules, $names] = Questions::answering($questions);
 
         $data = $request->validate($rules + [

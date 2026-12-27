@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\Search;
 use App\Http\Controllers\Controller;
 use App\Models\Media;
 use App\Services\MediaLibrary;
@@ -60,10 +61,10 @@ class MediaController extends Controller
     /** @return array<string, mixed> */
     private function page(Request $request): array
     {
-        $search = addcslashes(trim((string) $request->query('search')), '%_\\');
+        $search = trim((string) $request->query('search'));
         $page = Media::query()
             ->when($request->boolean('images'), fn ($query) => $query->where('type', 'like', 'image/%'))
-            ->when($search !== '', fn ($query) => $query->where(fn ($q) => $q->where('title', 'like', "%$search%")->orWhere('alt', 'like', "%$search%")))
+            ->when($search !== '', fn ($query) => $query->where(fn ($q) => Search::orContains(Search::orContains($q, 'title', $search), 'alt', $search)))
             ->latest('id')->paginate(24)->withQueryString();
 
         return [

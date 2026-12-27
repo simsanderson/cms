@@ -127,7 +127,7 @@ class SettingsController extends Controller
 
         return [
             'registration' => Registration::mode(),
-            'notify' => $settings['notify'] ?? [],
+            'notify' => User::whereIn('role', Registration::STAFF)->whereIn('id', $settings['notify'] ?? [])->pluck('id')->all(),
             'emails' => implode("\n", $settings['emails'] ?? []),
             'questions' => Registration::questions(),
             'numbers' => MemberNumber::settings(),

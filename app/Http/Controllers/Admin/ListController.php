@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use App\Support\Search;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -59,7 +60,7 @@ abstract class ListController extends Controller
         $page = $this->query($request)
             ->when($search !== '' && $this->searchable !== [], fn (Builder $query) => $query->where(function (Builder $query) use ($search) {
                 foreach ($this->searchable as $column) {
-                    $query->orWhere($column, 'like', '%'.addcslashes($search, '%_\\').'%');
+                    Search::orContains($query, $column, $search);
                 }
             }))
             ->orderBy($sort, $direction)

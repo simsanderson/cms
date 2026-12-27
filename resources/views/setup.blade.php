@@ -117,10 +117,11 @@
     document.querySelector('form').addEventListener('keydown', e => {
         if (e.key === 'Enter' && ! next.hidden && e.target.tagName === 'INPUT') { e.preventDefault(); next.click(); }
     });
-    // After an error, go back to the step it came from.
-    @if ($errors->has('db') || $errors->has('db_*')) at = 1;
-    @elseif ($errors->hasAny(['site_name', 'site_url', 'name', 'email', 'password'])) at = 2;
-    @elseif ($errors->any()) at = 3;
+    // After an error, go back to the step it came from, and never past a password:
+    // they come back empty, and a browser will not send a form with an empty box out of sight.
+    @if ($errors->has('code')) at = 0;
+    @elseif ($errors->has('db') || $errors->has('db_*')) at = 1;
+    @elseif ($errors->any()) at = db.value === 'mysql' ? 1 : 2;
     @endif
     mysql();
     show();

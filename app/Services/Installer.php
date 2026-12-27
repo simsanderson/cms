@@ -80,7 +80,7 @@ class Installer
         chmod($file, 0600);
 
         if (file_put_contents($file, "<?php\n\nreturn ".var_export($settings, true).";\n") === false) {
-            throw new RuntimeException("Could not write $file.");
+            throw new RuntimeException(__('Could not write :file.', ['file' => $file]));
         }
     }
 

@@ -35,6 +35,13 @@ class MemberNumber
             return __('The pattern needs {number} exactly once.');
         }
 
+        // In a part that can be left out, the count could go missing.
+        preg_match_all(self::TOKEN, preg_replace(self::PART, '', $pattern), $always);
+
+        if (! in_array('number', array_map(self::name(...), $always[1]), true)) {
+            return __('{number} cannot be inside [square brackets].');
+        }
+
         foreach ($asked as $token) {
             if (! in_array(self::name($token), [...$known, 'number', 'year'], true)) {
                 return __('No sign-up question is called :name.', ['name' => $token]);
@@ -66,13 +73,10 @@ class MemberNumber
 
         $answers = collect($user->answers)->mapWithKeys(fn (array $answer) => [self::name($answer['label']) => $answer['value']])->all();
 
-        foreach (Registration::questions() as $question) {
-            if (self::needs($settings['pattern'], $question['label']) && ($answers[self::name($question['label'])] ?? '') === '') {
-                return null;
-            }
+        if (($shape = self::render($settings['pattern'], $answers)) === null) {
+            return null;
         }
 
-        $shape = self::render($settings['pattern'], $answers);
         $scope = mb_substr(mb_strtolower(preg_replace('/\x00\d+\x00/', '#', $shape)), 0, 190);
         $next = max((int) DB::table('member_counters')->where('scope', $scope)->value('last') + 1, (int) $settings['start']);
 
@@ -99,7 +103,10 @@ class MemberNumber
         }
 
         // With a mark where the count goes, what comes out names the count.
-        $shape = self::render($settings['pattern'], $answers);
+        if (($shape = self::render($settings['pattern'], $answers)) === null) {
+            return;
+        }
+
         $scope = mb_substr(mb_strtolower(preg_replace('/\x00\d+\x00/', '#', $shape)), 0, 190);
 
         DB::transaction(function () use ($user, $settings, $shape, $scope) {
@@ -116,8 +123,21 @@ class MemberNumber
         });
     }
 
-    /** The pattern filled in, with the count still to come. */
-    private static function render(string $pattern, array $answers): string
+    /**
+     * The questions as sign-up asks them: one the number cannot be made without is required.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function asking(array $questions): array
+    {
+        $settings = self::settings();
+
+        return array_map(fn (array $question) => $settings['on'] && $question['type'] !== 'checkbox' && self::needs($settings['pattern'], $question['label'])
+            ? ['required' => true] + $question : $question, $questions);
+    }
+
+    /** The pattern filled in, with the count still to come. Null if it cannot be made. */
+    private static function render(string $pattern, array $answers): ?string
     {
         $value = function (string $token) use ($answers): string {
             if (self::name($token) === 'year') {
@@ -159,9 +179,10 @@ class MemberNumber
             return $empty ? '' : $text;
         }, $pattern);
 
-        $ignored = false;
+        $missing = false;
+        $shape = $fill($pattern, $missing);
 
-        return $fill($pattern, $ignored);
+        return $missing || ! str_contains($shape, "\x00") ? null : $shape;
     }
 
     private static function name(string $label): string

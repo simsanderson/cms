@@ -111,6 +111,7 @@
     "Could not connect": "No se pudo conectar",
     "Could not get the accounts": "No se pudieron obtener las cuentas",
     "Could not use that database: :reason": "No se pudo usar esa base de datos: :reason",
+    "Could not write :file.": "No se pudo escribir :file.",
     "Create account": "Crear cuenta",
     "Create an empty database and a user for it in your hosting panel, then enter them here.": "Crea una base de datos vacía y un usuario para ella en el panel de tu alojamiento, y luego escríbelos aquí.",
     "Create the owner account for a new site. With --name and --email, a link to set the password is printed": "Crea la cuenta de propietario de un sitio nuevo. Con --name y --email, se muestra un enlace para definir la contraseña",
@@ -276,6 +277,7 @@
     "No end": "Sin fin",
     "No images yet.": "Aún no hay imágenes.",
     "No money has been taken for this one.": "No se ha cobrado dinero por este.",
+    "No number could be made from those answers.": "No se pudo crear un número con esas respuestas.",
     "No sign-up question is called :name.": "Ninguna pregunta del registro se llama :name.",
     "Nobody can confirm a sign-up until it is. Set it up under Mail.": "Nadie puede confirmar un registro hasta que lo esté. Configúralo en Correo.",
     "None": "Ninguno",
@@ -853,5 +855,6 @@
     "who is told": "a quién se avisa",
     "who sees it": "quién lo ve",
     "wording": "redacción",
-    "{number:3} is the count, {year} the year, and {Question} the answer to the question with that name. Put [ ] around a part to leave it out when its answer is empty.": "{number:3} es el conteo, {year} el año y {Question} la respuesta a la pregunta con ese nombre. Pon [ ] alrededor de una parte para omitirla cuando su respuesta esté vacía."
+    "{number:3} is the count, {year} the year, and {Question} the answer to the question with that name. Put [ ] around a part to leave it out when its answer is empty.": "{number:3} es el conteo, {year} el año y {Question} la respuesta a la pregunta con ese nombre. Pon [ ] alrededor de una parte para omitirla cuando su respuesta esté vacía.",
+    "{number} cannot be inside [square brackets].": "{number} no puede ir entre [corchetes]."
 }

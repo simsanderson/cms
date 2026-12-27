@@ -77,11 +77,20 @@ class Push
 
         $this->refused = 0;
 
-        $gone = $this->deliver($subscriptions, json_encode(['title' => $title, 'body' => $body, 'url' => SiteUrl::own($url ?? url('/')), 'open' => __('Open')]));
+        $gone = $this->deliver($subscriptions, json_encode([
+            // A push holds about 4000 bytes, so a long notice is cut; the email has all of it.
+            'title' => self::cut($title, 200), 'body' => self::cut($body, 1500),
+            'url' => SiteUrl::own($url ?? url('/')), 'open' => __('Open'),
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 
         PushSubscription::whereIn('endpoint_hash', array_map(fn (string $endpoint) => hash('sha256', $endpoint), $gone))->delete();
 
         return $subscriptions->count() - count($gone) - $this->refused;
+    }
+
+    private static function cut(string $text, int $bytes): string
+    {
+        return strlen($text) > $bytes ? mb_strcut($text, 0, $bytes).'…' : $text;
     }
 
     /** @return list<string> addresses the push service says no longer exist */

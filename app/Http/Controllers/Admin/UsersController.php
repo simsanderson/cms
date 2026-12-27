@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
+use App\Services\Notifier;
 use App\Enums\Role;
-use App\Mail\SiteNotice;
 use App\Models\Circle;
 use App\Models\ConnectedSite;
 use App\Models\MemberLevel;
@@ -22,10 +22,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
-use Throwable;
 
 class UsersController extends ListController
 {
@@ -173,12 +171,8 @@ class UsersController extends ListController
     {
         $user->turnOffTwoStepSignIn();
 
-        try {
-            Mail::to($user->email, $user->name)->send(new SiteNotice(__('Two-step sign-in was turned off'),
-                __('An owner turned off two-step sign-in for your account at :site. Turn it on again from your profile.', ['site' => config('app.name')]), route('login')));
-        } catch (Throwable $e) {
-            report($e);
-        }
+        app(Notifier::class)->send([$user], __('Two-step sign-in was turned off'),
+            __('An owner turned off two-step sign-in for your account at :site. Turn it on again from your profile.', ['site' => config('app.name')]), route('login'));
 
         Notice::success(__('Two-step sign-in is off for them.'));
 
@@ -191,15 +185,13 @@ class UsersController extends ListController
         $user->forceFill(['pending' => null])->save();
         MemberNumber::issue($user);
 
-        try {
-            Mail::to($user->email, $user->name)->send(new SiteNotice(__('Your account is approved'),
-                __('You can now sign in at :site.', ['site' => config('app.name')])
-                    .($user->number ? "\n".__('Your number is :number.', ['number' => $user->number]) : ''), route('login')));
-            Notice::success(__('Approved'));
-        } catch (Throwable $e) {
-            report($e);
-            Notice::error(__('Approved, but the email to them was not sent'), $e->getMessage());
-        }
+        $failed = app(Notifier::class)->send([$user], __('Your account is approved'),
+            __('You can now sign in at :site.', ['site' => config('app.name')])
+                .($user->number ? "\n".__('Your number is :number.', ['number' => $user->number]) : ''), route('login'));
+
+        $failed
+            ? Notice::error(__('Approved, but the email to them was not sent'), implode(', ', $failed))
+            : Notice::success(__('Approved'));
 
         return back();
     }
@@ -234,6 +226,12 @@ class UsersController extends ListController
             $user->forceFill(['number' => $chosen])->save();
         } else {
             MemberNumber::issue($user);
+        }
+
+        if (! $user->number) {
+            Notice::error(__('No number could be made from those answers.'));
+
+            return back();
         }
 
         Notice::success(__('Their number is :number.', ['number' => $user->number]));

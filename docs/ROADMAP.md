@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 8. Install on ordinary PHP hosting by command (`cms:setup`)
+**Next:** 66. Translate page and post content, and your own menu links, header buttons, announcements, forms and sign-up questions
 
 ## Built
 
@@ -20,12 +20,12 @@ Read this before starting work.
 - [x] 5. Menu says to turn on two-step sign-in while connected sites are hidden
 - [x] 6. Menu in a logical order, settings last
 - [x] 7. Study and document themes and page builders
-- [ ] 8. Install on ordinary PHP hosting by command (`cms:setup`). Not done: one setup message is English only
+- [x] 8. Install on ordinary PHP hosting by command (`cms:setup`)
 - [x] 9. Two test sites online
-- [ ] 10. Setup wizard: server check. Not done: a wrong setup code jumps to the mail step
+- [x] 10. Setup wizard: server check
 - [x] 11. Setup wizard: database (SQLite or MySQL)
 - [x] 12. Setup wizard: site name, address and owner account
-- [ ] 13. Setup wizard: mail. Not done: after a mail error Finish does nothing
+- [x] 13. Setup wizard: mail
 - [x] 14. Download with packages included, for hosts without command-line access
 - [x] 15. After uploading a newer version without a command line, apply database changes from the browser
 - [x] 16. Updating never overwrites a site's settings, database or uploads
@@ -48,18 +48,18 @@ Read this before starting work.
 - [x] 29. Remote calls say who is acting, and the receiving site logs it
 - [x] 30. Screen to grant one site, one circle or all
 - [x] 31. Site switcher (opens that site's admin)
-- [ ] 32. One sign-in across connected sites. Not done: the written pass lifetime is wrong
-- [ ] 33. Users and content across sites. Not done: account search misses names with _ on SQLite
+- [x] 32. One sign-in across connected sites
+- [x] 33. Users and content across sites
 
 ### Languages and appearance
 - [x] 34. Light and dark on the public site and admin, with a switch
-- [ ] 35. All strings translatable, managed on one screen. Not done: one setup message is English only
+- [x] 35. All strings translatable, managed on one screen
 - [x] 36. Add languages, and a language switch
 - [x] 37. Edit the English, then click to translate into the other languages
-- [ ] 38. Public site and admin install as apps (PWA), with an offline page. Not done: offline page keeps its first language
-- [ ] 39. Pop-ups to install and to turn on notifications, as site modals. Not done: no install pop-up on iPad
-- [ ] 40. Push notifications to installed apps. Not done: a long notice is never pushed
-- [ ] 41. Notices go out by push and email from one place. Not done: two notices go by email only
+- [x] 38. Public site and admin install as apps (PWA), with an offline page
+- [x] 39. Pop-ups to install and to turn on notifications, as site modals
+- [x] 40. Push notifications to installed apps
+- [x] 41. Notices go out by push and email from one place
 - [x] 42. Settings are one page with tabs, at the foot of the menu
 - [x] 43. This device shows on or off, with a way to turn it off
 - [x] 44. Styled email and notifications
@@ -73,14 +73,14 @@ Read this before starting work.
 - [x] 50. Menu links for everyone, signed-in people or visitors; sign in and out link (owner, 2026-12-26)
 - [x] 51. Header buttons with your own wording, link and colour (owner, 2026-12-26)
 - [x] 52. Announcements: strip above the header or pop-up, scheduled, with or without an end (owner, 2026-12-26)
-- [ ] 53. Forms: build them, put them on a page, entries kept and downloadable, notices by email and push, spam limits. Not done: a deleted or demoted recipient blocks saving a form
+- [x] 53. Forms: build them, put them on a page, entries kept and downloadable, notices by email and push, spam limits
 - [x] 54. Form automations: reply to the sender, tell particular people by answer, send the entry to another service (owner, 2026-12-26)
 - [x] 55. Payments on forms through PayPal: fees and gifts (owner, 2026-12-26); the store uses the same
-- [ ] 56. Visitors make their own accounts: off, open, or approval needed, chosen on each site (owner, 2026-12-26). Not done: a deleted or demoted recipient blocks saving account settings
-- [ ] 57. Choose who is emailed about sign-ups and form entries, account or not (owner, 2026-12-26). Not done: the recipient choosers keep people who are gone
+- [x] 56. Visitors make their own accounts: off, open, or approval needed, chosen on each site (owner, 2026-12-26)
+- [x] 57. Choose who is emailed about sign-ups and form entries, account or not (owner, 2026-12-26)
 - [x] 58. Form rules on any question, telling a person or any email address (owner, 2026-12-26)
 - [x] 59. Custom sign-up forms: each site asks its own questions when someone makes an account (owner, 2026-12-26)
-- [ ] 60. Member numbers each site can design: its own pattern, what each count runs within, where it starts, issued at sign-up or on approval ([design](SYSTEM.md#member-numbers-owner-2026-12-26)). Not done: some number patterns loop forever or give broken numbers
+- [x] 60. Member numbers each site can design: its own pattern, what each count runs within, where it starts, issued at sign-up or on approval ([design](SYSTEM.md#member-numbers-owner-2026-12-26))
 - [x] 61. Sign in with a member number as well as email, and show the number to its member
 - [x] 62. Give number button for people added by hand (owner, 2026-12-26)
 - [x] 63. Page builder: check existing packages

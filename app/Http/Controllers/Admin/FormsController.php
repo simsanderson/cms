@@ -177,11 +177,20 @@ class FormsController extends ListController
         $form = Form::findOrFail($id);
 
         return response()->streamDownload(function () use ($form) {
-            $labels = [];
-            $form->entries()->each(function (FormEntry $entry) use (&$labels) {
-                foreach ($entry->answers as $answer) {
-                    $labels[$answer['label']] = true;
+            // Two questions worded alike are two columns.
+            $columns = function (array $answers): array {
+                $seen = $out = [];
+
+                foreach ($answers as $answer) {
+                    $nth = $seen[$answer['label']] = ($seen[$answer['label']] ?? 0) + 1;
+                    $out[$answer['label']."\0".$nth] = $answer['value'];
                 }
+
+                return $out;
+            };
+            $labels = [];
+            $form->entries()->each(function (FormEntry $entry) use (&$labels, $columns) {
+                $labels += array_fill_keys(array_keys($columns($entry->answers)), true);
             });
             $labels = array_keys($labels);
             $paid = $form->entries()->whereNotNull('payment')->exists();
@@ -191,9 +200,9 @@ class FormsController extends ListController
             $write = fn (array $row) => fputcsv($out, array_map($safe, $row), escape: '');
 
             fwrite($out, "\xEF\xBB\xBF");
-            $write([__('When'), ...array_map(strval(...), $labels), ...($paid ? [__('Amount'), __('Payment')] : [])]);
-            $form->entries()->orderBy('id')->each(function (FormEntry $entry) use ($labels, $write, $paid) {
-                $values = array_column($entry->answers, 'value', 'label');
+            $write([__('When'), ...array_map(fn ($label) => explode("\0", $label)[0], $labels), ...($paid ? [__('Amount'), __('Payment')] : [])]);
+            $form->entries()->orderBy('id')->each(function (FormEntry $entry) use ($labels, $write, $paid, $columns) {
+                $values = $columns($entry->answers);
                 $money = $paid ? [$entry->payment ? $entry->payment['amount'].' '.$entry->payment['currency'] : '', (string) $entry->paymentLabel()] : [];
                 $write([$entry->created_at->toDateTimeString(), ...array_map(fn ($label) => (string) ($values[$label] ?? ''), $labels), ...$money]);
             });
@@ -202,14 +211,17 @@ class FormsController extends ListController
 
     private function editor(Form $form)
     {
+        // Someone deleted or no longer staff would block saving, with no box to untick.
+        $staff = $this->staff()->pluck('id')->all();
+
         return Inertia::render('form-editor', [
             'title' => $form->exists ? $form->name : __('New form'),
             'id' => $form->id,
             'record' => [
                 'name' => $form->name ?? '', 'slug' => $form->slug ?? '', 'fields' => $form->fields,
-                'button' => $form->button ?? '', 'thanks' => $form->thanks ?? '', 'notify' => $form->notify ?? [], 'open' => (bool) $form->open,
+                'button' => $form->button ?? '', 'thanks' => $form->thanks ?? '', 'notify' => array_values(array_intersect($form->notify ?? [], $staff)), 'open' => (bool) $form->open,
                 'reply' => ['on' => isset($form->automations['reply'])] + ($form->automations['reply'] ?? ['field' => '', 'subject' => '', 'message' => '']),
-                'routes' => $form->automations['routes'] ?? [],
+                'routes' => array_values(array_filter($form->automations['routes'] ?? [], fn ($route) => empty($route['user']) || in_array($route['user'], $staff))),
                 'also' => Gate::allows('users') ? implode("\n", $form->automations['also'] ?? []) : '',
                 'webhook' => $form->automations['webhook']['url'] ?? '',
                 'payment' => ['on' => (bool) $form->payment] + ($form->payment ?? ['type' => 'fixed', 'amount' => '', 'currency' => 'USD', 'description' => '']),

@@ -21,10 +21,25 @@ class WordingContribution
      */
     public function connect(string $token): bool
     {
-        $repository = Http::withToken($token)->acceptJson()->timeout(30)->get('https://api.github.com/repos/'.config('cms.repository'));
+        $api = Http::withToken($token)->acceptJson()->timeout(30);
+        $address = 'https://api.github.com/repos/'.config('cms.repository');
+        $repository = $api->get($address);
 
         if (! $repository->successful() || $repository->json('permissions.push') !== true) {
             return false;
+        }
+
+        // That is what the account may do. What this token may do is asked with a branch and a pull
+        // request made from nothing: GitHub calls them invalid if it may, and refuses them if not.
+        $trials = [
+            '/git/refs' => ['ref' => 'refs/heads/permission-check', 'sha' => str_repeat('0', 40)],
+            '/pulls' => ['title' => 'Permission check', 'head' => 'permission-check-none', 'base' => 'permission-check-none'],
+        ];
+
+        foreach ($trials as $path => $trial) {
+            if ($api->post($address.$path, $trial)->status() !== 422) {
+                return false;
+            }
         }
 
         Setting::saveGroup('github', ['token' => $token]);

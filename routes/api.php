@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Search;
 use App\Enums\Role;
 use App\Http\Middleware\ConnectedSiteAuth;
 use App\Models\User;
@@ -62,8 +63,7 @@ Route::middleware([ConnectedSiteAuth::class, 'throttle:120,1'])->group(function 
         $search = trim((string) $request->query('search'));
 
         $page = User::when($search !== '', fn ($query) => $query->where(fn ($query) => $query
-            ->where('name', 'like', '%'.addcslashes($search, '%_\\').'%')
-            ->orWhere('email', 'like', '%'.addcslashes($search, '%_\\').'%')))
+            ->tap(fn ($query) => Search::orContains(Search::orContains($query, 'name', $search), 'email', $search))))
             ->orderBy('name')->paginate(RemoteUsers::PER_PAGE);
 
         return [

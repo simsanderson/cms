@@ -52,11 +52,17 @@ test('corrected wording is sent as a pull request, by the owner only', function 
 });
 
 test('a token that cannot write to the project is refused, so only a maintainer can send', function () {
-    Http::fake(['*' => Http::sequence()->push(['permissions' => ['push' => false]])->push(['permissions' => ['push' => true]])]);
+    // Someone else's account; then a maintainer's token that may only read; then one that may write.
+    Http::fake(['*' => Http::sequence()->push(['permissions' => ['push' => false]])
+        ->push(['permissions' => ['push' => true]])->push([], 403)
+        ->push(['permissions' => ['push' => true]])->push([], 422)->push([], 403)
+        ->push(['permissions' => ['push' => true]])->push([], 422)->push([], 422)]);
     $this->actingAs(person(Role::Owner));
 
     $this->post('/admin/settings/github', ['token' => 'ghp_classic'])->assertSessionHasErrors('token');
     $this->post('/admin/settings/github', ['token' => 'github_pat_someone-elses'])->assertSessionHasErrors('token');
+    $this->post('/admin/settings/github', ['token' => 'github_pat_read-only'])->assertSessionHasErrors('token');
+    $this->post('/admin/settings/github', ['token' => 'github_pat_no-pull-requests'])->assertSessionHasErrors('token');
     expect(app(WordingContribution::class)->ready())->toBeFalse();
     $this->get('/admin/translations')->assertInertia(fn ($page) => $page->where('contribute', false));
 

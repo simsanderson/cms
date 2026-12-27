@@ -24,12 +24,13 @@
         }
 
         // Hosts and proxies cache scripts for a long time, so the address changes with the file.
-        navigator.serviceWorker.register(@js(asset('sw.js') . '?v=' . substr(md5_file(public_path('sw.js')), 0, 8)));
+        navigator.serviceWorker.register(@js(asset('sw.js') . '?v=' . substr(md5_file(public_path('sw.js')), 0, 8) . '&l=' . app()->getLocale()));
 
         const key = @js($pushKey);
         const canPush = key && 'PushManager' in window && 'Notification' in window;
         const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-        const apple = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        // An iPad says it is a Mac; only it has a touch screen.
+        const apple = /iphone|ipad|ipod/i.test(navigator.userAgent) || (/macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
         let installEvent = null;
         const askHere = @js($askHere);
 
