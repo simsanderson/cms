@@ -58,5 +58,6 @@ If a package is preferred: **Lunar core** is the one to take. It runs on our PHP
 - Shipping: flat prices by way of sending and country, with a charge per further item and free above an amount.
 - Staff see Store, Orders: mark as sent with a tracking number, cancel (stock goes back; refunds are made in PayPal),
   and check a held payment with PayPal.
-- Not built: sales tax, refunds from here, a list of past orders for signed-in buyers, and editable layouts for the cart,
+- To come: sales tax (item 96), USPS rates (97), Pirate Ship (98), then the shared catalogue (99 and 100).
+- Not built: refunds from here, a list of past orders for signed-in buyers, and editable layouts for the cart,
   checkout and order pages.
