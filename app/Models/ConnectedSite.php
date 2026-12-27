@@ -6,11 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class ConnectedSite extends Model
 {
-    protected $fillable = ['name', 'url', 'outbound_token', 'inbound_token_hash', 'last_seen_at', 'may_sign_in'];
+    protected $fillable = ['name', 'url', 'outbound_token', 'inbound_token_hash', 'last_seen_at', 'may_sign_in', 'may_send_content', 'may_manage_users'];
 
     protected $hidden = ['outbound_token', 'inbound_token_hash'];
 
-    protected $casts = ['outbound_token' => 'encrypted', 'last_seen_at' => 'datetime', 'may_sign_in' => 'boolean'];
+    protected $casts = ['outbound_token' => 'encrypted', 'last_seen_at' => 'datetime', 'may_sign_in' => 'boolean', 'may_send_content' => 'boolean', 'may_manage_users' => 'boolean'];
 
     public function circles(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
     {

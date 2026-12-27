@@ -55,3 +55,7 @@ On one site get a one-time code; on the other enter that site's address and the 
 
 **Sign in once.** To let people from another site open this one without a password, go to Connected Sites, Edit that site and
 tick the box. They need an account here with the same email. Then use Open, or the Sites menu, on the other site.
+
+**Share pages, posts and accounts.** In the same Edit box, tick what that site may do here: send pages and posts, or see and add
+accounts. Then on the other site use **Send to sites** on a page or post, **Add to sites** on a user, or **Users** beside this
+site under Connected Sites.

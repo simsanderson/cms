@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Models\Form;
 use App\Models\Media;
 use App\Models\Page;
+use App\Services\ContentSharing;
 use App\Support\Act;
+use App\Support\Field;
 use App\Support\Notice;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -46,11 +48,39 @@ abstract class ContentController extends ListController
 
     protected function actions(Model $record): array
     {
+        $user = auth()->user();
+        $sites = $user->can('sites') ? $user->reachableSites()->orderBy('name')->pluck('name', 'id')->all() : [];
+
         return [
             Act::go(__('Edit'), "{$this->path}/{$record->id}/edit"),
             Act::go(__('View'), url($this->prefix.$record->slug), true),
+            $sites ? Act::form(__('Send to sites'), "{$this->path}/{$record->id}/send", [
+                Field::make('about', __('What happens'), 'note', help: __('A new copy arrives there as a draft. Sending again replaces the words and pictures of their copy.')),
+                Field::make('sites', __('Sites'), 'multiselect', $sites),
+            ], ['sites' => []]) : null,
             Act::delete("{$this->path}/{$record->id}", __('Delete :name?', ['name' => $record->title])),
         ];
+    }
+
+    public function send(Request $request, int $id, ContentSharing $sharing)
+    {
+        $record = $this->model::findOrFail($id);
+        $data = $request->validate(['sites' => ['required', 'array'], 'sites.*' => ['integer']]);
+        $sent = $refused = [];
+
+        foreach ($request->user()->reachableSites()->whereKey($data['sites'])->get() as $site) {
+            $sharing->send($site, $record) ? $sent[] = $site->name : $refused[] = $site->name;
+        }
+
+        if ($refused) {
+            Notice::error(__('Not sent to :names', ['names' => implode(', ', $refused)]), __('That site has to allow this one to send pages and posts: Connected Sites, Edit.'));
+        }
+
+        if ($sent) {
+            Notice::success(__('Sent to :names', ['names' => implode(', ', $sent)]));
+        }
+
+        return back();
     }
 
     public function create()

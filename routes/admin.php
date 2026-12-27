@@ -42,6 +42,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
     Route::middleware('can:content')->group(function () {
         foreach (['pages' => PagesController::class, 'posts' => PostsController::class] as $path => $controller) {
             Route::resource($path, $controller)->except('show')->parameters([$path => 'id']);
+            Route::post("/$path/{id}/send", [$controller, 'send'])->middleware('can:sites');
         }
 
         Route::resource('forms', FormsController::class)->except('show')->parameters(['forms' => 'id']);
@@ -66,6 +67,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::resource('users', UsersController::class)->only('index', 'store', 'update', 'destroy');
         Route::resource('groups', GroupsController::class)->only('index', 'store', 'update', 'destroy')->parameters(['groups' => 'id']);
         Route::resource('member-levels', MemberLevelsController::class)->only('index', 'store', 'update', 'destroy')->parameters(['member-levels' => 'id']);
+        Route::post('/users/{user}/add-to-sites', [UsersController::class, 'addToSites'])->middleware('can:sites');
         Route::post('/users/{user}/number', [UsersController::class, 'number']);
         Route::post('/users/{user}/approve', [UsersController::class, 'approve']);
         Route::post('/users/{user}/site-access', [UsersController::class, 'siteAccess'])->middleware('can:owner-sites');
@@ -79,6 +81,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
 
     Route::middleware('can:sites')->group(function () {
         Route::get('/connected-sites', [ConnectedSitesController::class, 'index']);
+        Route::get('/connected-sites/{id}/users', [ConnectedSitesController::class, 'users'])->middleware('can:users');
         Route::get('/connected-sites/{id}/open', [ConnectedSitesController::class, 'open']);
         Route::post('/connected-sites/{id}/check', [ConnectedSitesController::class, 'check']);
         Route::middleware('can:owner')->group(function () {

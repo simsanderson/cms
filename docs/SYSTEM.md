@@ -71,3 +71,11 @@ person in there. It is off until the receiving site's owner allows that connecti
 only for a staff account that already exists there with the same email and a role no higher than the person holds on the
 asking site. The asking site only lets people with two-step sign-in use it; the receiving site does not ask for its own
 two-step code, so allowing a site means trusting it with those accounts.
+
+**Content and accounts across sites.** Each is off until the receiving site's owner allows it for that connection.
+- Pages and posts are sent from their list. A new copy arrives as a draft, with the pictures and files it uses; sending again
+  replaces the copy's words and pictures and keeps its address and whether it shows. Files are only fetched from the sender's
+  uploads, and page text is cleaned of scripts when shown, as for any page. Translations travel with it once content can be
+  translated.
+- Accounts on another site can be listed, and a person added to it from Users. An account already there is never changed and no
+  one is made an owner. Changing or removing accounts there is done on that site (Open).

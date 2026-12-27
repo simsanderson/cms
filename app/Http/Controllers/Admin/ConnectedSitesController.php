@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\Role;
 use App\Models\Circle;
 use App\Models\ConnectedSite;
 use App\Services\OneSignIn;
+use App\Services\RemoteUsers;
 use App\Services\SiteConnector;
 use App\Support\Act;
 use App\Support\Field;
@@ -12,6 +14,7 @@ use App\Support\Notice;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Throwable;
 
 class ConnectedSitesController extends ListController
@@ -66,14 +69,50 @@ class ConnectedSitesController extends ListController
 
         return [
             Act::go(__('Open'), "$url/open", true),
+            $owner || auth()->user()->can('users') ? Act::go(__('Users'), "$url/users") : null,
             Act::send(__('Check'), "$url/check"),
             $owner ? Act::form(__('Edit'), $url, [
                 Field::make('name', __('Name')),
                 Field::make('may_sign_in', __('People from that site may sign in here without a password. Only allow a site you run: whoever controls it can get into staff accounts here.'), 'toggle'),
+                Field::make('may_send_content', __('That site may send pages and posts here. They can also replace the copies it sent before.'), 'toggle'),
+                Field::make('may_manage_users', __('That site may see the accounts here and add new ones, staff included.'), 'toggle'),
                 Field::make('circles', __('Circles'), 'multiselect', Circle::orderBy('name')->pluck('name', 'id')->all()),
-            ], ['name' => $site->name, 'may_sign_in' => (bool) $site->may_sign_in, 'circles' => $site->circles->pluck('id')->map(strval(...))->all()], 'put') : null,
+            ], ['name' => $site->name, 'may_sign_in' => (bool) $site->may_sign_in, 'may_send_content' => (bool) $site->may_send_content, 'may_manage_users' => (bool) $site->may_manage_users, 'circles' => $site->circles->pluck('id')->map(strval(...))->all()], 'put') : null,
             $owner ? Act::delete($url, __('Disconnect :name?', ['name' => $site->name]), __('Disconnect')) : null,
         ];
+    }
+
+    /** Who has an account on that site, if it lets this one see. */
+    public function users(Request $request, int $id, RemoteUsers $remote)
+    {
+        $site = $request->user()->reachableSites()->findOrFail($id);
+        $search = trim((string) $request->query('search'));
+        $page = max(1, (int) $request->query('page', 1));
+        $found = $remote->list($site, $search, $page);
+
+        if (! $found) {
+            Notice::error(__('Could not get the accounts'), __('That site has to allow this one to see them: Connected Sites, Edit.'));
+
+            return redirect('/admin/connected-sites');
+        }
+
+        return Inertia::render('list', [
+            'title' => __('Users on :name', ['name' => $site->name]),
+            'columns' => collect(['name' => __('Name'), 'email' => __('Email'), 'role' => __('Role'), 'status' => __('Status')])
+                ->map(fn ($label, $key) => ['key' => $key, 'label' => $label, 'sortable' => false])->values(),
+            'rows' => collect($found['users'])->map(fn (array $user) => [
+                'id' => (int) ($user['id'] ?? 0),
+                'cells' => [
+                    'name' => (string) ($user['name'] ?? ''), 'email' => (string) ($user['email'] ?? ''),
+                    'role' => Role::tryFrom((string) ($user['role'] ?? ''))?->label(),
+                    'status' => empty($user['waiting']) ? __('Active') : __('Waiting'),
+                ],
+                'actions' => [],
+            ]),
+            'headerActions' => [Act::go(__('Open that site'), "/admin/connected-sites/{$site->id}/open", true)],
+            'searchable' => true, 'search' => $search, 'sort' => '', 'direction' => 'asc',
+            'page' => $page, 'lastPage' => max(1, $found['last']),
+        ]);
     }
 
     /** Goes to that site, signed in if it allows that. */
@@ -124,10 +163,13 @@ class ConnectedSitesController extends ListController
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'may_sign_in' => ['boolean'],
+            'may_send_content' => ['boolean'],
+            'may_manage_users' => ['boolean'],
             'circles' => ['array'], 'circles.*' => ['integer', 'exists:circles,id'],
         ]);
 
-        $site->update(['name' => $data['name'], 'may_sign_in' => (bool) ($data['may_sign_in'] ?? false)]);
+        $site->update(['name' => $data['name'], 'may_sign_in' => (bool) ($data['may_sign_in'] ?? false),
+            'may_send_content' => (bool) ($data['may_send_content'] ?? false), 'may_manage_users' => (bool) ($data['may_manage_users'] ?? false)]);
         $site->circles()->sync($data['circles'] ?? []);
         Notice::success(__('Saved'));
 

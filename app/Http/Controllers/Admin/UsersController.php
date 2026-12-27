@@ -9,6 +9,7 @@ use App\Models\ConnectedSite;
 use App\Models\MemberLevel;
 use App\Models\SiteGrant;
 use App\Models\User;
+use App\Services\RemoteUsers;
 use App\Support\Act;
 use App\Support\Field;
 use App\Support\MemberNumber;
@@ -64,7 +65,16 @@ class UsersController extends ListController
         $mine = auth()->user();
         $mayChange = $this->mayChange($user);
 
+        $sites = $mine->can('sites') ? $mine->reachableSites()->orderBy('name')->pluck('name', 'id')->all() : [];
+        // No one is made an owner from another site.
+        $remoteRoles = collect($this->roles())->reject(fn (Role $role) => $role === Role::Owner)->mapWithKeys(fn (Role $role) => [$role->value => $role->label()])->all();
+
         return [
+            $sites && $mayChange && ! $user->pending ? Act::form(__('Add to sites'), "/admin/users/{$user->id}/add-to-sites", [
+                Field::make('about', __('What happens'), 'note', help: __('An account is made there with the same name and email. An account already there is not changed.')),
+                Field::make('sites', __('Sites'), 'multiselect', $sites),
+                Field::make('role', __('Role there'), 'select', $remoteRoles),
+            ], ['sites' => [], 'role' => $user->role === Role::Owner ? Role::Admin->value : $user->role->value]) : null,
             $user->pending === 'approval' ? Act::send(__('Approve'), "/admin/users/{$user->id}/approve") : null,
             $mayChange && ! $user->pending && ! $user->number && MemberNumber::settings()['on'] ? $this->numberAction($user) : null,
             // The owner already reaches everything; only admins can use connected sites at all.
@@ -107,6 +117,35 @@ class UsersController extends ListController
         abort_unless($this->mayChange($user) && ! $user->is(auth()->user()), 403);
         $user->delete();
         Notice::success(__('Deleted'));
+
+        return back();
+    }
+
+    public function addToSites(Request $request, User $user, RemoteUsers $remote)
+    {
+        abort_unless($this->mayChange($user) && ! $user->pending, 403);
+
+        $data = $request->validate([
+            'sites' => ['required', 'array'], 'sites.*' => ['integer'],
+            'role' => ['required', Rule::in(array_map(fn (Role $role) => $role->value, $this->roles())), Rule::notIn([Role::Owner->value])],
+        ]);
+        $did = ['added' => [], 'exists' => [], '' => []];
+
+        foreach ($request->user()->reachableSites()->whereKey($data['sites'])->get() as $site) {
+            $did[(string) $remote->add($site, $user, Role::from($data['role']))][] = $site->name;
+        }
+
+        if ($did['']) {
+            Notice::error(__('Not added on :names', ['names' => implode(', ', $did[''])]), __('That site has to allow this one to add accounts: Connected Sites, Edit.'));
+        }
+
+        if ($did['exists']) {
+            Notice::success(__('Already had an account on :names', ['names' => implode(', ', $did['exists'])]));
+        }
+
+        if ($did['added']) {
+            Notice::success(__('Added on :names', ['names' => implode(', ', $did['added'])]));
+        }
 
         return back();
     }

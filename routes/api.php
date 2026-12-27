@@ -2,7 +2,10 @@
 
 use App\Enums\Role;
 use App\Http\Middleware\ConnectedSiteAuth;
+use App\Models\User;
+use App\Services\ContentSharing;
 use App\Services\OneSignIn;
+use App\Services\RemoteUsers;
 use App\Services\SiteConnector;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -34,6 +37,56 @@ Route::middleware([ConnectedSiteAuth::class, 'throttle:120,1'])->group(function 
         abort_if($url === null, 403);
 
         return ['url' => $url];
+    });
+
+    Route::post('/content', function (Request $request, ContentSharing $sharing) {
+        $from = $request->attributes->get('connected_site');
+        abort_unless($from->may_send_content, 403);
+
+        $data = $request->validate([
+            'kind' => ['required', Rule::in(array_keys(ContentSharing::KINDS))],
+            'id' => ['required', 'integer', 'min:1'],
+            'title' => ['required', 'string', 'max:200'],
+            'slug' => ['required', 'string', 'max:190', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/'],
+            'body' => ['nullable', 'string', 'max:500000'],
+            'excerpt' => ['nullable', 'string', 'max:500'],
+            'image' => ['nullable', 'string', 'max:500'],
+            'image_alt' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        return ['id' => $sharing->receive($from, $data)->id];
+    });
+
+    Route::get('/users', function (Request $request) {
+        abort_unless($request->attributes->get('connected_site')->may_manage_users, 403);
+        $search = trim((string) $request->query('search'));
+
+        $page = User::when($search !== '', fn ($query) => $query->where(fn ($query) => $query
+            ->where('name', 'like', '%'.addcslashes($search, '%_\\').'%')
+            ->orWhere('email', 'like', '%'.addcslashes($search, '%_\\').'%')))
+            ->orderBy('name')->paginate(RemoteUsers::PER_PAGE);
+
+        return [
+            'users' => collect($page->items())->map(fn (User $user) => [
+                'id' => $user->id, 'name' => $user->name, 'email' => $user->email,
+                'role' => $user->role->value, 'waiting' => (bool) $user->pending,
+            ]),
+            'last' => $page->lastPage(),
+        ];
+    });
+
+    Route::post('/users', function (Request $request, RemoteUsers $users) {
+        $from = $request->attributes->get('connected_site');
+        abort_unless($from->may_manage_users, 403);
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:255'],
+            // Never an owner.
+            'role' => ['required', Rule::enum(Role::class)->except([Role::Owner])],
+        ]);
+
+        return ['status' => $users->receive($from, $data['name'], $data['email'], Role::from($data['role']))];
     });
 
     Route::get('/site', fn () => ['name' => config('app.name'), 'url' => config('app.url')]);
