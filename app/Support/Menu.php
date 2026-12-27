@@ -28,6 +28,9 @@ class Menu
                 $item('content', __('Announcements'), '/admin/announcements', 'megaphone'),
                 $item('users', __('Translations'), '/admin/translations', 'languages'),
             ]],
+            [__('Store'), [
+                $item('users', __('Products'), '/admin/products', 'package'),
+            ]],
             [__('People'), [
                 $item('users', __('Users'), '/admin/users', 'users'),
                 $item('users', __('Groups'), '/admin/groups', 'building'),

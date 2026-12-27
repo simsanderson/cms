@@ -1,0 +1,64 @@
+<?php
+
+namespace App\Models;
+
+use App\Support\Money;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
+
+/** Something for sale: shipped, or a file to download. */
+class Product extends Model
+{
+    use HasMainImage, HasTranslations, Searchable;
+
+    public const KINDS = ['physical', 'download'];
+
+    protected $fillable = ['title', 'slug', 'category', 'excerpt', 'body', 'kind', 'price', 'was_price', 'sku', 'stock', 'image_id', 'pictures', 'file_id', 'published'];
+
+    protected $casts = ['price' => 'integer', 'was_price' => 'integer', 'stock' => 'integer', 'pictures' => 'array', 'published' => 'boolean'];
+
+    /** Products are written in the writing box, not built from blocks. */
+    public ?array $blocks = null;
+
+    public function variants(): HasMany
+    {
+        return $this->hasMany(ProductVariant::class)->orderBy('position');
+    }
+
+    public function file(): BelongsTo
+    {
+        return $this->belongsTo(Media::class, 'file_id');
+    }
+
+    /** @return Collection<int, Media> the further pictures, in the order chosen */
+    public function gallery(): Collection
+    {
+        $ids = $this->pictures ?? [];
+        $found = Media::whereIn('id', $ids)->get()->keyBy('id');
+
+        return collect($ids)->map(fn (int $id) => $found->get($id))->filter()->values();
+    }
+
+    public function soldOut(): bool
+    {
+        if ($this->variants->isNotEmpty()) {
+            return $this->variants->every(fn (ProductVariant $one) => $one->stock === 0);
+        }
+
+        return $this->stock === 0;
+    }
+
+    /** The price as shown in a list: the lowest of the choices, said to be where it starts. */
+    public function priceLabel(): string
+    {
+        $prices = $this->variants->map(fn (ProductVariant $one) => $one->price ?? $this->price)->unique();
+
+        if ($prices->count() > 1) {
+            return __('From :price', ['price' => Money::show($prices->min())]);
+        }
+
+        return Money::show($prices->first() ?? $this->price);
+    }
+}

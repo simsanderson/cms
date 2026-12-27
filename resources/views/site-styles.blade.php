@@ -63,6 +63,19 @@
         h3 { font-size: var(--text-h3); }
         img, video, iframe { max-width: 100%; height: auto; }
         .date { color: var(--color-muted); font-size: var(--text-tiny); margin-top: -.5rem; }
+        .shop { list-style: none; padding: 0; display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }
+        .shop img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+        .shop-name { display: block; font-weight: 600; margin-top: var(--space-2); }
+        .shop p { margin: var(--space-2) 0 0; }
+        .price { font-weight: 600; }
+        .price s { color: var(--color-muted); font-weight: 400; margin-inline-end: var(--space-2); }
+        .price-large { font-size: 1.5rem; }
+        .shop-filter { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-bottom: var(--space-5); }
+        .shop-filter [aria-current] { font-weight: 600; text-decoration: none; }
+        .shop-pictures { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+        .shop-pictures img { width: 6rem; height: 6rem; object-fit: cover; }
+        .choices { list-style: none; padding: 0; }
+        .choices li { display: flex; justify-content: space-between; gap: var(--space-4); border-bottom: 1px solid var(--color-line); padding-block: var(--space-2); }
         article + article { border-top: 1px solid var(--color-line); margin-top: var(--space-6); }
         table { display: block; overflow-x: auto; }
         .form label { display: block; margin-top: .9rem; font-weight: var(--button-weight); }

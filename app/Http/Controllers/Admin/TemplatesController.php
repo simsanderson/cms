@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Form;
 use App\Models\Page;
 use App\Models\Post;
+use App\Models\Product;
 use App\Services\Design;
 use App\Support\Notice;
 use Illuminate\Http\Request;
@@ -93,6 +94,8 @@ class TemplatesController extends Controller
         return match ($type) {
             'home', 'header', 'footer' => '/',
             'blog' => '/blog',
+            'shop' => '/shop',
+            'product' => ($product = Product::where('published', true)->latest('id')->value('slug')) ? "/shop/$product" : null,
             'search' => '/search',
             'missing' => '/no-such-page',
             'page' => ($page = Page::where('published', true)->where('audience', 'all')->where('is_home', false)->value('slug')) ? "/$page" : null,

@@ -15,6 +15,7 @@ use App\Services\OneSignIn;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\SetupController;
+use App\Http\Controllers\ShopController;
 use App\Models\Page;
 use App\Services\Languages;
 use Illuminate\Support\Facades\Route;
@@ -43,6 +44,9 @@ Route::get('/search', SearchController::class)->middleware('throttle:60,1');
 
 Route::get('/blog', [BlogController::class, 'index']);
 Route::get('/blog/{slug}', [BlogController::class, 'show']);
+
+Route::get('/shop', [ShopController::class, 'index']);
+Route::get('/shop/{slug}', [ShopController::class, 'show']);
 
 Route::get('/form/{slug}', [FormController::class, 'show']);
 Route::post('/form/{slug}', [FormController::class, 'send'])->middleware('throttle:form');

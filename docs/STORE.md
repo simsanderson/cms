@@ -37,4 +37,12 @@ and notices. Money is kept as whole cents. The cost is that taxes, discounts and
 
 If a package is preferred: **Lunar core** is the one to take. It runs on our PHP floor, is active, and is separate from its admin.
 
-**Decided:** not yet. The owner chooses before item 90 starts.
+**Decided (owner, 2026-12-27): build our own.**
+
+## Built so far
+
+- Products (item 90): title, address, category, summary, description, price and earlier price, stock code and stock, choices
+  such as sizes with their own price and stock, main and further pictures, a shipped item or a downloadable file, published
+  or not, and wording in other languages. Prices are whole cents in one currency for the site (Settings, Store).
+- The shop is at `/shop`, a product at `/shop/{address}`; both layouts are templates. Add `/shop` to a menu to link it.
+- Nothing can be bought yet: orders, payments, shipping and the cart are items 92 to 95.

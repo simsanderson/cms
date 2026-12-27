@@ -8,6 +8,8 @@ use App\Models\Media;
 use App\Models\MenuItem;
 use App\Models\Page;
 use App\Models\Post;
+use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Models\Template;
 use App\Blocks\Blocks;
 use App\Models\Translation;
@@ -77,6 +79,9 @@ class StringCatalog
             array_push($texts, ...array_values(Blocks::words($one->blocks)));
         }
 
+        // What is said about a product in the shop besides its own words.
+        array_push($texts, ...Product::whereNotNull('category')->distinct()->pluck('category')->all(), ...ProductVariant::distinct()->pluck('name')->all());
+
         foreach (MenuItem::pluck('label') as $label) {
             $texts[] = $label;
         }
@@ -86,7 +91,8 @@ class StringCatalog
         }
 
         // Only the pictures that head a page or post.
-        $heads = Page::whereNotNull('image_id')->pluck('image_id')->merge(Post::whereNotNull('image_id')->pluck('image_id'));
+        $heads = Page::whereNotNull('image_id')->pluck('image_id')->merge(Post::whereNotNull('image_id')->pluck('image_id'))
+            ->merge(Product::whereNotNull('image_id')->pluck('image_id'))->merge(Product::whereNotNull('pictures')->pluck('pictures')->flatten());
         array_push($texts, ...Media::whereIn('id', $heads)->pluck('alt')->all());
 
         foreach (Form::all() as $form) {

@@ -8,6 +8,7 @@ use App\Models\Media;
 use App\Models\MenuItem;
 use App\Models\Page;
 use App\Models\Post;
+use App\Models\Product;
 use App\Models\Revision;
 use App\Models\SavedBlock;
 use App\Models\DesignVersion;
@@ -100,6 +101,20 @@ class FileAccess
                 $record->save();
             }
             });
+        }
+
+        foreach (Product::query()->lazyById(100) as $product) {
+            $product->body = $swap($product->body);
+            $translations = $product->translations;
+
+            foreach ($translations ?? [] as $code => $one) {
+                if (isset($one['body'])) {
+                    $translations[$code]['body'] = $swap($one['body']);
+                }
+            }
+
+            $product->translations = $translations;
+            $product->save();
         }
 
         // Earlier versions too, so bringing one back does not bring back an old address.

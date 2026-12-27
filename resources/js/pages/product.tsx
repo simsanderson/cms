@@ -1,0 +1,198 @@
+import { Head, Link, useForm } from '@inertiajs/react';
+import { useState } from 'react';
+import { boxed, Row, Toggle } from '@/components/field';
+import { MediaPicker, type Media, Thumb } from '@/components/media-picker';
+import { Confirm } from '@/components/modal';
+import { RichText } from '@/components/rich-text';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { api } from '@/lib/api';
+import { __ } from '@/lib/words';
+
+type Words = { title: string; excerpt: string; body: string };
+type Variant = { id: number | null; name: string; price: string; sku: string; stock: number | string };
+/** A file as this screen shows it: `open` when anyone with its address can have it. */
+type Shown = Pick<Media, 'id' | 'thumb_url' | 'title'> & { open: boolean };
+
+type Props = {
+    title: string; id: number | null; currency: string; view: string | null; machine: boolean;
+    record: Words & { slug: string; category: string; kind: string; price: string; was_price: string; sku: string; stock: number | string; image_id: number | null; pictures: number[]; file_id: number | null; published: boolean; variants: Variant[]; translations: Record<string, Words> };
+    image: Shown | null; gallery: Shown[]; file: Shown | null; categories: string[]; languages: Record<string, string>;
+};
+
+const slugify = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const shown = (file: Media): Shown => ({ id: file.id, thumb_url: file.thumb_url, title: file.title, open: (file.audience ?? 'all') === 'all' });
+
+export default function ProductEditor({ title, id, currency, view, machine, record, image, gallery, file, categories, languages }: Props) {
+    const form = useForm(record);
+    const [picture, setPicture] = useState(image);
+    const [more, setMore] = useState(gallery);
+    const [download, setDownload] = useState(file);
+    const [picking, setPicking] = useState<'image' | 'gallery' | 'file' | null>(null);
+    const [language, setLanguage] = useState('en');
+    const [translating, setTranslating] = useState(false);
+    const [problem, setProblem] = useState('');
+    const [round, setRound] = useState(0);
+    const [replacing, setReplacing] = useState(false);
+    const words = form.data.translations[language];
+    const errors = form.errors as Record<string, string>;
+    const variants = form.data.variants;
+
+    const setWords = (change: Partial<Words>, at = language) =>
+        form.setData((data) => ({ ...data, translations: { ...data.translations, [at]: { ...data.translations[at], ...change } } }));
+    const setVariant = (at: number, change: Partial<Variant>) => form.setData('variants', variants.map((one, i) => (i === at ? { ...one, ...change } : one)));
+
+    const translate = async () => {
+        setTranslating(true);
+        setProblem('');
+        try {
+            const done = await api<Partial<Words>>('/admin/pages/translate', { method: 'POST', body: JSON.stringify({ locale: language, title: form.data.title, excerpt: form.data.excerpt, body: form.data.body }) });
+            setWords(done);
+            setRound((n) => n + 1);
+        } catch (error) {
+            setProblem((error as Error).message);
+        } finally {
+            setTranslating(false);
+        }
+    };
+
+    const pick = (chosen: Media) => {
+        if (picking === 'image') { setPicture(shown(chosen)); form.setData('image_id', chosen.id); }
+        if (picking === 'file') { setDownload(shown(chosen)); form.setData('file_id', chosen.id); }
+        if (picking === 'gallery' && !form.data.pictures.includes(chosen.id)) { setMore([...more, shown(chosen)]); form.setData('pictures', [...form.data.pictures, chosen.id]); }
+        setPicking(null);
+    };
+
+    const save = (event: React.FormEvent) => {
+        event.preventDefault();
+        const options = { preserveScroll: true, onError: (found: object) => { if (Object.keys(found).some((key) => !key.startsWith('translations.'))) setLanguage('en'); } };
+        if (id) form.put(`/admin/products/${id}`, options);
+        else form.post('/admin/products', options);
+    };
+
+    return (
+        <form onSubmit={save} className="grid max-w-3xl gap-4">
+            <Head title={title} />
+            <div className="flex flex-wrap items-center gap-2">
+                <h1 className="me-auto text-2xl font-bold">{title}</h1>
+                <Button asChild variant="ghost"><Link href="/admin/products">{__('Back')}</Link></Button>
+                {view && <Button asChild variant="outline"><a href={view} target="_blank" rel="noopener">{__('View')}</a></Button>}
+                <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
+            </div>
+            {Object.keys(languages).length > 0 && (
+                <div className="flex flex-wrap gap-1" role="group" aria-label={__('Language')}>
+                    {[['en', __('Original')], ...Object.entries(languages)].map(([code, name]) => (
+                        <Button key={code} type="button" size="sm" variant={language === code ? 'default' : 'outline'} aria-pressed={language === code}
+                            onClick={() => { setLanguage(code); setProblem(''); }}>{name}</Button>
+                    ))}
+                </div>
+            )}
+            {words && (
+                <>
+                    <p className="text-muted-foreground text-sm">{__('What you leave empty is shown as written in the original.')}</p>
+                    {machine && <div><Button type="button" variant="outline" onClick={() => (words.title || words.excerpt || words.body ? setReplacing(true) : translate())} disabled={translating || !form.data.title}>{translating ? __('Translating…') : __('Translate from the original')}</Button></div>}
+                    {problem && <p role="alert" className="text-destructive text-sm">{problem}</p>}
+                    <Row label={__('Title')} htmlFor="title-translated" error={errors[`translations.${language}.title`]}>
+                        <Input id="title-translated" value={words.title} placeholder={form.data.title} onChange={(e) => setWords({ title: e.target.value })} />
+                    </Row>
+                    <Row label={__('Summary')} htmlFor="excerpt-translated" error={errors[`translations.${language}.excerpt`]}>
+                        <textarea id="excerpt-translated" className={boxed} rows={2} maxLength={500} value={words.excerpt} placeholder={form.data.excerpt} onChange={(e) => setWords({ excerpt: e.target.value })} />
+                    </Row>
+                    <Row label={__('Description')} error={errors[`translations.${language}.body`]}>
+                        <RichText key={`${language}-${round}`} value={words.body} onChange={(body) => setWords({ body }, language)} />
+                    </Row>
+                </>
+            )}
+            <div className={words ? 'hidden' : 'contents'}>
+                <Row label={__('Title')} htmlFor="title" error={errors.title}>
+                    <Input id="title" required={!words} value={form.data.title} onChange={(e) => form.setData('title', e.target.value)}
+                        onBlur={() => !form.data.slug && form.setData('slug', slugify(form.data.title))} />
+                </Row>
+                <Row label={__('Address')} htmlFor="slug" help={__('Small letters, numbers and dashes.')} error={errors.slug}>
+                    <div className="flex items-center gap-1">
+                        <span className="text-muted-foreground text-sm">/shop/</span>
+                        <Input id="slug" required={!words} value={form.data.slug} onChange={(e) => form.setData('slug', e.target.value)} />
+                    </div>
+                </Row>
+                <Row label={__('Category')} htmlFor="category" help={__('Optional. The shop can show one category at a time.')} error={errors.category}>
+                    <Input id="category" list="categories" value={form.data.category} onChange={(e) => form.setData('category', e.target.value)} />
+                    <datalist id="categories">{categories.map((one) => <option key={one} value={one} />)}</datalist>
+                </Row>
+                <Row label={__('Summary')} htmlFor="excerpt" help={__('A line or two for the list in the shop.')} error={errors.excerpt}>
+                    <textarea id="excerpt" className={boxed} rows={2} maxLength={500} value={form.data.excerpt} onChange={(e) => form.setData('excerpt', e.target.value)} />
+                </Row>
+                <Row label={__('Description')} error={errors.body}>
+                    <RichText value={form.data.body} onChange={(body) => form.setData('body', body)} />
+                </Row>
+                <div className="grid items-start gap-4 sm:grid-cols-2">
+                    <Row label={__('Price (:currency)', { currency })} htmlFor="price" error={errors.price}>
+                        <Input id="price" inputMode="decimal" required={!words} value={form.data.price} onChange={(e) => form.setData('price', e.target.value.trim())} />
+                    </Row>
+                    <Row label={__('Earlier price')} htmlFor="was_price" help={__('Shown struck through, for a sale.')} error={errors.was_price}>
+                        <Input id="was_price" inputMode="decimal" value={form.data.was_price} onChange={(e) => form.setData('was_price', e.target.value.trim())} />
+                    </Row>
+                    <Row label={__('Stock code')} htmlFor="sku" error={errors.sku}>
+                        <Input id="sku" value={form.data.sku} onChange={(e) => form.setData('sku', e.target.value)} />
+                    </Row>
+                    <Row label={__('In stock')} htmlFor="stock" help={__('Empty means no limit.')} error={errors.stock}>
+                        <Input id="stock" type="number" min={0} disabled={variants.length > 0} value={form.data.stock} onChange={(e) => form.setData('stock', e.target.value)} />
+                    </Row>
+                </div>
+                <fieldset className="grid gap-2">
+                    <legend className="mb-1 text-sm font-medium">{__('Choices')}</legend>
+                    <p className="text-muted-foreground text-sm">{__('Such as sizes or colours. Each can have its own price and stock; an empty price means the one above.')}</p>
+                    {variants.map((one, i) => (
+                        <div key={i} className="grid gap-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <Input className="min-w-40 flex-1" aria-label={__('Name of the choice')} placeholder={__('Name of the choice')} required={!words} value={one.name} onChange={(e) => setVariant(i, { name: e.target.value })} />
+                                <Input className="w-28" inputMode="decimal" aria-label={__('Price (:currency)', { currency })} placeholder={form.data.price || __('Price')} value={one.price} onChange={(e) => setVariant(i, { price: e.target.value.trim() })} />
+                                <Input className="w-28" aria-label={__('Stock code')} placeholder={__('Stock code')} value={one.sku} onChange={(e) => setVariant(i, { sku: e.target.value })} />
+                                <Input className="w-24" type="number" min={0} aria-label={__('In stock')} placeholder={__('In stock')} value={one.stock} onChange={(e) => setVariant(i, { stock: e.target.value })} />
+                                <Button type="button" variant="ghost" size="sm" onClick={() => form.setData('variants', variants.filter((_, at) => at !== i))}>{__('Remove')}</Button>
+                            </div>
+                            {['name', 'price', 'sku', 'stock'].map((key) => errors[`variants.${i}.${key}`]).filter(Boolean).map((message) => <p key={message} className="text-destructive text-sm">{message}</p>)}
+                        </div>
+                    ))}
+                    <div><Button type="button" variant="outline" size="sm" onClick={() => form.setData('variants', [...variants, { id: null, name: '', price: '', sku: '', stock: '' }])}>{__('Add a choice')}</Button></div>
+                </fieldset>
+                <Row label={__('What is it')} htmlFor="kind" error={errors.kind}>
+                    <select id="kind" className={boxed} value={form.data.kind} onChange={(e) => form.setData('kind', e.target.value)}>
+                        <option value="physical">{__('Something to send')}</option>
+                        <option value="download">{__('A file to download')}</option>
+                    </select>
+                </Row>
+                {form.data.kind === 'download' && (
+                    <Row label={__('The file people get')} error={errors.file_id}>
+                        <div className="flex flex-wrap items-center gap-3">
+                            {download && <span className="text-sm">{download.title}</span>}
+                            <Button type="button" variant="outline" onClick={() => setPicking('file')}>{__('Choose a file')}</Button>
+                        </div>
+                        {download?.open && <p className="text-sm text-amber-700 dark:text-amber-400">{__('Anyone with the address of this file can download it. Keep it to members or staff under Media.')}</p>}
+                    </Row>
+                )}
+                <Row label={__('Main image')} error={errors.image_id}>
+                    <div className="flex items-center gap-3">
+                        {picture?.thumb_url && <img src={picture.thumb_url} alt={picture.title ?? ''} className="size-20 rounded-md object-cover" />}
+                        <Button type="button" variant="outline" onClick={() => setPicking('image')}>{__('Choose image')}</Button>
+                        {picture && <Button type="button" variant="ghost" onClick={() => { setPicture(null); form.setData('image_id', null); }}>{__('Remove')}</Button>}
+                    </div>
+                </Row>
+                <Row label={__('More pictures')} error={errors.pictures}>
+                    <div className="flex flex-wrap items-center gap-3">
+                        {more.map((one) => (
+                            <span key={one.id} className="grid w-20 justify-items-center gap-1">
+                                <Thumb file={one} />
+                                <Button type="button" variant="ghost" size="sm" onClick={() => { setMore(more.filter((other) => other.id !== one.id)); form.setData('pictures', form.data.pictures.filter((other) => other !== one.id)); }}>{__('Remove')}</Button>
+                            </span>
+                        ))}
+                        <Button type="button" variant="outline" onClick={() => setPicking('gallery')}>{__('Add a picture')}</Button>
+                    </div>
+                </Row>
+                <Toggle label={__('Published')} help={__('Off keeps it out of the shop.')} checked={form.data.published} onChange={(value) => form.setData('published', value)} />
+            </div>
+            <Confirm open={replacing} title={__('Translate from the original')} question={__('This replaces what is written for this language. Nothing is kept until you save.')}
+                onClose={() => setReplacing(false)} onYes={translate} />
+            {picking && <MediaPicker any={picking === 'file'} onClose={() => setPicking(null)} onPick={pick} />}
+        </form>
+    );
+}

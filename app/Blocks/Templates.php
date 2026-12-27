@@ -5,6 +5,7 @@ namespace App\Blocks;
 use App\Models\Form;
 use App\Models\Page;
 use App\Models\Post;
+use App\Models\Product;
 use App\Models\Template;
 use App\Services\Design;
 use App\Support\Own;
@@ -16,16 +17,16 @@ use Illuminate\Pagination\Paginator;
  */
 class Templates
 {
-    public const TYPES = ['home', 'page', 'post', 'blog', 'search', 'form', 'missing', 'header', 'footer'];
+    public const TYPES = ['home', 'page', 'post', 'blog', 'shop', 'product', 'search', 'form', 'missing', 'header', 'footer'];
 
     /** The block a type cannot do without, or the page would have nothing to say. */
-    private const NEEDS = ['home' => 'page-content', 'page' => 'page-content', 'post' => 'page-content', 'form' => 'page-content', 'blog' => 'post-list', 'search' => 'search-results'];
+    private const NEEDS = ['home' => 'page-content', 'page' => 'page-content', 'post' => 'page-content', 'form' => 'page-content', 'blog' => 'post-list', 'shop' => 'product-list', 'product' => 'page-content', 'search' => 'search-results'];
 
     /** @return array<string, string> */
     public static function labels(): array
     {
         return [
-            'home' => __('Home page'), 'page' => __('Pages'), 'post' => __('Posts'), 'blog' => __('Blog'),
+            'home' => __('Home page'), 'page' => __('Pages'), 'post' => __('Posts'), 'blog' => __('Blog'), 'shop' => __('Shop'), 'product' => __('Product pages'),
             'search' => __('Search'), 'form' => __('Form pages'), 'missing' => __('Page not found'),
             'header' => __('Header'), 'footer' => __('Footer'),
         ];
@@ -69,6 +70,8 @@ class Templates
             'post' => [$block('page-title'), $block('post-date'), $block('page-image'), $block('page-content')],
             'form' => [$block('page-title'), $block('page-content')],
             'blog' => [$block('heading', ['text' => __('Blog')]), $block('post-list')],
+            'shop' => [$block('heading', ['text' => __('Shop')]), $block('product-list')],
+            'product' => [$block('page-title'), $block('product-pictures'), $block('product-price'), $block('page-content')],
             'search' => [$block('heading', ['text' => __('Search')]), $block('search-box'), $block('search-results')],
             'missing' => [$block('heading', ['text' => __('Page not found')]), $block('text', ['html' => '<p>'.e(__('The page you asked for is not here. You can search for it.')).'</p>']), $block('search-box')],
         });
@@ -127,6 +130,8 @@ class Templates
             'post' => ['record' => (new Post($words))->forceFill(['published_at' => now()])],
             'form' => ['form' => Form::where('open', true)->first()],
             'blog' => ['posts' => Post::where('published', true)->where('audience', 'all')->latest('published_at')->simplePaginate(3)],
+            'shop' => ['products' => Product::where('published', true)->with(['image', 'variants'])->latest('id')->simplePaginate(3)],
+            'product' => ['record' => Product::where('published', true)->latest('id')->first() ?? new Product($words + ['price' => 1000, 'kind' => 'physical'])],
             'search' => ['words' => __('Page title'), 'results' => new Paginator([['title' => __('Page title'), 'url' => '#', 'excerpt' => __('What is written on the page shows here.'), 'date' => null]], 10)],
             default => [],
         };

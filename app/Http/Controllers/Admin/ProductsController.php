@@ -1,0 +1,206 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Models\Media;
+use App\Models\Product;
+use App\Services\Languages;
+use App\Services\MachineTranslator;
+use App\Services\PayPal;
+use App\Support\Act;
+use App\Support\Money;
+use App\Support\Notice;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+
+class ProductsController extends ListController
+{
+    protected array $searchable = ['title', 'sku', 'category'];
+
+    protected array $sortable = ['id', 'title', 'category', 'price'];
+
+    protected string $defaultSort = 'id';
+
+    protected string $defaultDirection = 'desc';
+
+    protected function title(): string
+    {
+        return __('Products');
+    }
+
+    protected function query(Request $request): Builder
+    {
+        return Product::query()->with('variants');
+    }
+
+    protected function columns(): array
+    {
+        return ['title' => __('Title'), 'category' => __('Category'), 'price' => __('Price'), 'stock' => __('In stock'), 'published' => __('Published')];
+    }
+
+    protected function cells(Model $product): array
+    {
+        $stock = $product->variants->isEmpty() ? [$product->stock] : $product->variants->pluck('stock')->all();
+
+        return [
+            'title' => $product->title, 'category' => $product->category, 'price' => $product->priceLabel(),
+            // One choice without a limit makes the whole without one.
+            'stock' => in_array(null, $stock, true) ? __('No limit') : (string) array_sum($stock),
+            'published' => $product->published,
+        ];
+    }
+
+    protected function headerActions(): array
+    {
+        return [Act::go(__('New product'), '/admin/products/create')];
+    }
+
+    protected function actions(Model $product): array
+    {
+        return [
+            Act::go(__('Edit'), "/admin/products/{$product->id}/edit"),
+            Act::go(__('View'), url("shop/{$product->slug}"), true),
+            Act::delete("/admin/products/{$product->id}", __('Delete :name?', ['name' => $product->title])),
+        ];
+    }
+
+    public function create()
+    {
+        return $this->editor(new Product(['kind' => 'physical']));
+    }
+
+    public function edit(int $id)
+    {
+        return $this->editor(Product::findOrFail($id));
+    }
+
+    public function store(Request $request)
+    {
+        $product = $this->keep(new Product, $request);
+
+        return redirect("/admin/products/{$product->id}/edit");
+    }
+
+    public function update(Request $request, int $id)
+    {
+        $this->keep(Product::findOrFail($id), $request);
+
+        return back();
+    }
+
+    public function destroy(int $id)
+    {
+        Product::findOrFail($id)->delete();
+        Notice::success(__('Deleted'));
+
+        return back();
+    }
+
+    private function keep(Product $product, Request $request): Product
+    {
+        $amount = ['numeric', 'min:0', 'max:1000000000', 'decimal:0,'.PayPal::decimals(Money::currency())];
+        $count = ['nullable', 'integer', 'min:0', 'max:1000000'];
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:200'],
+            'slug' => ['required', 'string', 'max:200', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/', Rule::unique('products')->ignore($product->id)],
+            'category' => ['nullable', 'string', 'max:100'],
+            'excerpt' => ['nullable', 'string', 'max:500'],
+            'body' => ['nullable', 'string', 'max:100000'],
+            'kind' => ['required', Rule::in(Product::KINDS)],
+            'price' => ['required', ...$amount],
+            'was_price' => ['nullable', ...$amount],
+            'sku' => ['nullable', 'string', 'max:100'],
+            'stock' => $count,
+            'image_id' => ['nullable', 'exists:media,id'],
+            'pictures' => ['array', 'max:20'],
+            'pictures.*' => ['integer', 'exists:media,id'],
+            'file_id' => ['nullable', 'required_if:kind,download', 'exists:media,id'],
+            'published' => ['boolean'],
+            'variants' => ['array', 'max:100'],
+            'variants.*.id' => ['nullable', 'integer'],
+            'variants.*.name' => ['required', 'string', 'max:150', 'distinct'],
+            'variants.*.price' => ['nullable', ...$amount],
+            'variants.*.sku' => ['nullable', 'string', 'max:100'],
+            'variants.*.stock' => $count,
+            'translations' => ['array'],
+            'translations.*.title' => ['nullable', 'string', 'max:200'],
+            'translations.*.excerpt' => ['nullable', 'string', 'max:500'],
+            'translations.*.body' => ['nullable', 'string', 'max:100000'],
+        ], ['file_id.required_if' => __('Choose the file people get.')]);
+
+        DB::transaction(function () use ($product, $data) {
+            $product->fill(array_diff_key($data, ['variants' => 1, 'translations' => 1, 'price' => 1, 'was_price' => 1]));
+            $product->price = Money::keep($data['price']);
+            $product->was_price = filled($data['was_price'] ?? null) ? Money::keep($data['was_price']) : null;
+            $product->pictures = array_values($data['pictures'] ?? []) ?: null;
+            $product->file_id = $data['kind'] === 'download' ? $data['file_id'] : null;
+
+            $translations = [];
+
+            foreach (array_keys(Languages::others()) as $code) {
+                $words = array_filter(array_intersect_key($data['translations'][$code] ?? [], array_flip(Product::TRANSLATED)), 'filled');
+
+                if ($words) {
+                    $translations[$code] = $words;
+                }
+            }
+
+            $product->translations = $translations ?: null;
+            $product->save();
+
+            // A choice keeps its number, which orders will point at.
+            $kept = [];
+
+            foreach (array_values($data['variants'] ?? []) as $position => $one) {
+                $variant = $product->variants()->findOrNew($one['id'] ?? 0);
+                $variant->fill([
+                    'name' => $one['name'], 'sku' => $one['sku'] ?? null, 'stock' => $one['stock'] ?? null, 'position' => $position,
+                    'price' => filled($one['price'] ?? null) ? Money::keep($one['price']) : null,
+                ]);
+                $variant->product_id = $product->id;
+                $variant->save();
+                $kept[] = $variant->id;
+            }
+
+            $product->variants()->whereNotIn('id', $kept)->delete();
+        });
+
+        Notice::success(__('Saved'));
+
+        return $product;
+    }
+
+    private function editor(Product $product)
+    {
+        $media = fn (?Media $one) => $one?->only(['id', 'thumb_url', 'title']) + ['open' => $one?->audience === 'all'];
+
+        return Inertia::render('product', [
+            'title' => $product->exists ? $product->title : __('New product'),
+            'id' => $product->id,
+            'currency' => Money::currency(),
+            'record' => [
+                'title' => $product->title ?? '', 'slug' => $product->slug ?? '', 'category' => $product->category ?? '',
+                'excerpt' => $product->excerpt ?? '', 'body' => $product->body ?? '', 'kind' => $product->kind ?? 'physical',
+                'price' => $product->exists ? Money::typed($product->price) : '', 'was_price' => Money::typed($product->was_price),
+                'sku' => $product->sku ?? '', 'stock' => $product->stock ?? '', 'image_id' => $product->image_id,
+                'pictures' => $product->pictures ?? [], 'file_id' => $product->file_id, 'published' => (bool) $product->published,
+                'variants' => $product->variants->map(fn ($one) => ['id' => $one->id, 'name' => $one->name, 'price' => Money::typed($one->price), 'sku' => $one->sku ?? '', 'stock' => $one->stock ?? ''])->all(),
+                'translations' => (object) collect(Languages::others())->map(fn ($name, $code) => [
+                    'title' => $product->translations[$code]['title'] ?? '', 'excerpt' => $product->translations[$code]['excerpt'] ?? '',
+                    'body' => $product->translations[$code]['body'] ?? '',
+                ])->all(),
+            ],
+            'image' => $product->image ? $media($product->image) : null,
+            'gallery' => $product->gallery()->map($media)->all(),
+            'file' => $product->file ? $media($product->file) : null,
+            'categories' => Product::whereNotNull('category')->distinct()->orderBy('category')->pluck('category'),
+            'languages' => (object) Languages::others(),
+            'machine' => MachineTranslator::ready(),
+            'view' => $product->exists ? url("shop/{$product->slug}") : null,
+        ]);
+    }
+}

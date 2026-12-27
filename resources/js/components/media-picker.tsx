@@ -16,8 +16,8 @@ export function Thumb({ file }: { file: Pick<Media, 'thumb_url' | 'title'> & { e
         : <span className="bg-muted flex aspect-square w-full items-center justify-center rounded-md text-sm font-medium uppercase">{file.ext}</span>;
 }
 
-/** Choose a picture from the library, or upload one there and then. */
-export function MediaPicker({ onClose, onPick }: { onClose: () => void; onPick: (file: Media) => void }) {
+/** Choose a picture from the library, or upload one there and then. With `any`, any kind of file. */
+export function MediaPicker({ onClose, onPick, any = false }: { onClose: () => void; onPick: (file: Media) => void; any?: boolean }) {
     const [files, setFiles] = useState<Media[]>([]);
     const [search, setSearch] = useState('');
     const [page, setPage] = useState(1);
@@ -27,7 +27,7 @@ export function MediaPicker({ onClose, onPick }: { onClose: () => void; onPick: 
 
     useEffect(() => {
         const timer = setTimeout(() => {
-            api<{ files: Media[]; lastPage: number }>('/admin/media/browse?' + new URLSearchParams({ images: '1', search, page: String(page) }))
+            api<{ files: Media[]; lastPage: number }>('/admin/media/browse?' + new URLSearchParams({ images: any ? '0' : '1', search, page: String(page) }))
                 .then((data) => { setFiles(data.files); setLastPage(data.lastPage); })
                 .catch((e) => setError(e.message));
         }, 250);
@@ -53,14 +53,14 @@ export function MediaPicker({ onClose, onPick }: { onClose: () => void; onPick: 
     };
 
     return (
-        <Modal open wide onClose={onClose} title={__('Choose image')}>
+        <Modal open wide onClose={onClose} title={any ? __('Choose a file') : __('Choose image')}>
             <div className="flex flex-wrap gap-2">
                 <Input type="search" className="max-w-xs" placeholder={__('Search')} aria-label={__('Search')} value={search}
                     onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
                 <Button asChild variant="outline">
                     <label>
                         {busy ? __('Uploading') : __('Upload')}
-                        <input type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" className="sr-only" disabled={busy} onChange={(e) => upload(e.target.files)} />
+                        <input type="file" accept={any ? undefined : 'image/jpeg,image/png,image/gif,image/webp,image/avif'} className="sr-only" disabled={busy} onChange={(e) => upload(e.target.files)} />
                     </label>
                 </Button>
             </div>
@@ -72,7 +72,7 @@ export function MediaPicker({ onClose, onPick }: { onClose: () => void; onPick: 
                     </button>
                 ))}
             </div>
-            {files.length === 0 && <p className="text-muted-foreground text-sm">{__('No images yet.')}</p>}
+            {files.length === 0 && <p className="text-muted-foreground text-sm">{any ? __('No files yet.') : __('No images yet.')}</p>}
             {lastPage > 1 && (
                 <div className="flex justify-end gap-2">
                     <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>{__('Previous')}</Button>

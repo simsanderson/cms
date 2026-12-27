@@ -17,6 +17,7 @@ type Props = {
     tab: string;
     templates: { key: string; label: string; changed: boolean; drafted: boolean; history: Version[] }[] | null;
     stickyHeader: boolean;
+    store: { currency: string; currencies: string[]; priced: boolean } | null;
     icon: Icon | null;
     appearance: Appearance | null;
     exposed: boolean;
@@ -61,6 +62,24 @@ function MailTab({ mail }: { mail: Mail }) {
 }
 
 type Appearance = { style: string; design: Design; drafted: boolean; history: Version[]; fields: DesignField[]; styles: { key: string; name: string; tokens: Design }[] };
+
+function StoreTab({ store }: { store: NonNullable<Props['store']> }) {
+    const form = useForm({ currency: store.currency });
+
+    return (
+        <Card>
+            <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/store', { preserveScroll: true }); }}>
+                <Row label={__('Currency of your prices')} htmlFor="currency" error={form.errors.currency}>
+                    <select id="currency" className={boxed} value={form.data.currency} onChange={(e) => form.setData('currency', e.target.value)}>
+                        {store.currencies.map((code) => <option key={code} value={code}>{code}</option>)}
+                    </select>
+                </Row>
+                {store.priced && <p className="text-muted-foreground text-sm">{__('Changing the currency does not convert your prices: check each one afterwards.')}</p>}
+                <div><Button type="submit" disabled={form.processing || !form.isDirty}>{__('Save')}</Button></div>
+            </form>
+        </Card>
+    );
+}
 
 function TemplatesTab({ templates, stickyHeader }: { templates: NonNullable<Props['templates']>; stickyHeader: boolean }) {
     const [resetting, setResetting] = useState<{ key: string; label: string } | null>(null);
@@ -390,11 +409,12 @@ function UpdatesTab({ updates }: { updates: NonNullable<Props['updates']> }) {
     );
 }
 
-export default function Settings({ stickyHeader, templates, appearance, icon, github, exposed, tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
+export default function Settings({ store, stickyHeader, templates, appearance, icon, github, exposed, tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
     const tabs = [
         ['notifications', __('Notifications'), true],
         ['appearance', __('Appearance'), appearance !== null],
         ['templates', __('Templates'), templates !== null],
+        ['store', __('Store'), store !== null],
         ['icon', __('App icon'), icon !== null],
         ['mail', __('Mail'), mail !== null],
         ['accounts', __('Accounts'), accounts !== null],
@@ -428,6 +448,7 @@ export default function Settings({ stickyHeader, templates, appearance, icon, gi
             )}
             {current === 'appearance' && appearance && <AppearanceTab appearance={appearance} />}
             {current === 'templates' && templates && <TemplatesTab templates={templates} stickyHeader={stickyHeader} />}
+            {current === 'store' && store && <StoreTab store={store} />}
             {current === 'icon' && icon && <IconTab icon={icon} />}
             {current === 'mail' && mail && <MailTab mail={mail} />}
             {current === 'accounts' && accounts && <AccountsTab accounts={accounts} />}

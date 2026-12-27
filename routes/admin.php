@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\MemberLevelsController;
 use App\Http\Controllers\Admin\MenusController;
 use App\Http\Controllers\Admin\PagesController;
 use App\Http\Controllers\Admin\PostsController;
+use App\Http\Controllers\Admin\ProductsController;
 use App\Http\Controllers\Admin\SavedBlocksController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\SettingsController;
@@ -40,6 +41,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::put('/templates/{type}/blocks', [TemplatesController::class, 'save']);
         Route::delete('/templates/{type}', [TemplatesController::class, 'reset']);
         Route::post('/settings/accounts', [SettingsController::class, 'saveAccounts']);
+        Route::post('/settings/store', [SettingsController::class, 'saveStore']);
         Route::post('/settings/languages', [SettingsController::class, 'addLanguage']);
         Route::put('/settings/languages/site', [SettingsController::class, 'siteLanguage']);
         Route::delete('/settings/languages/{code}', [SettingsController::class, 'removeLanguage']);
@@ -58,6 +60,10 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::delete('/settings/github', [SettingsController::class, 'forgetGithub']);
         Route::post('/settings/updates/check', [SettingsController::class, 'checkUpdates']);
         Route::post('/settings/updates/install', [SettingsController::class, 'update']);
+    });
+
+    Route::middleware('can:users')->group(function () {
+        Route::resource('products', ProductsController::class)->except('show')->parameters(['products' => 'id']);
     });
 
     Route::middleware('can:content')->group(function () {

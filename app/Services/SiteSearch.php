@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Page;
 use App\Models\Post;
+use App\Models\Product;
 use App\Models\User;
 use App\Support\Audience;
 use Illuminate\Support\Collection;
@@ -27,9 +28,10 @@ class SiteSearch
         $allowed = array_values(array_filter(array_keys(Audience::options()), $audience->allows(...)));
         $found = collect();
 
-        foreach ([Page::class, Post::class] as $model) {
+        foreach ([Page::class, Post::class, Product::class] as $model) {
             $records = $model::where('published', true)
-                ->when(! $user?->role->editsContent(), fn ($query) => $query->whereIn('audience', $allowed))
+                // Products are for everyone.
+                ->when($model !== Product::class && ! $user?->role->editsContent(), fn ($query) => $query->whereIn('audience', $allowed))
                 ->where(function ($query) use ($words) {
                     foreach ($words as $word) {
                         $query->where('search_text', 'like', '%'.addcslashes($word, '%_\\').'%');
@@ -50,7 +52,11 @@ class SiteSearch
                 $rest = trim(Str::after($text, Page::plain($title)));
                 $found->push([
                     'title' => $title,
-                    'url' => $record instanceof Page ? url($record->is_home ? '/' : $record->slug) : url('blog/'.$record->slug),
+                    'url' => match (true) {
+                        $record instanceof Page => url($record->is_home ? '/' : $record->slug),
+                        $record instanceof Product => url('shop/'.$record->slug),
+                        default => url('blog/'.$record->slug),
+                    },
                     'excerpt' => Str::excerpt($rest, $words[0], ['radius' => 90]) ?? Str::limit($rest, 180),
                     'date' => $record instanceof Post ? $record->published_at : null,
                     // A word in the title counts for more than one further down.

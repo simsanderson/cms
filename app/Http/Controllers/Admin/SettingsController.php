@@ -20,6 +20,8 @@ use App\Services\Notifier;
 use App\Services\PayPal;
 use App\Services\SelfUpdate;
 use App\Services\Theme;
+use App\Models\Product;
+use App\Support\Money;
 use App\Services\Design;
 use App\Support\Addresses;
 use App\Support\MemberNumber;
@@ -59,6 +61,7 @@ class SettingsController extends Controller
                 'media' => Media::whereKey(AppIcon::saved()['media'] ?? 0)->value('id'),
             ] : null,
             'appearance' => $user->can('owner') ? $this->look() : null,
+            'store' => $user->can('users') ? ['currency' => Money::currency(), 'currencies' => PayPal::CURRENCIES, 'priced' => Product::exists()] : null,
             'mail' => $user->can('owner') ? $this->mailValues() : null,
             'templates' => $user->can('users') ? $this->templates() : null,
             'stickyHeader' => (bool) (Setting::group('header')['sticky'] ?? false),
@@ -106,6 +109,14 @@ class SettingsController extends Controller
             'key' => $key, 'label' => $label, 'changed' => in_array($key, $changed, true),
             'drafted' => isset($drafts["template:$key"]), 'history' => Design::history("template:$key"),
         ])->values()->all();
+    }
+
+    public function saveStore(Request $request)
+    {
+        Setting::saveGroup('store', $request->validate(['currency' => ['required', Rule::in(PayPal::CURRENCIES)]]));
+        Notice::success(__('Saved'));
+
+        return back();
     }
 
     public function saveIcon(Request $request, AppIcon $icon)
