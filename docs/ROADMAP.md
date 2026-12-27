@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 10. Setup wizard: server check
+**Next:** 38. Translate page and post content, and your own menu links, header buttons, announcements, forms and sign-up questions
 
 ## Setup and deployment
 - [x] 1. Commit and push the move to plain PHP hosting
@@ -20,23 +20,23 @@ Read this before starting work.
 - [x] 7. Study and document themes and page builders
 - [x] 8. Install on ordinary PHP hosting by command (`cms:setup`)
 - [x] 9. Two test sites online
-- [ ] 10. Setup wizard: server check. Not done: does not check that uploads can be saved
+- [x] 10. Setup wizard: server check
 - [x] 11. Setup wizard: database (SQLite or MySQL)
-- [ ] 12. Setup wizard: site name, address and owner account. Not done: on SQLite a capital letter in the owner email blocks sign-in
+- [x] 12. Setup wizard: site name, address and owner account
 - [x] 13. Setup wizard: mail
 - [x] 14. Download with packages included, for hosts without command-line access
 - [x] 15. After uploading a newer version without a command line, apply database changes from the browser
-- [ ] 16. Updating never overwrites a site's settings, database or uploads. Not done: public/.htaccess is overwritten
+- [x] 16. Updating never overwrites a site's settings, database or uploads
 - [x] 17. Updates screen in the admin that installs from GitHub (tried on an old copy, 2026-12-26)
 - [x] 18. Updating removes files the new version no longer has
 
 ## Users and access
-- [ ] 19. Staff roles. Not done: the sign-in limit can be got around; the only owner can demote themselves
+- [x] 19. Staff roles
 - [x] 20. Member levels
-- [ ] 21. Church and group accounts. Not done: a group has no sign-in or number of its own
-- [ ] 22. Two-step sign-in. Not done: no way to reset two-step for someone locked out
+- [x] 21. Church and group accounts
+- [x] 22. Two-step sign-in
 - [x] 23. Admin rebuilt in React, Filament removed (owner, 2026-12-26)
-- [ ] 24. Password reset. Not done: a reset link can be pointed at another site
+- [x] 24. Password reset
 - [x] 25. Mail (SMTP) settings screen
 
 ## Connected sites
@@ -46,7 +46,7 @@ Read this before starting work.
 - [x] 29. Remote calls say who is acting, and the receiving site logs it
 - [x] 30. Screen to grant one site, one circle or all
 - [x] 31. Site switcher (opens that site's admin)
-- [ ] 32. One sign-in across connected sites. Not done: capital letters in an email, and www against no www
+- [x] 32. One sign-in across connected sites
 - [x] 33. Users and content across sites
 
 ## Languages and appearance
@@ -77,14 +77,14 @@ Every screen is built for light and dark, and every string goes through `__()`.
 - [x] 55. Announcements: strip above the header or pop-up, scheduled, with or without an end (owner, 2026-12-26)
 - [x] 56. Forms: build them, put them on a page, entries kept and downloadable, notices by email and push, spam limits
 - [x] 57. Form automations: reply to the sender, tell particular people by answer, send the entry to another service (owner, 2026-12-26)
-- [ ] 58. Payments on forms through PayPal: fees and gifts (owner, 2026-12-26); the store uses the same. Not done: Ask PayPal marking paid tells nobody
+- [x] 58. Payments on forms through PayPal: fees and gifts (owner, 2026-12-26); the store uses the same
 - [ ] 59. Add a form sender to a group
 - [x] 60. Visitors make their own accounts: off, open, or approval needed, chosen on each site (owner, 2026-12-26)
-- [ ] 61. Choose who is emailed about sign-ups and form entries, account or not (owner, 2026-12-26). Not done: nobody is told of a sign-up when sign-up is open
-- [ ] 62. Form rules on any question, telling a person or any email address (owner, 2026-12-26). Not done: a rule on a tick box crashes
+- [x] 61. Choose who is emailed about sign-ups and form entries, account or not (owner, 2026-12-26)
+- [x] 62. Form rules on any question, telling a person or any email address (owner, 2026-12-26)
 - [x] 63. Custom sign-up forms: each site asks its own questions when someone makes an account (owner, 2026-12-26)
-- [ ] 64. Member numbers each site can design: its own pattern, what each count runs within, where it starts, issued at sign-up or on approval ([design](SYSTEM.md#member-numbers-owner-2026-12-26)). Not done: the next number is not offered when adding by hand
-- [ ] 65. Sign in with a member number as well as email, and show the number to its member. Not done: a member lands on an error on a site with no home page
+- [x] 64. Member numbers each site can design: its own pattern, what each count runs within, where it starts, issued at sign-up or on approval ([design](SYSTEM.md#member-numbers-owner-2026-12-26))
+- [x] 65. Sign in with a member number as well as email, and show the number to its member
 - [x] 66. Give number button for people added by hand (owner, 2026-12-26)
 - [ ] 67. Warn about likely duplicate sign-ups; decline a sign-up; let each site word its sign-up messages
 - [ ] 68. Menus by member level
