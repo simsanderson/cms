@@ -6,6 +6,7 @@ use App\Blocks\Blocks;
 use App\Blocks\Templates;
 use App\Http\Controllers\Controller;
 use App\Models\Form;
+use App\Models\Setting;
 use App\Models\Template;
 use App\Support\Notice;
 use Illuminate\Http\Request;
@@ -15,7 +16,7 @@ use Inertia\Inertia;
 /** The layouts for each kind of page, edited in the page builder. */
 class TemplatesController extends Controller
 {
-    private const VIEW = ['home' => '/', 'blog' => '/blog', 'search' => '/search', 'missing' => '/no-such-page'];
+    private const VIEW = ['home' => '/', 'blog' => '/blog', 'search' => '/search', 'missing' => '/no-such-page', 'header' => '/', 'footer' => '/'];
 
     public function builder(string $type)
     {
@@ -31,7 +32,10 @@ class TemplatesController extends Controller
             'drafted' => false,
             'blocks' => Templates::blocks($type),
             'blockTypes' => Blocks::describe($type),
-            'library' => ContentController::library(),
+            // A header or footer is one whole thing: a ready-made one takes its place.
+            'library' => ($layouts = Templates::layouts($type))
+                ? ['saved' => ContentController::library()['saved'], 'layouts' => $layouts, 'replace' => true]
+                : ContentController::library(),
             'forms' => Form::orderBy('name')->get(['name', 'slug']),
             'styles' => view('theme-tokens')->render().view('site-styles')->render().view('block-styles')->render(),
         ]);
@@ -54,6 +58,14 @@ class TemplatesController extends Controller
         }
 
         Template::updateOrCreate(['type' => $type], ['blocks' => $clean]);
+        Notice::success(__('Saved'));
+
+        return back();
+    }
+
+    public function options(Request $request)
+    {
+        Setting::saveGroup('header', $request->validate(['sticky' => ['required', 'boolean']]));
         Notice::success(__('Saved'));
 
         return back();

@@ -15,7 +15,7 @@ use Illuminate\Pagination\Paginator;
  */
 class Templates
 {
-    public const TYPES = ['home', 'page', 'post', 'blog', 'search', 'form', 'missing'];
+    public const TYPES = ['home', 'page', 'post', 'blog', 'search', 'form', 'missing', 'header', 'footer'];
 
     /** The block a type cannot do without, or the page would have nothing to say. */
     private const NEEDS = ['home' => 'page-content', 'page' => 'page-content', 'post' => 'page-content', 'form' => 'page-content', 'blog' => 'post-list', 'search' => 'search-results'];
@@ -26,6 +26,7 @@ class Templates
         return [
             'home' => __('Home page'), 'page' => __('Pages'), 'post' => __('Posts'), 'blog' => __('Blog'),
             'search' => __('Search'), 'form' => __('Form pages'), 'missing' => __('Page not found'),
+            'header' => __('Header'), 'footer' => __('Footer'),
         ];
     }
 
@@ -50,6 +51,10 @@ class Templates
     {
         $block = fn (string $kind, array $props = []) => ['id' => $kind.'-default', 'type' => $kind, 'props' => $props];
 
+        if (in_array($type, ['header', 'footer'], true)) {
+            return self::layouts($type)[0]['blocks'];
+        }
+
         return Blocks::clean(match ($type) {
             'home', 'page' => [$block('page-title'), $block('page-image'), $block('page-content')],
             'post' => [$block('page-title'), $block('post-date'), $block('page-image'), $block('page-content')],
@@ -58,6 +63,40 @@ class Templates
             'search' => [$block('heading', ['text' => __('Search')]), $block('search-box'), $block('search-results')],
             'missing' => [$block('heading', ['text' => __('Page not found')]), $block('text', ['html' => '<p>'.e(__('The page you asked for is not here. You can search for it.')).'</p>']), $block('search-box')],
         });
+    }
+
+    /** Ready-made headers and footers; the first is the built-in one. @return list<array{name: string, description: string, blocks: list<array<string, mixed>>}> */
+    public static function layouts(string $type): array
+    {
+        $block = fn (string $kind, array $more = []) => ['type' => $kind] + $more;
+        $row = fn (array $inside, string $align = 'start') => ['type' => 'section', 'slots' => ['content' => $inside], 'style' => ['desktop' => ['align' => $align]]];
+        $side = [$block('search-link'), $block('languages'), $block('theme-toggle')];
+
+        $layouts = match ($type) {
+            'header' => [
+                [__('One line'), __('The name, the menu and the buttons side by side.'),
+                    [$block('site-name'), $block('main-menu'), $block('member-number'), $block('header-buttons'), ...$side]],
+                [__('Menu underneath'), __('The name and buttons on top, the menu below them.'),
+                    [$row([$block('site-name'), $block('member-number'), $block('header-buttons'), ...$side]), $row([$block('main-menu')])]],
+                [__('Centred'), __('The name in the middle, the menu centred below it.'),
+                    [$row([$block('site-name')], 'center'), $row([$block('main-menu'), ...$side], 'center')]],
+            ],
+            'footer' => [
+                [__('Menu'), __('The footer menu on its own.'), [$block('footer-menu')]],
+                [__('Menu and copyright'), __('The footer menu with a copyright line under it.'), [$block('footer-menu'), $block('copyright')]],
+                [__('Three columns'), __('Who you are, the menu and how to reach you.'), [
+                    ['type' => 'columns', 'props' => ['count' => '3'], 'slots' => [
+                        'col1' => [$block('site-name'), $block('text', ['props' => ['html' => '<p>'.e(__('Say in a sentence who you are and who you help.')).'</p>']])],
+                        'col2' => [$block('footer-menu')],
+                        'col3' => [$block('text', ['props' => ['html' => '<p>'.e(__('Your address')).'</p>']])],
+                    ]],
+                    $block('copyright'),
+                ]],
+            ],
+            default => [],
+        };
+
+        return array_map(fn (array $one) => ['name' => $one[0], 'description' => $one[1], 'blocks' => Blocks::clean($one[2])], $layouts);
     }
 
     public static function render(string $type, array $context = []): string

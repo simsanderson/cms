@@ -13,6 +13,7 @@ type Mail = Record<'host' | 'port' | 'username' | 'password' | 'from_address' | 
 type Props = {
     tab: string;
     templates: { key: string; label: string; changed: boolean }[] | null;
+    stickyHeader: boolean;
     icon: Icon | null;
     appearance: Appearance | null;
     exposed: boolean;
@@ -59,7 +60,7 @@ function MailTab({ mail }: { mail: Mail }) {
 type Style = { key: string; name: string; font: string; color: Record<string, [string, string]> };
 type Appearance = { style: string; styles: Style[] };
 
-function TemplatesTab({ templates }: { templates: NonNullable<Props['templates']> }) {
+function TemplatesTab({ templates, stickyHeader }: { templates: NonNullable<Props['templates']>; stickyHeader: boolean }) {
     const [resetting, setResetting] = useState<{ key: string; label: string } | null>(null);
 
     return (
@@ -74,6 +75,7 @@ function TemplatesTab({ templates }: { templates: NonNullable<Props['templates']
                     </li>
                 ))}
             </ul>
+            <Toggle label={__('Keep the header at the top while scrolling')} checked={stickyHeader} onChange={(sticky) => router.post('/admin/templates/options', { sticky }, { preserveScroll: true })} />
             <Confirm open={resetting !== null} danger title={__('Reset')} question={__('Go back to the built-in layout for “:name”? Your changes to it are lost.', { name: resetting?.label ?? '' })}
                 onClose={() => setResetting(null)} onYes={() => router.delete(`/admin/templates/${resetting!.key}`, { preserveScroll: true })} />
         </Card>
@@ -358,7 +360,7 @@ function UpdatesTab({ updates }: { updates: NonNullable<Props['updates']> }) {
     );
 }
 
-export default function Settings({ templates, appearance, icon, github, exposed, tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
+export default function Settings({ stickyHeader, templates, appearance, icon, github, exposed, tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
     const tabs = [
         ['notifications', __('Notifications'), true],
         ['appearance', __('Appearance'), appearance !== null],
@@ -395,7 +397,7 @@ export default function Settings({ templates, appearance, icon, github, exposed,
                 </Card>
             )}
             {current === 'appearance' && appearance && <AppearanceTab appearance={appearance} />}
-            {current === 'templates' && templates && <TemplatesTab templates={templates} />}
+            {current === 'templates' && templates && <TemplatesTab templates={templates} stickyHeader={stickyHeader} />}
             {current === 'icon' && icon && <IconTab icon={icon} />}
             {current === 'mail' && mail && <MailTab mail={mail} />}
             {current === 'accounts' && accounts && <AccountsTab accounts={accounts} />}

@@ -8,7 +8,7 @@ import { type Block, copyBlock } from '@/lib/blocks';
 import { __ } from '@/lib/words';
 
 export type Saved = { id: number; name: string; kind: 'block' | 'page'; blocks: Block[] };
-export type Library = { saved: Saved[]; layouts: { name: string; description: string; blocks: Block[] }[] };
+export type Library = { replace?: boolean; saved: Saved[]; layouts: { name: string; description: string; blocks: Block[] }[] };
 
 const stay = { preserveScroll: true, preserveState: true };
 
@@ -22,7 +22,7 @@ export function LibraryModal({ library, onClose, onAdd }: { library: Library; on
     ];
 
     return (
-        <Modal open wide onClose={onClose} title={__('Saved blocks and layouts')} description={__('What you choose is added to the end of the page.')}>
+        <Modal open wide onClose={onClose} title={__('Saved blocks and layouts')} description={library.replace ? __('A ready-made one takes the place of what is there. Undo brings it back.') : __('What you choose is added to the end of the page.')}>
             <div className="grid gap-4">
                 <div className="grid gap-2">
                     <h3 className="text-sm font-medium">{__('Ready-made page layouts')}</h3>

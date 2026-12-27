@@ -39,6 +39,8 @@ The magnifying glass at the top of the site searches pages and posts in the lang
 
 **Settings, Templates** (owners and admins) lays out each kind of page: home, pages, posts, the blog, search, form pages and the not-found page. Change one and every page of that kind follows. **Reset** goes back to the built-in layout.
 
+**Header** and **Footer** are built the same way. **Layouts** in the builder offers ready-made ones. The main menu block can show submenus as a list or as a wide two-column panel, and the header can be kept at the top while scrolling. On phones the menu folds behind a button.
+
 ## Forms
 
 Make one under **Forms**, then put `[form:its-address]` on a page or link to `/form/its-address`.

@@ -29,6 +29,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
     Route::get('/settings', [SettingsController::class, 'index']);
     Route::post('/settings/test-notification', [SettingsController::class, 'testNotification']);
     Route::middleware('can:users')->group(function () {
+        Route::post('/templates/options', [TemplatesController::class, 'options']);
         Route::get('/templates/{type}/builder', [TemplatesController::class, 'builder']);
         Route::put('/templates/{type}/blocks', [TemplatesController::class, 'save']);
         Route::delete('/templates/{type}', [TemplatesController::class, 'reset']);

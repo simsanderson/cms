@@ -77,5 +77,20 @@
         .search { display: flex; gap: var(--space-2); margin-bottom: var(--space-5); }
         .search input { flex: 1; min-width: 0; font: inherit; padding: var(--space-2) .65rem; border: 1px solid var(--color-field-line); border-radius: var(--corner-small); background: var(--color-field); color: var(--color-text); }
         .search button { font: inherit; font-weight: var(--button-weight); padding: var(--button-space); border: 0; border-radius: var(--button-corner); background: var(--color-accent); color: var(--color-on-accent); cursor: pointer; }
+        header .name img { display: block; max-height: 3.5rem; width: auto; }
+        .top.sticky { position: sticky; top: 0; z-index: 20; background: var(--color-background); box-shadow: var(--shadow-raised); }
+        /* Rows and other blocks put in the header or footer take the whole width. */
+        header > .blk { flex: 1 0 100%; padding-block: var(--space-1); }
+        header > .blk > .in, footer > .blk > .in { max-width: none; padding-inline: 0; }
+        header .blk-section > .in { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+        header .blk .blk { padding: 0; }
+        header .a-center > .in { justify-content: center; }
+        header .a-center .name { margin-inline-end: 0; }
+        header .a-center .menu > ul { justify-content: center; }
+        footer .copyright { margin: var(--space-2) 0 0; color: var(--color-muted); }
+        @media (min-width: 40.01rem) {
+            .menu.panel details > ul { columns: 2; min-width: 24rem; }
+            .menu.panel details li { break-inside: avoid; }
+        }
         .draft { background: var(--color-notice); color: var(--color-on-notice); text-align: center; padding: .4rem; }
     </style>

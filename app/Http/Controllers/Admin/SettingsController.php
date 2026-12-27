@@ -67,6 +67,7 @@ class SettingsController extends Controller
             ] : null,
             'mail' => $user->can('owner') ? $this->mailValues() : null,
             'templates' => $user->can('users') ? $this->templates() : null,
+            'stickyHeader' => (bool) (Setting::group('header')['sticky'] ?? false),
             'languageChoices' => $user->can('users') ? [
                 'added' => (object) Languages::others(),
                 'site' => Languages::site(),

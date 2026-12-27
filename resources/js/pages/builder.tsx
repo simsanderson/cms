@@ -108,7 +108,9 @@ function editorField(field: BlockField): any {
     return { type: 'custom', render: ({ value, onChange, id, name }: any) => <OwnField field={field} value={value} onChange={onChange} id={id || name} /> };
 }
 
-function makeConfig(types: BlockType[]): Config {
+function makeConfig(types: BlockType[], template?: string): Config {
+    // A header or footer is dressed as one, and laid out in a line as the site does it.
+    const Around = template === 'header' || template === 'footer' ? template : 'main';
     const components = Object.fromEntries(types.map((type) => [type.key, {
         label: type.label,
         fields: {
@@ -146,12 +148,23 @@ function makeConfig(types: BlockType[]): Config {
 
     const categories = Object.fromEntries([...new Set(types.map((type) => type.group))].map((group) => [group, { title: group, components: types.filter((type) => type.group === group).map((type) => type.key) }]));
 
-    return { components, categories, root: { fields: {}, render: ({ children }: any) => <main className="blocks">{children}</main> } } as Config;
+    return { components, categories, root: { fields: {}, render: ({ children }: any) => <Around className={Around === 'main' ? 'blocks' : undefined}>{children}</Around> } } as Config;
 }
 
 /** Puts our styles inside the preview, which is a page of its own. */
 function PreviewStyles({ styles, document: inside, children }: { styles: string; document?: Document; children: React.ReactNode }) {
-    const extra = `<style>${puckStyles}</style>${styles}<style>${inlineStyles} .builder-empty { margin: .5rem 1.25rem; padding: 1.5rem; border: 2px dashed var(--color-line); border-radius: 8px; text-align: center; color: var(--color-muted); } main.blocks { min-height: 60vh; padding-bottom: 6rem; }</style>`;
+    const extra = `<style>${puckStyles}</style>${styles}<style>${inlineStyles} .builder-empty { margin: .5rem 1.25rem; padding: 1.5rem; border: 2px dashed var(--color-line); border-radius: 8px; text-align: center; color: var(--color-muted); } main.blocks { min-height: 60vh; padding-bottom: 6rem; }
+header > [class*="DropZone"] { width: 100%; min-height: 4rem; }
+header [class*="DropZone"] { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; width: 100%; }
+header .a-center [class*="DropZone"] { justify-content: center; }
+header .a-center [class*="DropZone"] > div:has(.name), header .a-center [class*="DropZone"] > div:has(.menu) { flex: 0 1 auto; margin-inline-end: 0; }
+header [class*="DropZone"] > div:has(.blk-section) { flex: 1 0 100%; }
+header [class*="DropZone"] > div:has(.menu) { flex: 1 1 0; }
+header [class*="DropZone"] > div:has(.name) { margin-inline-end: auto; }
+header [class*="DropZone"] > .blk { flex: 1 0 100%; }
+footer > [class*="DropZone"] { min-height: 4rem; }
+header .menu > ul { flex-wrap: nowrap; overflow: hidden; justify-content: flex-start; }
+header .builder-empty { margin: 0; padding: .2rem .5rem; font-size: .75rem; white-space: nowrap; }</style>`;
 
     useEffect(() => {
         if (!inside) return;
@@ -172,7 +185,7 @@ export default function Builder({ title, path, view, published, drafted, blocks,
     const { words } = usePage<Shared>().props;
     setWords(words);
     const start = useMemo<Data>(() => ({ content: toEditor(blocks, blockTypes), root: { props: {} } }), []);
-    const config = useMemo(() => makeConfig(blockTypes), []);
+    const config = useMemo(() => makeConfig(blockTypes, template), []);
     const [content, setContent] = useState<Item[]>(start.content);
     const [saved, setSaved] = useState(() => JSON.stringify(fromEditor(start.content, blockTypes)));
     const [leaving, setLeaving] = useState(false);
@@ -238,7 +251,7 @@ function HeaderActions() {
     // Added as one change, so one press of undo takes it away again.
     const add = (blocks: Block[]) => {
         const { dispatch, appState } = getPuck();
-        dispatch({ type: 'setData', recordHistory: true, data: { ...appState.data, content: [...appState.data.content, ...toEditor(blocks, types)] } as any });
+        dispatch({ type: 'setData', recordHistory: true, data: { ...appState.data, content: [...(library.replace ? [] : appState.data.content), ...toEditor(blocks, types)] } as any });
     };
     const keep = (kind: 'block' | 'page') => {
         const items = (kind === 'block' ? [selected] : getPuck().appState.data.content) as Item[];

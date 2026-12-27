@@ -41,6 +41,9 @@ class Blocks
         Types\Questions::class, Types\Numbers::class, Types\HelpLine::class, Types\Times::class,
         Types\FormBlock::class, Types\LatestPosts::class, Types\Site\SearchBox::class,
         Types\Site\PageTitle::class, Types\Site\PageImage::class, Types\Site\PageContent::class,
+        Types\Site\SiteName::class, Types\Site\MainMenu::class, Types\Site\HeaderButtons::class, Types\Site\SearchLink::class,
+        Types\Site\LanguageSwitch::class, Types\Site\ThemeToggle::class, Types\Site\MemberNumber::class,
+        Types\Site\FooterMenu::class, Types\Site\Copyright::class,
         Types\Site\PostDate::class, Types\Site\PostList::class, Types\Site\SearchResults::class,
     ];
 

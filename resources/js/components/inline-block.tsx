@@ -49,7 +49,7 @@ export function InlineBlock({ html, label, selected, onSelect, onWrite }: Props)
 
         off.current.splice(0).forEach((release) => release());
         holder.innerHTML = html;
-        setEmpty(!holder.textContent?.trim() && !holder.querySelector('img, iframe, hr, form'));
+        setEmpty(!holder.textContent?.trim() && !holder.querySelector('img, iframe, hr, form, svg, input, button'));
 
         holder.querySelectorAll<HTMLElement>('[data-edit]').forEach((el) => {
             const isRich = el.dataset.rich !== undefined;

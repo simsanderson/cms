@@ -2,7 +2,9 @@
 
 use App\Blocks\Blocks;
 use App\Blocks\Layouts;
+use App\Blocks\Templates;
 use App\Enums\Role;
+use App\Models\MenuItem;
 use App\Models\Page;
 use App\Models\SavedBlock;
 
@@ -170,4 +172,26 @@ it('opens a template in the builder with its own blocks, for owners and admins o
         ->assertInertia(fn ($inertia) => $inertia->component('builder')->where('template', 'post')->where('blocks.0.type', 'page-title'));
     $this->postJson('/admin/blocks/draw', ['template' => 'post', 'blocks' => [['type' => 'page-title']]])->assertOk()->assertSee('Page title');
     $this->actingAs(person(Role::Editor))->get('/admin/templates/post/builder')->assertForbidden();
+});
+
+it('builds the header and footer from blocks, the built-in ones looking as before', function () {
+    blocksPage([heading('head-one', 'Words')]);
+    MenuItem::create(['location' => 'header', 'label' => 'Meetings', 'url' => '/about', 'position' => 1]);
+
+    $this->get('/about')->assertSee('id="site-menu"', false)->assertSee('class="name"', false)->assertSee('toggleTheme()', false)->assertDontSee('<footer', false);
+
+    $owner = person(Role::Owner);
+    $this->actingAs($owner)->put('/admin/templates/footer/blocks', ['blocks' => [['type' => 'copyright', 'props' => ['text' => 'Our Fellowship']]]])->assertSessionHasNoErrors();
+    $this->put('/admin/templates/header/blocks', ['blocks' => [['type' => 'site-name']]]);
+    $this->post('/admin/templates/options', ['sticky' => true]);
+
+    $this->get('/about')->assertSee('Our Fellowship')->assertSee('<footer', false)->assertDontSee('id="site-menu"', false)->assertSee('top sticky', false);
+});
+
+it('draws every ready-made header and footer', function () {
+    MenuItem::create(['location' => 'footer', 'label' => 'Privacy', 'url' => '/about', 'position' => 1]);
+
+    foreach ([...Templates::layouts('header'), ...Templates::layouts('footer')] as $layout) {
+        expect(Blocks::render($layout['blocks']))->toContain('<');
+    }
 });
