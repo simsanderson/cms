@@ -7,13 +7,16 @@ use App\Models\Product;
 use App\Services\Languages;
 use App\Services\MachineTranslator;
 use App\Services\PayPal;
+use App\Services\ProductSharing;
 use App\Support\Act;
 use App\Support\Audience;
+use App\Support\Field;
 use App\Support\Money;
 use App\Support\Notice;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -58,7 +61,70 @@ class ProductsController extends ListController
 
     protected function headerActions(): array
     {
-        return [Act::go(__('New product'), '/admin/products/create')];
+        $sites = $this->sites();
+
+        return [
+            Act::go(__('New product'), '/admin/products/create'),
+            $sites ? Act::form(__('Send all to sites'), '/admin/products/send-all', [
+                Field::make('about', __('What happens'), 'note', help: __('Every published product is sent. New ones arrive unpublished; stock and any price changed there stay as they are.')),
+                Field::make('sites', __('Sites'), 'multiselect', $sites),
+            ], ['sites' => []], submit: __('Send')) : null,
+        ];
+    }
+
+    /** @return array<int, string> */
+    private function sites(): array
+    {
+        $user = auth()->user();
+
+        return $user->can('sites') ? $user->reachableSites()->orderBy('name')->pluck('name', 'id')->all() : [];
+    }
+
+    public function send(Request $request, int $id, ProductSharing $sharing)
+    {
+        return $this->sendThese($request, collect([Product::with(['variants', 'image', 'file'])->findOrFail($id)]), $sharing);
+    }
+
+    public function sendAll(Request $request, ProductSharing $sharing)
+    {
+        return $this->sendThese($request, Product::with(['variants', 'image', 'file'])->where('published', true)->get(), $sharing);
+    }
+
+    private function sendThese(Request $request, Collection $products, ProductSharing $sharing)
+    {
+        $data = $request->validate(['sites' => ['required', 'array'], 'sites.*' => ['integer']]);
+        $sent = $refused = [];
+        set_time_limit(600);
+
+        foreach ($request->user()->reachableSites()->whereKey($data['sites'])->get() as $site) {
+            foreach ($products as $product) {
+                $status = $sharing->send($site, $product);
+
+                if ($status >= 200 && $status < 300) {
+                    $sent[$site->name] = true;
+
+                    continue;
+                }
+
+                $refused[] = $site->name.': '.match ($status) {
+                    403 => __('it has to allow this one to send pages and posts (Connected Sites, Edit there)'),
+                    0 => __('it did not answer'),
+                    default => __('it answered with error :code', ['code' => $status]),
+                };
+
+                break;
+            }
+        }
+
+        if ($refused) {
+            Notice::error(__('Not sent'), implode('; ', $refused));
+        }
+
+        if ($sent) {
+            Notice::success(__('Sent to :names', ['names' => implode(', ', array_keys($sent))]));
+        }
+
+        return back();
     }
 
     protected function actions(Model $product): array
@@ -66,6 +132,9 @@ class ProductsController extends ListController
         return [
             Act::go(__('Edit'), "/admin/products/{$product->id}/edit"),
             Act::go(__('View'), url("shop/{$product->slug}"), true),
+            ($sites = $this->sites()) ? Act::form(__('Send to sites'), "/admin/products/{$product->id}/send", [
+                Field::make('sites', __('Sites'), 'multiselect', $sites),
+            ], ['sites' => []], submit: __('Send')) : null,
             Act::delete("/admin/products/{$product->id}", __('Delete :name?', ['name' => $product->title])),
         ];
     }
@@ -209,6 +278,7 @@ class ProductsController extends ListController
             'languages' => (object) Languages::others(),
             'machine' => MachineTranslator::ready(),
             'view' => $product->exists ? url("shop/{$product->slug}") : null,
+            'source' => $product->source ? ['name' => $product->source->name, 'price' => $product->source_price === null ? null : Money::show($product->source_price)] : null,
         ]);
     }
 }

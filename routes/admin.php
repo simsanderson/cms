@@ -74,6 +74,8 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::post('/orders/{id}/cancel', [OrdersController::class, 'cancel']);
         Route::post('/orders/{id}/check', [OrdersController::class, 'check']);
         Route::delete('/orders/{id}', [OrdersController::class, 'destroy']);
+        Route::post('/products/send-all', [ProductsController::class, 'sendAll'])->middleware('can:sites');
+        Route::post('/products/{id}/send', [ProductsController::class, 'send'])->middleware('can:sites');
         Route::resource('products', ProductsController::class)->except('show')->parameters(['products' => 'id']);
     });
 

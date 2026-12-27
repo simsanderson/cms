@@ -66,6 +66,9 @@ If a package is preferred: **Lunar core** is the one to take. It runs on our PHP
   (Settings, Store, "Ask USPS for a test price").
 - Pirate Ship (item 98): Store, Orders downloads paid unsent orders as a spreadsheet; tracking numbers are pasted back
   as "order, tracking" or as a spreadsheet with those headings. Not yet tried in Pirate Ship itself.
-- To come:  (98), then the shared catalogue (99 and 100).
+- Shared catalogue (item 99): Store, Products sends one product or all published ones to connected sites that allow
+  this one to send. A copy arrives unpublished, with pictures, choices and the downloadable file. Sending again updates
+  it; its stock, publishing and any price changed there stay. Each site takes its own orders and ships them. Deleting
+  here does not delete copies. Sending is by hand. Not yet tried between two live sites.
 - Not built: refunds from here, a list of past orders for signed-in buyers, and editable layouts for the cart,
   checkout and order pages.

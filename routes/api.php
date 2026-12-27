@@ -3,7 +3,10 @@
 use App\Support\Search;
 use App\Enums\Role;
 use App\Http\Middleware\ConnectedSiteAuth;
+use App\Models\Product;
 use App\Models\User;
+use App\Services\PayPal;
+use App\Services\ProductSharing;
 use App\Services\ContentSharing;
 use App\Services\OneSignIn;
 use App\Services\RemoteUsers;
@@ -62,6 +65,44 @@ Route::middleware([ConnectedSiteAuth::class, 'throttle:120,1'])->group(function 
             'translations.*.excerpt' => ['nullable', 'string', 'max:500'],
             'translations.*.body' => ['nullable', 'string', 'max:500000'],
             'translations.*.behind' => ['boolean'],
+        ]);
+
+        return ['id' => $sharing->receive($from, $data)->id];
+    });
+
+    Route::post('/products', function (Request $request, ProductSharing $sharing) {
+        $from = $request->attributes->get('connected_site');
+        abort_unless($from->may_send_content, 403);
+        $money = ['nullable', 'integer', 'min:0', 'max:100000000000'];
+        $weight = ['nullable', 'numeric', 'min:0', 'max:1120'];
+
+        $data = $request->validate([
+            'id' => ['required', 'integer', 'min:1'],
+            'title' => ['required', 'string', 'max:200'],
+            'slug' => ['required', 'string', 'max:200', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/'],
+            'category' => ['nullable', 'string', 'max:100'],
+            'excerpt' => ['nullable', 'string', 'max:500'],
+            'body' => ['nullable', 'string', 'max:100000'],
+            'translations' => ['nullable', 'array', 'max:40'],
+            'translations.*.title' => ['nullable', 'string', 'max:200'],
+            'translations.*.excerpt' => ['nullable', 'string', 'max:500'],
+            'translations.*.body' => ['nullable', 'string', 'max:100000'],
+            'kind' => ['required', Rule::in(Product::KINDS)],
+            'currency' => ['required', Rule::in(PayPal::CURRENCIES)],
+            'price' => ['required', 'integer', 'min:0', 'max:100000000000'],
+            'was_price' => $money,
+            'sku' => ['nullable', 'string', 'max:100'],
+            'weight' => $weight,
+            'media_mail' => ['boolean'], 'taxable' => ['boolean'], 'members' => ['boolean'], 'counted' => ['boolean'],
+            'image' => ['nullable', 'array'], 'image.url' => ['required_with:image', 'string', 'max:500'], 'image.alt' => ['nullable', 'string', 'max:255'],
+            'pictures' => ['array', 'max:20'], 'pictures.*.url' => ['required', 'string', 'max:500'], 'pictures.*.alt' => ['nullable', 'string', 'max:255'],
+            'variants' => ['array', 'max:100'],
+            'variants.*.id' => ['required', 'integer', 'min:1'],
+            'variants.*.name' => ['required', 'string', 'max:150'],
+            'variants.*.price' => $money, 'variants.*.weight' => $weight,
+            'variants.*.sku' => ['nullable', 'string', 'max:100'], 'variants.*.counted' => ['boolean'],
+            'file' => ['nullable', 'array'], 'file.path' => ['required_with:file', 'string', 'max:500'],
+            'file.key' => ['required_with:file', 'alpha_dash', 'max:100'], 'file.name' => ['required_with:file', 'string', 'max:255'],
         ]);
 
         return ['id' => $sharing->receive($from, $data)->id];

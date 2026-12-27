@@ -74,7 +74,7 @@ class ConnectedSitesController extends ListController
             $owner ? Act::form(__('Edit'), $url, [
                 Field::make('name', __('Name')),
                 Field::make('may_sign_in', __('People from that site may sign in here without a password. Only allow a site you run: whoever controls it can get into staff accounts here.'), 'toggle'),
-                Field::make('may_send_content', __('That site may send pages and posts here. They can also replace the copies it sent before.'), 'toggle'),
+                Field::make('may_send_content', __('That site may send pages, posts and products here. They can also replace the copies it sent before.'), 'toggle'),
                 Field::make('may_manage_users', __('That site may see the accounts here and add new ones, staff included.'), 'toggle'),
                 Field::make('circles', __('Circles'), 'multiselect', Circle::orderBy('name')->pluck('name', 'id')->all()),
             ], ['name' => $site->name, 'may_sign_in' => (bool) $site->may_sign_in, 'may_send_content' => (bool) $site->may_send_content, 'may_manage_users' => (bool) $site->may_manage_users, 'circles' => $site->circles->pluck('id')->map(strval(...))->all()], 'put') : null,

@@ -27,6 +27,7 @@ class Audience
             $audience === 'visitors' => $this->user === null,
             $this->user === null => false,
             $audience === 'members' || $this->user->role->editsContent() => true,
+            $audience === 'staff' => false,
             default => $this->reaches((int) substr($audience, strlen('level:'))),
         };
     }
@@ -48,6 +49,7 @@ class Audience
     {
         return ['all' => __('Everyone'), 'members' => __('Only people signed in')]
             + ($visitors ? ['visitors' => __('Only visitors not signed in')] : [])
+            + ['staff' => __('Only staff')]
             + MemberLevel::orderBy('rank')->get()->mapWithKeys(fn (MemberLevel $level) => ["level:{$level->id}" => __(':level and higher', ['level' => $level->name])])->all();
     }
 }

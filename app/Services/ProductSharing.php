@@ -1,0 +1,182 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\ConnectedSite;
+use App\Models\Media;
+use App\Models\Product;
+use App\Support\Money;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
+use Throwable;
+
+/**
+ * Sends a product to a connected site, which keeps its own copy and goes on selling it if this
+ * one is down. Sending again brings the words, pictures and choices up to date. What belongs to
+ * that site stays its own: its stock, whether it is published, and any price it has changed.
+ */
+class ProductSharing
+{
+    public function __construct(private SiteConnector $connector, private ContentSharing $content, private MediaLibrary $library) {}
+
+    /** @return int what that site answered; 0 if it did not */
+    public function send(ConnectedSite $site, Product $product): int
+    {
+        $picture = fn (?Media $media) => $media && $media->disk !== 'local' ? ['url' => $media->url, 'alt' => $media->alt] : null;
+
+        try {
+            return $this->connector->to($site)->timeout(180)->post('/api/products', [
+                'id' => $product->id, 'title' => $product->title, 'slug' => $product->slug, 'category' => $product->category,
+                'excerpt' => $product->excerpt, 'body' => $product->body,
+                'translations' => $product->translations ?? [],
+                'kind' => $product->kind, 'currency' => Money::currency(), 'price' => $product->price, 'was_price' => $product->was_price,
+                'sku' => $product->sku, 'weight' => $product->weight, 'media_mail' => $product->media_mail, 'taxable' => $product->taxable,
+                // Levels are each site's own, so there it is kept to anyone signed in.
+                'members' => $product->audience !== 'all',
+                // Whether it is counted here; how many there are is each site's own.
+                'counted' => $product->stock !== null,
+                'image' => $picture($product->image),
+                'pictures' => $product->gallery()->map($picture)->filter()->values()->all(),
+                'variants' => $product->variants->map(fn ($one) => ['id' => $one->id, 'name' => $one->name, 'price' => $one->price, 'sku' => $one->sku, 'weight' => $one->weight, 'counted' => $one->stock !== null])->all(),
+                // A file for sale is fetched by an address that works for an hour.
+                'file' => $product->file ? [
+                    'path' => URL::temporarySignedRoute('shared.file', now()->addHour(), ['media' => $product->file->id], absolute: false),
+                    'key' => $product->file->name, 'name' => $product->file->title.'.'.$product->file->ext,
+                ] : null,
+            ])->status();
+        } catch (Throwable $e) {
+            report($e);
+
+            return 0;
+        }
+    }
+
+    /** @param array<string, mixed> $data */
+    public function receive(ConnectedSite $from, array $data): Product
+    {
+        $product = Product::with('variants')->where('source_site_id', $from->id)->where('source_id', $data['id'])->first();
+        $new = ! $product;
+        // A figure in another money says nothing here.
+        $same = $data['currency'] === Money::currency();
+
+        if ($new) {
+            $slug = $free = $data['slug'];
+
+            for ($i = 2; Product::where('slug', $free)->exists(); $i++) {
+                $free = "$slug-$i";
+            }
+
+            $product = new Product;
+            $product->forceFill([
+                'source_site_id' => $from->id, 'source_id' => $data['id'], 'slug' => $free, 'published' => false,
+                'price' => $same ? $data['price'] : 0, 'was_price' => $same ? $data['was_price'] ?? null : null,
+                // None until this site says how many it has.
+                'stock' => ! empty($data['counted']) ? 0 : null, 'category' => $data['category'] ?? null,
+            ]);
+        } elseif ($same && $product->price === $product->source_price) {
+            // Still the price it came with, so it follows.
+            $product->price = $data['price'];
+            $product->was_price = $data['was_price'] ?? null;
+        }
+
+        $product->forceFill([
+            'title' => $data['title'], 'excerpt' => $data['excerpt'] ?? null, 'body' => $data['body'] ?? null,
+            'kind' => $data['kind'], 'sku' => $data['sku'] ?? null, 'weight' => $data['weight'] ?? null,
+            'media_mail' => (bool) ($data['media_mail'] ?? false), 'taxable' => (bool) ($data['taxable'] ?? true),
+            'source_price' => $same ? $data['price'] : null, 'source_was_price' => $same ? $data['was_price'] ?? null : null,
+        ]);
+
+        $theirs = array_intersect_key($data['translations'] ?? [], Languages::AVAILABLE);
+        $product->translations = collect($theirs)->map(fn (array $one) => array_filter(array_intersect_key($one, array_flip(Product::TRANSLATED)), 'is_string'))->filter()->all() ?: null;
+
+        // Only ever tightened: what this site chose for its copy is not loosened.
+        if (! empty($data['members']) && ($product->audience ?? 'all') === 'all') {
+            $product->audience = 'members';
+        }
+
+        $bring = fn (?array $picture) => $picture ? $this->content->bring($from, $picture['url'], $picture['alt'] ?? null)?->id : null;
+        $product->image_id = $bring($data['image'] ?? null) ?? (empty($data['image']) ? null : $product->image_id);
+        $product->pictures = array_values(array_filter(array_map($bring, $data['pictures'] ?? []))) ?: null;
+
+        if ($data['kind'] === 'download' && ! empty($data['file'])) {
+            $product->file_id = $this->bringFile($from, $data['file']) ?? $product->file_id;
+        } else {
+            $product->file_id = null;
+        }
+
+        // A download with no file must not be sold.
+        if ($product->kind === 'download' && ! $product->file_id) {
+            $product->published = false;
+        }
+
+        DB::transaction(function () use ($product, $data, $same) {
+            $product->save();
+            $kept = [];
+
+            foreach (array_values($data['variants'] ?? []) as $position => $one) {
+                $variant = $product->variants()->where('source_id', $one['id'])->first();
+                $price = $same ? $one['price'] ?? null : null;
+
+                if (! $variant) {
+                    $variant = $product->variants()->make();
+                    $variant->forceFill(['source_id' => $one['id'], 'price' => $price, 'stock' => ! empty($one['counted']) ? 0 : null]);
+                } elseif ($same && $variant->price === $variant->source_price) {
+                    $variant->price = $price;
+                }
+
+                $variant->forceFill(['name' => $one['name'], 'sku' => $one['sku'] ?? null, 'weight' => $one['weight'] ?? null, 'source_price' => $price, 'position' => $position])->save();
+                $kept[] = $variant->id;
+            }
+
+            $product->variants()->whereNotIn('id', $kept)->delete();
+        });
+
+        return $product;
+    }
+
+    /** The file that is sold, kept where only staff can open it. */
+    private function bringFile(ConnectedSite $from, array $file): ?int
+    {
+        if (! str_starts_with($file['path'], '/shared-file/')) {
+            return null;
+        }
+
+        $source = $from->url.'/shared-file/'.$file['key'];
+
+        if ($had = Media::where('source_url', $source)->first()) {
+            return $had->id;
+        }
+
+        $temp = tempnam(sys_get_temp_dir(), 'cms');
+
+        try {
+            $response = Http::timeout(60)->withoutRedirecting()->get($from->url.$file['path']);
+
+            if (! $response->successful() || strlen($response->body()) > MediaLibrary::MAX_KILOBYTES * 1024) {
+                return null;
+            }
+
+            file_put_contents($temp, $response->body());
+            $upload = new UploadedFile($temp, $file['name'], null, null, true);
+
+            if (! isset(MediaLibrary::TYPES[(string) $upload->getMimeType()])) {
+                return null;
+            }
+
+            $media = $this->library->add($upload);
+            $media->forceFill(['source_url' => $source])->save();
+            app(FileAccess::class)->set($media, 'staff');
+
+            return $media->id;
+        } catch (Throwable $e) {
+            report($e);
+
+            return null;
+        } finally {
+            @unlink($temp);
+        }
+    }
+}

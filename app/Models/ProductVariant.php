@@ -11,5 +11,5 @@ class ProductVariant extends Model
 
     protected $fillable = ['name', 'price', 'sku', 'stock', 'position', 'weight'];
 
-    protected $casts = ['price' => 'integer', 'stock' => 'integer', 'position' => 'integer', 'weight' => 'float'];
+    protected $casts = ['price' => 'integer', 'stock' => 'integer', 'position' => 'integer', 'weight' => 'float', 'source_price' => 'integer'];
 }

@@ -150,7 +150,7 @@ class ContentSharing
     }
 
     /** One file from the sender's uploads, and only from there. */
-    private function bring(ConnectedSite $from, string $address, ?string $alt = null): ?Media
+    public function bring(ConnectedSite $from, string $address, ?string $alt = null): ?Media
     {
         $address = str_starts_with($address, '/') ? $from->url.$address : $address;
         $name = str_starts_with($address, $from->url.'/uploads/') ? substr($address, strlen($from->url.'/uploads/')) : '';

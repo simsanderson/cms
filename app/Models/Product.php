@@ -17,7 +17,12 @@ class Product extends Model
 
     protected $fillable = ['audience', 'title', 'slug', 'category', 'excerpt', 'body', 'kind', 'price', 'was_price', 'sku', 'stock', 'image_id', 'pictures', 'file_id', 'published', 'taxable', 'weight', 'media_mail'];
 
-    protected $casts = ['price' => 'integer', 'was_price' => 'integer', 'stock' => 'integer', 'pictures' => 'array', 'published' => 'boolean', 'taxable' => 'boolean', 'weight' => 'float', 'media_mail' => 'boolean'];
+    protected $casts = ['price' => 'integer', 'was_price' => 'integer', 'stock' => 'integer', 'pictures' => 'array', 'published' => 'boolean', 'taxable' => 'boolean', 'weight' => 'float', 'media_mail' => 'boolean', 'source_price' => 'integer', 'source_was_price' => 'integer'];
+
+    public function source(): BelongsTo
+    {
+        return $this->belongsTo(ConnectedSite::class, 'source_site_id');
+    }
 
     /** Products are written in the writing box, not built from blocks. */
     public ?array $blocks = null;

@@ -17,6 +17,7 @@ use App\Services\OneSignIn;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\SetupController;
+use App\Http\Controllers\SharedFileController;
 use App\Http\Controllers\ShopController;
 use App\Models\Page;
 use App\Services\Languages;
@@ -38,6 +39,9 @@ Route::get('/language/{code}', function (string $code) {
 
     return back()->withCookie(cookie()->forever('locale', $code));
 });
+
+// A file for sale, fetched by a connected site it was sent to.
+Route::get('/shared-file/{media}', SharedFileController::class)->middleware(['signed:relative', 'throttle:60,1'])->name('shared.file');
 
 // A file kept for members.
 Route::get('/private/{media}/{kind}', PrivateFileController::class)->whereIn('kind', ['file', 'thumb']);

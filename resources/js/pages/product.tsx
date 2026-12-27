@@ -15,7 +15,7 @@ type Variant = { id: number | null; name: string; price: string; sku: string; st
 type Shown = Pick<Media, 'id' | 'thumb_url' | 'title'> & { open: boolean };
 
 type Props = {
-    title: string; id: number | null; currency: string; view: string | null; machine: boolean;
+    title: string; id: number | null; source: { name: string; price: string | null } | null; currency: string; view: string | null; machine: boolean;
     record: Words & { slug: string; category: string; kind: string; price: string; was_price: string; sku: string; stock: number | string; image_id: number | null; pictures: number[]; file_id: number | null; published: boolean; taxable: boolean; weight: number | string; media_mail: boolean; audience: string; variants: Variant[]; translations: Record<string, Words> };
     image: Shown | null; gallery: Shown[]; file: Shown | null; categories: string[]; audiences: { value: string; label: string }[]; languages: Record<string, string>;
 };
@@ -23,7 +23,7 @@ type Props = {
 const slugify = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const shown = (file: Media): Shown => ({ id: file.id, thumb_url: file.thumb_url, title: file.title, open: (file.audience ?? 'all') === 'all' });
 
-export default function ProductEditor({ title, id, currency, view, machine, record, image, gallery, file, categories, audiences, languages }: Props) {
+export default function ProductEditor({ title, id, currency, view, source, machine, record, image, gallery, file, categories, audiences, languages }: Props) {
     const form = useForm(record);
     const [picture, setPicture] = useState(image);
     const [more, setMore] = useState(gallery);
@@ -79,6 +79,12 @@ export default function ProductEditor({ title, id, currency, view, machine, reco
                 {view && <Button asChild variant="outline"><a href={view} target="_blank" rel="noopener">{__('View')}</a></Button>}
                 <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
             </div>
+            {source && (
+                <p className="bg-muted rounded-md p-3 text-sm">
+                    {__('Copied from :site. Sending it again replaces the words and pictures here; stock and a price you change stay yours.').replace(':site', source.name)}
+                    {source.price && <> {__('Price there: :price').replace(':price', source.price)}</>}
+                </p>
+            )}
             {Object.keys(languages).length > 0 && (
                 <div className="flex flex-wrap gap-1" role="group" aria-label={__('Language')}>
                     {[['en', __('Original')], ...Object.entries(languages)].map(([code, name]) => (
