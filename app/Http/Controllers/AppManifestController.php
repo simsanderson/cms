@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\AppIcon;
+use App\Services\Theme;
 
 /** The public site and the admin install as two separate apps. */
 class AppManifestController extends Controller
@@ -30,8 +31,8 @@ class AppManifestController extends Controller
             'start_url' => $start,
             'scope' => $start,
             'display' => 'standalone',
-            'theme_color' => '#b45309',
-            'background_color' => '#ffffff',
+            'theme_color' => Theme::color('accent'),
+            'background_color' => Theme::color('background'),
             'icons' => [$icon(192, 'any', 'icon-192.png'), $icon(512, 'any', 'icon-512.png'), $icon(512, 'maskable', 'maskable-512.png')],
         ], headers: ['Content-Type' => 'application/manifest+json']);
     }

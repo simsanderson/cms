@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 74. Design tokens
+**Next:** 75. Style variations, light and dark
 
 ## Built
 
@@ -102,7 +102,7 @@ Read this before starting work.
 
 ### Design foundation
 - [x] 73. Open and try live theme demos (ThemeForest and others), and record layouts and features worth having ([what was seen](THEMING.md))
-- [ ] 74. Design tokens
+- [x] 74. Design tokens
 - [ ] 75. Style variations, light and dark
 - [ ] 76. Sections and blocks: the one block model the editors, themes, translation and AI all use
 

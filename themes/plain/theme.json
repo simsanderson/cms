@@ -1,0 +1,59 @@
+{
+    "name": "Plain",
+    "color": {
+        "background": ["#ffffff", "#121212"],
+        "text": ["#111111", "#eeeeee"],
+        "muted": ["#55555c", "#b4b4bb"],
+        "line": ["#88888866", "#88888866"],
+        "surface": ["#ffffff", "#18181b"],
+        "field": ["#ffffff", "#2b2b2f"],
+        "field-line": ["#88888899", "#88888899"],
+        "link": ["#1d4ed8", "#93c5fd"],
+        "accent": ["#b45309", "#b45309"],
+        "on-accent": ["#ffffff", "#ffffff"],
+        "success": ["#15803d", "#22c55e"],
+        "danger": ["#dc2626", "#f87171"],
+        "notice": ["#fde68a", "#fde68a"],
+        "on-notice": ["#111111", "#111111"],
+        "backdrop": ["#00000088", "#000000aa"]
+    },
+    "font": {
+        "body": "system-ui, sans-serif",
+        "heading": "system-ui, sans-serif"
+    },
+    "text": {
+        "size": "1.0625rem",
+        "small": "0.95rem",
+        "tiny": "0.9rem",
+        "h1": "2rem",
+        "h2": "1.5rem",
+        "h3": "1.17rem",
+        "line": "1.65",
+        "heading-line": "1.25",
+        "heading-weight": "700"
+    },
+    "space": {
+        "1": "0.25rem",
+        "2": "0.5rem",
+        "3": "0.75rem",
+        "4": "1rem",
+        "5": "1.25rem",
+        "6": "2rem"
+    },
+    "width": {
+        "content": "44rem"
+    },
+    "corner": {
+        "small": "6px",
+        "large": "10px"
+    },
+    "shadow": {
+        "raised": "0 4px 14px #00000026"
+    },
+    "button": {
+        "corner": "6px",
+        "space": "0.55rem 1.4rem",
+        "weight": "600",
+        "line": "2px"
+    }
+}

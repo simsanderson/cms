@@ -8,39 +8,40 @@
     @if ($draft)<meta name="robots" content="noindex">@endif
     @include('theme-switch')
     @include('pwa', ['manifest' => 'app-manifest'])
+    @include('theme-tokens')
     <style>
-        :root { color-scheme: light dark; }
-        body { margin: 0; font: 1.0625rem/1.65 system-ui, sans-serif; }
-        header, main, footer { max-width: 44rem; margin: 0 auto; padding: 1rem 1.25rem; }
-        header { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
-        header .name { color: inherit; font-weight: 700; text-decoration: none; margin-inline-end: auto; }
+        body { margin: 0; background: var(--color-background); color: var(--color-text); font: var(--text-size)/var(--text-line) var(--font-body); }
+        a { color: var(--color-link); }
+        header, main, footer { max-width: var(--width-content); margin: 0 auto; padding: var(--space-4) var(--space-5); }
+        header { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+        header .name { color: inherit; font-family: var(--font-heading); font-weight: var(--text-heading-weight); text-decoration: none; margin-inline-end: auto; }
         header nav a, footer a { color: inherit; }
         .signout { margin: 0; }
         .signout button, header .signout button { font: inherit; font-weight: inherit; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; text-decoration: underline; }
-        header nav:not(.menu) a { margin-inline-start: .5rem; }
+        header nav:not(.menu) a { margin-inline-start: var(--space-2); }
         nav ul { list-style: none; margin: 0; padding: 0; }
-        .cta { display: flex; flex-wrap: wrap; gap: .5rem; flex: none; max-width: 100%; }
+        .cta { display: flex; flex-wrap: wrap; gap: var(--space-2); flex: none; max-width: 100%; }
         .member-number { font-weight: 700; white-space: nowrap; }
-        .cta .btn, header .cta .signout .btn { display: inline-block; font: inherit; font-weight: 600; font-size: .95rem; line-height: 1.4; padding: .3rem .85rem; border: 2px solid; border-radius: 6px; color: inherit; text-decoration: none; cursor: pointer; background: none; }
-        .announce { display: flex; gap: .75rem; align-items: center; justify-content: center; color: #fff; padding: .45rem 1rem; text-align: center; }
+        .cta .btn, header .cta .signout .btn { display: inline-block; font: inherit; font-weight: var(--button-weight); font-size: var(--text-small); line-height: 1.4; padding: .3rem .85rem; border: var(--button-line) solid; border-radius: var(--button-corner); color: inherit; text-decoration: none; cursor: pointer; background: none; }
+        .announce { display: flex; gap: var(--space-3); align-items: center; justify-content: center; color: #fff; padding: .45rem var(--space-4); text-align: center; }
         .announce p { margin: 0; }
         .announce a { color: #fff; font-weight: 700; white-space: nowrap; }
         .announce button, header .announce button { flex: none; background: none; border: 0; color: #fff; font-size: 1.4rem; line-height: 1; cursor: pointer; }
-        .announce-modal { width: min(28rem, calc(100vw - 3rem)); border: 1px solid #8886; border-radius: 10px; padding: 1.25rem; background: Canvas; color: CanvasText; }
-        .announce-modal::backdrop { background: #0008; }
+        .announce-modal { width: min(28rem, calc(100vw - 3rem)); border: 1px solid var(--color-line); border-radius: var(--corner-large); padding: var(--space-5); background: var(--color-surface); color: var(--color-text); box-shadow: var(--shadow-raised); }
+        .announce-modal::backdrop { background: var(--color-backdrop, #0008); }
         .announce-modal div { display: flex; gap: .6rem; justify-content: flex-end; }
-        .announce-modal button, .announce-modal a { font: inherit; border: 1px solid #8886; border-radius: 6px; padding: .35rem .9rem; background: none; color: inherit; cursor: pointer; text-decoration: none; }
-        .announce-modal a { color: #fff; border: 0; font-weight: 600; }
+        .announce-modal button, .announce-modal a { font: inherit; border: 1px solid var(--color-line); border-radius: var(--button-corner); padding: .35rem .9rem; background: none; color: inherit; cursor: pointer; text-decoration: none; }
+        .announce-modal a { color: #fff; border: 0; font-weight: var(--button-weight); }
         header .name { flex: none; }
         .menu { flex: 1 1 0; min-width: 5.5rem; }
-        .menu > ul { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .25rem 1rem; }
+        .menu > ul { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-1) var(--space-4); }
         /* The script keeps one line and moves the rest under More; without it the links wrap. */
         .menu.fit > ul { flex-wrap: nowrap; }
         .menu li { display: flex; align-items: center; gap: .2rem; position: relative; white-space: nowrap; }
         .menu li[hidden], .burger { display: none; }
         .menu summary { list-style: none; cursor: pointer; padding: 0 .3rem; }
         .menu summary::-webkit-details-marker { display: none; }
-        .menu details ul { position: absolute; top: 100%; inset-inline-end: 0; z-index: 10; min-width: 11rem; max-height: 70vh; overflow-y: auto; background: Canvas; border: 1px solid #8886; border-radius: 6px; padding: .3rem 0; }
+        .menu details ul { position: absolute; top: 100%; inset-inline-end: 0; z-index: 10; min-width: 11rem; max-height: 70vh; overflow-y: auto; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--corner-small); box-shadow: var(--shadow-raised); padding: .3rem 0; }
         .menu details li { display: block; padding: .2rem .8rem; }
         /* Under More, a submenu is simply listed beneath its link. */
         .menu .more li details > summary { display: none; }
@@ -57,29 +58,32 @@
             .menu.fit + .burger { display: inline-block; }
             header .name { margin-inline-end: auto; }
             .menu.fit > ul { display: block; }
-            .menu.fit li { display: block; padding: .45rem 0; white-space: normal; border-top: 1px solid #8883; }
+            .menu.fit li { display: block; padding: .45rem 0; white-space: normal; border-top: 1px solid var(--color-line); }
             .menu.fit details > summary { display: none; }
             .menu.fit details > ul { position: static; display: block; border: 0; max-height: none; padding: 0; padding-inline-start: 1rem; }
             .menu.fit details li { border: 0; }
         }
-        footer { border-top: 1px solid #8884; font-size: .95rem; }
-        footer nav > ul { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .5rem 2rem; }
+        footer { border-top: 1px solid var(--color-line); font-size: var(--text-small); }
+        footer nav > ul { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2) var(--space-6); }
         header nav a[aria-current] { font-weight: 700; text-decoration: none; }
-        header button { font: inherit; background: none; color: inherit; border: 1px solid #8886; border-radius: 6px; padding: .25rem .6rem; cursor: pointer; }
-        h1, h2, h3 { line-height: 1.25; }
+        header button { font: inherit; background: none; color: inherit; border: 1px solid var(--color-line); border-radius: var(--button-corner); padding: .25rem .6rem; cursor: pointer; }
+        h1, h2, h3 { font-family: var(--font-heading); font-weight: var(--text-heading-weight); line-height: var(--text-heading-line); }
+        h1 { font-size: var(--text-h1); }
+        h2 { font-size: var(--text-h2); }
+        h3 { font-size: var(--text-h3); }
         img, video, iframe { max-width: 100%; height: auto; }
-        .date { opacity: .7; font-size: .9rem; margin-top: -.5rem; }
-        article + article { border-top: 1px solid #8884; margin-top: 2rem; }
+        .date { color: var(--color-muted); font-size: var(--text-tiny); margin-top: -.5rem; }
+        article + article { border-top: 1px solid var(--color-line); margin-top: var(--space-6); }
         table { display: block; overflow-x: auto; }
-        .form label { display: block; margin-top: .9rem; font-weight: 600; }
+        .form label { display: block; margin-top: .9rem; font-weight: var(--button-weight); }
         .form label.check { font-weight: 400; }
-        .form input:not([type=checkbox]), .form textarea, .form select { display: block; box-sizing: border-box; width: 100%; font: inherit; padding: .5rem .65rem; border: 1px solid #8889; border-radius: 6px; background: Field; color: FieldText; }
-        .form button { font: inherit; font-weight: 600; margin-top: 1.1rem; padding: .55rem 1.4rem; border: 0; border-radius: 6px; background: #b45309; color: #fff; cursor: pointer; }
-        .form .note { opacity: .75; font-size: .9rem; margin-bottom: 0; }
+        .form input:not([type=checkbox]), .form textarea, .form select { display: block; box-sizing: border-box; width: 100%; font: inherit; padding: var(--space-2) .65rem; border: 1px solid var(--color-field-line); border-radius: var(--corner-small); background: var(--color-field); color: var(--color-text); }
+        .form button { font: inherit; font-weight: var(--button-weight); margin-top: 1.1rem; padding: var(--button-space); border: 0; border-radius: var(--button-corner); background: var(--color-accent); color: var(--color-on-accent); cursor: pointer; }
+        .form .note { color: var(--color-muted); font-size: var(--text-tiny); margin-bottom: 0; }
         .form .hp { position: absolute; inset-inline-start: -10000px; }
-        .form .errors { border: 1px solid #dc2626; border-radius: 6px; padding: .6rem 1.6rem; }
-        .form .sent { border: 1px solid #16a34a; border-radius: 6px; padding: .8rem 1rem; }
-        .draft { background: #fde68a; color: #111; text-align: center; padding: .4rem; }
+        .form .errors { border: 1px solid var(--color-danger); border-radius: var(--corner-small); padding: .6rem 1.6rem; }
+        .form .sent { border: 1px solid var(--color-success); border-radius: var(--corner-small); padding: .8rem 1rem; }
+        .draft { background: var(--color-notice); color: var(--color-on-notice); text-align: center; padding: .4rem; }
     </style>
 </head>
 <body>

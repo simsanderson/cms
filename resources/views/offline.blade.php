@@ -6,10 +6,10 @@
     <meta name="robots" content="noindex">
     <title>{{ __('You are offline') }}</title>
     @include('theme-switch')
+    @include('theme-tokens')
     <style>
-        :root { color-scheme: light dark; }
-        body { margin: 0; font: 1.0625rem/1.65 system-ui, sans-serif; text-align: center; padding: 20vh 1.25rem; }
-        button { font: inherit; padding: .6rem 1.2rem; border: 1px solid #b45309; border-radius: 6px; background: #b45309; color: #fff; }
+        body { margin: 0; background: var(--color-background); color: var(--color-text); font: var(--text-size)/var(--text-line) var(--font-body); text-align: center; padding: 20vh var(--space-5); }
+        button { font: inherit; padding: var(--button-space); border: 1px solid var(--color-accent); border-radius: var(--button-corner); background: var(--color-accent); color: var(--color-on-accent); }
     </style>
 </head>
 <body>

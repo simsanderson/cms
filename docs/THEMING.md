@@ -50,7 +50,7 @@ and church website round-ups. Sales figures in those sources disagree, so none a
 ## Design
 Pages are edited with the [page builder](PAGEBUILDER.md).
 
-1. **Design tokens.** Colours, fonts, type scale, spacing, corners, shadows, buttons, in one file per theme. They become CSS variables.
+1. **Design tokens.** Colours, fonts, type scale, spacing, corners, shadows, buttons, in one file per theme. They become CSS variables. **Built:** `themes/plain/theme.json`, checked by `App\Services\Theme` before anything reaches a page.
 2. **Style variations.** Named sets of tokens (colour, type, or both) that switch a site's look without touching content. Light and dark.
 3. **Sections and blocks.** A section (hero, sermon list, product grid, course list, prayer letters) declares its settings; the editor
    builds its form from that. Blocks go inside sections.

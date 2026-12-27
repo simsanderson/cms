@@ -2,7 +2,7 @@
 <link rel="manifest" href="{{ url($manifest) }}">
 <link rel="apple-touch-icon" href="{{ \App\Services\AppIcon::url('apple-touch-icon.png') }}">
 <link rel="icon" type="image/png" href="{{ \App\Services\AppIcon::url('icon-192.png') }}">
-<meta name="theme-color" content="#b45309">
+<meta name="theme-color" content="{{ \App\Services\Theme::color('accent') }}">
 <meta name="apple-mobile-web-app-title" content="{{ config('app.name') }}">
 <style>
     dialog.cms-ask { position: fixed; inset: 0; margin: auto; height: fit-content; width: min(24rem, calc(100vw - 2rem)); padding: 1.25rem; border: 1px solid #8886; border-radius: 12px; background: #fff; color: #111; font: 1rem/1.5 system-ui, sans-serif; }
@@ -11,7 +11,7 @@
     dialog.cms-ask p { margin: 0; }
     dialog.cms-ask div { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1.25rem; }
     dialog.cms-ask button { font: inherit; padding: .45rem 1rem; border-radius: 8px; border: 1px solid #8886; background: transparent; color: inherit; cursor: pointer; }
-    dialog.cms-ask button.go { background: #b45309; border-color: #b45309; color: #fff; }
+    dialog.cms-ask button.go { background: var(--color-accent, #b45309); border-color: var(--color-accent, #b45309); color: var(--color-on-accent, #fff); }
     .dark dialog.cms-ask { background: #18181b; color: #f4f4f5; }
 </style>
 @php($pushKey = auth()->check() ? app(\App\Services\Push::class)->publicKey() : null)
