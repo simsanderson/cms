@@ -8,6 +8,7 @@ use App\Services\Languages;
 use App\Services\MachineTranslator;
 use App\Services\PayPal;
 use App\Support\Act;
+use App\Support\Audience;
 use App\Support\Money;
 use App\Support\Notice;
 use Illuminate\Database\Eloquent\Builder;
@@ -39,7 +40,7 @@ class ProductsController extends ListController
 
     protected function columns(): array
     {
-        return ['title' => __('Title'), 'category' => __('Category'), 'price' => __('Price'), 'stock' => __('In stock'), 'published' => __('Published')];
+        return ['title' => __('Title'), 'category' => __('Category'), 'price' => __('Price'), 'stock' => __('In stock'), 'published' => __('Published'), 'audience' => __('Who can buy it')];
     }
 
     protected function cells(Model $product): array
@@ -51,6 +52,7 @@ class ProductsController extends ListController
             // One choice without a limit makes the whole without one.
             'stock' => in_array(null, $stock, true) ? __('No limit') : (string) array_sum($stock),
             'published' => $product->published,
+            'audience' => Audience::options()[$product->audience ?? 'all'] ?? __('a level that was removed'),
         ];
     }
 
@@ -120,6 +122,7 @@ class ProductsController extends ListController
             'pictures.*' => ['integer', 'exists:media,id'],
             'file_id' => ['nullable', 'required_if:kind,download', 'exists:media,id'],
             'published' => ['boolean'],
+            'audience' => ['sometimes', Rule::in([...array_keys(Audience::options()), $product->audience ?? 'all'])],
             'variants' => ['array', 'max:100'],
             'variants.*.id' => ['nullable', 'integer'],
             'variants.*.name' => ['required', 'string', 'max:150', 'distinct'],
@@ -187,7 +190,7 @@ class ProductsController extends ListController
                 'excerpt' => $product->excerpt ?? '', 'body' => $product->body ?? '', 'kind' => $product->kind ?? 'physical',
                 'price' => $product->exists ? Money::typed($product->price) : '', 'was_price' => Money::typed($product->was_price),
                 'sku' => $product->sku ?? '', 'stock' => $product->stock ?? '', 'image_id' => $product->image_id,
-                'pictures' => $product->pictures ?? [], 'file_id' => $product->file_id, 'published' => (bool) $product->published,
+                'pictures' => $product->pictures ?? [], 'file_id' => $product->file_id, 'published' => (bool) $product->published, 'audience' => $product->audience ?? 'all',
                 'variants' => $product->variants->map(fn ($one) => ['id' => $one->id, 'name' => $one->name, 'price' => Money::typed($one->price), 'sku' => $one->sku ?? '', 'stock' => $one->stock ?? ''])->all(),
                 'translations' => (object) collect(Languages::others())->map(fn ($name, $code) => [
                     'title' => $product->translations[$code]['title'] ?? '', 'excerpt' => $product->translations[$code]['excerpt'] ?? '',
@@ -197,6 +200,7 @@ class ProductsController extends ListController
             'image' => $product->image ? $media($product->image) : null,
             'gallery' => $product->gallery()->map($media)->all(),
             'file' => $product->file ? $media($product->file) : null,
+            'audiences' => collect(Audience::options())->map(fn (string $label, string $value) => compact('value', 'label'))->values(),
             'categories' => Product::whereNotNull('category')->distinct()->orderBy('category')->pluck('category'),
             'languages' => (object) Languages::others(),
             'machine' => MachineTranslator::ready(),

@@ -95,7 +95,7 @@ class TemplatesController extends Controller
             'home', 'header', 'footer' => '/',
             'blog' => '/blog',
             'shop' => '/shop',
-            'product' => ($product = Product::where('published', true)->latest('id')->value('slug')) ? "/shop/$product" : null,
+            'product' => ($product = $slug(Product::class)) ? "/shop/$product" : null,
             'search' => '/search',
             'missing' => '/no-such-page',
             'page' => ($page = Page::where('published', true)->where('audience', 'all')->where('is_home', false)->value('slug')) ? "/$page" : null,

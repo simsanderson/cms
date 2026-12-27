@@ -30,8 +30,7 @@ class SiteSearch
 
         foreach ([Page::class, Post::class, Product::class] as $model) {
             $records = $model::where('published', true)
-                // Products are for everyone.
-                ->when($model !== Product::class && ! $user?->role->editsContent(), fn ($query) => $query->whereIn('audience', $allowed))
+                ->when(! $user?->role->editsContent(), fn ($query) => $query->whereIn('audience', $allowed))
                 ->where(function ($query) use ($words) {
                     foreach ($words as $word) {
                         $query->where('search_text', 'like', '%'.addcslashes($word, '%_\\').'%');

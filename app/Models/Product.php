@@ -15,7 +15,7 @@ class Product extends Model
 
     public const KINDS = ['physical', 'download'];
 
-    protected $fillable = ['title', 'slug', 'category', 'excerpt', 'body', 'kind', 'price', 'was_price', 'sku', 'stock', 'image_id', 'pictures', 'file_id', 'published'];
+    protected $fillable = ['audience', 'title', 'slug', 'category', 'excerpt', 'body', 'kind', 'price', 'was_price', 'sku', 'stock', 'image_id', 'pictures', 'file_id', 'published'];
 
     protected $casts = ['price' => 'integer', 'was_price' => 'integer', 'stock' => 'integer', 'pictures' => 'array', 'published' => 'boolean'];
 

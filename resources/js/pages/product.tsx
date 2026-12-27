@@ -16,14 +16,14 @@ type Shown = Pick<Media, 'id' | 'thumb_url' | 'title'> & { open: boolean };
 
 type Props = {
     title: string; id: number | null; currency: string; view: string | null; machine: boolean;
-    record: Words & { slug: string; category: string; kind: string; price: string; was_price: string; sku: string; stock: number | string; image_id: number | null; pictures: number[]; file_id: number | null; published: boolean; variants: Variant[]; translations: Record<string, Words> };
-    image: Shown | null; gallery: Shown[]; file: Shown | null; categories: string[]; languages: Record<string, string>;
+    record: Words & { slug: string; category: string; kind: string; price: string; was_price: string; sku: string; stock: number | string; image_id: number | null; pictures: number[]; file_id: number | null; published: boolean; audience: string; variants: Variant[]; translations: Record<string, Words> };
+    image: Shown | null; gallery: Shown[]; file: Shown | null; categories: string[]; audiences: { value: string; label: string }[]; languages: Record<string, string>;
 };
 
 const slugify = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const shown = (file: Media): Shown => ({ id: file.id, thumb_url: file.thumb_url, title: file.title, open: (file.audience ?? 'all') === 'all' });
 
-export default function ProductEditor({ title, id, currency, view, machine, record, image, gallery, file, categories, languages }: Props) {
+export default function ProductEditor({ title, id, currency, view, machine, record, image, gallery, file, categories, audiences, languages }: Props) {
     const form = useForm(record);
     const [picture, setPicture] = useState(image);
     const [more, setMore] = useState(gallery);
@@ -187,6 +187,12 @@ export default function ProductEditor({ title, id, currency, view, machine, reco
                         ))}
                         <Button type="button" variant="outline" onClick={() => setPicking('gallery')}>{__('Add a picture')}</Button>
                     </div>
+                </Row>
+                <Row label={__('Who can buy it')} htmlFor="audience" help={__('Anyone else does not see it in the shop or in search.')} error={errors.audience}>
+                    <select id="audience" className={boxed} value={form.data.audience} onChange={(e) => form.setData('audience', e.target.value)}>
+                        {audiences.map((choice) => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
+                        {!audiences.some((choice) => choice.value === form.data.audience) && <option value={form.data.audience}>{__('a level that was removed')}</option>}
+                    </select>
                 </Row>
                 <Toggle label={__('Published')} help={__('Off keeps it out of the shop.')} checked={form.data.published} onChange={(value) => form.setData('published', value)} />
             </div>

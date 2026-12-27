@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 91. Products for everyone or for registered users only
+**Next:** 92. Orders
 
 ## Built
 
@@ -125,7 +125,7 @@ Read this before starting work.
 ### Store
 - [x] 89. Check existing Laravel store packages ([findings](STORE.md))
 - [x] 90. Products
-- [ ] 91. Products for everyone or for registered users only
+- [x] 91. Products for everyone or for registered users only
 - [ ] 92. Orders
 - [ ] 93. Payments
 - [ ] 94. Shipping

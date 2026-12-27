@@ -2,6 +2,7 @@
 
 use App\Enums\Role;
 use App\Models\Media;
+use App\Models\MemberLevel;
 use App\Models\Product;
 use App\Models\Setting;
 use Illuminate\Http\UploadedFile;
@@ -105,4 +106,31 @@ test('pictures show in the order chosen, and one removed from the library is pas
 
     expect($product->gallery()->pluck('id')->all())->toBe([$front->id]);
     $this->get('/shop/study-bible')->assertOk();
+});
+
+test('a product for registered people is kept from visitors, in the shop, by address and in search', function () {
+    $this->actingAs(person(Role::Admin))->post('/admin/products', productSent(['audience' => 'members', 'translations' => []]))->assertSessionHasNoErrors();
+    Product::create(['title' => 'Bookmark', 'slug' => 'bookmark', 'price' => 100, 'published' => true]);
+    auth()->logout();
+
+    $this->get('/shop')->assertOk()->assertSee('Bookmark')->assertDontSee('Study Bible')->assertDontSee('category=Books', false);
+    $this->get('/search?q=margins')->assertDontSee('/shop/study-bible', false);
+    $this->get('/shop/study-bible')->assertRedirect(route('login'));
+
+    $this->actingAs(person(Role::Member))->get('/shop')->assertSee('Study Bible')->assertSee('Bookmark');
+    $this->get('/shop/study-bible')->assertOk()->assertSee('Wide margins.', false);
+    $this->get('/search?q=margins')->assertSee('/shop/study-bible', false);
+});
+
+test('a product kept to a member level is refused to those below it', function () {
+    $level = MemberLevel::create(['name' => 'Partner', 'rank' => 5]);
+    Product::create(['title' => 'Partner pack', 'slug' => 'pack', 'price' => 100, 'published' => true, 'audience' => "level:{$level->id}"]);
+    $member = person(Role::Member);
+
+    $this->actingAs($member)->get('/shop')->assertDontSee('Partner pack');
+    $this->get('/shop/pack')->assertForbidden();
+
+    $member->forceFill(['member_level_id' => $level->id])->save();
+
+    $this->actingAs($member->fresh())->get('/shop/pack')->assertOk();
 });

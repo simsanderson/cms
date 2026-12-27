@@ -2,20 +2,24 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ReadsContent;
 use App\Models\Product;
+use App\Support\Audience;
 use Illuminate\Http\Request;
 
 class ShopController extends Controller
 {
+    use ReadsContent;
+
     public function index(Request $request)
     {
         $category = $request->query('category');
         $category = is_string($category) && $category !== '' ? $category : null;
 
         return view('shop.index', [
-            'products' => Product::where('published', true)->when($category, fn ($query) => $query->where('category', $category))
+            'products' => $this->offered()->when($category, fn ($query) => $query->where('category', $category))
                 ->with(['image', 'variants'])->latest('id')->simplePaginate(24)->withQueryString(),
-            'categories' => Product::where('published', true)->whereNotNull('category')->distinct()->orderBy('category')->pluck('category')->all(),
+            'categories' => $this->offered()->whereNotNull('category')->distinct()->orderBy('category')->pluck('category')->all(),
             'category' => $category,
         ]);
     }
@@ -23,9 +27,25 @@ class ShopController extends Controller
     public function show(string $slug)
     {
         $product = Product::where('slug', $slug)->firstOrFail();
-        // One not yet published is seen only by those who can change it, as a preview.
-        abort_unless($product->published || auth()->user()?->role->managesUsers(), 404);
 
-        return view('shop.show', ['product' => $product]);
+        // One not yet published is seen only by those who can change it, as a preview.
+        if (auth()->user()?->role->managesUsers()) {
+            return view('shop.show', ['product' => $product]);
+        }
+
+        return $product->published && (new Audience(auth()->user()))->allows($product->audience)
+            ? view('shop.show', ['product' => $product])
+            : $this->refuse($product);
+    }
+
+    /** What is for sale to whoever is looking. */
+    private function offered()
+    {
+        $user = auth()->user();
+        $audience = new Audience($user);
+
+        return Product::where('published', true)
+            // Staff see everything; anyone else only what is for them.
+            ->when(! $user?->role->editsContent(), fn ($query) => $query->whereIn('audience', array_values(array_filter(array_keys(Audience::options()), $audience->allows(...)))));
     }
 }

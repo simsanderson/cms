@@ -51,4 +51,6 @@ If a package is preferred: **Lunar core** is the one to take. It runs on our PHP
   such as sizes with their own price and stock, main and further pictures, a shipped item or a downloadable file, published
   or not, and wording in other languages. Prices are whole cents in one currency for the site (Settings, Store).
 - The shop is at `/shop`, a product at `/shop/{address}`; both layouts are templates. Add `/shop` to a menu to link it.
+- Each product says who can buy it (item 91): everyone, anyone signed in, or a member level and higher. Others do not
+  see it in the shop or in search, and its address asks a visitor to sign in.
 - Nothing can be bought yet: orders, payments, shipping and the cart are items 92 to 95.
