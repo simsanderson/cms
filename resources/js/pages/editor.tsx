@@ -1,6 +1,7 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { BlockList } from '@/components/block-editor';
+import { type Design, type DesignField, DesignFields } from '@/components/design-fields';
 import { boxed, Row, Toggle } from '@/components/field';
 import { type Library, LibraryModal } from '@/components/library';
 import { MediaPicker, type Media } from '@/components/media-picker';
@@ -16,7 +17,9 @@ type Words = { title: string; excerpt: string; body: string; blocks: Record<stri
 
 type Props = {
     title: string; path: string; prefix: string; kind: 'page' | 'post'; id: number | null;
-    record: { title: string; slug: string; body: string; blocks: Block[] | null; excerpt: string; published: boolean; is_home: boolean; image_id: number | null; audience: string; translations: Record<string, Words> };
+    record: { title: string; slug: string; body: string; blocks: Block[] | null; excerpt: string; published: boolean; is_home: boolean; image_id: number | null; audience: string; design: Design; translations: Record<string, Words> };
+    designFields: DesignField[];
+    designInherited: Design;
     audiences: { value: string; label: string }[]; languages: Record<string, string>;
     behind: string[];
     machine: boolean;
@@ -31,7 +34,7 @@ type Props = {
 
 const slugify = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
-export default function Editor({ title, path, prefix, kind, id, record, image, view, forms, languages, behind, machine, audiences, blockTypes, library, drafted, history }: Props) {
+export default function Editor({ title, path, prefix, kind, id, record, image, view, forms, languages, behind, machine, audiences, blockTypes, library, drafted, history, designFields, designInherited }: Props) {
     const [looking, setLooking] = useState(false);
     const [restoring, setRestoring] = useState<number | null>(null);
     const [choosing, setChoosing] = useState(false);
@@ -214,6 +217,13 @@ export default function Editor({ title, path, prefix, kind, id, record, image, v
                     {!audiences.some((choice) => choice.value === form.data.audience) && <option value={form.data.audience}>{__('a level that was removed')}</option>}
                 </select>
             </Row>
+            <details className="border-input rounded-md border p-3" open={Object.keys(errors).some((key) => key.startsWith('design.')) || undefined}>
+                <summary className="cursor-pointer text-sm font-medium">{__('Design of this page')}</summary>
+                <div className="mt-3 grid gap-4">
+                    <p className="text-muted-foreground text-sm">{__('Only this page. What you leave empty looks like the rest of the site.')}</p>
+                    <DesignFields fields={designFields} inherited={designInherited} value={form.data.design} errors={errors} onChange={(design) => form.setData('design', design)} />
+                </div>
+            </details>
             {kind === 'page' && <Toggle label={__('Use as the home page')} checked={form.data.is_home} onChange={(value) => form.setData('is_home', value)} />}
             </div>
             <Confirm open={replacing} title={__('Translate from the original')} question={__('This replaces what is written for this language. Nothing is kept until you save.')}

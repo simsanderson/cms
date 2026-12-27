@@ -59,6 +59,10 @@ class SettingsController extends Controller
             ] : null,
             'appearance' => $user->can('owner') ? [
                 'style' => Theme::chosen(),
+                'design' => (object) Theme::site(),
+                'fields' => Theme::fields(),
+                // What each value is while the site has not changed it.
+                'inherited' => Theme::style(),
                 'styles' => collect(Theme::styles())->map(function (string $name, string $key) {
                     $tokens = Theme::style($key);
 
@@ -158,6 +162,22 @@ class SettingsController extends Controller
         } else {
             Notice::success(__('Sent'));
         }
+
+        return back();
+    }
+
+    /** The site's own changes over its theme. */
+    public function saveDesign(Request $request)
+    {
+        $bad = [];
+        $clean = Theme::clean($request->validate(['design' => ['present', 'array']])['design'], $bad);
+
+        if ($bad !== []) {
+            throw ValidationException::withMessages(collect($bad)->mapWithKeys(fn (string $name) => ["design.$name" => __('This value does not fit here. Nothing was saved.')])->all());
+        }
+
+        Setting::saveGroup('design', $clean);
+        Notice::success(__('Saved'));
 
         return back();
     }

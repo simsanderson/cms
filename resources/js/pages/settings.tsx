@@ -1,5 +1,6 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import { type Design, type DesignField, DesignFields } from '@/components/design-fields';
 import { DeviceNotifications } from '@/components/device-notifications';
 import { boxed, Row, Toggle } from '@/components/field';
 import { QuestionList, type FieldRow } from '@/components/questions';
@@ -58,7 +59,7 @@ function MailTab({ mail }: { mail: Mail }) {
 }
 
 type Style = { key: string; name: string; font: string; color: Record<string, [string, string]> };
-type Appearance = { style: string; styles: Style[] };
+type Appearance = { style: string; styles: Style[]; design: Design; fields: DesignField[]; inherited: Design };
 
 function TemplatesTab({ templates, stickyHeader }: { templates: NonNullable<Props['templates']>; stickyHeader: boolean }) {
     const [resetting, setResetting] = useState<{ key: string; label: string } | null>(null);
@@ -78,6 +79,21 @@ function TemplatesTab({ templates, stickyHeader }: { templates: NonNullable<Prop
             <Toggle label={__('Keep the header at the top while scrolling')} checked={stickyHeader} onChange={(sticky) => router.post('/admin/templates/options', { sticky }, { preserveScroll: true })} />
             <Confirm open={resetting !== null} danger title={__('Reset')} question={__('Go back to the built-in layout for “:name”? Your changes to it are lost.', { name: resetting?.label ?? '' })}
                 onClose={() => setResetting(null)} onYes={() => router.delete(`/admin/templates/${resetting!.key}`, { preserveScroll: true })} />
+        </Card>
+    );
+}
+
+function DesignCard({ appearance }: { appearance: Appearance }) {
+    const form = useForm({ design: appearance.design });
+
+    return (
+        <Card>
+            <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/design', { preserveScroll: true, onSuccess: () => form.setDefaults() }); }}>
+                <h2 className="font-semibold">{__('Your own changes')}</h2>
+                <p className="text-muted-foreground text-sm">{__('These are laid over whichever style you choose. What you leave empty follows the style, and updates never overwrite them.')}</p>
+                <DesignFields fields={appearance.fields} inherited={appearance.inherited} value={form.data.design} errors={form.errors as Record<string, string>} onChange={(design) => form.setData('design', design)} />
+                <div><Button type="submit" disabled={form.processing || !form.isDirty}>{__('Save')}</Button></div>
+            </form>
         </Card>
     );
 }
@@ -396,7 +412,7 @@ export default function Settings({ stickyHeader, templates, appearance, icon, gi
                     <div><Button variant="outline" onClick={() => router.post('/admin/settings/test-notification', {}, { preserveScroll: true })}>{__('Send me a test')}</Button></div>
                 </Card>
             )}
-            {current === 'appearance' && appearance && <AppearanceTab appearance={appearance} />}
+            {current === 'appearance' && appearance && <div className="grid gap-4"><AppearanceTab appearance={appearance} /><DesignCard appearance={appearance} /></div>}
             {current === 'templates' && templates && <TemplatesTab templates={templates} stickyHeader={stickyHeader} />}
             {current === 'icon' && icon && <IconTab icon={icon} />}
             {current === 'mail' && mail && <MailTab mail={mail} />}

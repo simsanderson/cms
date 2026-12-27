@@ -1,4 +1,4 @@
-@props(['title' => null, 'draft' => false, 'blocks' => false])
+@props(['title' => null, 'draft' => false, 'blocks' => false, 'design' => null])
 <!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ \App\Services\Languages::direction() }}">
 <head>

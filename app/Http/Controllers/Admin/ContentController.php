@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Blocks\Blocks;
 use App\Blocks\Context;
 use App\Blocks\Templates;
+use App\Services\Theme;
 use App\Blocks\Layouts;
 use App\Models\Form;
 use App\Models\Media;
@@ -147,6 +148,15 @@ abstract class ContentController extends ListController
             $data['blocks'] = Blocks::clean($data['blocks']);
         }
 
+        if (array_key_exists('design', $data)) {
+            $bad = [];
+            $data['design'] = Theme::clean($data['design'], $bad) ?: null;
+
+            if ($bad !== []) {
+                throw ValidationException::withMessages(collect($bad)->mapWithKeys(fn (string $name) => ["design.$name" => __('This value does not fit here. Nothing was saved.')])->all());
+            }
+        }
+
         $record->fill($data);
         $kept = $record->translations ?? [];
         $places = Blocks::words($record->blocks);
@@ -260,7 +270,7 @@ abstract class ContentController extends ListController
             'library' => self::library(),
             'forms' => Form::orderBy('name')->get(['name', 'slug']),
             // The preview is dressed as the public page is.
-            'styles' => view('theme-tokens')->render().view('site-styles')->render().view('block-styles')->render(),
+            'styles' => view('theme-tokens', ['design' => $record->design])->render().view('site-styles')->render().view('block-styles')->render(),
         ]);
     }
 
@@ -379,6 +389,7 @@ abstract class ContentController extends ListController
             'id' => $record->id,
             'record' => [
                 'title' => $record->title ?? '', 'slug' => $record->slug ?? '', 'body' => $record->body ?? '', 'blocks' => $record->blocks,
+                'design' => (object) Theme::clean($record->design),
                 'excerpt' => $record->excerpt ?? '', 'published' => (bool) $record->published,
                 'is_home' => (bool) $record->is_home, 'image_id' => $record->image_id, 'audience' => $record->audience ?? 'all',
                 'translations' => (object) collect(Languages::others())->map(fn ($name, $code) => [
@@ -394,6 +405,8 @@ abstract class ContentController extends ListController
             'image' => $record->image_id ? Media::find($record->image_id)?->only(['id', 'thumb_url', 'title']) : null,
             'forms' => Form::orderBy('name')->get(['name', 'slug']),
             'blockTypes' => Blocks::describe(),
+            'designFields' => Theme::fields(),
+            'designInherited' => Theme::current(),
             'library' => self::library(),
             'view' => $record->exists ? url($this->prefix.$record->slug) : null,
             'drafted' => $record->draft !== null,
@@ -420,6 +433,7 @@ abstract class ContentController extends ListController
             'published' => ['boolean'],
             'audience' => ['sometimes', Rule::in([...array_keys(Audience::options()), $record?->audience ?? 'all'])],
             'image_id' => ['nullable', 'exists:media,id'],
+            'design' => ['sometimes', 'nullable', 'array'],
             'translations' => ['array'],
             'translations.*.title' => ['nullable', 'string', 'max:200'],
             'translations.*.excerpt' => ['nullable', 'string', 'max:500'],

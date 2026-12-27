@@ -57,7 +57,7 @@ Pages are edited with the [page builder](PAGEBUILDER.md).
 4. **Templates.** One per page type: home, page, post, archive, search, 404, product, category, cart, checkout, account,
    course, lesson, event, sermon, prayer letter. Each is an ordered list of sections, editable per site.
 5. **Header and footer builder**, with several layouts, mega menu, sticky and mobile menu.
-6. **Layers.** Theme, then the site's child changes, then one page's changes. A theme update never writes to the site's layers.
+6. **Layers.** Theme, then the site's child changes, then one page's changes. A theme update never writes to the site's layers. **Built:** the theme file, then the `design` setting, then a page's or post's `design` column (`App\Services\Theme::current()`); each holds only what it changes.
 7. **Starter sites.** Ready-made sets of theme, pages and sample content (church, recovery ministry, store, school, nonprofit).
 8. **Live preview, draft and rollback** for every theme change, including ones the AI makes.
 9. **Content belongs to the system, not the theme**, so switching themes loses nothing.

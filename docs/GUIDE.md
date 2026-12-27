@@ -35,6 +35,10 @@ A page or post can be written in one box, or made of blocks: banner, columns, ca
 
 The magnifying glass at the top of the site searches pages and posts in the language being read. Drafts never show, and what is kept for members shows only to those who may read it.
 
+## Colours, fonts and sizes
+
+**Settings, Appearance** (the owner) picks a style, and under **Your own changes** sets any colour, font, size, width or corner over it. A warning shows when words would be hard to read. One page or post can differ again under **Design of this page** on its edit screen. What is left empty follows the level above, and updates never overwrite your changes.
+
 ## Templates
 
 **Settings, Templates** (owners and admins) lays out each kind of page: home, pages, posts, the blog, search, form pages and the not-found page. Change one and every page of that kind follows. **Reset** goes back to the built-in layout.

@@ -9,6 +9,9 @@ use Throwable;
  * A theme's design choices, kept in one file (themes/{name}/theme.json) and given to the
  * public pages as CSS variables: color.accent is var(--color-accent). Each colour is a
  * pair, light then dark. Under "styles", a variation changes only what differs from the rest.
+ *
+ * Over the theme lie the site's own changes, kept in the database so that an update never
+ * touches them, and over those one page's. Each layer holds only what it changes.
  * See docs/THEMING.md.
  */
 class Theme
@@ -24,6 +27,101 @@ class Theme
         'shadow' => '/^(?:none|[0-9a-f#. -]+(?:(?:rem|em|px)[0-9a-f#. -]*)*)$/i',
         'button' => '/^[0-9. ]+(?:(?:rem|em|px)[0-9. ]*)*$/',
     ];
+
+    /** What a site or a page may change. */
+    private const EDITABLE = [
+        'color' => ['background', 'text', 'muted', 'surface', 'tint', 'link', 'accent', 'on-accent'],
+        'font' => ['body', 'heading'],
+        'text' => ['size', 'h1', 'h2', 'h3', 'line'],
+        'width' => ['content', 'wide'],
+        'corner' => ['small', 'large'],
+        'button' => ['corner', 'weight'],
+    ];
+
+    /** @return list<array{group: string, key: string, label: string}> */
+    public static function fields(): array
+    {
+        $labels = [
+            'color' => [__('Page background'), __('Text'), __('Quiet text'), __('Cards and menus'), __('Shaded rows'), __('Links'), __('Buttons'), __('Words on buttons')],
+            'font' => [__('Text font'), __('Heading font')],
+            'text' => [__('Text size'), __('Largest heading'), __('Middle heading'), __('Small heading'), __('Line height')],
+            'width' => [__('Width of the writing'), __('Width of wide rows')],
+            'corner' => [__('Small corners'), __('Large corners')],
+            'button' => [__('Button corners'), __('Button text weight')],
+        ];
+        $fields = [];
+
+        foreach (self::EDITABLE as $group => $keys) {
+            foreach ($keys as $i => $key) {
+                $fields[] = ['group' => $group, 'key' => $key, 'label' => $labels[$group][$i]];
+            }
+        }
+
+        return $fields;
+    }
+
+    /**
+     * Only what may be changed, and only values that fit. A colour is [light, dark], where
+     * either may be left as it is (null).
+     *
+     * @param  list<string>  $bad  filled with "group.key" for each value that did not fit
+     * @return array<string, array<string, mixed>>
+     */
+    public static function clean(mixed $design, array &$bad = []): array
+    {
+        $clean = [];
+
+        foreach (self::EDITABLE as $group => $keys) {
+            foreach ($keys as $key) {
+                $value = $design[$group][$key] ?? null;
+                $sent = $group === 'color' ? [$value[0] ?? null, $value[1] ?? null] : [$value];
+                $sent = array_map(fn ($one) => $one === '' ? null : $one, $sent);
+
+                foreach ($sent as $i => $one) {
+                    if ($one !== null && (! is_string($one) || strlen($one) > 200 || ! preg_match(self::SHAPES[$group], $one))) {
+                        $bad[] = "$group.$key";
+                        $sent[$i] = null;
+                    }
+                }
+
+                if (array_filter($sent, fn ($one) => $one !== null) !== []) {
+                    $clean[$group][$key] = $group === 'color' ? $sent : $sent[0];
+                }
+            }
+        }
+
+        return $clean;
+    }
+
+    /** One layer of changes laid over what is under it. */
+    public static function layer(array $under, mixed $changes): array
+    {
+        foreach (self::clean($changes) as $group => $values) {
+            foreach ($values as $key => $value) {
+                $under[$group][$key] = $group === 'color'
+                    ? [$value[0] ?? $under[$group][$key][0], $value[1] ?? $under[$group][$key][1]]
+                    : $value;
+            }
+        }
+
+        return $under;
+    }
+
+    /** The site's own changes to its theme. */
+    public static function site(): array
+    {
+        try {
+            return self::clean(Setting::group('design'));
+        } catch (Throwable) {
+            return []; // not set up yet
+        }
+    }
+
+    /** What a public page wears: the theme in the chosen style, the site's changes, then the page's. */
+    public static function current(?array $page = null): array
+    {
+        return self::layer(self::layer(self::style(), self::site()), $page);
+    }
 
     public static function path(string $name = 'plain'): string
     {
@@ -120,7 +218,7 @@ class Theme
     /** The variables for a page's <style>. A value that does not fit is left out. */
     public static function css(?array $theme = null): string
     {
-        $theme ??= self::style();
+        $theme ??= self::current();
         $plain = $both = '';
 
         foreach (array_intersect_key($theme, self::SHAPES) as $group => $values) {
@@ -145,6 +243,6 @@ class Theme
     /** One colour for places that take a single value, such as the browser's own bar. */
     public static function color(string $name, bool $dark = false): string
     {
-        return self::style()['color'][$name][(int) $dark];
+        return self::current()['color'][$name][(int) $dark];
     }
 }

@@ -40,6 +40,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
     });
     Route::middleware('can:owner')->group(function () {
         Route::post('/settings/appearance', [SettingsController::class, 'saveAppearance']);
+        Route::post('/settings/design', [SettingsController::class, 'saveDesign']);
         Route::post('/settings/icon', [SettingsController::class, 'saveIcon']);
         Route::delete('/settings/icon', [SettingsController::class, 'removeIcon']);
         Route::post('/settings/mail', [SettingsController::class, 'saveMail']);
