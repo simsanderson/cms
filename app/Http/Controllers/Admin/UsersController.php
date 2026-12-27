@@ -74,7 +74,7 @@ class UsersController extends ListController
                 Field::make('about', __('What happens'), 'note', help: __('An account is made there with the same name and email. An account already there is not changed.')),
                 Field::make('sites', __('Sites'), 'multiselect', $sites),
                 Field::make('role', __('Role there'), 'select', $remoteRoles),
-            ], ['sites' => [], 'role' => $user->role === Role::Owner ? Role::Admin->value : $user->role->value]) : null,
+            ], ['sites' => [], 'role' => $user->role === Role::Owner ? Role::Admin->value : $user->role->value], submit: __('Add')) : null,
             $user->pending === 'approval' ? Act::send(__('Approve'), "/admin/users/{$user->id}/approve") : null,
             $mayChange && ! $user->pending && ! $user->number && MemberNumber::settings()['on'] ? $this->numberAction($user) : null,
             // The owner already reaches everything; only admins can use connected sites at all.

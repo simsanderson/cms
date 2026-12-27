@@ -14,6 +14,7 @@ export type Action = {
     fields?: Field[];
     values?: Record<string, string | number | boolean | string[]>;
     confirm?: string | null;
+    submit?: string | null;
     danger?: boolean;
     href?: string;
     newTab?: boolean;

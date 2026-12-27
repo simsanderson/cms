@@ -19,9 +19,9 @@ class Act
      * @param  array<string, mixed>  $values
      * @return array<string, mixed>
      */
-    public static function form(string $label, string $url, array $fields, array $values = [], string $method = 'post'): array
+    public static function form(string $label, string $url, array $fields, array $values = [], string $method = 'post', ?string $submit = null): array
     {
-        return compact('label', 'url', 'method', 'fields', 'values') + ['confirm' => null, 'danger' => false];
+        return compact('label', 'url', 'method', 'fields', 'values', 'submit') + ['confirm' => null, 'danger' => false];
     }
 
     /** @return array<string, mixed> */

@@ -57,7 +57,7 @@ abstract class ContentController extends ListController
             $sites ? Act::form(__('Send to sites'), "{$this->path}/{$record->id}/send", [
                 Field::make('about', __('What happens'), 'note', help: __('A new copy arrives there as a draft. Sending again replaces the words and pictures of their copy.')),
                 Field::make('sites', __('Sites'), 'multiselect', $sites),
-            ], ['sites' => []]) : null,
+            ], ['sites' => []], submit: __('Send')) : null,
             Act::delete("{$this->path}/{$record->id}", __('Delete :name?', ['name' => $record->title])),
         ];
     }

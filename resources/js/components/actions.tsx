@@ -26,7 +26,7 @@ function FormModal({ action, onClose }: { action: Action; onClose: () => void })
                 ))}
                 <div className="flex justify-end gap-2">
                     <Button type="button" variant="outline" onClick={onClose}>{__('Cancel')}</Button>
-                    <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
+                    <Button type="submit" disabled={form.processing}>{action.submit ?? __('Save')}</Button>
                 </div>
             </form>
         </Modal>

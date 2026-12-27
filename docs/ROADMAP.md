@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 33. Users and content across sites
+**Next:** 38. Translate page and post content
 
 ## Setup and deployment
 - [x] 1. Commit and push the move to plain PHP hosting
@@ -47,7 +47,7 @@ Read this before starting work.
 - [x] 30. Screen to grant one site, one circle or all
 - [x] 31. Site switcher (opens that site's admin)
 - [x] 32. One sign-in across connected sites
-- [ ] 33. Users and content across sites
+- [x] 33. Users and content across sites
 
 ## Languages and appearance
 Every screen is built for light and dark, and every string goes through `__()`.
