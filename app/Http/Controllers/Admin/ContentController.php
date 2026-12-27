@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Throwable;
 
@@ -225,6 +226,62 @@ abstract class ContentController extends ListController
         Notice::success(__('Deleted'));
 
         return redirect($this->path);
+    }
+
+    /** The full-screen builder, for a page or post already made of blocks. */
+    public function builder(int $id)
+    {
+        $record = $this->model::findOrFail($id);
+
+        if ($record->blocks === null) {
+            return redirect("{$this->path}/{$record->id}/edit");
+        }
+
+        return Inertia::render('builder', [
+            'title' => $record->title,
+            'path' => "{$this->path}/{$record->id}",
+            'view' => url($this->prefix.$record->slug),
+            'published' => (bool) $record->published,
+            'blocks' => Blocks::clean($record->blocks),
+            'blockTypes' => Blocks::describe(),
+            'forms' => Form::orderBy('name')->get(['name', 'slug']),
+            // The preview is dressed as the public page is.
+            'styles' => view('theme-tokens')->render().view('site-styles')->render().view('block-styles')->render(),
+        ]);
+    }
+
+    public function saveBlocks(Request $request, int $id)
+    {
+        $record = $this->model::findOrFail($id);
+        $sent = $request->validate(['blocks' => ['present', 'array', 'max:'.Blocks::MAX]])['blocks'];
+        $clean = Blocks::clean($sent);
+
+        // Rather than quietly losing what would not fit.
+        if (Blocks::count($clean) !== Blocks::count($sent)) {
+            throw ValidationException::withMessages(['blocks' => __('Too many blocks, or blocks nested too deeply. Nothing was saved.')]);
+        }
+
+        $record->blocks = $clean;
+        $places = Blocks::words($clean);
+        $translations = $record->translations;
+
+        // Words for blocks that are gone go with them.
+        foreach ($translations ?? [] as $code => $one) {
+            if (isset($one['blocks'])) {
+                $translations[$code]['blocks'] = array_intersect_key($one['blocks'], $places);
+            }
+        }
+
+        $record->translations = $translations;
+        $record->save();
+        Notice::success(__('Saved'));
+
+        return back();
+    }
+
+    public function draw(Request $request)
+    {
+        return response()->json(['html' => Blocks::render($request->validate(['blocks' => ['required', 'array', 'max:1']])['blocks'])]);
     }
 
     private function editor(Model $record)

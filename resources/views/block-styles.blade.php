@@ -17,7 +17,6 @@
     .columns-3 > .in > .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .columns-4 > .in > .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .blk .buttons { display: flex; flex-wrap: wrap; gap: var(--space-3); }
-    .a-center .buttons { justify-content: center; }
     .blk a.button { display: inline-block; padding: var(--button-space); border: var(--button-line) solid var(--color-accent); border-radius: var(--button-corner); background: var(--color-accent); color: var(--color-on-accent); font-weight: var(--button-weight); text-decoration: none; }
     .blk a.button.outline { background: none; color: inherit; }
     .video { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; }
@@ -57,6 +56,9 @@
     .{{ $p }}a-start { text-align: start; }
     .{{ $p }}a-center { text-align: center; }
     .{{ $p }}a-end { text-align: end; }
+    .{{ $p }}a-start .buttons { justify-content: flex-start; }
+    .{{ $p }}a-center .buttons { justify-content: center; }
+    .{{ $p }}a-end .buttons { justify-content: flex-end; }
     .{{ $p }}bg-none { background: none; color: inherit; }
     .{{ $p }}bg-tint { background: var(--color-tint); color: var(--color-text); }
     .{{ $p }}bg-accent { background: var(--color-accent); color: var(--color-on-accent); }

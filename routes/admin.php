@@ -50,9 +50,14 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
     Route::middleware('can:content')->group(function () {
         foreach (['pages' => PagesController::class, 'posts' => PostsController::class] as $path => $controller) {
             Route::post("/$path/translate", [$controller, 'translate'])->middleware('throttle:20,1');
+            Route::get("/$path/{id}/builder", [$controller, 'builder']);
+            Route::put("/$path/{id}/blocks", [$controller, 'saveBlocks']);
             Route::resource($path, $controller)->except('show')->parameters([$path => 'id']);
             Route::post("/$path/{id}/send", [$controller, 'send'])->middleware('can:sites');
         }
+
+        // The builder asks for each block as the public page would draw it.
+        Route::post('/blocks/draw', [PagesController::class, 'draw'])->middleware('throttle:600,1');
 
         Route::resource('forms', FormsController::class)->except('show')->parameters(['forms' => 'id']);
         Route::get('/forms/{id}/entries', [FormsController::class, 'entries']);

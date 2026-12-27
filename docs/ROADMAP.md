@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 78. Page builder: full-screen editor on Puck, blocks drawn by the server ([notes](PAGEBUILDER.md))
+**Next:** 81. Page builder: saved blocks and ready-made page layouts
 
 ## Built
 
@@ -108,9 +108,9 @@ Read this before starting work.
 
 ### Editors
 - [x] 77. Block editor
-- [ ] 78. Page builder: full-screen editor on Puck, blocks drawn by the server ([notes](PAGEBUILDER.md))
-- [ ] 79. Page builder: drag, drop and reorder sections and blocks, with live preview
-- [ ] 80. Page builder: columns, spacing and style for each block, on phone, tablet and desktop
+- [x] 78. Page builder: full-screen editor on Puck, blocks drawn by the server ([notes](PAGEBUILDER.md))
+- [x] 79. Page builder: drag, drop and reorder sections and blocks, with live preview
+- [x] 80. Page builder: columns, spacing and style for each block, on phone, tablet and desktop
 - [ ] 81. Page builder: saved blocks and ready-made page layouts
 - [ ] 82. Page builder: undo, drafts and page history
 

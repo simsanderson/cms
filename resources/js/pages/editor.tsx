@@ -177,6 +177,9 @@ export default function Editor({ title, path, prefix, kind, id, record, image, v
                 <div className="grid gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                         <span className="me-auto text-sm font-medium">{__('Blocks')}</span>
+                        {id && (form.isDirty
+                            ? <span className="text-muted-foreground text-xs">{__('Save to open the page builder.')}</span>
+                            : <Button asChild size="sm"><Link href={`${path}/${id}/builder`}>{__('Open the page builder')}</Link></Button>)}
                         <Button type="button" variant="ghost" size="sm" onClick={() => setUnblocking(true)}>{__('Use the writing box instead')}</Button>
                     </div>
                     <BlockList types={blockTypes} forms={forms} blocks={blocks} onChange={(next) => form.setData('blocks', next)} />

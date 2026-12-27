@@ -43,7 +43,15 @@ Owner, 2026-12-26: everything has to be mature and robust, and Filament's forms 
 - Not used: GrapesJS (more popular, but saves free HTML and CSS that themes cannot restyle) and Darkify19/filament-page-builder (too young).
 - Puck is still before 1.0: pin its version and keep our JSON our own, so the editor can be replaced without touching content.
 
-## Next step
+## Built
 
-Prove it on one page: a section with columns and a hero block, nesting, phone preview, picture from the media library.
-Still to do after that: rich text in place, drafts and history, reusable sections.
+Roadmap 76 to 80.
+
+- The saved shape and the block types are in `app/Blocks`; one Blade view each in `resources/views/blocks`.
+- The builder is `resources/js/pages/builder.tsx`. `resources/js/lib/builder.ts` converts between our JSON and Puck's, so what is saved never depends on Puck.
+- Blocks without others inside are drawn by the server (`/admin/blocks/draw`); sections and columns are laid out in React with the same class names, so they can be dropped into.
+- Style is set per screen size and saved as `style.desktop`, `style.tablet`, `style.phone`. A smaller screen follows the larger one until told otherwise.
+- The preview is an iframe dressed with the public page's own styles (`theme-tokens`, `site-styles`, `block-styles`).
+- Saving in the builder changes a published page at once. Drafts and history are roadmap 82.
+
+Still to do: saved blocks and page layouts (81), undo after saving, drafts and history (82). Text is edited in the side panel, not in place.

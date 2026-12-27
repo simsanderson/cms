@@ -157,6 +157,22 @@ class Blocks
         return implode(' ', $classes);
     }
 
+    /** How many blocks there are, those inside others too. */
+    public static function count(mixed $blocks): int
+    {
+        $count = 0;
+
+        foreach (is_array($blocks) ? $blocks : [] as $block) {
+            $count++;
+
+            foreach (is_array($block['slots'] ?? null) ? $block['slots'] : [] as $inside) {
+                $count += self::count($inside);
+            }
+        }
+
+        return $count;
+    }
+
     /**
      * The blocks as the page shows them.
      *

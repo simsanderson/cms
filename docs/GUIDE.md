@@ -20,6 +20,15 @@ host's file manager to make `storage/app/two-step-off.txt` containing just your 
   Sign in / out and Create account are ready-made links.
 - **Announcements:** a strip above the header or a pop-up, with a start and an optional end.
 
+## Blocks and the page builder
+
+A page or post can be written in one box, or made of blocks: banner, columns, cards, team, questions, form, latest posts and others.
+
+- On the edit screen, **Use blocks instead** turns what you wrote into a text block. Add, move, copy and remove blocks there. Each language's words are typed in under its own button.
+- **Open the page builder** shows the whole screen: drag blocks from the left onto the page, click one to change it on the right.
+- The phone, tablet and computer buttons show each size. **Spacing and style** then applies to the size you are looking at; a smaller one follows the larger until you change it. Choose *Hidden* to leave a block off that size.
+- Save in the page builder changes a published page at once.
+
 ## Forms
 
 Make one under **Forms**, then put `[form:its-address]` on a page or link to `/form/its-address`.

@@ -1,0 +1,228 @@
+import '@puckeditor/core/puck.css';
+import puckStyles from '@puckeditor/core/puck.css?inline';
+import { Head, router, usePage } from '@inertiajs/react';
+import { type Config, createUsePuck, Puck } from '@puckeditor/core';
+import { Monitor, Smartphone, Tablet } from 'lucide-react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { BlockFields, type FormChoice, StyleFields } from '@/components/block-fields';
+import { Confirm } from '@/components/modal';
+import { Notices } from '@/components/notice';
+import { Button } from '@/components/ui/button';
+import { api } from '@/lib/api';
+import { type Block, type BlockField, type BlockStyle, type BlockType, classNames, type Device, newItem } from '@/lib/blocks';
+import { type Data, fromEditor, type Item, toEditor } from '@/lib/builder';
+import { setWords, __ } from '@/lib/words';
+import type { Shared } from '@/types';
+
+type Props = {
+    title: string; path: string; view: string; published: boolean;
+    blocks: Block[]; blockTypes: BlockType[]; forms: FormChoice[]; styles: string;
+};
+
+const useBuilder = createUsePuck();
+const Forms = createContext<FormChoice[]>([]);
+const drawn = new Map<string, string>();
+
+/** A block as the server draws it, which is how the public page will show it. */
+function ServerBlock({ block, label }: { block: Block; label: string }) {
+    const asked = JSON.stringify(block);
+    const [html, setHtml] = useState(drawn.get(asked) ?? null);
+
+    useEffect(() => {
+        if (drawn.has(asked)) {
+            setHtml(drawn.get(asked)!);
+
+            return;
+        }
+
+        // A short wait, so typing does not ask for every letter.
+        const timer = setTimeout(() => {
+            api<{ html: string }>('/admin/blocks/draw', { method: 'POST', body: JSON.stringify({ blocks: [block] }) })
+                .then((data) => { drawn.set(asked, data.html); setHtml(data.html); })
+                .catch(() => setHtml(''));
+        }, 300);
+
+        return () => clearTimeout(timer);
+    }, [asked]);
+
+    // Until it has something to show, its name keeps a place that can be clicked.
+    if (!html) return <div className="builder-empty">{label}</div>;
+
+    return <div className="builder-block" dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
+/** The style settings follow whichever screen size is being looked at. */
+function StyleField({ type, value, onChange, id }: { type: string; value: BlockStyle; onChange: (style: BlockStyle) => void; id: string }) {
+    const width = useBuilder((s) => s.appState.ui.viewports.current.width);
+    const device: Device = typeof width !== 'number' || width > 1024 ? 'desktop' : width > 640 ? 'tablet' : 'phone';
+    const names = { desktop: __('Computer'), tablet: __('Tablet'), phone: __('Phone') };
+
+    return (
+        <div className="grid gap-3">
+            <p className="text-sm font-medium">{__('Spacing and style')}: {names[device]}</p>
+            <StyleFields type={type} style={value ?? {}} onChange={onChange} id={id} device={device} />
+        </div>
+    );
+}
+
+/** Our own inputs, inside the editor's side panel. */
+function OwnField({ field, value, onChange, id }: { field: BlockField; value: unknown; onChange: (value: unknown) => void; id: string }) {
+    const forms = useContext(Forms);
+
+    return <BlockFields key={id} fields={[field]} props={{ [field.name]: value }} forms={forms} id={id} onChange={(props) => onChange(props[field.name])} />;
+}
+
+function editorField(field: BlockField): any {
+    if (field.type === 'select') return { type: 'select', label: field.label, options: Object.entries(field.options!).map(([value, label]) => ({ value, label })) };
+    if (field.type === 'textarea') return { type: 'textarea', label: field.label };
+    if (field.type === 'text' || field.type === 'url') return { type: 'text', label: field.label };
+
+    if (field.type === 'items') {
+        return {
+            type: 'array', label: field.label, max: 30, defaultItemProps: newItem(field.fields!),
+            arrayFields: Object.fromEntries(field.fields!.map((sub) => [sub.name, editorField(sub)])),
+            getItemSummary: (item: Record<string, string>, i: number) => item.title || item.name || item.label || item.question || item.number || `${field.label} ${(i ?? 0) + 1}`,
+        };
+    }
+
+    return { type: 'custom', render: ({ value, onChange, id, name }: any) => <OwnField field={field} value={value} onChange={onChange} id={id || name} /> };
+}
+
+function makeConfig(types: BlockType[]): Config {
+    const components = Object.fromEntries(types.map((type) => [type.key, {
+        label: type.label,
+        fields: {
+            ...Object.fromEntries(type.fields.map((field) => [field.name, editorField(field)])),
+            ...Object.fromEntries(type.slots.map((slot) => [slot, { type: 'slot' }])),
+            _style: { type: 'custom', render: ({ value, onChange, id }: any) => <StyleField type={type.key} value={value} onChange={onChange} id={id || type.key} /> },
+        },
+        defaultProps: {
+            ...Object.fromEntries(type.fields.map((f) => [f.name, f.type === 'items' ? [] : f.default ?? ''])),
+            ...Object.fromEntries(type.slots.map((slot) => [slot, []])),
+            _style: {},
+        },
+        render: ({ puck: _, id, _style, ...props }: any) => {
+            const classes = (extra: string) => `blk blk-${type.key} ${extra} ${classNames(_style ?? {})}`;
+
+            // What holds other blocks is laid out here, with places to drop into; the rest the server draws.
+            if (type.key === 'columns') {
+                return (
+                    <div className={classes('columns-' + props.count)}><div className="in"><div className="grid">
+                        {type.slots.slice(0, Number(props.count) || 2).map((slot) => { const Slot = props[slot]; return <div key={slot} className="col"><Slot minEmptyHeight={80} /></div>; })}
+                    </div></div></div>
+                );
+            }
+
+            if (type.slots.length) {
+                const Slot = props[type.slots[0]];
+
+                return <div className={classes('')}><div className="in"><Slot minEmptyHeight={80} /></div></div>;
+            }
+
+            return <ServerBlock label={type.label} block={{ id: 'preview-block', type: type.key, style: _style ?? {}, props: Object.fromEntries(type.fields.map((f) => [f.name, props[f.name]])) }} />;
+        },
+    }]));
+
+    const categories = Object.fromEntries([...new Set(types.map((type) => type.group))].map((group) => [group, { title: group, components: types.filter((type) => type.group === group).map((type) => type.key) }]));
+
+    return { components, categories, root: { fields: {}, render: ({ children }: any) => <main className="blocks">{children}</main> } } as Config;
+}
+
+/** Puts our styles inside the preview, which is a page of its own. */
+function PreviewStyles({ styles, document: inside, children }: { styles: string; document?: Document; children: React.ReactNode }) {
+    const extra = `<style>${puckStyles}</style>${styles}<style>.builder-block { pointer-events: none; } .builder-empty { margin: .5rem 1.25rem; padding: 1.5rem; border: 2px dashed var(--color-line); border-radius: 8px; text-align: center; color: var(--color-muted); } main.blocks { min-height: 60vh; padding-bottom: 6rem; }</style>`;
+
+    useEffect(() => {
+        if (!inside) return;
+        const holder = inside.createElement('template');
+        holder.innerHTML = extra;
+        const added = [...holder.content.children];
+        inside.head.append(...added);
+        // Light or dark as the admin is, so both can be looked at.
+        inside.documentElement.style.colorScheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+
+        return () => added.forEach((node) => node.remove());
+    }, [inside, styles]);
+
+    return <>{children}</>;
+}
+
+export default function Builder({ title, path, view, published, blocks, blockTypes, forms, styles }: Props) {
+    const { words } = usePage<Shared>().props;
+    setWords(words);
+    const start = useMemo<Data>(() => ({ content: toEditor(blocks, blockTypes), root: { props: {} } }), []);
+    const config = useMemo(() => makeConfig(blockTypes), []);
+    const [content, setContent] = useState<Item[]>(start.content);
+    const [saved, setSaved] = useState(() => JSON.stringify(fromEditor(start.content, blockTypes)));
+    const [leaving, setLeaving] = useState(false);
+    const [busy, setBusy] = useState(false);
+    const now = JSON.stringify(fromEditor(content, blockTypes));
+    const changed = now !== saved;
+
+    const save = () => {
+        setBusy(true);
+        router.put(`${path}/blocks`, { blocks: JSON.parse(now) }, {
+            preserveScroll: true, preserveState: true,
+            onSuccess: () => setSaved(now),
+            onError: (errors) => import('sonner').then(({ toast }) => toast.error(Object.values(errors)[0])),
+            onFinish: () => setBusy(false),
+        });
+    };
+    const back = () => router.visit(`${path}/edit`);
+
+    return (
+        <Forms.Provider value={forms}>
+            <Head title={title} />
+            <div className="builder">
+                <Puck
+                    config={config}
+                    data={start as any}
+                    onChange={(data: any) => setContent(data.content)}
+                    headerTitle={title}
+                    height="100dvh"
+                    iframe={{ enabled: true, syncHostStyles: false }}
+                    viewports={[
+                        { width: 390, height: 'auto', label: __('Phone'), icon: <Smartphone size={16} /> },
+                        { width: 768, height: 'auto', label: __('Tablet'), icon: <Tablet size={16} /> },
+                        { width: 1280, height: 'auto', label: __('Computer'), icon: <Monitor size={16} /> },
+                    ]}
+                    ui={{ viewports: { current: { width: 1280, height: 'auto' }, controlsVisible: true, options: [] } } as any}
+                    dictionary={dictionary()}
+                    overrides={{
+                        iframe: ({ children, document: inside }: any) => <PreviewStyles styles={styles} document={inside}>{children}</PreviewStyles>,
+                        headerActions: () => (
+                            <>
+                                {published && <span className="text-muted-foreground text-xs">{__('Saving changes the live page.')}</span>}
+                                <Button type="button" variant="ghost" size="sm" onClick={() => (changed ? setLeaving(true) : back())}>{__('Back')}</Button>
+                                <Button asChild variant="outline" size="sm"><a href={view} target="_blank" rel="noopener">{__('View')}</a></Button>
+                                <Button type="button" size="sm" disabled={!changed || busy} onClick={save}>{__('Save')}</Button>
+                            </>
+                        ),
+                    }}
+                />
+            </div>
+            <Confirm open={leaving} danger title={__('Leave without saving')} question={__('What you changed here is not saved and will be lost.')} onClose={() => setLeaving(false)} onYes={back} />
+            <Notices />
+        </Forms.Provider>
+    );
+}
+
+/** The editor's own wording, in the reader's language. */
+function dictionary() {
+    return {
+        'header-publish': __('Save'), 'header-undo': __('Undo'), 'header-redo': __('Redo'),
+        'header-toggle-leftsidebar': __('Show or hide the block list'), 'header-toggle-rightsidebar': __('Show or hide the settings'), 'header-toggle-menubar': __('Show or hide the menu'),
+        'action-selectparent': __('Select the block around it'), 'action-drag': __('Drag to move'), 'action-duplicate': __('Duplicate'), 'action-delete': __('Remove'),
+        'label-page': __('Page'), 'label-component': __('Block'),
+        'outline-empty': __('Nothing inside'), 'outline-item-collapse': __('Close'), 'outline-item-expand': __('Open'), 'outline-header-title': __('Outline'),
+        'outline-header-collapseall': __('Close all'), 'outline-item-duplicate': __('Duplicate'), 'outline-item-delete': __('Remove'),
+        'drawer-category-collapse': __('Close :name', { name: '{title}' }), 'drawer-category-expand': __('Open :name', { name: '{title}' }), 'drawer-category-other': __('Other'),
+        'canvas-noconfig': __('This kind of block is not known: :name', { name: '{type}' }), 'field-readonly': __('Cannot be changed'),
+        'field-arrayitem-summary': __('Item :number', { number: '{index}' }), 'field-arrayitem-duplicate': __('Duplicate'), 'field-arrayitem-delete': __('Remove'),
+        'viewport-zoom-in': __('Zoom in'), 'viewport-zoom-out': __('Zoom out'), 'viewport-zoom-auto': __(':number% (fit)', { number: '{zoom}' }),
+        'viewport-toggle-menu': __('Screen size'), 'viewport-switch': __('Show as :name', { name: '{label}' }), 'viewport-switch-default': __('Screen size'),
+        'plugin-blocks': __('Blocks'), 'plugin-outline': __('Outline'), 'plugin-fields': __('Settings'), 'plugin-components': __('Blocks'),
+        'layout-maximize': __('Make larger'), 'layout-minimize': __('Make smaller'), 'loader-loading': __('Loading'),
+    };
+}
