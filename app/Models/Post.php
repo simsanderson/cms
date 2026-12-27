@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Post extends Model
 {
-    use HasMainImage;
+    use HasMainImage, HasTranslations;
 
     protected $fillable = ['image_id', 'title', 'slug', 'excerpt', 'body', 'published', 'published_at'];
 

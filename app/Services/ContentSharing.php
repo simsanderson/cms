@@ -8,6 +8,7 @@ use App\Models\Page;
 use App\Models\Post;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Http;
 use Throwable;
 
@@ -33,6 +34,9 @@ class ContentSharing
                 'slug' => $record->slug,
                 'body' => $record->body,
                 'excerpt' => $record->excerpt,
+                // Each says whether it was behind here, so it is not taken for current there.
+                'translations' => collect($record->translations ?? [])->map(fn (array $one) => Arr::except($one, 'mark')
+                    + ['behind' => ($one['mark'] ?? null) !== $record->wordsMark()])->all(),
                 'image' => $record->image?->url,
                 'image_alt' => $record->image?->alt,
             ])->status();
@@ -60,6 +64,15 @@ class ContentSharing
         if ($record instanceof Post) {
             $record->excerpt = $data['excerpt'] ?? null;
         }
+
+        $mark = $record->wordsMark();
+        $theirs = array_intersect_key($data['translations'] ?? [], Languages::AVAILABLE);
+        $new = collect($theirs)->map(fn (array $one) => array_filter([
+            'title' => $one['title'] ?? null, 'excerpt' => $one['excerpt'] ?? null,
+            'body' => isset($one['body']) ? $this->bringFiles($from, $one['body']) : null,
+        ]) + ['mark' => empty($one['behind']) ? $mark : null])->all();
+        // Languages the sender has not sent (an older site sends none) stay as they are here.
+        $record->translations = ($new + ($record->translations ?? [])) ?: null;
 
         $image = $data['image'] ?? null;
         $record->image_id = $image ? $this->bring($from, $image, $data['image_alt'] ?? null)?->id : null;

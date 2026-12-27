@@ -1,18 +1,18 @@
 @php($announcements = \App\Models\Announcement::current())
 @foreach ($announcements->where('place', 'strip') as $one)
     <div class="announce" role="region" aria-label="{{ __('Announcement') }}" data-seen="{{ $one->seenKey() }}" style="background: {{ \App\Support\Colors::hex($one->color) }}">
-        <p>{!! nl2br(e($one->message)) !!}
-            @if ($one->link_url) <a href="{{ $one->link_url }}">{{ $one->link_label ?: __('Read more') }}</a> @endif
+        <p>{!! nl2br(e(\App\Support\Own::t($one->message))) !!}
+            @if ($one->link_url) <a href="{{ $one->link_url }}">{{ \App\Support\Own::t($one->link_label) ?: __('Read more') }}</a> @endif
         </p>
         <button type="button" data-close title="{{ __('Close') }}" aria-label="{{ __('Close') }}">&times;</button>
     </div>
 @endforeach
 @foreach ($announcements->where('place', 'modal') as $one)
     <dialog class="announce-modal" data-seen="{{ $one->seenKey() }}" aria-label="{{ __('Announcement') }}" style="border-top: 6px solid {{ \App\Support\Colors::hex($one->color) }}">
-        <p>{!! nl2br(e($one->message)) !!}</p>
+        <p>{!! nl2br(e(\App\Support\Own::t($one->message))) !!}</p>
         <div>
             <button type="button" data-close>{{ __('Close') }}</button>
-            @if ($one->link_url)<a href="{{ $one->link_url }}" data-close style="background: {{ \App\Support\Colors::hex($one->color) }}">{{ $one->link_label ?: __('Read more') }}</a>@endif
+            @if ($one->link_url)<a href="{{ $one->link_url }}" data-close style="background: {{ \App\Support\Colors::hex($one->color) }}">{{ \App\Support\Own::t($one->link_label) ?: __('Read more') }}</a>@endif
         </div>
     </dialog>
 @endforeach

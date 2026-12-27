@@ -151,6 +151,7 @@ export default function Translations({ rows, filters, others, contribute, page, 
                 <select className={boxed + ' !w-auto'} aria-label={__('From')} value={filters.source} onChange={(e) => show({ source: e.target.value })}>
                     <option value="">{__('From anywhere')}</option>
                     <option value="site">{__('This site')}</option>
+                    <option value="content">{__('Your own wording')}</option>
                     <option value="software">{__('Built-in messages')}</option>
                     <option value="added">{__('Added by hand')}</option>
                 </select>

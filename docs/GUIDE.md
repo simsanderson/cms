@@ -56,6 +56,14 @@ For someone you add yourself, use **Users, Give number**.
 
 Add languages under **Settings, Languages**. **Translations** holds every word the site shows.
 
+Write your content in English; other languages are added on top of it.
+
+- **Pages and posts:** the editor has a tab for each language. Fill in the title, summary and body, or press
+  **Translate from the original** (needs a translation service key). What you leave empty shows as written in English,
+  and the tab tells you when the English has changed since.
+- **Menu links, header buttons, announcements, forms and sign-up questions:** they appear under **Translations**
+  (choose **Your own wording**) once saved. Answers people send are kept as you wrote the question and its choices.
+
 ## Connected sites
 
 On one site get a one-time code; on the other enter that site's address and the code. Sites can be grouped into circles.

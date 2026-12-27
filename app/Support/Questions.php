@@ -47,7 +47,7 @@ class Questions
 
         foreach ($questions as $field) {
             $key = 'f.'.$field['key'];
-            $names[$key] = $field['label'];
+            $names[$key] = Own::t($field['label']);
             $rules[$key] = array_merge(
                 [$field['required'] ? ($field['type'] === 'checkbox' ? 'accepted' : 'required') : 'nullable'],
                 match ($field['type']) {

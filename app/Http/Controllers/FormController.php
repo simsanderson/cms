@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Cache;
 use App\Models\Form;
 use App\Services\FormActions;
 use App\Services\PayPal;
+use App\Support\Own;
 use App\Support\Questions;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\Request;
@@ -88,10 +89,10 @@ class FormController extends Controller
         }
 
         $amount = PayPal::amount((float) $amount, $currency);
-        $entry = $form->entries()->create(['answers' => $answers, 'payment' => ['status' => 'unpaid', 'amount' => $amount, 'currency' => $currency, 'live' => $paypal->live()]]);
+        $entry = $form->entries()->create(['answers' => $answers, 'payment' => ['status' => 'unpaid', 'amount' => $amount, 'currency' => $currency, 'live' => $paypal->live(), 'language' => app()->getLocale()]]);
 
         try {
-            $order = $paypal->createOrder($amount, $currency, $form->payment['description'] ?: $form->name,
+            $order = $paypal->createOrder($amount, $currency, Own::t($form->payment['description'] ?: $form->name),
                 url("/form/{$form->slug}/paid"), url("/form/{$form->slug}/cancelled"), 'order-'.Str::uuid());
         } catch (Throwable $e) {
             report($e);

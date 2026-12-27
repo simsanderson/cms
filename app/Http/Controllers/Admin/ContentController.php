@@ -6,14 +6,18 @@ use App\Models\Form;
 use App\Models\Media;
 use App\Models\Page;
 use App\Services\ContentSharing;
+use App\Services\Languages;
+use App\Services\MachineTranslator;
 use App\Support\Act;
 use App\Support\Field;
 use App\Support\Notice;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
+use Throwable;
 
 /** What pages and posts share: a list, and a writing screen. */
 abstract class ContentController extends ListController
@@ -105,7 +109,8 @@ abstract class ContentController extends ListController
 
     public function store(Request $request)
     {
-        $record = $this->model::create($this->validated($request));
+        $record = new $this->model;
+        $this->keep($record, $this->validated($request));
         Notice::success(__('Saved'));
 
         return redirect("{$this->path}/{$record->id}/edit");
@@ -114,10 +119,67 @@ abstract class ContentController extends ListController
     public function update(Request $request, int $id)
     {
         $record = $this->model::findOrFail($id);
-        $record->update($this->validated($request, $record));
+        $this->keep($record, $this->validated($request, $record));
         Notice::success(__('Saved'));
 
         return back();
+    }
+
+    /** Saves, with the translations: each is marked with the words it was made from. */
+    private function keep(Model $record, array $data): void
+    {
+        $sent = $data['translations'] ?? [];
+        unset($data['translations']);
+        $record->fill($data);
+        $kept = $record->translations ?? [];
+
+        foreach (array_keys(Languages::others()) as $code) {
+            if (! array_key_exists($code, $sent)) {
+                continue;
+            }
+
+            $now = array_filter(array_intersect_key($sent[$code] ?? [], array_flip($record::TRANSLATED)), fn ($text) => filled($text));
+
+            if ($now === []) {
+                unset($kept[$code]);
+
+                continue;
+            }
+
+            $before = array_intersect_key($kept[$code] ?? [], array_flip($record::TRANSLATED));
+            $changed = $now != $before || ! empty($sent[$code]['current']);
+            $kept[$code] = $now + ['mark' => $changed ? $record->wordsMark() : ($kept[$code]['mark'] ?? null)];
+        }
+
+        $record->translations = $kept ?: null;
+        $record->save();
+    }
+
+    /** Fills a language's boxes from the original, without saving. */
+    public function translate(Request $request, MachineTranslator $translator)
+    {
+        $data = $request->validate([
+            'locale' => ['required', Rule::in(array_keys(Languages::others()))],
+            'title' => ['required', 'string', 'max:200'],
+            'excerpt' => ['nullable', 'string', 'max:500'],
+            'body' => ['nullable', 'string', 'max:100000'],
+        ]);
+        set_time_limit(180);
+
+        try {
+            $words = array_filter(Arr::only($data, ['title', 'excerpt', 'body']), fn ($text) => filled($text));
+            $done = $translator->several($words, $data['locale']);
+
+            if (count($done) < count($words)) {
+                return response()->json(['message' => __('Some of it could not be translated. Try again, or write it yourself.')], 422);
+            }
+
+            return response()->json($done);
+        } catch (Throwable $e) {
+            report($e);
+
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
     }
 
     public function destroy(int $id)
@@ -142,7 +204,14 @@ abstract class ContentController extends ListController
                 'title' => $record->title ?? '', 'slug' => $record->slug ?? '', 'body' => $record->body ?? '',
                 'excerpt' => $record->excerpt ?? '', 'published' => (bool) $record->published,
                 'is_home' => (bool) $record->is_home, 'image_id' => $record->image_id,
+                'translations' => (object) collect(Languages::others())->map(fn ($name, $code) => [
+                    'title' => $record->translations[$code]['title'] ?? '', 'excerpt' => $record->translations[$code]['excerpt'] ?? '',
+                    'body' => $record->translations[$code]['body'] ?? '', 'current' => false,
+                ])->all(),
             ],
+            'languages' => (object) Languages::others(),
+            'behind' => array_keys(array_filter($record->translations ?? [], fn ($one) => ($one['mark'] ?? null) !== $record->wordsMark())),
+            'machine' => MachineTranslator::ready(),
             'image' => $record->image_id ? Media::find($record->image_id)?->only(['id', 'thumb_url', 'title']) : null,
             'forms' => Form::orderBy('name')->get(['name', 'slug']),
             'view' => $record->exists ? url($this->prefix.$record->slug) : null,
@@ -162,6 +231,11 @@ abstract class ContentController extends ListController
             'body' => ['nullable', 'string'],
             'published' => ['boolean'],
             'image_id' => ['nullable', 'exists:media,id'],
+            'translations' => ['array'],
+            'translations.*.title' => ['nullable', 'string', 'max:200'],
+            'translations.*.excerpt' => ['nullable', 'string', 'max:500'],
+            'translations.*.body' => ['nullable', 'string'],
+            'translations.*.current' => ['boolean'],
         ] + $this->extraRules());
     }
 }

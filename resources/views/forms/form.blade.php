@@ -1,7 +1,7 @@
 @php($mine = old('_form') === $form->slug)
 <div class="form" id="form-{{ $form->slug }}">
     @if (session('form_sent') === $form->slug)
-        <p class="sent" role="status">{{ $form->thanks ?: __('Thank you. Your message has been sent.') }}</p>
+        <p class="sent" role="status">{{ \App\Support\Own::t($form->thanks) ?: __('Thank you. Your message has been sent.') }}</p>
     @else
         <form method="post" action="{{ url('/form/' . $form->slug) }}">
             @csrf
@@ -27,7 +27,7 @@
                 @endif
                 <p class="note">{{ __('You will pay on PayPal and then come back here.') }}</p>
             @endif
-            <button type="submit">{{ $form->button ?: ($form->payment ? __('Pay with PayPal') : __('Send')) }}</button>
+            <button type="submit">{{ \App\Support\Own::t($form->button) ?: ($form->payment ? __('Pay with PayPal') : __('Send')) }}</button>
         </form>
     @endif
 </div>

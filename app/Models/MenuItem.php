@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Own;
 use App\Support\Registration;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -51,7 +52,7 @@ class MenuItem extends Model
             return __('Create account');
         }
 
-        return $this->label ?: (string) ($this->page?->title ?? $this->post?->title);
+        return $this->label ? Own::t($this->label) : (string) ($this->page ?? $this->post)?->shown('title');
     }
 
     public function href(): string

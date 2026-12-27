@@ -53,6 +53,11 @@ Route::middleware([ConnectedSiteAuth::class, 'throttle:120,1'])->group(function 
             'excerpt' => ['nullable', 'string', 'max:500'],
             'image' => ['nullable', 'string', 'max:500'],
             'image_alt' => ['nullable', 'string', 'max:255'],
+            'translations' => ['nullable', 'array', 'max:40'],
+            'translations.*.title' => ['nullable', 'string', 'max:200'],
+            'translations.*.excerpt' => ['nullable', 'string', 'max:500'],
+            'translations.*.body' => ['nullable', 'string', 'max:500000'],
+            'translations.*.behind' => ['boolean'],
         ]);
 
         return ['id' => $sharing->receive($from, $data)->id];

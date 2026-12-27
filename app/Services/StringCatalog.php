@@ -2,7 +2,14 @@
 
 namespace App\Services;
 
+use App\Models\Announcement;
+use App\Models\Form;
+use App\Models\Media;
+use App\Models\MenuItem;
+use App\Models\Page;
+use App\Models\Post;
 use App\Models\Translation;
+use App\Support\Registration;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\File;
 
@@ -47,11 +54,46 @@ class StringCatalog
             }
         }
 
+        foreach ($this->written() as $text) {
+            $strings[$text] ??= ['english' => $text, 'source' => 'content'];
+        }
+
         foreach (Translation::where('locale', 'en')->pluck('value', 'key') as $key => $value) {
             $strings[$key] = ['english' => $value, 'source' => $strings[$key]['source'] ?? 'added'];
         }
 
         return $strings;
+    }
+
+    /** @return list<string> the site's own short wording, which visitors see */
+    private function written(): array
+    {
+        $questions = Registration::questions();
+        $texts = [];
+
+        foreach (MenuItem::pluck('label') as $label) {
+            $texts[] = $label;
+        }
+
+        foreach (Announcement::all() as $one) {
+            array_push($texts, $one->message, $one->link_label);
+        }
+
+        // Only the pictures that head a page or post.
+        $heads = Page::whereNotNull('image_id')->pluck('image_id')->merge(Post::whereNotNull('image_id')->pluck('image_id'));
+        array_push($texts, ...Media::whereIn('id', $heads)->pluck('alt')->all());
+
+        foreach (Form::all() as $form) {
+            array_push($texts, $form->name, $form->button, $form->thanks, $form->payment['description'] ?? null,
+                $form->automations['reply']['subject'] ?? null, $form->automations['reply']['message'] ?? null);
+            array_push($questions, ...$form->fields);
+        }
+
+        foreach ($questions as $question) {
+            array_push($texts, $question['label'], ...($question['options'] ?? []));
+        }
+
+        return array_values(array_unique(array_filter($texts, fn ($text) => filled($text))));
     }
 
     /**

@@ -6,6 +6,7 @@ use App\Support\SafeAddress;
 use App\Models\Form;
 use App\Models\FormEntry;
 use App\Models\User;
+use App\Services\Languages;
 use App\Services\FormActions;
 use App\Services\PayPal;
 use App\Support\Addresses;
@@ -165,7 +166,7 @@ class FormsController extends ListController
 
         // The money arrived but the answer was lost on the way: do now what would have been done then.
         if (! $wasSettled && in_array($entry->payment['status'] ?? null, ['paid', 'pending'], true)) {
-            FormActions::after($entry->form()->firstOrFail(), $entry);
+            FormActions::after($entry->form()->firstOrFail(), $entry, $entry->payment['language'] ?? Languages::site());
         }
 
         return back();

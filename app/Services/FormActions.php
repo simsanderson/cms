@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\Own;
 use App\Support\SafeAddress;
 use App\Mail\SiteNotice;
 use App\Models\Form;
@@ -18,13 +19,15 @@ use Throwable;
 class FormActions
 {
     /** After the visitor has their answer, so a slow mail server never keeps them waiting. */
-    public static function after(Form $form, FormEntry $entry): void
+    public static function after(Form $form, FormEntry $entry, ?string $language = null): void
     {
-        defer(function () use ($form, $entry) {
-            // In the site's own language, not whichever the visitor was reading.
-            app()->setLocale(Languages::site());
+        $language ??= app()->getLocale();
 
+        defer(function () use ($form, $entry, $language) {
             foreach (['tell', 'reply', 'forward'] as $step) {
+                // The sender is answered in the language they were reading; staff are told in the site's.
+                app()->setLocale($step === 'reply' && isset(Languages::all()[$language]) ? $language : Languages::site());
+
                 try {
                     app(self::class)->{$step}($form, $entry);
                 } catch (Throwable $e) {
@@ -85,7 +88,7 @@ class FormActions
         }
 
         RateLimiter::attempt('form-reply:'.sha1(mb_strtolower($to)), 3,
-            fn () => Mail::to($to)->send(new SiteNotice($reply['subject'], $reply['message'])), 3600);
+            fn () => Mail::to($to)->send(new SiteNotice(Own::t($reply['subject']), Own::t($reply['message']))), 3600);
     }
 
     /** Sends the entry to another service, signed so it can tell the call is from here. */

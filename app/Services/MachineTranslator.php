@@ -26,6 +26,24 @@ class MachineTranslator
     }
 
     /**
+     * The parts of one page together, so they are worded alike.
+     *
+     * @param  array<string, string>  $strings  name => text
+     * @return array<string, string> without any that came back wrong
+     */
+    public function several(array $strings, string $locale): array
+    {
+        $names = array_keys($strings);
+        $done = [];
+
+        foreach ($this->request(array_values($strings), $locale) as $number => $text) {
+            $done[$names[$number]] = $text;
+        }
+
+        return $done;
+    }
+
+    /**
      * Translates and saves. A result that lost a :placeholder is thrown away.
      *
      * @param  array<string, string>  $strings  key => English

@@ -3,16 +3,17 @@
     @php($name = 'f[' . $field['key'] . ']')
     @php($value = $mine ? old('f.' . $field['key']) : null)
     @if ($field['type'] === 'checkbox')
-        <label class="check"><input type="checkbox" name="{{ $name }}" value="1" @checked($value) @required($field['required'])> {{ $field['label'] }}</label>
+        <label class="check"><input type="checkbox" name="{{ $name }}" value="1" @checked($value) @required($field['required'])> {{ \App\Support\Own::t($field['label']) }}</label>
     @else
-        <label for="{{ $id }}">{{ $field['label'] }}@if ($field['required']) <span aria-hidden="true">*</span>@endif</label>
+        <label for="{{ $id }}">{{ \App\Support\Own::t($field['label']) }}@if ($field['required']) <span aria-hidden="true">*</span>@endif</label>
         @if ($field['type'] === 'textarea')
             <textarea id="{{ $id }}" name="{{ $name }}" rows="5" maxlength="5000" @required($field['required'])>{{ $value }}</textarea>
         @elseif ($field['type'] === 'select')
             <select id="{{ $id }}" name="{{ $name }}" @required($field['required'])>
                 <option value="">{{ __('Choose') }}</option>
                 @foreach ($field['options'] as $option)
-                    <option @selected($value === $option)>{{ $option }}</option>
+                    {{-- What is kept stays as the site wrote it, whatever language it was read in. --}}
+                    <option value="{{ $option }}" @selected($value === $option)>{{ \App\Support\Own::t($option) }}</option>
                 @endforeach
             </select>
         @else

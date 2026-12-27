@@ -75,7 +75,6 @@ two-step code, so allowing a site means trusting it with those accounts.
 **Content and accounts across sites.** Each is off until the receiving site's owner allows it for that connection.
 - Pages and posts are sent from their list. A new copy arrives as a draft, with the pictures and files it uses; sending again
   replaces the copy's words and pictures and keeps its address and whether it shows. Files are only fetched from the sender's
-  uploads, and page text is cleaned of scripts when shown, as for any page. Translations travel with it once content can be
-  translated.
+  uploads, and page text is cleaned of scripts when shown, as for any page. Its translations travel with it.
 - Accounts on another site can be listed, and a person added to it from Users. An account already there is never changed and no
   one is made an owner. Changing or removing accounts there is done on that site (Open).

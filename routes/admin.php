@@ -44,6 +44,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
 
     Route::middleware('can:content')->group(function () {
         foreach (['pages' => PagesController::class, 'posts' => PostsController::class] as $path => $controller) {
+            Route::post("/$path/translate", [$controller, 'translate'])->middleware('throttle:20,1');
             Route::resource($path, $controller)->except('show')->parameters([$path => 'id']);
             Route::post("/$path/{id}/send", [$controller, 'send'])->middleware('can:sites');
         }

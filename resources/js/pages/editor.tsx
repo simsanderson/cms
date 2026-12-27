@@ -2,14 +2,21 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { boxed, Row, Toggle } from '@/components/field';
 import { MediaPicker, type Media } from '@/components/media-picker';
+import { Confirm } from '@/components/modal';
 import { RichText } from '@/components/rich-text';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { api } from '@/lib/api';
 import { __ } from '@/lib/words';
+
+type Words = { title: string; excerpt: string; body: string; current: boolean };
 
 type Props = {
     title: string; path: string; prefix: string; kind: 'page' | 'post'; id: number | null;
-    record: { title: string; slug: string; body: string; excerpt: string; published: boolean; is_home: boolean; image_id: number | null };
+    record: { title: string; slug: string; body: string; excerpt: string; published: boolean; is_home: boolean; image_id: number | null; translations: Record<string, Words> };
+    languages: Record<string, string>;
+    behind: string[];
+    machine: boolean;
     image: Pick<Media, 'id' | 'thumb_url' | 'title'> | null;
     view: string | null;
     forms: { name: string; slug: string }[];
@@ -17,15 +24,47 @@ type Props = {
 
 const slugify = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
-export default function Editor({ title, path, prefix, kind, id, record, image, view, forms }: Props) {
+export default function Editor({ title, path, prefix, kind, id, record, image, view, forms, languages, behind, machine }: Props) {
     const form = useForm(record);
     const [picked, setPicked] = useState(image);
     const [picking, setPicking] = useState(false);
+    // 'en' is the original; the rest are its translations.
+    const [language, setLanguage] = useState('en');
+    const [translating, setTranslating] = useState(false);
+    const [problem, setProblem] = useState('');
+    // The writing box reads its words only when it is made, so a machine translation makes it again.
+    const [round, setRound] = useState(0);
+    const [replacing, setReplacing] = useState(false);
+    const words = form.data.translations[language];
+    const errors = form.errors as Record<string, string>;
+
+    const setWords = (change: Partial<Words>, at = language) =>
+        form.setData((data) => ({ ...data, translations: { ...data.translations, [at]: { ...data.translations[at], ...change } } }));
+
+    const translate = async () => {
+        setTranslating(true);
+        setProblem('');
+        try {
+            const done = await api<Partial<Words>>(`${path}/translate`, {
+                method: 'POST', body: JSON.stringify({ locale: language, title: form.data.title, excerpt: form.data.excerpt, body: form.data.body }),
+            });
+            setWords(done);
+            setRound((n) => n + 1);
+        } catch (error) {
+            setProblem((error as Error).message);
+        } finally {
+            setTranslating(false);
+        }
+    };
 
     const save = (event: React.FormEvent) => {
         event.preventDefault();
-        if (id) form.put(`${path}/${id}`, { preserveScroll: true });
-        else form.post(path);
+        // What is wrong with the original is shown beside it.
+        // "Up to date" was said about this save only.
+        const unticked = () => form.setData((data) => ({ ...data, translations: Object.fromEntries(Object.entries(data.translations).map(([code, one]) => [code, { ...one, current: false }])) }));
+        const options = { preserveScroll: true, onSuccess: unticked, onError: (found: object) => { if (Object.keys(found).some((key) => !key.startsWith('translations.'))) setLanguage('en'); } };
+        if (id) form.put(`${path}/${id}`, options);
+        else form.post(path, options);
     };
 
     return (
@@ -37,15 +76,48 @@ export default function Editor({ title, path, prefix, kind, id, record, image, v
                 {view && <Button asChild variant="outline"><a href={view} target="_blank" rel="noopener">{__('View')}</a></Button>}
                 <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
             </div>
+            {Object.keys(languages).length > 0 && (
+                <div className="flex flex-wrap gap-1" role="group" aria-label={__('Language')}>
+                    {[['en', __('Original')], ...Object.entries(languages)].map(([code, name]) => (
+                        <Button key={code} type="button" size="sm" variant={language === code ? 'default' : 'outline'} aria-pressed={language === code}
+                            onClick={() => { setLanguage(code); setProblem(''); }}>{name}</Button>
+                    ))}
+                </div>
+            )}
+            {words && (
+                <>
+                    <p className="text-muted-foreground text-sm">{__('What you leave empty is shown as written in the original.')}</p>
+                    {behind.includes(language) && (
+                        <div className="grid gap-2">
+                            <p className="text-sm text-amber-700 dark:text-amber-400">{__('The original has changed since this was translated.')}</p>
+                            <Toggle label={__('This translation is up to date')} checked={words.current} onChange={(value) => setWords({ current: value })} />
+                        </div>
+                    )}
+                    {machine && <div><Button type="button" variant="outline" onClick={() => (words.title || words.excerpt || words.body ? setReplacing(true) : translate())} disabled={translating || !form.data.title}>{translating ? __('Translating…') : __('Translate from the original')}</Button></div>}
+                    {problem && <p role="alert" className="text-destructive text-sm">{problem}</p>}
+                    <Row label={__('Title')} htmlFor="title-translated" error={errors[`translations.${language}.title`]}>
+                        <Input id="title-translated" value={words.title} placeholder={form.data.title} onChange={(e) => setWords({ title: e.target.value })} />
+                    </Row>
+                    {kind === 'post' && (
+                        <Row label={__('Summary')} htmlFor="excerpt-translated" error={errors[`translations.${language}.excerpt`]}>
+                            <textarea id="excerpt-translated" className={boxed} rows={2} maxLength={500} value={words.excerpt} placeholder={form.data.excerpt ?? ''} onChange={(e) => setWords({ excerpt: e.target.value })} />
+                        </Row>
+                    )}
+                    <Row label={__('Body')} error={errors[`translations.${language}.body`]}>
+                        <RichText key={`${language}-${round}`} forms={forms} value={words.body} onChange={(body) => setWords({ body }, language)} />
+                    </Row>
+                </>
+            )}
+            <div className={words ? 'hidden' : 'contents'}>
             <Row label={__('Title')} htmlFor="title" error={form.errors.title}>
-                <Input id="title" required value={form.data.title} onChange={(e) => form.setData('title', e.target.value)}
+                <Input id="title" required={!words} value={form.data.title} onChange={(e) => form.setData('title', e.target.value)}
                     // Suggest an address from the title, never overwriting one already there.
                     onBlur={() => !form.data.slug && form.setData('slug', slugify(form.data.title))} />
             </Row>
             <Row label={__('Address')} htmlFor="slug" help={__('Small letters, numbers and dashes.')} error={form.errors.slug}>
                 <div className="flex items-center gap-1">
                     <span className="text-muted-foreground text-sm">{prefix}</span>
-                    <Input id="slug" required value={form.data.slug} onChange={(e) => form.setData('slug', e.target.value)} />
+                    <Input id="slug" required={!words} value={form.data.slug} onChange={(e) => form.setData('slug', e.target.value)} />
                 </div>
             </Row>
             {kind === 'post' && (
@@ -65,6 +137,9 @@ export default function Editor({ title, path, prefix, kind, id, record, image, v
             </Row>
             <Toggle label={__('Published')} help={__('Off keeps it a draft.')} checked={form.data.published} onChange={(value) => form.setData('published', value)} />
             {kind === 'page' && <Toggle label={__('Use as the home page')} checked={form.data.is_home} onChange={(value) => form.setData('is_home', value)} />}
+            </div>
+            <Confirm open={replacing} title={__('Translate from the original')} question={__('This replaces what is written for this language. Nothing is kept until you save.')}
+                onClose={() => setReplacing(false)} onYes={translate} />
             {picking && <MediaPicker onClose={() => setPicking(false)} onPick={(file) => { setPicked(file); form.setData('image_id', file.id); setPicking(false); }} />}
         </form>
     );
