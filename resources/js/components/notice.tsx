@@ -19,7 +19,7 @@ export function Notices() {
 
     return (
         <>
-            <Toaster position="bottom-center" richColors containerAriaLabel={__('Notifications')} />
+            <Toaster position="bottom-center" richColors theme={document.documentElement.classList.contains('dark') ? 'dark' : 'light'} containerAriaLabel={__('Notifications')} />
             {sticky && (
                 <Modal open onClose={() => setSticky(null)} title={sticky.title} description={sticky.body}>
                     <div className="flex justify-end"><Button onClick={() => setSticky(null)}>{__('OK')}</Button></div>

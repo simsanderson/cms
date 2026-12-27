@@ -34,7 +34,18 @@ class OneSignIn
         }
 
         // Only ever somewhere on that site.
-        return is_string($url) && str_starts_with($url, $site->url.'/') ? $url : $site->url.'/admin';
+        return is_string($url) && self::isOn($url, $site->url) ? $url : $site->url.'/admin';
+    }
+
+    /** The same site, whether either address was written with www or without. */
+    private static function isOn(string $url, string $site): bool
+    {
+        $at = fn (string $address) => [
+            parse_url($address, PHP_URL_SCHEME), preg_replace('/^www\./', '', strtolower((string) parse_url($address, PHP_URL_HOST))),
+            parse_url($address, PHP_URL_PORT), parse_url($address, PHP_URL_USER),
+        ];
+
+        return $at($url) === $at($site) && str_contains((string) parse_url($url, PHP_URL_PATH), '/admin/enter/');
     }
 
     /** The other side: a one-time address for this person, or null. */

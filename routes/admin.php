@@ -69,6 +69,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::resource('member-levels', MemberLevelsController::class)->only('index', 'store', 'update', 'destroy')->parameters(['member-levels' => 'id']);
         Route::post('/users/{user}/add-to-sites', [UsersController::class, 'addToSites'])->middleware('can:sites');
         Route::post('/users/{user}/number', [UsersController::class, 'number']);
+        Route::post('/users/{user}/two-step-off', [UsersController::class, 'twoStepOff'])->middleware('can:owner');
         Route::post('/users/{user}/approve', [UsersController::class, 'approve']);
         Route::post('/users/{user}/site-access', [UsersController::class, 'siteAccess'])->middleware('can:owner-sites');
 

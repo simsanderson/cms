@@ -122,18 +122,16 @@ class RegisterController extends Controller
             MemberNumber::issue($user);
         }
 
-        if (! $open) {
-            [$users, $addresses] = Registration::told();
+        [$users, $addresses] = Registration::told();
 
-            defer(fn () => $notifier->send(
-                $users,
-                __('Someone is waiting for approval'),
-                collect([['label' => __('Name'), 'value' => $user->name], ['label' => __('Email'), 'value' => $user->email], ...($user->answers ?? [])])
-                    ->map(fn ($answer) => $answer['label'].': '.$answer['value'])->implode("\n"),
-                url('/admin/users'),
-                $addresses,
-            ));
-        }
+        defer(fn () => $notifier->send(
+            $users,
+            $open ? __('Someone made an account') : __('Someone is waiting for approval'),
+            collect([['label' => __('Name'), 'value' => $user->name], ['label' => __('Email'), 'value' => $user->email], ...($user->answers ?? [])])
+                ->map(fn ($answer) => $answer['label'].': '.$answer['value'])->implode("\n"),
+            url('/admin/users'),
+            $addresses,
+        ));
 
         return view('register.done', ['open' => $open, 'number' => $user->number]);
     }

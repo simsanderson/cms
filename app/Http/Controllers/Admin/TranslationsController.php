@@ -84,6 +84,8 @@ class TranslationsController extends Controller
             // Saving unchanged wording still confirms it against the current English.
             if (filled($value) && ($value !== ($before['value'] ?? null) || ($before['status'] ?? null) === 'outdated')) {
                 Translation::put($code, $key, $value, $english);
+            } elseif (blank($value) && array_key_exists($code, $data['wording'] ?? [])) {
+                Translation::where('locale', $code)->where('key', $key)->get()->each->delete();
             }
         }
 

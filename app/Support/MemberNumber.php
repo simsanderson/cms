@@ -55,6 +55,34 @@ class MemberNumber
         return in_array(self::name($label), array_map(self::name(...), $tokens[1]), true);
     }
 
+    /** The number this person would be given now, or null if it cannot be made yet. Nothing is kept. */
+    public static function preview(User $user): ?string
+    {
+        $settings = self::settings();
+
+        if (! $settings['on']) {
+            return null;
+        }
+
+        $answers = collect($user->answers)->mapWithKeys(fn (array $answer) => [self::name($answer['label']) => $answer['value']])->all();
+
+        foreach (Registration::questions() as $question) {
+            if (self::needs($settings['pattern'], $question['label']) && ($answers[self::name($question['label'])] ?? '') === '') {
+                return null;
+            }
+        }
+
+        $shape = self::render($settings['pattern'], $answers);
+        $scope = mb_substr(mb_strtolower(preg_replace('/\x00\d+\x00/', '#', $shape)), 0, 190);
+        $next = max((int) DB::table('member_counters')->where('scope', $scope)->value('last') + 1, (int) $settings['start']);
+
+        do {
+            $number = preg_replace_callback('/\x00(\d+)\x00/', fn ($width) => str_pad((string) $next, (int) $width[1], '0', STR_PAD_LEFT), $shape);
+        } while (User::whereRaw('lower(number) = ?', [mb_strtolower($number)])->exists() && ++$next);
+
+        return $number;
+    }
+
     /** Gives this person their number, once. Does nothing where the site uses none. */
     public static function issue(User $user): void
     {

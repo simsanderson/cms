@@ -54,6 +54,10 @@ class Installer
             $checks['Folder is writable: '.($folder ?: 'the site folder')] = is_writable(base_path($folder));
         }
 
+        // Made on the first upload, so until then it is its parent that must allow it.
+        $uploads = is_dir(public_path('uploads')) ? public_path('uploads') : public_path();
+        $checks['Folder is writable: uploads'] = is_writable($uploads);
+
         return $checks;
     }
 }

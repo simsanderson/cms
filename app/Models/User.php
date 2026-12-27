@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\Role;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -33,6 +34,16 @@ class User extends Authenticatable
             'answers' => 'array',
             'two_factor_confirmed_at' => 'datetime',
         ];
+    }
+
+    protected function email(): Attribute
+    {
+        return Attribute::set(fn (?string $email) => $email === null ? null : mb_strtolower(trim($email)));
+    }
+
+    public function turnOffTwoStepSignIn(): void
+    {
+        $this->forceFill(['two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null])->save();
     }
 
     public function memberLevel(): BelongsTo

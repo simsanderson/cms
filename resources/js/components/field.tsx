@@ -1,3 +1,5 @@
+import { __ } from '@/lib/words';
+import { useState } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -42,6 +44,7 @@ export function FieldInput({ field, value, onChange, error }: {
     error?: string;
 }) {
     const id = 'field-' + field.name;
+    const [find, setFind] = useState('');
 
     if (field.type === 'toggle') {
         return <Toggle label={field.label} checked={Boolean(value)} onChange={onChange} />;
@@ -65,7 +68,8 @@ export function FieldInput({ field, value, onChange, error }: {
         input = (
             <div className="border-input grid max-h-48 gap-2 overflow-y-auto rounded-md border p-3">
                 {field.options.length === 0 && <span className="text-muted-foreground text-sm">&mdash;</span>}
-                {field.options.map((option) => (
+                {field.options.length > 8 && <Input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder={__('Search')} aria-label={__('Search')} />}
+                {field.options.filter((option) => option.label.toLowerCase().includes(find.toLowerCase())).map((option) => (
                     <Toggle key={option.value} label={option.label} checked={chosen.includes(option.value)}
                         onChange={(on) => onChange(on ? [...chosen, option.value] : chosen.filter((v) => v !== option.value))} />
                 ))}

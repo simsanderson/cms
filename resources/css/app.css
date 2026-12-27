@@ -152,3 +152,6 @@
 .rich blockquote { border-inline-start: 3px solid var(--border); padding-inline-start: 1rem; margin: .75rem 0; }
 .rich a { color: var(--primary); text-decoration: underline; }
 .rich img { max-width: 100%; height: auto; border-radius: .5rem; }
+
+/* So the browser draws its own pickers and scroll bars to match. */
+.dark { color-scheme: dark; }

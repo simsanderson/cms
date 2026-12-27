@@ -47,7 +47,7 @@ Route::middleware([ConnectedSiteAuth::class, 'throttle:120,1'])->group(function 
             'kind' => ['required', Rule::in(array_keys(ContentSharing::KINDS))],
             'id' => ['required', 'integer', 'min:1'],
             'title' => ['required', 'string', 'max:200'],
-            'slug' => ['required', 'string', 'max:190', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/'],
+            'slug' => ['required', 'string', 'max:200', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/'],
             'body' => ['nullable', 'string', 'max:500000'],
             'excerpt' => ['nullable', 'string', 'max:500'],
             'image' => ['nullable', 'string', 'max:500'],

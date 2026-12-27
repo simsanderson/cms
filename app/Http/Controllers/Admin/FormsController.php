@@ -149,6 +149,8 @@ class FormsController extends ListController
     {
         $entry = Form::findOrFail($id)->entries()->whereNotNull('order_id')->findOrFail($entry);
 
+        $wasPaid = ($entry->payment['status'] ?? null) === 'paid';
+
         try {
             $settled = $entry->settle($paypal->order($entry->order_id));
         } catch (Throwable $e) {
@@ -159,6 +161,11 @@ class FormsController extends ListController
         }
 
         Notice::success($settled ? $entry->paymentLabel() : __('No money has been taken for this one.'));
+
+        // The money arrived but the answer was lost on the way: do now what would have been done then.
+        if (! $wasPaid && ($entry->payment['status'] ?? null) === 'paid') {
+            FormActions::after($entry->form()->firstOrFail(), $entry);
+        }
 
         return back();
     }

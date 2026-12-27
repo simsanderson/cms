@@ -28,7 +28,7 @@ test('a page cannot take an address the system uses, and scripts are stripped', 
 });
 
 test('the chosen home page is the front of the site, and there is only one', function () {
-    $this->get('/')->assertRedirect('/admin');
+    $this->get('/')->assertOk()->assertSee('Nothing has been posted yet.');
 
     $first = Page::create(['title' => 'First', 'slug' => 'first', 'published' => true, 'is_home' => true]);
     Page::create(['title' => 'Second', 'slug' => 'second', 'published' => true, 'is_home' => true]);

@@ -10,7 +10,12 @@ class PageController extends Controller
     {
         $page = Page::where('is_home', true)->first();
 
-        return $page && $this->mayRead($page) ? view('page', ['page' => $page]) : redirect('/admin');
+        if ($page && $this->mayRead($page)) {
+            return view('page', ['page' => $page]);
+        }
+
+        // Staff go to the admin to make one; anyone else would meet a locked door there.
+        return auth()->user()?->can('staff') ? redirect('/admin') : view('welcome-empty');
     }
 
     public function show(string $slug)

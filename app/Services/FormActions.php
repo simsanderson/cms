@@ -6,7 +6,6 @@ use App\Mail\SiteNotice;
 use App\Models\Form;
 use App\Models\FormEntry;
 use App\Models\User;
-use App\Support\Languages;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;

@@ -24,7 +24,7 @@ zip -qr "$out" .
 # The update zip also leaves out .htaccess, which hosting panels add their own lines to.
 update="${out%.zip}-update.zip"
 rm -f "$update"
-zip -qr "$update" . -x .htaccess
+zip -qr "$update" . -x .htaccess public/.htaccess public/robots.txt public/favicon.ico
 
 # Neither may carry anything that belongs to a site, or unzipping would overwrite it.
 for z in "$out" "$update"; do
@@ -33,8 +33,8 @@ for z in "$out" "$update"; do
         exit 1
     fi
 done
-if unzip -Z1 "$update" | grep -qx '.htaccess'; then
-    echo "$update carries .htaccess" >&2
+if unzip -Z1 "$update" | grep -qE '^(public/)?\.htaccess$|^public/(robots\.txt|favicon\.ico)$'; then
+    echo "$update carries a file that hosts or owners change" >&2
     exit 1
 fi
 echo "Built $out and $update"

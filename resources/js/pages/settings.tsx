@@ -69,10 +69,10 @@ function AccountsTab({ accounts }: { accounts: NonNullable<Props['accounts']> })
                     </select>
                 </Row>
                 <p className="text-muted-foreground text-sm">{__('Sign-up needs email to be set up. New accounts are members: they see member links, not this admin.')}</p>
-                {form.data.registration === 'approval' && (
+                {form.data.registration !== 'closed' && (
                     <>
                         <fieldset className="grid gap-2">
-                            <legend className="mb-2 text-sm font-medium">{__('Tell these people when someone is waiting')}</legend>
+                            <legend className="mb-2 text-sm font-medium">{form.data.registration === 'open' ? __('Tell these people when someone makes an account') : __('Tell these people when someone is waiting')}</legend>
                             {accounts.people.map((person) => (
                                 <Toggle key={person.id} label={person.name} checked={form.data.notify.includes(person.id)}
                                     onChange={(on) => form.setData('notify', on ? [...form.data.notify, person.id] : form.data.notify.filter((other) => other !== person.id))} />

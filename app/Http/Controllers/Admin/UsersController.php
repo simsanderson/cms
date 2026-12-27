@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use Illuminate\Validation\ValidationException;
 use App\Enums\Role;
 use App\Mail\SiteNotice;
 use App\Models\Circle;
@@ -75,6 +76,8 @@ class UsersController extends ListController
                 Field::make('sites', __('Sites'), 'multiselect', $sites),
                 Field::make('role', __('Role there'), 'select', $remoteRoles),
             ], ['sites' => [], 'role' => $user->role === Role::Owner ? Role::Admin->value : $user->role->value], submit: __('Add')) : null,
+            $mine->role === Role::Owner && $user->hasTwoStepSignIn() && ! $user->is($mine)
+                ? Act::send(__('Turn off two-step'), "/admin/users/{$user->id}/two-step-off", confirm: __('Turn off two-step sign-in for :name? Do this only for someone who has lost their phone and backup codes.', ['name' => $user->name])) : null,
             $user->pending === 'approval' ? Act::send(__('Approve'), "/admin/users/{$user->id}/approve") : null,
             $mayChange && ! $user->pending && ! $user->number && MemberNumber::settings()['on'] ? $this->numberAction($user) : null,
             // The owner already reaches everything; only admins can use connected sites at all.
@@ -106,7 +109,13 @@ class UsersController extends ListController
     public function update(Request $request, User $user)
     {
         abort_unless($this->mayChange($user), 403);
-        $user->update($this->validated($request, $user));
+        $data = $this->validated($request, $user);
+
+        if ($user->role === Role::Owner && $data['role'] !== Role::Owner->value && User::where('role', Role::Owner->value)->count() < 2) {
+            throw ValidationException::withMessages(['role' => __('This is the only owner. Make someone else an owner first.')]);
+        }
+
+        $user->update($data);
         Notice::success(__('Saved'));
 
         return back();
@@ -150,6 +159,22 @@ class UsersController extends ListController
         return back();
     }
 
+    public function twoStepOff(User $user)
+    {
+        $user->turnOffTwoStepSignIn();
+
+        try {
+            Mail::to($user->email, $user->name)->send(new SiteNotice(__('Two-step sign-in was turned off'),
+                __('An owner turned off two-step sign-in for your account at :site. Turn it on again from your profile.', ['site' => config('app.name')]), route('login')));
+        } catch (Throwable $e) {
+            report($e);
+        }
+
+        Notice::success(__('Two-step sign-in is off for them.'));
+
+        return back();
+    }
+
     public function approve(User $user)
     {
         abort_unless($user->pending === 'approval', 404);
@@ -178,7 +203,10 @@ class UsersController extends ListController
         // The modal's inputs are flat, q_key, so their errors land beside them.
         [$rules, $names] = Questions::answering($questions);
         $flat = fn (array $by) => array_combine(array_map(fn (string $key) => 'q_'.substr($key, 2), array_keys($by)), $by);
-        $data = $request->validate($flat($rules), [], $flat($names));
+        $data = $request->validate($flat($rules) + [
+            'number' => ['nullable', 'string', 'max:60', 'not_regex:/@/', Rule::unique('users')->ignore($user)],
+        ], [], $flat($names));
+        $chosen = trim((string) ($data['number'] ?? ''));
         $sent = [];
 
         foreach ($questions as $question) {
@@ -189,7 +217,13 @@ class UsersController extends ListController
             $user->forceFill(['answers' => Questions::answers($questions, $sent)])->save();
         }
 
-        MemberNumber::issue($user);
+        // The offered number is issued in the usual way, so the count moves on; any other is kept as typed.
+        if ($chosen !== '' && $chosen !== (string) MemberNumber::preview($user)) {
+            $user->forceFill(['number' => $chosen])->save();
+        } else {
+            MemberNumber::issue($user);
+        }
+
         Notice::success(__('Their number is :number.', ['number' => $user->number]));
 
         return back();
@@ -209,9 +243,8 @@ class UsersController extends ListController
         $url = "/admin/users/{$user->id}/number";
         $questions = $this->numberQuestions();
 
-        if (! $questions) {
-            return Act::send(__('Give number'), $url);
-        }
+        $next = (string) MemberNumber::preview($user);
+        $number = Field::make('number', __('Member number'), help: __('Leave as it is for the next number.'));
 
         $given = collect($user->answers)->pluck('value', 'key');
         $fields = $values = [];
@@ -228,7 +261,7 @@ class UsersController extends ListController
             $values[$name] = $type === 'toggle' ? $given->get($question['key']) === __('Yes') : (string) $given->get($question['key'], '');
         }
 
-        return Act::form(__('Give number'), $url, $fields, $values);
+        return Act::form(__('Give number'), $url, [...$fields, $number], $values + ['number' => $next]);
     }
 
     public function siteAccess(Request $request, User $user)
@@ -273,7 +306,7 @@ class UsersController extends ListController
             ...($answers ? [Field::make('answers', __('Sign-up answers'), 'note', help: $answers)] : []),
             Field::make('name', __('Name')),
             Field::make('email', __('Email'), 'email'),
-            Field::make('number', __('Member number'), help: __('Leave empty for none.')),
+            Field::make('number', __('Member number'), help: $new && ($next = MemberNumber::preview(new User)) ? __('Leave empty for none. The next number is :number.', ['number' => $next]) : __('Leave empty for none.')),
             Field::make('password', __('Password'), 'password', help: $new ? __('12 characters or more.') : __('Leave empty to keep the current password.')),
             Field::make('role', __('Role'), 'select', collect($this->roles())->mapWithKeys(fn (Role $role) => [$role->value => $role->label()])->all()),
             Field::make('member_level_id', __('Member level'), 'select', ['' => __('None')] + MemberLevel::orderBy('rank')->pluck('name', 'id')->all()),

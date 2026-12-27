@@ -12,6 +12,11 @@ class FormEntry extends Model
 
     protected $casts = ['answers' => 'array', 'read_at' => 'datetime', 'payment' => 'array'];
 
+    public function form(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Form::class);
+    }
+
     /**
      * Records what PayPal says about an order. Paid only if it took the amount asked, in the
      * currency asked.
