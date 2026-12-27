@@ -85,7 +85,7 @@ class TranslationsController extends Controller
             if (filled($value) && ($value !== ($before['value'] ?? null) || ($before['status'] ?? null) === 'outdated')) {
                 Translation::put($code, $key, $value, $english);
             } elseif (blank($value) && array_key_exists($code, $data['wording'] ?? [])) {
-                Translation::where('locale', $code)->where('key', $key)->get()->each->delete();
+                Translation::put($code, $key, null);
             }
         }
 

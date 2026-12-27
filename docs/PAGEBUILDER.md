@@ -37,7 +37,7 @@ Editors were opened and looked at, not used to build a page. Project facts come 
 
 Owner, 2026-12-26: everything has to be mature and robust, and Filament's forms are not good for a page builder.
 
-- The builder is its own full-screen editor on [Puck](https://github.com/puckeditor/puck) (MIT, about 14k stars, released this month), opened from a page or post. Filament only lists the pages and holds their settings.
+- The builder is its own full-screen editor on [Puck](https://github.com/puckeditor/puck) (MIT, about 14k stars, released this month), opened from a page or post. The admin's page screens list the pages and hold their settings.
 - Puck saves the typed JSON tree above. It is React, so to keep one Blade view per block, the editor asks the server to draw each block and shows that HTML.
 - Built with the same `npm run build` as the admin theme. No Node on the host.
 - Not used: GrapesJS (more popular, but saves free HTML and CSS that themes cannot restyle) and Darkify19/filament-page-builder (too young).

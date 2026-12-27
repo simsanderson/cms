@@ -7,21 +7,36 @@ use App\Models\User;
 use App\Services\Notifier;
 use App\Services\OneSignIn;
 use App\Services\SelfUpdate;
-use App\Support\SiteHosts;
+use App\Support\SiteUrl;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 
-test('the site answers only to its own address, and ignores a forwarded one', function () {
+test('links that leave the site use its own address, and forwarded headers from strangers are ignored', function () {
     config(['app.url' => 'https://site.test']);
-    $pattern = '{'.SiteHosts::patterns()[0].'}i';
 
-    expect(preg_match($pattern, 'site.test'))->toBe(1)->and(preg_match($pattern, 'www.site.test'))->toBe(1)
-        ->and(preg_match($pattern, 'evil.test'))->toBe(0)->and(preg_match($pattern, 'site.test.evil.test'))->toBe(0);
+    expect(SiteUrl::own('https://evil.test/admin/x?y=1'))->toBe('https://site.test/admin/x?y=1')
+        ->and(SiteUrl::own('https://www.site.test/a'))->toBe('https://www.site.test/a');
 
     $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])
         ->withHeaders(['X-Forwarded-Host' => 'evil.test', 'X-Forwarded-For' => '198.51.100.1'])->get('/admin/login')->assertOk();
 
     expect(request()->getHost())->not->toBe('evil.test')->and(request()->ip())->toBe('203.0.113.9');
+});
+
+test('the only owner can get past a lost phone with a file, and the password', function () {
+    $owner = person(Role::Owner, twoStep: true);
+    file_put_contents($file = storage_path('app/two-step-off.txt'), $owner->email."\n");
+
+    $this->post('/admin/login', ['email' => $owner->email, 'password' => 'wrong-password-here']);
+    expect($owner->fresh()->hasTwoStepSignIn())->toBeTrue();
+
+    $owner->update(['password' => 'long-enough-password']);
+    $this->post('/admin/login', ['email' => $owner->email, 'password' => 'long-enough-password']);
+    expect($owner->fresh()->hasTwoStepSignIn())->toBeFalse()->and(is_file($file))->toBeFalse();
+});
+
+test('asking for a password link says the same for an address nobody has', function () {
+    $this->post('/admin/forgot-password', ['email' => 'nobody@example.test'])->assertSessionHasNoErrors();
 });
 
 test('capital letters in an email make no difference', function () {

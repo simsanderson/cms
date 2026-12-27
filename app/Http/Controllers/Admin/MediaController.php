@@ -27,7 +27,8 @@ class MediaController extends Controller
         $request->validate([
             'files' => ['required', 'array', 'max:20'],
             'files.*' => ['file', 'max:'.MediaLibrary::MAX_KILOBYTES, 'mimetypes:'.implode(',', array_keys(MediaLibrary::TYPES))],
-        ], ['files.*.mimetypes' => __('That kind of file cannot be uploaded.'), 'files.*.max' => __('That file is too large.')]);
+        ], ['files.*.mimetypes' => __('That kind of file cannot be uploaded.'), 'files.*.max' => __('That file is too large.'),
+            'files.*.uploaded' => __('That file is bigger than this server accepts (:size).', ['size' => ini_get('upload_max_filesize')])]);
 
         $added = array_map(fn ($file) => $this->shape($library->add($file)), array_values($request->file('files')));
 

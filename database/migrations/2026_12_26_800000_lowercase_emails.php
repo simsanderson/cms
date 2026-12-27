@@ -11,7 +11,7 @@ return new class extends Migration
             $lower = mb_strtolower(trim($user->email));
 
             // Two accounts differing only in capitals are left alone for a person to sort out.
-            if ($lower !== $user->email && ! DB::table('users')->where('id', '!=', $user->id)->whereRaw('lower(email) = ?', [$lower])->exists()) {
+            if ($lower !== $user->email && ! DB::table('users')->where('id', '!=', $user->id)->where('email', $lower)->exists()) {
                 DB::table('users')->where('id', $user->id)->update(['email' => $lower]);
             }
         }

@@ -2,6 +2,10 @@
 
 namespace App\Providers;
 
+use Laravel\Fortify\Contracts\SuccessfulPasswordResetLinkRequestResponse;
+use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse;
+use Illuminate\Support\Facades\Password;
+use App\Services\MailConfig;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\UpdateUserPassword;
 use App\Actions\Fortify\UpdateUserProfileInformation;
@@ -31,6 +35,9 @@ class FortifyServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Asking for a link answers the same whether or not anyone has that address.
+        $this->app->bind(FailedPasswordResetLinkRequestResponse::class, fn ($app) => $app->make(SuccessfulPasswordResetLinkRequestResponse::class, ['status' => Password::RESET_LINK_SENT]));
+
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
         Fortify::updateUserPasswordsUsing(UpdateUserPassword::class);
         Fortify::updateUserProfileInformationUsing(UpdateUserProfileInformation::class);
@@ -46,6 +53,8 @@ class FortifyServiceProvider extends ServiceProvider
                 return null;
             }
 
+            self::unlockTwoStep($user);
+
             if ($user->pending) {
                 throw ValidationException::withMessages(['email' => $user->pending === 'approval'
                     ? __('Your account is waiting for approval.')
@@ -56,7 +65,7 @@ class FortifyServiceProvider extends ServiceProvider
         });
 
         Fortify::loginView(fn () => Inertia::render('auth/login'));
-        Fortify::requestPasswordResetLinkView(fn () => Inertia::render('auth/forgot-password'));
+        Fortify::requestPasswordResetLinkView(fn () => Inertia::render('auth/forgot-password', ['mailReady' => MailConfig::ready()]));
         Fortify::resetPasswordView(fn (Request $request) => Inertia::render('auth/reset-password', [
             'email' => (string) $request->query('email'),
             'token' => $request->route('token'),
@@ -67,5 +76,20 @@ class FortifyServiceProvider extends ServiceProvider
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(5)
             ->by(Str::transliterate(Str::lower((string) $request->input('email')).'|'.$request->ip())));
         RateLimiter::for('two-factor', fn (Request $request) => Limit::perMinute(5)->by($request->session()->get('login.id')));
+    }
+
+    /**
+     * For an only owner who has lost their phone and backup codes, on a host with no command line:
+     * a file storage/app/two-step-off.txt holding their email turns two-step off at their next
+     * sign-in with the right password. It takes both the files and the password.
+     */
+    private static function unlockTwoStep(User $user): void
+    {
+        $file = storage_path('app/two-step-off.txt');
+
+        if (is_file($file) && mb_strtolower(trim((string) file_get_contents($file))) === mb_strtolower($user->email)) {
+            $user->turnOffTwoStepSignIn();
+            @unlink($file);
+        }
     }
 }

@@ -8,6 +8,12 @@ use Illuminate\Support\Facades\Mail;
 /** Points Laravel's mailer at the SMTP server entered on the Mail settings screen. */
 class MailConfig
 {
+    /** Whether email really leaves; without a server it is only written to the log. */
+    public static function ready(): bool
+    {
+        return ! empty(Setting::group('mail')['host']) || config('mail.default') !== 'log';
+    }
+
     public static function apply(): void
     {
         $mail = Setting::group('mail');

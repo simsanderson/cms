@@ -153,7 +153,7 @@ function LanguagesTab({ choices, translator }: { choices: NonNullable<Props['lan
             <Card>
                 <p className="text-sm">{__('The wording itself is edited under Translations.')}</p>
                 <ul className="divide-y text-sm">
-                    <li className="py-2">English</li>
+                    <li className="py-2">{__('English')}</li>
                     {Object.entries(choices.added).map(([added, name]) => (
                         <li key={added} className="flex items-center justify-between py-1">
                             {name} <Button variant="ghost" size="sm" onClick={() => setRemoving(added)}>{__('Remove')}</Button>

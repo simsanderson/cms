@@ -83,7 +83,7 @@ class RegisterController extends Controller
             $account = $user ?? new User;
             $account->forceFill(['name' => $data['name'], 'email' => $data['email'], 'password' => $data['password'], 'role' => Role::Member, 'pending' => 'email', 'answers' => $answers ?: null])->save();
 
-            $link = URL::temporarySignedRoute('register.confirm', now()->addDay(), ['user' => $account->id, 'v' => sha1($account->password)]);
+            $link = url(URL::temporarySignedRoute('register.confirm', now()->addDay(), ['user' => $account->id, 'v' => sha1($account->password)], absolute: false));
 
             try {
                 Mail::to($account->email)->send(new SiteNotice(__('Confirm your email'),

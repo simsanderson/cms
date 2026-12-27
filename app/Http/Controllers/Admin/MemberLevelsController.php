@@ -48,7 +48,7 @@ class MemberLevelsController extends SimpleController
     {
         return [
             Field::make('name', __('Name')),
-            Field::make('rank', __('Rank'), 'number', help: __('A higher rank can see everything a lower rank can.')),
+            Field::make('rank', __('Rank'), 'number', help: __('A higher number is a higher level.')),
         ];
     }
 

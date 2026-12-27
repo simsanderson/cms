@@ -37,8 +37,8 @@ Route::get('/form/{slug}/cancelled', [FormController::class, 'cancelled']);
 Route::middleware('guest')->group(function () {
     Route::get('/register', [RegisterController::class, 'show']);
     Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:register');
-    Route::get('/register/confirm/{user}', [RegisterController::class, 'confirm'])->middleware(['signed', 'throttle:20,1'])->name('register.confirm');
-    Route::post('/register/confirm/{user}', [RegisterController::class, 'confirmed'])->middleware(['signed', 'throttle:10,1']);
+    Route::get('/register/confirm/{user}', [RegisterController::class, 'confirm'])->middleware(['signed:relative', 'throttle:20,1'])->name('register.confirm');
+    Route::post('/register/confirm/{user}', [RegisterController::class, 'confirmed'])->middleware(['signed:relative', 'throttle:10,1']);
 });
 
 // Arriving from a connected site, with a pass it asked for in your name.

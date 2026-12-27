@@ -14,7 +14,7 @@ class PasswordLink extends Command
 
     public function handle(): int
     {
-        $user = User::where('email', $this->argument('email'))->first();
+        $user = User::where('email', mb_strtolower(trim($this->argument('email'))))->first();
 
         if (! $user) {
             $this->error('No account has that email address.');

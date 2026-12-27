@@ -68,7 +68,7 @@ export function FieldInput({ field, value, onChange, error }: {
         input = (
             <div className="border-input grid max-h-48 gap-2 overflow-y-auto rounded-md border p-3">
                 {field.options.length === 0 && <span className="text-muted-foreground text-sm">&mdash;</span>}
-                {field.options.length > 8 && <Input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder={__('Search')} aria-label={__('Search')} />}
+                {field.options.length > 8 && <Input type="search" value={find} onChange={(e) => setFind(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }} placeholder={__('Search')} aria-label={__('Search')} />}
                 {field.options.filter((option) => option.label.toLowerCase().includes(find.toLowerCase())).map((option) => (
                     <Toggle key={option.value} label={option.label} checked={chosen.includes(option.value)}
                         onChange={(on) => onChange(on ? [...chosen, option.value] : chosen.filter((v) => v !== option.value))} />

@@ -5,6 +5,9 @@ What is built today. What is still to come: [ROADMAP.md](ROADMAP.md). Installing
 Sign in at `/admin`. Do **Settings, Mail** first (owner): sign-up, password reset and notices all need email.
 Turn on two-step sign-in from your profile; connected sites stay hidden until you do.
 
+If you lose your phone and backup codes, another owner can turn two-step off under Users. If you are the only owner, use your
+host's file manager to make `storage/app/two-step-off.txt` containing just your email address, then sign in with your password.
+
 ## Content
 
 - **Pages** and **Posts:** write, keep as a draft or publish. Posts show at `/blog`.

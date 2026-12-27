@@ -36,7 +36,7 @@ function Edit({ line, others, onClose }: { line: Line; others: Record<string, st
     return (
         <Modal open onClose={onClose} title={__('Edit')}>
             <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.put('/admin/translations/' + line.id, { preserveScroll: true, onSuccess: onClose }); }}>
-                <Row label="English" htmlFor="en" error={form.errors.en}>
+                <Row label={__('English')} htmlFor="en" error={form.errors.en}>
                     <textarea id="en" className={boxed} rows={2} required value={form.data.en} onChange={(e) => form.setData('en', e.target.value)} />
                 </Row>
                 {Object.keys(others).length > 0 && (
@@ -83,7 +83,7 @@ export default function Translations({ rows, filters, others, page, lastPage }: 
                     <Input type="search" value={term} onChange={(e) => setTerm(e.target.value)} placeholder={__('Search')} aria-label={__('Search')} />
                 </form>
                 <select className={boxed + ' !w-auto'} aria-label={__('Language')} value={filters.language} onChange={(e) => show({ language: e.target.value })}>
-                    <option value="en">English</option>
+                    <option value="en">{__('English')}</option>
                     {Object.entries(others).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
                 </select>
                 <select className={boxed + ' !w-auto'} aria-label={__('Status')} value={filters.status} onChange={(e) => show({ status: e.target.value })}>
@@ -114,7 +114,7 @@ export default function Translations({ rows, filters, others, page, lastPage }: 
             {editing && <Edit key={editing.id} line={editing} others={others} onClose={() => setEditing(null)} />}
             <Modal open={adding} onClose={() => setAdding(false)} title={__('Add string')}>
                 <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); added.post('/admin/translations', { onSuccess: () => { setAdding(false); added.reset(); } }); }}>
-                    <Row label="English" htmlFor="english" error={added.errors.english}>
+                    <Row label={__('English')} htmlFor="english" error={added.errors.english}>
                         <textarea id="english" className={boxed} rows={2} required value={added.data.english} onChange={(e) => added.setData('english', e.target.value)} />
                     </Row>
                     <div className="flex justify-end"><Button type="submit" disabled={added.processing}>{__('Save')}</Button></div>

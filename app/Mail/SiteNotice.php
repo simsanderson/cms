@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Support\SiteUrl;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -9,7 +10,10 @@ use Illuminate\Mail\Mailables\Envelope;
 /** Every email of our own looks like this, and like the password reset. */
 class SiteNotice extends Mailable
 {
-    public function __construct(public string $heading, public string $body, public ?string $url = null) {}
+    public function __construct(public string $heading, public string $body, public ?string $url = null)
+    {
+        $this->url = SiteUrl::own($url);
+    }
 
     public function envelope(): Envelope
     {

@@ -22,7 +22,8 @@ class ContentSharing
 
     public function __construct(private SiteConnector $connector, private MediaLibrary $library) {}
 
-    public function send(ConnectedSite $site, Model $record): bool
+    /** @return int what that site answered; 0 if it did not */
+    public function send(ConnectedSite $site, Model $record): int
     {
         try {
             return $this->connector->to($site)->timeout(120)->post('/api/content', [
@@ -34,11 +35,11 @@ class ContentSharing
                 'excerpt' => $record->excerpt,
                 'image' => $record->image?->url,
                 'image_alt' => $record->image?->alt,
-            ])->successful();
+            ])->status();
         } catch (Throwable $e) {
             report($e);
 
-            return false;
+            return 0;
         }
     }
 

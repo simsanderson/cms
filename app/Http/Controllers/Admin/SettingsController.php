@@ -64,7 +64,13 @@ class SettingsController extends Controller
             url('/admin/settings?tab=notifications'),
         );
 
-        $failed === [] ? Notice::success(__('Sent')) : Notice::error(__('Not sent'), implode(', ', $failed));
+        if ($failed !== []) {
+            Notice::error(__('Not sent'), implode(', ', $failed));
+        } elseif (! PushSubscription::where('user_id', $request->user()->id)->exists()) {
+            Notice::success(__('Sent by email. No device has notifications turned on.'));
+        } else {
+            Notice::success(__('Sent'));
+        }
 
         return back();
     }
@@ -152,6 +158,10 @@ class SettingsController extends Controller
             'numbers' => ['on' => ! empty($numbers['on']), 'pattern' => (string) $numbers['pattern'], 'start' => (int) ($numbers['start'] ?: 1), 'when' => $numbers['when']],
         ]);
         Notice::success(__('Saved'));
+
+        if ($data['registration'] !== 'closed' && ! MailConfig::ready()) {
+            Notice::stay(__('Email is not set up yet'), __('Nobody can confirm a sign-up until it is. Set it up under Mail.'));
+        }
 
         return back();
     }

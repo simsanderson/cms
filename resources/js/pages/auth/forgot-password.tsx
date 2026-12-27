@@ -4,13 +4,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { __ } from '@/lib/words';
 
-export default function ForgotPassword() {
+export default function ForgotPassword({ mailReady }: { mailReady: boolean }) {
     const form = useForm({ email: '' });
 
     return (
         <form className="grid gap-4" onSubmit={(event) => { event.preventDefault(); form.post('/admin/forgot-password'); }}>
             <Head title={__('Reset your password')} />
             <h1 className="text-xl font-bold">{__('Reset your password')}</h1>
+            {!mailReady && <p className="text-destructive text-sm">{__('This site cannot send email yet, so no link will arrive. Ask the person who runs the site.')}</p>}
             <Row label={__('Email')} htmlFor="email" error={form.errors.email}>
                 <Input id="email" type="email" autoComplete="username" required autoFocus value={form.data.email} onChange={(e) => form.setData('email', e.target.value)} />
             </Row>

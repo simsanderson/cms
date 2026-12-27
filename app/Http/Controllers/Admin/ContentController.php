@@ -69,11 +69,21 @@ abstract class ContentController extends ListController
         $sent = $refused = [];
 
         foreach ($request->user()->reachableSites()->whereKey($data['sites'])->get() as $site) {
-            $sharing->send($site, $record) ? $sent[] = $site->name : $refused[] = $site->name;
+            $status = $sharing->send($site, $record);
+
+            if ($status >= 200 && $status < 300) {
+                $sent[] = $site->name;
+            } else {
+                $refused[] = $site->name.': '.match ($status) {
+                    403 => __('it has to allow this one to send pages and posts (Connected Sites, Edit there)'),
+                    0 => __('it did not answer'),
+                    default => __('it answered with error :code', ['code' => $status]),
+                };
+            }
         }
 
         if ($refused) {
-            Notice::error(__('Not sent to :names', ['names' => implode(', ', $refused)]), __('That site has to allow this one to send pages and posts: Connected Sites, Edit.'));
+            Notice::error(__('Not sent'), implode('; ', $refused));
         }
 
         if ($sent) {

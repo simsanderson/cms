@@ -207,6 +207,8 @@ class UsersController extends ListController
             'number' => ['nullable', 'string', 'max:60', 'not_regex:/@/', Rule::unique('users')->ignore($user)],
         ], [], $flat($names));
         $chosen = trim((string) ($data['number'] ?? ''));
+        // What the box was filled with, worked out before the new answers are kept.
+        $offered = (string) MemberNumber::preview($user);
         $sent = [];
 
         foreach ($questions as $question) {
@@ -218,7 +220,7 @@ class UsersController extends ListController
         }
 
         // The offered number is issued in the usual way, so the count moves on; any other is kept as typed.
-        if ($chosen !== '' && $chosen !== (string) MemberNumber::preview($user)) {
+        if ($chosen !== '' && $chosen !== $offered) {
             $user->forceFill(['number' => $chosen])->save();
         } else {
             MemberNumber::issue($user);

@@ -5,7 +5,6 @@ use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\LowercaseEmail;
 use App\Http\Middleware\RunSetupFirst;
 use App\Http\Middleware\SetLocale;
-use App\Support\SiteHosts;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -58,13 +57,12 @@ return Application::configure(basePath: dirname(__DIR__))
             at: ['127.0.0.1', '::1', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16'],
             headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO,
         );
-        $middleware->trustHosts(at: fn () => SiteHosts::patterns(), subdomains: false);
         $middleware->append(RunSetupFirst::class);
-        $middleware->append(ApplyUpdates::class);
         // Before anything that can fail, so "page not found" and the like are in the reader's language.
         // The choice of language is nothing secret, so its cookie is left readable this early.
         $middleware->append(SetLocale::class);
         $middleware->append(LowercaseEmail::class);
+        $middleware->append(ApplyUpdates::class);
         $middleware->encryptCookies(except: ['locale']);
         $middleware->web(append: [HandleInertiaRequests::class]);
         $middleware->redirectUsersTo(fn (Request $request) => $request->user()?->can('staff') ? '/admin' : '/');

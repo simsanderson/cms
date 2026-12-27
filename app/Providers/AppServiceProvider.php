@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use Illuminate\Support\Facades\URL;
+use Illuminate\Auth\Notifications\ResetPassword;
+use App\Support\SiteUrl;
 use App\Support\FieldNames;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -29,6 +32,12 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // A secure site makes secure links, whatever stands in front of it.
+        if (str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
+
+        ResetPassword::createUrlUsing(fn ($user, string $token) => SiteUrl::own(route('password.reset', ['token' => $token, 'email' => $user->getEmailForPasswordReset()])));
         Validator::resolver(fn (...$arguments) => new FieldNames(...$arguments));
         // Public forms: a few a minute from one address, and a ceiling on each form whatever
         // addresses are claimed.

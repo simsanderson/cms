@@ -7,7 +7,7 @@
         <button type="button" data-close title="{{ __('Close') }}" aria-label="{{ __('Close') }}">&times;</button>
     </div>
 @endforeach
-@if ($one = $announcements->firstWhere('place', 'modal'))
+@foreach ($announcements->where('place', 'modal') as $one)
     <dialog class="announce-modal" data-seen="{{ $one->seenKey() }}" aria-label="{{ __('Announcement') }}" style="border-top: 6px solid {{ \App\Support\Colors::hex($one->color) }}">
         <p>{!! nl2br(e($one->message)) !!}</p>
         <div>
@@ -15,7 +15,7 @@
             @if ($one->link_url)<a href="{{ $one->link_url }}" data-close style="background: {{ \App\Support\Colors::hex($one->color) }}">{{ $one->link_label ?: __('Read more') }}</a>@endif
         </div>
     </dialog>
-@endif
+@endforeach
 @if ($announcements->isNotEmpty())
 <script>
     // What someone has closed stays closed on their device.
@@ -25,7 +25,8 @@
         if (seen()) return box.remove();
         const done = () => { try { localStorage.setItem(key, '1'); } catch {} };
         box.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => { done(); box.tagName === 'DIALOG' ? box.close() : box.remove(); }));
-        if (box.tagName === 'DIALOG') { box.addEventListener('cancel', done); box.showModal(); }
+        // One pop-up at a visit; the next one waits its turn.
+        if (box.tagName === 'DIALOG') { box.addEventListener('cancel', done); if (! document.querySelector('dialog.announce-modal[open]')) box.showModal(); }
     });
 </script>
 @endif
