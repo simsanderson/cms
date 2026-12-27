@@ -27,6 +27,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
     Route::middleware('can:users')->group(function () {
         Route::post('/settings/accounts', [SettingsController::class, 'saveAccounts']);
         Route::post('/settings/languages', [SettingsController::class, 'addLanguage']);
+        Route::put('/settings/languages/site', [SettingsController::class, 'siteLanguage']);
         Route::delete('/settings/languages/{code}', [SettingsController::class, 'removeLanguage']);
     });
     Route::middleware('can:owner')->group(function () {

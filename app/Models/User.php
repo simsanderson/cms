@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use Illuminate\Auth\Notifications\ResetPassword;
+use App\Services\MailConfig;
+use Illuminate\Support\Str;
 use App\Enums\Role;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -81,5 +84,23 @@ class User extends Authenticatable
         return $query->where(fn (Builder $q) => $q
             ->whereIn('id', $siteIds)
             ->orWhereHas('circles', fn (Builder $c) => $c->whereIn('circles.id', $circleIds)));
+    }
+
+    /** Nothing to send with is said on the screen, not thrown at the person asking. */
+    public function sendPasswordResetNotification($token): void
+    {
+        if (MailConfig::ready()) {
+            $this->notify(new ResetPassword($token));
+        }
+    }
+
+    protected static function booted(): void
+    {
+        // "Remember me" cookies made before a password change stop working.
+        static::updating(function (User $user) {
+            if ($user->isDirty('password')) {
+                $user->remember_token = Str::random(60);
+            }
+        });
     }
 }

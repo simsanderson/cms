@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\SafeAddress;
 use App\Models\ConnectedSite;
 use App\Models\PairingCode;
 use Illuminate\Http\Client\PendingRequest;
@@ -42,6 +43,10 @@ class SiteConnector
             'token' => $tokenForThem,
         ]);
 
+        if ($response->status() === 422 && is_string($response->json('message'))) {
+            throw new RuntimeException($response->json('message'));
+        }
+
         if (! $response->successful() || ! is_string($response->json('token')) || ! is_string($response->json('name'))) {
             throw new RuntimeException(__('The other site refused the connection. Check the address, and get a new code if it is older than :minutes minutes.', ['minutes' => self::CODE_MINUTES]));
         }
@@ -65,9 +70,22 @@ class SiteConnector
                 return null;
             }
 
+            $url = self::normalizeUrl($url);
+
+            // Never the place of a site already trusted: the owner disconnects that one first.
+            if (ConnectedSite::where('url', $url)->exists()) {
+                throw new InvalidArgumentException(__('This site already has a connection with that address. Disconnect it there first.'));
+            }
+
+            // What the caller claims as its address is somewhere this server will call.
+            $host = (string) parse_url($url, PHP_URL_HOST);
+            if (! app()->environment('local', 'testing') && (filter_var(trim($host, '[]'), FILTER_VALIDATE_IP) || gethostbynamel($host)) && SafeAddress::public($host) === null) {
+                throw new InvalidArgumentException(__('That address cannot be used.'));
+            }
+
             $tokenForThem = Str::random(64);
 
-            ConnectedSite::updateOrCreate(['url' => self::normalizeUrl($url)], [
+            ConnectedSite::create(['url' => $url,
                 'name' => $name,
                 'outbound_token' => $tokenForUs,
                 'inbound_token_hash' => self::hash($tokenForThem),

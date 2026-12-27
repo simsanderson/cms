@@ -26,6 +26,8 @@ class SetupController extends Controller
     {
         abort_unless(config('cms.needs_setup'), 404);
 
+        Installer::setupCode();
+
         return view('setup', ['checks' => Installer::serverChecks(), 'address' => $request->root()]);
     }
 
@@ -33,6 +35,10 @@ class SetupController extends Controller
     {
         abort_unless(config('cms.needs_setup'), 404);
         abort_if(in_array(false, Installer::serverChecks(), true), 422, 'The server check has not passed.');
+
+        if (! hash_equals(Installer::setupCode(), mb_strtolower(trim((string) $request->input('code'))))) {
+            throw ValidationException::withMessages(['code' => 'That is not the code in storage/app/setup-code.php.']);
+        }
 
         $data = $request->validate([
             'db' => 'required|in:sqlite,mysql',
@@ -70,6 +76,16 @@ class SetupController extends Controller
             ];
         }
 
+        if (Installer::folderIsOnShow($request->root()) || Installer::folderIsOnShow($settings['APP_URL'])) {
+            throw ValidationException::withMessages(['site_url' => 'This host lets anyone read the files in the site folder. Point the site at the "public" folder inside it, then try again.']);
+        }
+
+        if ($data['db'] === 'sqlite' && config('database.connections.sqlite.database') !== ':memory:') {
+            $settings['DB_DATABASE'] = Installer::databaseFile();
+            config(['database.connections.sqlite.database' => database_path($settings['DB_DATABASE'])]);
+            DB::purge('sqlite');
+        }
+
         $this->connect($settings);
 
         // Anything encrypted from here on must use the site's own key.
@@ -96,6 +112,7 @@ class SetupController extends Controller
 
                 Installer::write($settings);
             });
+            @unlink(Installer::setupCodeFile());
         } catch (Throwable $e) {
             report($e);
 

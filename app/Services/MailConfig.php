@@ -8,10 +8,10 @@ use Illuminate\Support\Facades\Mail;
 /** Points Laravel's mailer at the SMTP server entered on the Mail settings screen. */
 class MailConfig
 {
-    /** Whether email really leaves; without a server it is only written to the log. */
+    /** Whether email really leaves. */
     public static function ready(): bool
     {
-        return ! empty(Setting::group('mail')['host']) || config('mail.default') !== 'log';
+        return ! empty(Setting::group('mail')['host']) || ! in_array(config('mail.default'), ['log', 'none'], true);
     }
 
     public static function apply(): void
@@ -19,6 +19,14 @@ class MailConfig
         $mail = Setting::group('mail');
 
         if (empty($mail['host'])) {
+            // On a live site, mail with nowhere to go is dropped: written to the log it would
+            // leave password links lying in a file.
+            // Sending then fails, so no screen ever says it went.
+            if (app()->isProduction() && config('mail.default') === 'log') {
+                config(['mail.default' => 'none', 'mail.mailers.none' => ['transport' => 'none']]);
+                Mail::extend('none', fn () => new NoMail);
+            }
+
             return;
         }
 

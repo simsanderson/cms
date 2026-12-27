@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\SafeAddress;
 use App\Models\Form;
 use App\Models\FormEntry;
 use App\Models\User;
@@ -285,7 +286,7 @@ class FormsController extends ListController
             }
 
             if ($url = $data['webhook'] ?? null) {
-                if (FormActions::publicAddress((string) parse_url($url, PHP_URL_HOST)) === null) {
+                if (SafeAddress::public((string) parse_url($url, PHP_URL_HOST)) === null) {
                     throw ValidationException::withMessages(['webhook' => __('That address cannot be reached from outside, so it is not allowed.')]);
                 }
 

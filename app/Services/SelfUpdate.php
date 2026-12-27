@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Throwable;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
@@ -89,10 +90,80 @@ class SelfUpdate
             throw new RuntimeException(__('The download is not this program. Nothing was changed.'));
         }
 
-        if (! $archive->extractTo($into, $names)) {
-            throw new RuntimeException(__('Some files could not be written. Unzip cms-update.zip over the site to finish.'));
+        static::replace($archive, $names, $into);
+        $archive->close();
+    }
+
+    /**
+     * Puts the new files in, or none of them: every file about to be written over is kept aside
+     * first and put back if anything goes wrong.
+     *
+     * @param  list<string>  $names
+     */
+    private static function replace(ZipArchive $archive, array $names, string $into): void
+    {
+        $files = array_values(array_filter($names, fn (string $name) => ! str_ends_with($name, '/')));
+
+        foreach ($files as $name) {
+            $target = "$into/$name";
+
+            if (is_dir($target) || (is_file($target) && ! is_writable($target))) {
+                throw new RuntimeException(__('The web server cannot write to :file. Nothing was changed.', ['file' => $name]));
+            }
         }
 
-        $archive->close();
+        File::ensureDirectoryExists($aside = storage_path('app/updates/previous'));
+        File::cleanDirectory($aside);
+        $new = [];
+
+        foreach ($files as $name) {
+            if (! is_file("$into/$name")) {
+                $new[] = $name;
+
+                continue;
+            }
+
+            File::ensureDirectoryExists(dirname("$aside/$name"));
+
+            if (! File::copy("$into/$name", "$aside/$name")) {
+                throw new RuntimeException(__('There is no room to keep a copy of the old files. Nothing was changed.'));
+            }
+        }
+
+        try {
+            $done = $archive->extractTo($into, $names);
+        } catch (Throwable $e) {
+            report($e);
+            $done = false;
+        }
+
+        if (! $done) {
+            File::delete(array_map(fn (string $name) => "$into/$name", $new));
+            File::copyDirectory($aside, $into);
+
+            throw new RuntimeException(__('Some files could not be written, so the old ones were put back.'));
+        }
+
+        // Kept until the database change has worked too.
+        File::put("$aside.new", implode("\n", $new));
+    }
+
+    /** Puts the files from before the last update back. */
+    public static function undo(): void
+    {
+        if (! is_file($list = storage_path('app/updates/previous.new'))) {
+            return;
+        }
+
+        File::delete(array_map(fn (string $name) => base_path($name), array_filter(explode("\n", File::get($list)))));
+        File::copyDirectory(storage_path('app/updates/previous'), base_path());
+        self::keep();
+    }
+
+    /** The update is in; the old files are no longer needed. */
+    public static function keep(): void
+    {
+        File::delete(storage_path('app/updates/previous.new'));
+        File::deleteDirectory(storage_path('app/updates/previous'));
     }
 }

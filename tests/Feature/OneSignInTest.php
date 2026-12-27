@@ -1,11 +1,12 @@
 <?php
 
 use App\Enums\Role;
+use App\Services\OneSignIn;
 use Illuminate\Support\Facades\Http;
 
 function ask(string $email, string $role = 'owner')
 {
-    return test()->withToken('caller')->postJson('/api/sign-in', ['email' => $email, 'role' => $role]);
+    return test()->withToken('caller')->postJson('/api/sign-in', ['email' => $email, 'role' => $role, 'id' => 7]);
 }
 
 test('nobody gets in from a site that has not been allowed', function () {
@@ -13,17 +14,37 @@ test('nobody gets in from a site that has not been allowed', function () {
     ask(person(Role::Owner)->email)->assertForbidden();
 });
 
-test('an allowed site gets a pass that signs in once', function () {
+test('an allowed site gets a pass, and the first time the password proves the account', function () {
     siteNamed('caller')->update(['may_sign_in' => true]);
     $editor = person(Role::Editor);
+    $editor->update(['password' => 'test-only-password']);
 
-    $url = ask($editor->email, 'editor')->assertOk()->json('url');
-    $path = parse_url($url, PHP_URL_PATH);
+    $path = parse_url(ask($editor->email, 'editor')->assertOk()->json('url'), PHP_URL_PATH);
 
-    $this->get($path)->assertRedirect('/admin');
+    // Following the link signs nobody in.
+    $this->get($path)->assertOk()->assertSee('Continue');
+    $this->assertGuest();
+    $this->post($path)->assertRedirect('/admin/login');
+    $this->assertGuest();
+    $this->post('/admin/login', ['email' => $editor->email, 'password' => 'test-only-password']);
     $this->assertAuthenticatedAs($editor);
     auth()->logout();
-    $this->get($path)->assertRedirect('/admin/login');
+
+    // Linked now, so the next pass goes straight in, once.
+    $next = parse_url(ask($editor->email, 'editor')->json('url'), PHP_URL_PATH);
+    $this->post($next)->assertRedirect('/admin');
+    $this->assertAuthenticatedAs($editor);
+    auth()->logout();
+    $this->post($next)->assertRedirect('/admin/login');
+    $this->assertGuest();
+});
+
+test('another account on the other site does not inherit the link', function () {
+    siteNamed('caller')->update(['may_sign_in' => true]);
+    $editor = person(Role::Editor);
+    app(OneSignIn::class)->link(App\Models\ConnectedSite::sole()->id, 99, $editor->id);
+
+    $this->post(parse_url(ask($editor->email, 'editor')->json('url'), PHP_URL_PATH))->assertRedirect('/admin/login');
     $this->assertGuest();
 });
 
@@ -34,11 +55,11 @@ test('a pass runs out, and switching the site off stops one already made', funct
 
     $late = parse_url(ask($owner->email)->json('url'), PHP_URL_PATH);
     $this->travel(2)->minutes();
-    $this->get($late)->assertRedirect('/admin/login');
+    $this->post($late)->assertRedirect('/admin/login');
 
     $stopped = parse_url(ask($owner->email)->json('url'), PHP_URL_PATH);
     $site->update(['may_sign_in' => false]);
-    $this->get($stopped)->assertRedirect('/admin/login');
+    $this->post($stopped)->assertRedirect('/admin/login');
     $this->assertGuest();
 });
 

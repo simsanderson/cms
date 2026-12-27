@@ -35,7 +35,8 @@ return [
         'sqlite' => [
             'driver' => 'sqlite',
             'url' => env('DB_URL'),
-            'database' => env('DB_DATABASE', database_path('database.sqlite')),
+            // A bare file name is kept in the database folder.
+            'database' => ($file = env('DB_DATABASE')) ? (strpbrk($file, '/\\:') ? $file : database_path($file)) : database_path('database.sqlite'),
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
             'busy_timeout' => null,

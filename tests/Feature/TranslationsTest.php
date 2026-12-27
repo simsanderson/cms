@@ -102,5 +102,5 @@ test('framework English, field names and error pages can be translated', functio
     $errors = validator([], ['email' => 'required', 'mail_from' => 'required'])->errors();
 
     expect($errors->first('email'))->toBe('Falta correo.')->and($errors->first('mail_from'))->toBe('Falta remitente.');
-    $this->withUnencryptedCookie('locale', 'es')->getJson('/admin')->assertJson(['message' => 'Sin sesión.']);
+    $this->withCredentials()->withUnencryptedCookie('locale', 'es')->getJson('/admin')->assertJson(['message' => 'Sin sesión.']);
 });

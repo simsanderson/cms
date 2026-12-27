@@ -7,15 +7,21 @@ use App\Models\User;
 beforeEach(function () {
     $this->siteFile = storage_path('framework/testing-site.php');
     @unlink($this->siteFile);
-    config(['cms.needs_setup' => true, 'cms.site_file' => $this->siteFile]);
+    $this->codeFile = storage_path('framework/testing-setup-code.php');
+    file_put_contents($this->codeFile, "<?php\n// Setup code: abc123\n");
+    config(['cms.needs_setup' => true, 'cms.site_file' => $this->siteFile, 'cms.setup_code_file' => $this->codeFile]);
+    Illuminate\Support\Facades\Http::fake(['*' => Illuminate\Support\Facades\Http::response('', 404)]);
 });
 
-afterEach(fn () => @unlink($this->siteFile));
+afterEach(function () {
+    @unlink($this->siteFile);
+    @unlink($this->codeFile);
+});
 
 function answers(array $changes = []): array
 {
     return $changes + [
-        'db' => 'sqlite', 'site_name' => 'New Site', 'site_url' => 'https://new.test/',
+        'code' => 'abc123', 'db' => 'sqlite', 'site_name' => 'New Site', 'site_url' => 'https://new.test/',
         'name' => 'Owner', 'email' => 'owner@new.test',
         'password' => 'test-only-password', 'password_confirmation' => 'test-only-password',
     ];
@@ -61,4 +67,10 @@ test('a database that cannot be reached is reported and nothing is written', fun
 
     expect(file_exists($this->siteFile))->toBeFalse();
     config(['database.default' => 'sqlite']);
+});
+
+test('the wizard needs the code from the site folder', function () {
+    $this->post('/setup', answers(['code' => 'wrong']))->assertSessionHasErrors('code');
+
+    expect(file_exists($this->siteFile))->toBeFalse();
 });

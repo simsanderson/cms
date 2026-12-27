@@ -59,18 +59,29 @@ class Push
         }
     }
 
-    /** Sends to every device these people agreed on. Devices that have gone away are forgotten. */
-    public function send(Collection $userIds, string $title, string $body, ?string $url = null): void
+    /** How many the last delivery was refused. */
+    protected int $refused = 0;
+
+    /**
+     * Sends to every device these people agreed on. Devices that have gone away are forgotten.
+     *
+     * @return int how many devices the push service took it for
+     */
+    public function send(Collection $userIds, string $title, string $body, ?string $url = null): int
     {
         $subscriptions = PushSubscription::whereIn('user_id', $userIds)->get();
 
         if ($subscriptions->isEmpty()) {
-            return;
+            return 0;
         }
+
+        $this->refused = 0;
 
         $gone = $this->deliver($subscriptions, json_encode(['title' => $title, 'body' => $body, 'url' => SiteUrl::own($url ?? url('/')), 'open' => __('Open')]));
 
         PushSubscription::whereIn('endpoint_hash', array_map(fn (string $endpoint) => hash('sha256', $endpoint), $gone))->delete();
+
+        return $subscriptions->count() - count($gone) - $this->refused;
     }
 
     /** @return list<string> addresses the push service says no longer exist */
@@ -96,6 +107,9 @@ class Push
         foreach ($webPush->flush() as $report) {
             if ($report->isSubscriptionExpired()) {
                 $gone[] = $report->getEndpoint();
+            } elseif (! $report->isSuccess()) {
+                $this->refused++;
+                report(new \RuntimeException('Push refused: '.$report->getReason()));
             }
         }
 

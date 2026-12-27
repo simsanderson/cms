@@ -9,5 +9,5 @@
     @empty
         <p>{{ __('Nothing has been posted yet.') }}</p>
     @endforelse
-    {{ $posts->links('pagination::simple-default') }}
+    {{ $posts->links('pagination') }}
 </x-site>

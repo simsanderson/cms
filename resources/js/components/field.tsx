@@ -1,3 +1,4 @@
+import { usePage } from '@inertiajs/react';
 import { __ } from '@/lib/words';
 import { useState } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -44,6 +45,8 @@ export function FieldInput({ field, value, onChange, error }: {
     error?: string;
 }) {
     const id = 'field-' + field.name;
+    const lists = (usePage().props.lists ?? {}) as Record<string, { value: string; label: string }[]>;
+    const options = field.list ? (lists[field.list] ?? []) : field.options;
     const [find, setFind] = useState('');
 
     if (field.type === 'toggle') {
@@ -67,9 +70,9 @@ export function FieldInput({ field, value, onChange, error }: {
         const chosen = (value as string[]) ?? [];
         input = (
             <div className="border-input grid max-h-48 gap-2 overflow-y-auto rounded-md border p-3">
-                {field.options.length === 0 && <span className="text-muted-foreground text-sm">&mdash;</span>}
-                {field.options.length > 8 && <Input type="search" value={find} onChange={(e) => setFind(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }} placeholder={__('Search')} aria-label={__('Search')} />}
-                {field.options.filter((option) => option.label.toLowerCase().includes(find.toLowerCase())).map((option) => (
+                {options.length === 0 && <span className="text-muted-foreground text-sm">&mdash;</span>}
+                {options.length > 8 && <Input type="search" value={find} onChange={(e) => setFind(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }} placeholder={__('Search')} aria-label={__('Search')} />}
+                {[...options.filter((option) => chosen.includes(option.value)), ...options.filter((option) => !chosen.includes(option.value) && option.label.toLowerCase().includes(find.toLowerCase())).slice(0, 100)].map((option) => (
                     <Toggle key={option.value} label={option.label} checked={chosen.includes(option.value)}
                         onChange={(on) => onChange(on ? [...chosen, option.value] : chosen.filter((v) => v !== option.value))} />
                 ))}

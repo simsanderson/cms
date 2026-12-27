@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\Cache;
 use App\Models\Form;
 use App\Services\FormActions;
 use App\Services\PayPal;
@@ -111,6 +112,16 @@ class FormController extends Controller
         $entry = $form->entries()->whereNotNull('order_id')->where('order_id', (string) $request->query('token'))->firstOrFail();
         $page = redirect('/form/'.$form->slug);
         $done = fn () => $page->with('form_sent', $form->slug);
+
+        // One request at a time for an entry, or a double load would tell everyone twice.
+        $lock = Cache::lock('paid:'.$entry->id, 60);
+
+        if (! $lock->get()) {
+            return $done();
+        }
+
+        defer(fn () => $lock->release(), always: true);
+        $entry->refresh();
 
         if (in_array($entry->payment['status'], ['paid', 'pending'], true)) {
             return $done();

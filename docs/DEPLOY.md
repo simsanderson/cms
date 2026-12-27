@@ -7,15 +7,15 @@ Uploads live in `public/uploads`, which must be writable by PHP and belongs to t
 ## Install
 
 1. Upload the code, run `composer install --no-dev --optimize-autoloader`, and point the web root at `public/`.
-2. Open the site in a browser. The setup wizard checks the server, sets up the database (create an empty MySQL one in the host panel first),
-   and takes the site name, address, owner account and mail. Do this right away: until it is finished,
-   anyone who finds the address can set the site up. It closes once `site.php` exists.
+2. Open the site in a browser. The wizard asks for the code in `storage/app/setup-code.php` (read it with the host's file manager),
+   so no one else can set the site up. The setup wizard checks the server, sets up the database (create an empty MySQL one in the host panel first),
+   and takes the site name, address, owner account and mail. It closes once `site.php` exists.
 
 ### Without a command line (shared hosting)
 
 Download `cms.zip` from the repository's "Latest download" release, unzip it into the site's web folder and open the site.
 It includes the packages. Point the web root at `public/` if the host allows it; if not, the included `.htaccess` does it
-(Apache). GitHub builds the zip after every push to `main` whose tests pass.
+(Apache and LiteSpeed only; the wizard refuses to finish if the folder can be read from the web). GitHub builds the zip after every push to `main` whose tests pass.
 
 The owner can update from **Settings, Updates tab** (needs a public repository and a site folder PHP can write to).
 By hand instead: download `cms-update.zip` from the same release and unzip it over the site. The first visit

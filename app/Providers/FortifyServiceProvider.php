@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use Illuminate\Support\Facades\Cookie;
+use Laravel\Fortify\Contracts\FailedPasswordResetResponse;
 use Laravel\Fortify\Contracts\SuccessfulPasswordResetLinkRequestResponse;
 use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse;
 use Illuminate\Support\Facades\Password;
@@ -38,6 +40,14 @@ class FortifyServiceProvider extends ServiceProvider
         // Asking for a link answers the same whether or not anyone has that address.
         $this->app->bind(FailedPasswordResetLinkRequestResponse::class, fn ($app) => $app->make(SuccessfulPasswordResetLinkRequestResponse::class, ['status' => Password::RESET_LINK_SENT]));
 
+        $this->app->bind(FailedPasswordResetResponse::class, fn () => new class implements FailedPasswordResetResponse
+        {
+            public function toResponse($request)
+            {
+                throw ValidationException::withMessages(['email' => __('That link has expired or does not match. Ask for a new one.')]);
+            }
+        });
+
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
         Fortify::updateUserPasswordsUsing(UpdateUserPassword::class);
         Fortify::updateUserProfileInformationUsing(UpdateUserProfileInformation::class);
@@ -49,9 +59,23 @@ class FortifyServiceProvider extends ServiceProvider
             $user = User::where('email', $given)->first()
                 ?? ($given === '' ? null : User::whereRaw('lower(number) = ?', [mb_strtolower(trim($given))])->first());
 
+            // Counted for the account, or for the name typed, so the answer is the same either way.
+            $guesses = $user ? 'signin-account:'.$user->id : 'signin-name:'.sha1(mb_strtolower(trim($given)));
+            // A device that has signed in to this account before is never shut out by others' guessing.
+            $known = $user && $request->cookie('known_device_'.$user->id) === sha1($user->password);
+
+            if (! $known && RateLimiter::tooManyAttempts($guesses, 50)) {
+                throw ValidationException::withMessages(['email' => __('Too many wrong passwords. Try again in an hour, or reset the password.')]);
+            }
+
             if (! $user || ! Hash::check((string) $request->input('password'), $user->password)) {
+                RateLimiter::hit($guesses, 3600);
+
                 return null;
             }
+
+            RateLimiter::clear($guesses);
+            Cookie::queue(Cookie::forever('known_device_'.$user->id, sha1($user->password)));
 
             self::unlockTwoStep($user);
 
@@ -73,8 +97,11 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::twoFactorChallengeView(fn () => Inertia::render('auth/two-factor'));
         Fortify::confirmPasswordView(fn () => Inertia::render('auth/confirm-password'));
 
-        RateLimiter::for('login', fn (Request $request) => Limit::perMinute(5)
-            ->by(Str::transliterate(Str::lower((string) $request->input('email')).'|'.$request->ip())));
+        RateLimiter::for('login', fn (Request $request) => [
+            Limit::perMinute(5)->by(Str::transliterate(Str::lower((string) $request->input('email')).'|'.$request->ip())),
+            // One address trying many accounts.
+            Limit::perHour(200)->by('login-ip:'.$request->ip()),
+        ]);
         RateLimiter::for('two-factor', fn (Request $request) => Limit::perMinute(5)->by($request->session()->get('login.id')));
     }
 

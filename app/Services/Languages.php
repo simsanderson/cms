@@ -41,13 +41,51 @@ class Languages
     {
         abort_unless(isset(self::AVAILABLE[$code]), 422);
 
-        Setting::saveGroup('languages', ['codes' => array_values(array_unique([...array_keys(self::others()), $code]))]);
+        self::save(array_values(array_unique([...array_keys(self::others()), $code])), self::site());
     }
 
     /** Its translations are kept, so adding it again brings them back. */
     public static function remove(string $code): void
     {
-        Setting::saveGroup('languages', ['codes' => array_values(array_diff(array_keys(self::others()), [$code]))]);
+        self::save(array_values(array_diff(array_keys(self::others()), [$code])), self::site() === $code ? 'en' : self::site());
+    }
+
+    /** What a visitor reads before picking, and what staff are written to in. */
+    public static function site(): string
+    {
+        try {
+            $code = Setting::group('languages')['site'] ?? 'en';
+        } catch (Throwable) {
+            return 'en';
+        }
+
+        return isset(self::all()[$code]) ? $code : 'en';
+    }
+
+    public static function useForSite(string $code): void
+    {
+        abort_unless(isset(self::all()[$code]), 422);
+
+        self::save(array_keys(self::others()), $code);
+    }
+
+    /** @param  list<string>  $codes */
+    private static function save(array $codes, string $site): void
+    {
+        Setting::saveGroup('languages', ['codes' => $codes, 'site' => $site]);
+    }
+
+    /** Runs something in the site's language, whoever set it off. */
+    public static function inSiteLanguage(callable $work): mixed
+    {
+        $before = app()->getLocale();
+        app()->setLocale(self::site());
+
+        try {
+            return $work();
+        } finally {
+            app()->setLocale($before);
+        }
     }
 
     public static function direction(): string

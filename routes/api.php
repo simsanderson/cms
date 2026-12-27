@@ -32,8 +32,8 @@ Route::post('/connect', function (Request $request, SiteConnector $connector) {
 
 Route::middleware([ConnectedSiteAuth::class, 'throttle:120,1'])->group(function () {
     Route::post('/sign-in', function (Request $request, OneSignIn $signIn) {
-        $data = $request->validate(['email' => ['required', 'email', 'max:255'], 'role' => ['required', Rule::enum(Role::class)]]);
-        $url = $signIn->issue($request->attributes->get('connected_site'), $data['email'], Role::from($data['role']));
+        $data = $request->validate(['email' => ['required', 'email', 'max:255'], 'role' => ['required', Rule::enum(Role::class)], 'id' => ['sometimes', 'integer', 'min:1']]);
+        $url = $signIn->issue($request->attributes->get('connected_site'), $data['email'], Role::from($data['role']), (int) ($data['id'] ?? 0));
         abort_if($url === null, 403);
 
         return ['url' => $url];

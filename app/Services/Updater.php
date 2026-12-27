@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use Throwable;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
 
@@ -37,10 +39,24 @@ class Updater
                 return;
             }
 
-            static::removeDroppedFiles();
-            static::backUpSqlite();
-            Artisan::call('migrate', ['--force' => true]);
+            $copy = static::backUpSqlite();
+
+            try {
+                Artisan::call('migrate', ['--force' => true]);
+            } catch (Throwable $e) {
+                // Half a change is worse than none; it is tried again on the next visit.
+                if ($copy) {
+                    DB::purge();
+                    File::copy($copy, config('database.connections.sqlite.database'));
+                }
+
+                SelfUpdate::undo();
+
+                throw $e;
+            }
             Artisan::call('view:clear');
+            static::removeDroppedFiles();
+            SelfUpdate::keep();
             file_put_contents($marker, $version);
         } finally {
             flock($lock, LOCK_UN);
@@ -73,12 +89,12 @@ class Updater
     }
 
     /** Keeps a copy of a SQLite database before changing it. MySQL is backed up by the host. */
-    private static function backUpSqlite(): void
+    private static function backUpSqlite(): ?string
     {
         $database = config('database.connections.sqlite.database');
 
         if (config('database.default') !== 'sqlite' || ! is_file($database)) {
-            return;
+            return null;
         }
 
         $migrator = app('migrator');
@@ -89,7 +105,11 @@ class Updater
 
         if ($pending) {
             File::ensureDirectoryExists($folder = storage_path('app/backups'));
-            File::copy($database, $folder.'/before-update-'.now()->format('Ymd-His').'.sqlite');
+            File::copy($database, $copy = $folder.'/before-update-'.now()->format('Ymd-His').'-'.bin2hex(random_bytes(8)).'.sqlite');
+
+            return $copy;
         }
+
+        return null;
     }
 }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\ApplyUpdates;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\LowercaseEmail;
@@ -54,9 +55,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // Only a proxy on this server or its own network is believed, and never about which site
         // was asked for: otherwise anyone could point a password link somewhere else.
         $middleware->trustProxies(
-            at: ['127.0.0.1', '::1', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16'],
+            at: ['127.0.0.1', '::1', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', ...require dirname(__DIR__).'/config/cloudflare.php'],
             headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO,
         );
+        $middleware->append(SecurityHeaders::class);
         $middleware->append(RunSetupFirst::class);
         // Before anything that can fail, so "page not found" and the like are in the reader's language.
         // The choice of language is nothing secret, so its cookie is left readable this early.
@@ -64,6 +66,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(LowercaseEmail::class);
         $middleware->append(ApplyUpdates::class);
         $middleware->encryptCookies(except: ['locale']);
+        // A changed password signs the account out everywhere else.
+        $middleware->authenticateSessions();
         $middleware->web(append: [HandleInertiaRequests::class]);
         $middleware->redirectUsersTo(fn (Request $request) => $request->user()?->can('staff') ? '/admin' : '/');
     })

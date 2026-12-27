@@ -4,6 +4,7 @@ return [
     // Set by bootstrap/app.php on a site with no site.php and no key: show the setup wizard.
     'needs_setup' => (bool) env('CMS_NEEDS_SETUP', false),
 
+    'setup_code_file' => storage_path('app/setup-code.php'),
     'site_file' => base_path('site.php'),
 
     // Where the Updates screen looks. The repository has to be public.

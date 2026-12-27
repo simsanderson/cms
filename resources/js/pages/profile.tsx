@@ -112,7 +112,7 @@ function TwoStep({ enabled }: { enabled: boolean }) {
 
 export default function Profile() {
     const { user } = usePage<Shared>().props;
-    const details = useForm({ name: user!.name, email: user!.email });
+    const details = useForm({ name: user!.name, email: user!.email, current_password: '' });
     const password = useForm({ current_password: '', password: '', password_confirmation: '' });
 
     return (
@@ -123,6 +123,9 @@ export default function Profile() {
                 <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); details.put('/admin/user/profile-information', { preserveScroll: true, errorBag: 'updateProfileInformation' }); }}>
                     <Row label={__('Name')} htmlFor="name" error={details.errors.name}><Input id="name" required value={details.data.name} onChange={(e) => details.setData('name', e.target.value)} /></Row>
                     <Row label={__('Email')} htmlFor="email" error={details.errors.email}><Input id="email" type="email" required value={details.data.email} onChange={(e) => details.setData('email', e.target.value)} /></Row>
+                    {details.data.email !== user!.email && (
+                        <Row label={__('Your password')} htmlFor="email-password" error={details.errors.current_password}><Input id="email-password" type="password" autoComplete="current-password" required value={details.data.current_password} onChange={(e) => details.setData('current_password', e.target.value)} /></Row>
+                    )}
                     <div><Button type="submit" disabled={details.processing}>{__('Save')}</Button></div>
                 </form>
             </Card>

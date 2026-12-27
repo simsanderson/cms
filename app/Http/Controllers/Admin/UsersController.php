@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use App\Enums\Role;
 use App\Mail\SiteNotice;
@@ -115,7 +116,16 @@ class UsersController extends ListController
             throw ValidationException::withMessages(['role' => __('This is the only owner. Make someone else an owner first.')]);
         }
 
+        if ($user->is($request->user()) && mb_strtolower($data['email']) !== $user->email) {
+            throw ValidationException::withMessages(['email' => __('Change your own email from your profile.')]);
+        }
+
         $user->update($data);
+
+        if ($user->is($request->user())) {
+            Auth::setUser($user);
+        }
+
         Notice::success(__('Saved'));
 
         return back();
@@ -308,7 +318,7 @@ class UsersController extends ListController
             ...($answers ? [Field::make('answers', __('Sign-up answers'), 'note', help: $answers)] : []),
             Field::make('name', __('Name')),
             Field::make('email', __('Email'), 'email'),
-            Field::make('number', __('Member number'), help: $new && ($next = MemberNumber::preview(new User)) ? __('Leave empty for none. The next number is :number.', ['number' => $next]) : __('Leave empty for none.')),
+            Field::make('number', __('Member number'), help: $new && ($next = MemberNumber::preview(new User)) ? __('Leave empty for none. The next number is :number.', ['number' => $next]) : ($new && MemberNumber::settings()['on'] ? __('Leave empty, then use Give number: this site\'s numbers depend on sign-up answers.') : __('Leave empty for none.'))),
             Field::make('password', __('Password'), 'password', help: $new ? __('12 characters or more.') : __('Leave empty to keep the current password.')),
             Field::make('role', __('Role'), 'select', collect($this->roles())->mapWithKeys(fn (Role $role) => [$role->value => $role->label()])->all()),
             Field::make('member_level_id', __('Member level'), 'select', ['' => __('None')] + MemberLevel::orderBy('rank')->pluck('name', 'id')->all()),

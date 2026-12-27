@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\MailConfig;
+use App\Services\Languages;
 use App\Enums\Role;
 use App\Mail\SiteNotice;
 use App\Models\User;
@@ -28,14 +30,16 @@ class RegisterController extends Controller
 {
     public function show()
     {
-        abort_unless(Registration::allowed(), 404);
+        // No email, no confirming, and failing to send would tell who has an account.
+        abort_unless(Registration::allowed() && MailConfig::ready(), 404);
 
         return view('register.show', ['questions' => Registration::questions()]);
     }
 
     public function store(Request $request)
     {
-        abort_unless(Registration::allowed(), 404);
+        // No email, no confirming, and failing to send would tell who has an account.
+        abort_unless(Registration::allowed() && MailConfig::ready(), 404);
 
         $sent = fn () => redirect('/register')->with('register_sent', true);
 
@@ -73,8 +77,12 @@ class RegisterController extends Controller
         // who is here. A few emails an hour to one address, whoever is asking.
         RateLimiter::attempt('register-mail:'.sha1(mb_strtolower($data['email'])), 3, function () use ($user, $data, $answers) {
             if ($user && $user->pending !== 'email') {
-                Mail::to($user->email)->send(new SiteNotice(__('You already have an account'),
-                    __('Someone, perhaps you, tried to make an account with this address. You already have one: sign in, or reset your password.'), route('login')));
+                try {
+                    Mail::to($user->email)->send(new SiteNotice(__('You already have an account'),
+                        __('Someone, perhaps you, tried to make an account with this address. You already have one: sign in, or reset your password.'), route('login')));
+                } catch (Throwable $e) {
+                    report($e);
+                }
 
                 return;
             }
@@ -124,14 +132,15 @@ class RegisterController extends Controller
 
         [$users, $addresses] = Registration::told();
 
-        defer(fn () => $notifier->send(
+        // Staff are written to in the site's language, not whichever the newcomer was reading.
+        defer(fn () => Languages::inSiteLanguage(fn () => $notifier->send(
             $users,
             $open ? __('Someone made an account') : __('Someone is waiting for approval'),
             collect([['label' => __('Name'), 'value' => $user->name], ['label' => __('Email'), 'value' => $user->email], ...($user->answers ?? [])])
                 ->map(fn ($answer) => $answer['label'].': '.$answer['value'])->implode("\n"),
             url('/admin/users'),
             $addresses,
-        ));
+        )));
 
         return view('register.done', ['open' => $open, 'number' => $user->number]);
     }

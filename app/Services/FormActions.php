@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\SafeAddress;
 use App\Mail\SiteNotice;
 use App\Models\Form;
 use App\Models\FormEntry;
@@ -21,7 +22,7 @@ class FormActions
     {
         defer(function () use ($form, $entry) {
             // In the site's own language, not whichever the visitor was reading.
-            app()->setLocale(config('app.fallback_locale'));
+            app()->setLocale(Languages::site());
 
             foreach (['tell', 'reply', 'forward'] as $step) {
                 try {
@@ -98,7 +99,7 @@ class FormActions
 
         $host = parse_url($hook['url'], PHP_URL_HOST);
         $port = parse_url($hook['url'], PHP_URL_PORT) ?: 443;
-        $address = self::publicAddress((string) $host);
+        $address = SafeAddress::public((string) $host);
 
         if ($address === null) {
             return;
@@ -119,20 +120,6 @@ class FormActions
             ->withBody($body, 'application/json')
             ->post($hook['url'])
             ->throw();
-    }
-
-    /** The address a name leads to, or nothing if it leads inside this server or its network. */
-    public static function publicAddress(string $host): ?string
-    {
-        $addresses = filter_var($host, FILTER_VALIDATE_IP) ? [$host] : (gethostbynamel($host) ?: []);
-
-        foreach ($addresses as $address) {
-            if (! filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
-                return null;
-            }
-        }
-
-        return $addresses[0] ?? null;
     }
 
     /** @param  array<string, mixed>  $route */

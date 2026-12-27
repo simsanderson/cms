@@ -2,6 +2,10 @@
 
 namespace App\Providers;
 
+use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Auth\Events\Login;
+use App\Services\OneSignIn;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Auth\Notifications\ResetPassword;
 use App\Support\SiteUrl;
@@ -43,11 +47,13 @@ class AppServiceProvider extends ServiceProvider
         // addresses are claimed.
         RateLimiter::for('register', fn (Request $request) => [
             Limit::perMinute(5)->by($request->ip()),
-            Limit::perMinute(30)->by('register'),
+            Limit::perDay(200)->by('register-day:'.$request->ip()),
+            Limit::perMinute(120)->by('register'),
         ]);
         RateLimiter::for('form', fn (Request $request) => [
             Limit::perMinute(5)->by($request->ip()),
-            Limit::perMinute(30)->by('form:'.$request->route('slug')),
+            Limit::perDay(300)->by('form-day:'.$request->ip()),
+            Limit::perMinute(120)->by('form:'.$request->route('slug')),
         ]);
 
         Password::defaults(fn () => Password::min(12));
@@ -61,12 +67,37 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('sites', fn (User $user) => $user->role->managesUsers() && $user->hasTwoStepSignIn());
         Gate::define('owner-sites', fn (User $user) => $user->role === Role::Owner && $user->hasTwoStepSignIn());
 
+        // A sign-in that followed a pass from a connected site proves the two accounts are one person's.
+        Event::listen(Login::class, function (Login $event) {
+            $waiting = request()->hasSession() ? request()->session()->get('link_sign_in') : null;
+
+            if ($waiting && $waiting[2] === $event->user->getAuthIdentifier()) {
+                app(OneSignIn::class)->link(...$waiting);
+                request()->session()->forget('link_sign_in');
+            }
+        });
+
         // Signing out stops notifications to the device that signed out.
         Event::listen(Logout::class, function () {
             if (request()->hasSession() && $device = request()->session()->get('push_device')) {
                 PushSubscription::where('endpoint_hash', $device)->delete();
             }
         });
+
+        // Fortify brings these two without a limit of their own.
+        $this->app->booted(function () {
+            $limits = ['password.email' => 'throttle:10,1', 'password.update' => 'throttle:10,1',
+                'user-password.update' => 'throttle:10,1', 'user-profile-information.update' => 'throttle:10,1'];
+
+            foreach (Route::getRoutes() as $route) {
+                if ($limit = $limits[$route->getName()] ?? null) {
+                    $route->middleware($limit);
+                }
+            }
+        });
+
+        // A reset password clears the count of wrong ones.
+        Event::listen(PasswordReset::class, fn (PasswordReset $event) => RateLimiter::clear('signin-account:'.$event->user->getAuthIdentifier()));
 
         try {
             MailConfig::apply();

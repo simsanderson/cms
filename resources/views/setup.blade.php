@@ -47,6 +47,7 @@
             <ul>
                 @foreach ($checks as $label => $ok)<li @class(['bad' => ! $ok])>{{ $label }}{{ $ok ? '' : ' (missing)' }}</li>@endforeach
             </ul>
+            <label>Setup code <small>Open <code>storage/app/setup-code.php</code> in your host's file manager and copy the code in it.</small> <input name="code" value="{{ old('code') }}" required autocomplete="off"></label>
             @unless ($passed)<p>Ask your host to fix the items marked missing, then reload this page.</p>@endunless
         </fieldset>
 

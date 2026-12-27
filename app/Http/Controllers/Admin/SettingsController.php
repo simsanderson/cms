@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\Installer;
 use App\Http\Controllers\Controller;
 use App\Mail\SiteNotice;
 use App\Models\PushSubscription;
@@ -39,9 +40,13 @@ class SettingsController extends Controller
         return Inertia::render('settings', [
             'tab' => (string) $request->query('tab', 'notifications'),
             'devices' => PushSubscription::where('user_id', $user->id)->count(),
+            // Looked at once a day: a site moved or set up by hand may be showing its own folder.
+            'exposed' => $user->can('owner') && ! app()->environment('local', 'testing')
+                && Cache::remember('folder-on-show', 86400, fn () => Installer::folderIsOnShow((string) config('app.url'))),
             'mail' => $user->can('owner') ? $this->mailValues() : null,
             'languageChoices' => $user->can('users') ? [
                 'added' => (object) Languages::others(),
+                'site' => Languages::site(),
                 'available' => (object) array_diff_key(Languages::AVAILABLE, Languages::all()),
             ] : null,
             'translator' => $user->can('owner') ? ['model' => Setting::group('translator')['model'] ?? MachineTranslator::DEFAULT_MODEL] : null,
@@ -207,6 +212,14 @@ class SettingsController extends Controller
     public function removeLanguage(string $code)
     {
         Languages::remove($code);
+
+        return back();
+    }
+
+    public function siteLanguage(Request $request)
+    {
+        Languages::useForSite($request->validate(['code' => ['required', 'string']])['code']);
+        Notice::success(__('Saved'));
 
         return back();
     }

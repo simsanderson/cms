@@ -13,9 +13,7 @@ class SetLocale
     {
         $locale = $request->cookie('locale');
 
-        if (is_string($locale) && $locale !== 'en' && isset(Languages::all()[$locale])) {
-            app()->setLocale($locale);
-        }
+        app()->setLocale(is_string($locale) && isset(Languages::all()[$locale]) ? $locale : Languages::site());
 
         return $next($request);
     }

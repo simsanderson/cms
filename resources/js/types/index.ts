@@ -3,6 +3,8 @@ export type Field = {
     label: string;
     type: 'text' | 'email' | 'password' | 'number' | 'url' | 'textarea' | 'select' | 'multiselect' | 'toggle' | 'datetime' | 'note';
     options: { value: string; label: string }[];
+    /** Choices sent once for the whole screen, by this name. */
+    list?: string;
     help: string | null;
     hideWhen: string | null;
 };

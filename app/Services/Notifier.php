@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\PushSubscription;
 use App\Mail\SiteNotice;
 use App\Models\User;
 use Illuminate\Support\Facades\Mail;
@@ -50,7 +51,11 @@ class Notifier
         }
 
         try {
-            $this->push->send($users->pluck('id'), $title, $body, $url);
+            $ids = $users->pluck('id');
+
+            if ($this->push->send($ids, $title, $body, $url) === 0 && PushSubscription::whereIn('user_id', $ids)->exists()) {
+                $failed[] = __('Push notifications');
+            }
         } catch (Throwable $e) {
             report($e);
             $failed[] = __('Push notifications');

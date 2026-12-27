@@ -11,9 +11,10 @@ import { __ } from '@/lib/words';
 type Mail = Record<'host' | 'port' | 'username' | 'password' | 'from_address' | 'from_name', string | number>;
 type Props = {
     tab: string;
+    exposed: boolean;
     devices: number;
     mail: Mail | null;
-    languageChoices: { added: Record<string, string>; available: Record<string, string> } | null;
+    languageChoices: { added: Record<string, string>; site: string; available: Record<string, string> } | null;
     translator: { model: string } | null;
     accounts: { registration: string; notify: number[]; emails: string; people: { id: number; name: string }[]; questions: FieldRow[]; numbers: Numbers } | null;
     paypal: { client_id: string; mode: string; saved: boolean } | null;
@@ -160,6 +161,14 @@ function LanguagesTab({ choices, translator }: { choices: NonNullable<Props['lan
                         </li>
                     ))}
                 </ul>
+                {Object.keys(choices.added).length > 0 && (
+                    <Row label={__('Site language')} htmlFor="site-language" help={__('For visitors who have not picked one, and for notices to staff.')}>
+                        <select id="site-language" className={boxed} value={choices.site} onChange={(e) => router.put('/admin/settings/languages/site', { code: e.target.value }, { preserveScroll: true })}>
+                            <option value="en">{__('English')}</option>
+                            {Object.entries(choices.added).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+                        </select>
+                    </Row>
+                )}
                 <div className="flex gap-2">
                     <select className={boxed} aria-label={__('Language')} value={code} onChange={(e) => setCode(e.target.value)}>
                         <option value="">{__('Choose a language')}</option>
@@ -211,7 +220,7 @@ function UpdatesTab({ updates }: { updates: NonNullable<Props['updates']> }) {
     );
 }
 
-export default function Settings({ tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
+export default function Settings({ exposed, tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
     const tabs = [
         ['notifications', __('Notifications'), true],
         ['mail', __('Mail'), mail !== null],
@@ -227,6 +236,7 @@ export default function Settings({ tab, devices, mail, languageChoices, translat
         <div className="grid max-w-2xl gap-4">
             <Head title={__('Settings')} />
             <h1 className="text-2xl font-bold">{__('Settings')}</h1>
+            {exposed && <p className="border-destructive text-destructive rounded-md border p-3 text-sm">{__('This host lets anyone read the files in the site folder. Ask your host to point the site at the public folder.')}</p>}
             <nav className="flex flex-wrap gap-x-1 border-b">
                 {shown.map(([key, label]) => (
                     <Link key={key} href={'/admin/settings?tab=' + key} preserveScroll aria-current={current === key ? 'page' : undefined}

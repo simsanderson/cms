@@ -13,6 +13,11 @@ class Translation extends Model
     {
         $where = ['locale' => $locale, 'key_hash' => sha1($key)];
 
+        // Some framework pages print wording as it is, so none of it may be a tag unless the English is.
+        if ($value !== null && preg_match('~<[a-z!/?]~i', $value) && ! preg_match('~<[a-z!/?]~i', $key.$english)) {
+            $value = str_replace(['<', '>'], ['‹', '›'], $value);
+        }
+
         blank($value)
             ? static::where($where)->delete()
             : static::updateOrCreate($where, ['key' => $key, 'value' => $value, 'source_hash' => $english === null ? null : sha1($english)]);

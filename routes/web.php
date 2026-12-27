@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\PushSubscription;
+use App\Http\Controllers\EmailChangeController;
 use App\Http\Controllers\AppManifestController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\FormController;
@@ -42,18 +44,63 @@ Route::middleware('guest')->group(function () {
 });
 
 // Arriving from a connected site, with a pass it asked for in your name.
-Route::get('/admin/enter/{ticket}', function (Request $request, OneSignIn $signIn, string $ticket) {
-    $user = $signIn->redeem($ticket);
+Route::get('/admin/enter/{ticket}', function (OneSignIn $signIn, string $ticket) {
+    $found = $signIn->look($ticket);
 
-    if (! $user) {
+    if (! $found) {
+        return redirect('/admin/login')->with('status', __('That pass has run out. Press Open again.'));
+    }
+
+    // Asked first, so no one is signed in by merely following a link.
+    return response()->view('confirm-action', [
+        'heading' => __('Sign in as :name?', ['name' => $found['user']->name]),
+        'lines' => [__('You were sent here by :site. Continue only if you have just pressed Open there yourself.', ['site' => $found['site']->name])],
+        'action' => url('/admin/enter/'.$ticket),
+        'button' => __('Continue'),
+    ])->header('Referrer-Policy', 'no-referrer');
+})->middleware('throttle:20,1');
+Route::post('/admin/enter/{ticket}', function (Request $request, OneSignIn $signIn, string $ticket) {
+    $found = $signIn->redeem($ticket);
+
+    if (! $found) {
         return redirect('/admin/login');
+    }
+
+    ['user' => $user, 'site' => $site, 'remote' => $remote] = $found;
+    // A site on an older version does not say who is asking; someone already in as that person stays in.
+    if (Auth::id() === $user->id && ($remote === 0 || $signIn->linked($site, $remote, $user))) {
+        return redirect('/admin');
+    }
+
+    // Someone else signed in here leaves nothing behind: not their session, nor their notices to this device.
+    // Only this device, so they stay signed in elsewhere.
+    if (Auth::check()) {
+        if ($device = $request->session()->get('push_device')) {
+            PushSubscription::where('endpoint_hash', $device)->delete();
+        }
+
+        Auth::logoutCurrentDevice();
+        $request->session()->invalidate();
+    }
+
+    // The first time, that account over there has to be proven to be this one, with its password here.
+    if (! $signIn->linked($site, $remote, $user)) {
+        $request->session()->put('link_sign_in', [$site->id, $remote, $user->id]);
+
+        return redirect('/admin/login')->with('status', $remote
+            ? __('Sign in here once. After that, Open on :site signs you straight in.', ['site' => $site->name])
+            : __('Sign in with your password. :site needs updating before Open can sign you straight in.', ['site' => $site->name]));
     }
 
     Auth::login($user);
     $request->session()->regenerate();
 
-    return redirect('/admin')->header('Referrer-Policy', 'no-referrer');
+    return redirect('/admin');
 })->middleware('throttle:20,1');
+
+// Changing the address an account signs in with, proven by a link sent to the new one.
+Route::get('/email/confirm/{user}', [EmailChangeController::class, 'show'])->middleware(['signed:relative', 'throttle:20,1'])->name('email.confirm');
+Route::post('/email/confirm/{user}', [EmailChangeController::class, 'confirm'])->middleware(['signed:relative', 'throttle:10,1']);
 
 // Installing as an app.
 Route::get('/app-manifest', [AppManifestController::class, 'site']);

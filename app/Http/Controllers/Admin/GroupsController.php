@@ -46,8 +46,14 @@ class GroupsController extends SimpleController
         return [
             Field::make('name', __('Name')),
             Field::make('member_level_id', __('Member level'), 'select', ['' => __('None')] + MemberLevel::orderBy('rank')->pluck('name', 'id')->all()),
-            Field::make('users', __('People'), 'multiselect', User::orderBy('name')->get(['id', 'name', 'email'])->mapWithKeys(fn (User $user) => [$user->id => "{$user->name} ({$user->email})"])->all()),
+            ['list' => 'people'] + Field::make('users', __('People'), 'multiselect'),
         ];
+    }
+
+    protected function lists(): array
+    {
+        return ['people' => User::orderBy('name')->toBase()->get(['id', 'name', 'email'])
+            ->map(fn (object $user) => ['value' => (string) $user->id, 'label' => "{$user->name} ({$user->email})"])->all()];
     }
 
     protected function values(?Model $group): array

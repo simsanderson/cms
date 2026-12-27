@@ -34,6 +34,12 @@ abstract class ListController extends Controller
         return [];
     }
 
+    /** @return array<string, array<int, array{value: string, label: string}>> long choices, sent once and named by the fields that use them */
+    protected function lists(): array
+    {
+        return [];
+    }
+
     /** @var array<int, string> columns the search box looks in */
     protected array $searchable = [];
 
@@ -69,6 +75,7 @@ abstract class ListController extends Controller
                 'actions' => array_values(array_filter($this->actions($record))),
             ]),
             'headerActions' => array_values(array_filter($this->headerActions())),
+            'lists' => (object) $this->lists(),
             'searchable' => $this->searchable !== [],
             'search' => $search,
             'sort' => $sort,

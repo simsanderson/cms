@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Services\Installer;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Console\Command;
 
 class SetupSite extends Command
@@ -25,12 +26,15 @@ class SetupSite extends Command
             'APP_KEY' => Installer::newKey(),
         ];
 
-        Installer::write($settings);
-
-        if (config('database.default') === 'sqlite' && ! file_exists($database = config('database.connections.sqlite.database'))) {
-            touch($database);
-            chmod($database, 0600);
+        // A database chosen in the server's environment is left as it is.
+        if (config('database.default') === 'sqlite' && ! getenv('DB_DATABASE')) {
+            $settings['DB_DATABASE'] = Installer::databaseFile();
+            config(['database.connections.sqlite.database' => database_path($settings['DB_DATABASE'])]);
+            // Something may have opened the default file already.
+            DB::purge('sqlite');
         }
+
+        Installer::write($settings);
 
         return $this->call('migrate', ['--force' => true]);
     }
