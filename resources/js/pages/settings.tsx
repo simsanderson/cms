@@ -13,6 +13,7 @@ type Mail = Record<'host' | 'port' | 'username' | 'password' | 'from_address' | 
 type Props = {
     tab: string;
     icon: Icon | null;
+    appearance: Appearance | null;
     exposed: boolean;
     devices: number;
     mail: Mail | null;
@@ -49,6 +50,43 @@ function MailTab({ mail }: { mail: Mail }) {
                     <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
                     <Button type="button" variant="outline" disabled={form.processing} onClick={() => form.post('/admin/settings/mail/test', { preserveScroll: true })}>{__('Send a test email to me')}</Button>
                 </div>
+            </form>
+        </Card>
+    );
+}
+
+type Style = { key: string; name: string; font: string; color: Record<string, [string, string]> };
+type Appearance = { style: string; styles: Style[] };
+
+function AppearanceTab({ appearance }: { appearance: Appearance }) {
+    const form = useForm({ style: appearance.style });
+
+    return (
+        <Card>
+            <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/appearance', { preserveScroll: true }); }}>
+                <p className="text-muted-foreground text-sm">{__('The colours and fonts of your public pages and emails. This admin keeps its own look.')}</p>
+                <fieldset className="grid gap-3 sm:grid-cols-2">
+                    <legend className="sr-only">{__('Style')}</legend>
+                    {appearance.styles.map((style) => (
+                        <label key={style.key} className={'grid cursor-pointer gap-2 rounded-lg border p-3 ' + (form.data.style === style.key ? 'border-primary ring-primary ring-1' : '')}>
+                            <span className="flex items-center gap-2 text-sm font-medium">
+                                <input type="radio" name="style" value={style.key} checked={form.data.style === style.key} onChange={() => form.setData('style', style.key)} />
+                                {style.name}
+                            </span>
+                            <span className="grid grid-cols-2 overflow-hidden rounded-md border">
+                                {([0, 1] as const).map((mode) => (
+                                    <span key={mode} className="grid justify-items-start gap-1 p-2" style={{ background: style.color.background[mode], color: style.color.text[mode], fontFamily: style.font }}>
+                                        <span className="text-lg font-bold">{mode === 0 ? __('Light') : __('Dark')}</span>
+                                        <span className="text-xs underline" style={{ color: style.color.link[mode] }}>{__('Link')}</span>
+                                        <span className="rounded px-2 py-0.5 text-xs" style={{ background: style.color.accent[mode], color: style.color['on-accent'][mode] }}>{__('Button')}</span>
+                                    </span>
+                                ))}
+                            </span>
+                        </label>
+                    ))}
+                </fieldset>
+                {form.errors.style && <p className="text-destructive text-sm">{form.errors.style}</p>}
+                <div><Button type="submit" disabled={form.processing || form.data.style === appearance.style}>{__('Save')}</Button></div>
             </form>
         </Card>
     );
@@ -298,9 +336,10 @@ function UpdatesTab({ updates }: { updates: NonNullable<Props['updates']> }) {
     );
 }
 
-export default function Settings({ icon, github, exposed, tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
+export default function Settings({ appearance, icon, github, exposed, tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
     const tabs = [
         ['notifications', __('Notifications'), true],
+        ['appearance', __('Appearance'), appearance !== null],
         ['icon', __('App icon'), icon !== null],
         ['mail', __('Mail'), mail !== null],
         ['accounts', __('Accounts'), accounts !== null],
@@ -332,6 +371,7 @@ export default function Settings({ icon, github, exposed, tab, devices, mail, la
                     <div><Button variant="outline" onClick={() => router.post('/admin/settings/test-notification', {}, { preserveScroll: true })}>{__('Send me a test')}</Button></div>
                 </Card>
             )}
+            {current === 'appearance' && appearance && <AppearanceTab appearance={appearance} />}
             {current === 'icon' && icon && <IconTab icon={icon} />}
             {current === 'mail' && mail && <MailTab mail={mail} />}
             {current === 'accounts' && accounts && <AccountsTab accounts={accounts} />}

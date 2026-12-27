@@ -55,5 +55,44 @@
         "space": "0.55rem 1.4rem",
         "weight": "600",
         "line": "2px"
+    },
+    "styles": {
+        "ocean": {
+            "name": "Ocean",
+            "color": {
+                "accent": ["#1d4ed8", "#1d4ed8"],
+                "link": ["#1d4ed8", "#93c5fd"]
+            }
+        },
+        "forest": {
+            "name": "Forest",
+            "color": {
+                "accent": ["#166534", "#166534"],
+                "link": ["#166534", "#86efac"]
+            }
+        },
+        "plum": {
+            "name": "Plum",
+            "color": {
+                "accent": ["#6d28d9", "#6d28d9"],
+                "link": ["#6d28d9", "#c4b5fd"]
+            }
+        },
+        "parchment": {
+            "name": "Parchment",
+            "color": {
+                "background": ["#fbf7ee", "#17140f"],
+                "text": ["#241f17", "#ece5d8"],
+                "muted": ["#5c5345", "#bfb5a3"],
+                "surface": ["#fffdf7", "#201c16"],
+                "field": ["#fffdf7", "#2a251d"],
+                "link": ["#8a3b12", "#fbbf77"],
+                "accent": ["#8a3b12", "#8a3b12"]
+            },
+            "font": {
+                "body": "Georgia, \"Times New Roman\", serif",
+                "heading": "Georgia, \"Times New Roman\", serif"
+            }
+        }
     }
 }

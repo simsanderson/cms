@@ -1,10 +1,16 @@
 <?php
 
+use App\Mail\SiteNotice;
+use App\Models\Setting;
 use App\Models\User;
 use App\Services\Theme;
 
 it('ships a theme whose every choice passes the check', function () {
     expect(Theme::problems(Theme::read()))->toBe([]);
+
+    foreach (array_keys(Theme::styles()) as $key) {
+        expect(Theme::problems(Theme::style($key)))->toBe([], $key);
+    }
 });
 
 it('gives public pages the theme as variables, light and dark', function () {
@@ -41,12 +47,37 @@ it('keeps the theme readable in light and in dark', function () {
     };
     $pairs = [['text', 'background'], ['muted', 'background'], ['link', 'background'], ['text', 'surface'], ['text', 'field'], ['on-accent', 'accent'], ['on-notice', 'notice']];
 
-    foreach ([false, true] as $dark) {
-        foreach ($pairs as [$front, $back]) {
-            $a = $light(Theme::color($front, $dark));
-            $b = $light(Theme::color($back, $dark));
+    foreach (array_keys(Theme::styles()) as $key) {
+        $color = Theme::style($key)['color'];
 
-            expect((max($a, $b) + 0.05) / (min($a, $b) + 0.05))->toBeGreaterThanOrEqual(4.5, "$front on $back");
+        foreach ([0, 1] as $mode) {
+            foreach ($pairs as [$front, $back]) {
+                $a = $light($color[$front][$mode]);
+                $b = $light($color[$back][$mode]);
+
+                expect((max($a, $b) + 0.05) / (min($a, $b) + 0.05))->toBeGreaterThanOrEqual(4.5, "$key: $front on $back");
+            }
         }
     }
+});
+
+it('lets only the owner choose a style, and shows it on the site and in emails', function () {
+    $this->actingAs(User::factory()->create(['role' => 'editor']))
+        ->post('/admin/settings/appearance', ['style' => 'ocean'])->assertForbidden();
+
+    $this->actingAs(User::factory()->create(['role' => 'owner']));
+    $this->post('/admin/settings/appearance', ['style' => 'nonsense'])->assertSessionHasErrors('style');
+    $this->post('/admin/settings/appearance', ['style' => 'ocean'])->assertSessionHasNoErrors();
+
+    $this->get('/offline')->assertSee('--color-accent:#1d4ed8;', false);
+    $this->get('/app-manifest')->assertJsonPath('theme_color', '#1d4ed8');
+
+    $mail = (new SiteNotice('Hello', 'Words', url('/')))->render();
+    expect($mail)->toContain('#1d4ed8')->not->toContain('#b45309')->not->toContain('$accent');
+});
+
+it('falls back to the theme\'s own look when the chosen style is gone', function () {
+    Setting::saveGroup('appearance', ['style' => 'removed-since']);
+
+    expect(Theme::chosen())->toBe('plain')->and(Theme::color('accent'))->toBe('#b45309');
 });

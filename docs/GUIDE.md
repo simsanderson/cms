@@ -76,6 +76,9 @@ cache took while it was public may stay there for a while.
 Under **Profile**, each person picks their language and, for form entries and new accounts, whether they are told
 by email, on their devices, both or not at all. Messages that protect an account are always sent.
 
+## How your site looks
+The owner picks a style under Settings, Appearance: Plain, Ocean, Forest, Plum or Parchment. Each shows how it looks light and dark. The choice changes the public pages, your emails and the colour of the installed app. Buttons and announcements keep the colour you gave them, and the admin keeps its own look.
+
 ## Your app icon
 
 Under **Settings, App icon**, the owner picks a picture from the library (square, at least 512 pixels).

@@ -17,6 +17,7 @@ use App\Services\MailConfig;
 use App\Services\Notifier;
 use App\Services\PayPal;
 use App\Services\SelfUpdate;
+use App\Services\Theme;
 use App\Support\Addresses;
 use App\Support\MemberNumber;
 use App\Support\Questions;
@@ -53,6 +54,14 @@ class SettingsController extends Controller
                 'color' => AppIcon::saved()['color'] ?? '#ffffff', 'smallest' => AppIcon::SMALLEST,
                 // Kept so the colour can be changed alone, while that picture is still in the library.
                 'media' => Media::whereKey(AppIcon::saved()['media'] ?? 0)->value('id'),
+            ] : null,
+            'appearance' => $user->can('owner') ? [
+                'style' => Theme::chosen(),
+                'styles' => collect(Theme::styles())->map(function (string $name, string $key) {
+                    $tokens = Theme::style($key);
+
+                    return ['key' => $key, 'name' => $name, 'color' => $tokens['color'], 'font' => $tokens['font']['heading']];
+                })->values(),
             ] : null,
             'mail' => $user->can('owner') ? $this->mailValues() : null,
             'languageChoices' => $user->can('users') ? [
@@ -109,6 +118,14 @@ class SettingsController extends Controller
     {
         $icon->reset();
         Notice::success(__('The built-in icon is back.'));
+
+        return back();
+    }
+
+    public function saveAppearance(Request $request)
+    {
+        Setting::saveGroup('appearance', $request->validate(['style' => ['required', Rule::in(array_keys(Theme::styles()))]]));
+        Notice::success(__('Saved'));
 
         return back();
     }
