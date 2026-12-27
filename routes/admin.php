@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\MemberLevelsController;
 use App\Http\Controllers\Admin\MenusController;
 use App\Http\Controllers\Admin\PagesController;
 use App\Http\Controllers\Admin\PostsController;
+use App\Http\Controllers\Admin\SavedBlocksController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\TranslationsController;
@@ -55,6 +56,9 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
             Route::resource($path, $controller)->except('show')->parameters([$path => 'id']);
             Route::post("/$path/{id}/send", [$controller, 'send'])->middleware('can:sites');
         }
+
+        Route::post('/blocks/saved', [SavedBlocksController::class, 'store']);
+        Route::delete('/blocks/saved/{saved}', [SavedBlocksController::class, 'destroy']);
 
         // The builder asks for each block as the public page would draw it.
         Route::post('/blocks/draw', [PagesController::class, 'draw'])->middleware('throttle:600,1');

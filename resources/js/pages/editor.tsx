@@ -2,6 +2,7 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { BlockList } from '@/components/block-editor';
 import { boxed, Row, Toggle } from '@/components/field';
+import { type Library, LibraryModal } from '@/components/library';
 import { MediaPicker, type Media } from '@/components/media-picker';
 import { Confirm } from '@/components/modal';
 import { RichText } from '@/components/rich-text';
@@ -23,11 +24,13 @@ type Props = {
     view: string | null;
     forms: { name: string; slug: string }[];
     blockTypes: BlockType[];
+    library: Library;
 };
 
 const slugify = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
-export default function Editor({ title, path, prefix, kind, id, record, image, view, forms, languages, behind, machine, audiences, blockTypes }: Props) {
+export default function Editor({ title, path, prefix, kind, id, record, image, view, forms, languages, behind, machine, audiences, blockTypes, library }: Props) {
+    const [choosing, setChoosing] = useState(false);
     const form = useForm(record);
     const [picked, setPicked] = useState(image);
     const [picking, setPicking] = useState(false);
@@ -180,9 +183,10 @@ export default function Editor({ title, path, prefix, kind, id, record, image, v
                         {id && (form.isDirty
                             ? <span className="text-muted-foreground text-xs">{__('Save to open the page builder.')}</span>
                             : <Button asChild size="sm"><Link href={`${path}/${id}/builder`}>{__('Open the page builder')}</Link></Button>)}
+                        <Button type="button" variant="outline" size="sm" onClick={() => setChoosing(true)}>{__('Layouts')}</Button>
                         <Button type="button" variant="ghost" size="sm" onClick={() => setUnblocking(true)}>{__('Use the writing box instead')}</Button>
                     </div>
-                    <BlockList types={blockTypes} forms={forms} blocks={blocks} onChange={(next) => form.setData('blocks', next)} />
+                    <BlockList types={blockTypes} forms={forms} saved={library.saved} blocks={blocks} onChange={(next) => form.setData('blocks', next)} />
                     {errors.blocks && <p className="text-destructive text-sm">{errors.blocks}</p>}
                 </div>
             ) : (
@@ -204,6 +208,7 @@ export default function Editor({ title, path, prefix, kind, id, record, image, v
                 onClose={() => setReplacing(false)} onYes={translate} />
             <Confirm open={unblocking} danger title={__('Use the writing box instead')} question={__('Only the words in text blocks are kept. Other blocks and the layout are lost when you save.')}
                 onClose={() => setUnblocking(false)} onYes={useWriting} />
+            {choosing && <LibraryModal library={library} onClose={() => setChoosing(false)} onAdd={(added) => form.setData('blocks', [...(blocks ?? []), ...added])} />}
             {picking && <MediaPicker onClose={() => setPicking(false)} onPick={(file) => { setPicked(file); form.setData('image_id', file.id); setPicking(false); }} />}
         </form>
     );

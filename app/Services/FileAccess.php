@@ -8,6 +8,7 @@ use App\Models\Media;
 use App\Models\MenuItem;
 use App\Models\Page;
 use App\Models\Post;
+use App\Models\SavedBlock;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
@@ -93,6 +94,10 @@ class FileAccess
                 $record->translations = $translations;
                 $record->save();
             }
+        }
+
+        foreach (SavedBlock::all() as $saved) {
+            $saved->update(['blocks' => Blocks::rewrite($saved->blocks, $swap)]);
         }
 
         foreach ([MenuItem::class => 'url', Announcement::class => 'link_url'] as $model => $column) {

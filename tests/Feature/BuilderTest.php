@@ -1,7 +1,10 @@
 <?php
 
+use App\Blocks\Blocks;
+use App\Blocks\Layouts;
 use App\Enums\Role;
 use App\Models\Page;
+use App\Models\SavedBlock;
 
 function blocksPage(array $blocks, array $more = []): Page
 {
@@ -74,4 +77,30 @@ it('marks each piece of wording in the preview so it can be typed over, and neve
     blocksPage([$hero]);
 
     $this->get('/about')->assertOk()->assertSee('Welcome')->assertDontSee('data-edit')->assertDontSee('<p class="lines"', false);
+});
+
+it('keeps blocks and page layouts for later, and offers ready-made pages', function () {
+    $page = blocksPage([heading('head-one', 'Hello')]);
+    $editor = person(Role::Editor);
+
+    $this->actingAs($editor)->post('/admin/blocks/saved', ['name' => 'Greeting', 'kind' => 'block', 'blocks' => [heading('head-one', 'Hello')]])->assertSessionHasNoErrors();
+
+    $this->get("/admin/pages/{$page->id}/builder")->assertInertia(fn ($inertia) => $inertia
+        ->where('library.saved.0.name', 'Greeting')->has('library.layouts', 4));
+
+    $this->delete('/admin/blocks/saved/'.SavedBlock::sole()->id)->assertSessionHasNoErrors();
+    expect(SavedBlock::count())->toBe(0);
+
+    $this->post('/admin/blocks/saved', ['name' => 'Two', 'kind' => 'block', 'blocks' => [heading('head-one', 'A'), heading('head-two', 'B')]])->assertSessionHasErrors('blocks');
+    $this->post('/admin/blocks/saved', ['name' => 'Junk', 'kind' => 'page', 'blocks' => [['type' => 'nothing']]])->assertSessionHasErrors('blocks');
+});
+
+it('draws every ready-made layout', function () {
+    foreach (Layouts::all() as $layout) {
+        expect(Blocks::render($layout['blocks']))->toContain('class="blk');
+    }
+});
+
+it('keeps saved blocks from those who may not edit', function () {
+    $this->actingAs(person(Role::Member))->post('/admin/blocks/saved', ['name' => 'x', 'kind' => 'page', 'blocks' => [heading('head-one', 'A')]])->assertForbidden();
 });

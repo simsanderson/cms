@@ -1,26 +1,39 @@
 import { closestCenter, DndContext, type DragEndEvent, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { ChevronDown, ChevronRight, ChevronUp, Copy, GripVertical, Plus, Trash2 } from 'lucide-react';
+import { Bookmark, ChevronDown, ChevronRight, ChevronUp, Copy, GripVertical, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { BlockFields, type FormChoice, StyleFields } from '@/components/block-fields';
+import { KeepModal, type Saved } from '@/components/library';
 import { Confirm, Modal } from '@/components/modal';
 import { Button } from '@/components/ui/button';
 import { type Block, type BlockType, copyBlock, MAX_DEPTH, newBlock, shownSlots, wording } from '@/lib/blocks';
 import { dragWords } from '@/lib/dnd';
 import { __ } from '@/lib/words';
 
-type Shared = { types: BlockType[]; forms: FormChoice[] };
+type Shared = { types: BlockType[]; forms: FormChoice[]; saved: Saved[] };
 
-function AddBlock({ types, depth, onAdd }: { types: BlockType[]; depth: number; onAdd: (block: Block) => void }) {
+// How many places deep a block reaches, itself included.
+const tall = (block: Block): number => 1 + Math.max(0, ...Object.values(block.slots ?? {}).flat().map(tall));
+
+function AddBlock({ types, saved, depth, onAdd }: { types: BlockType[]; saved: Saved[]; depth: number; onAdd: (block: Block) => void }) {
     const [open, setOpen] = useState(false);
     // At the deepest place, nothing that holds more blocks.
     const offered = types.filter((type) => depth < MAX_DEPTH || type.slots.length === 0);
+    const kept = saved.filter((one) => one.kind === 'block' && one.blocks[0] && depth + tall(one.blocks[0]) - 1 <= MAX_DEPTH);
 
     return (
         <div>
             <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)}><Plus />{__('Add a block')}</Button>
             <Modal open={open} wide onClose={() => setOpen(false)} title={__('Add a block')}>
+                {kept.length > 0 && (
+                    <div className="grid gap-2">
+                        <h3 className="text-sm font-medium">{__('Saved blocks')}</h3>
+                        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                            {kept.map((one) => <Button key={one.id} type="button" variant="outline" className="h-auto py-3 whitespace-normal" onClick={() => { onAdd(copyBlock(one.blocks[0])); setOpen(false); }}>{one.name}</Button>)}
+                        </div>
+                    </div>
+                )}
                 {[...new Set(offered.map((type) => type.group))].map((group) => (
                     <div key={group} className="grid gap-2">
                         <h3 className="text-sm font-medium">{group}</h3>
@@ -46,6 +59,7 @@ function Item({ block, depth, first, last, onChange, onMove, onCopy, onRemove, .
     const [open, setOpen] = useState(false);
     const [styling, setStyling] = useState(false);
     const [removing, setRemoving] = useState(false);
+    const [keeping, setKeeping] = useState(false);
     if (!type) return null;
     const hint = wording([{ ...block, slots: {} }], shared.types)[0]?.value.replace(/<[^>]*>/g, ' ').slice(0, 60);
     const icon = (label: string, Icon: React.ComponentType, action: () => void, disabled = false) => (
@@ -64,6 +78,7 @@ function Item({ block, depth, first, last, onChange, onMove, onCopy, onRemove, .
                 {icon(__('Move up'), ChevronUp, () => onMove(-1), first)}
                 {icon(__('Move down'), ChevronDown, () => onMove(1), last)}
                 {icon(__('Duplicate'), Copy, onCopy)}
+                {icon(__('Keep this block'), Bookmark, () => setKeeping(true))}
                 {icon(__('Remove'), Trash2, () => setRemoving(true))}
             </div>
             {open && (
@@ -81,6 +96,7 @@ function Item({ block, depth, first, last, onChange, onMove, onCopy, onRemove, .
                 </div>
             )}
             <Confirm open={removing} danger title={__('Remove')} question={__('Remove this block and what is in it? Nothing is kept until you save.')} onClose={() => setRemoving(false)} onYes={onRemove} />
+            {keeping && <KeepModal kind="block" blocks={[block]} onClose={() => setKeeping(false)} />}
         </li>
     );
 }
@@ -107,7 +123,7 @@ export function BlockList({ blocks, onChange, depth = 1, ...shared }: Shared & {
                     </ul>
                 </SortableContext>
             </DndContext>
-            <AddBlock types={shared.types} depth={depth} onAdd={(block) => onChange([...blocks, block])} />
+            <AddBlock types={shared.types} saved={shared.saved} depth={depth} onAdd={(block) => onChange([...blocks, block])} />
         </div>
     );
 }

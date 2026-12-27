@@ -7,6 +7,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { BlockFields, type FormChoice, StyleFields } from '@/components/block-fields';
 import { InlineBlock, inlineStyles } from '@/components/inline-block';
+import { KeepModal, type Library, LibraryModal } from '@/components/library';
 import { Confirm } from '@/components/modal';
 import { Notices } from '@/components/notice';
 import { Button } from '@/components/ui/button';
@@ -18,7 +19,7 @@ import type { Shared } from '@/types';
 
 type Props = {
     title: string; path: string; view: string; published: boolean;
-    blocks: Block[]; blockTypes: BlockType[]; forms: FormChoice[]; styles: string;
+    blocks: Block[]; blockTypes: BlockType[]; forms: FormChoice[]; styles: string; library: Library;
 };
 
 const useBuilder = createUsePuck();
@@ -166,7 +167,7 @@ function PreviewStyles({ styles, document: inside, children }: { styles: string;
     return <>{children}</>;
 }
 
-export default function Builder({ title, path, view, published, blocks, blockTypes, forms, styles }: Props) {
+export default function Builder({ title, path, view, published, blocks, blockTypes, forms, styles, library }: Props) {
     const { words } = usePage<Shared>().props;
     setWords(words);
     const start = useMemo<Data>(() => ({ content: toEditor(blocks, blockTypes), root: { props: {} } }), []);
@@ -190,7 +191,7 @@ export default function Builder({ title, path, view, published, blocks, blockTyp
     const back = () => router.visit(`${path}/edit`);
 
     const wording = useMemo(() => dictionary(), []);
-    const top = { styles, published, view, changed, busy, save, back: () => (changed ? setLeaving(true) : back()) };
+    const top = { library, types: blockTypes, styles, published, view, changed, busy, save, back: () => (changed ? setLeaving(true) : back()) };
 
     return (
         <Top.Provider value={top}>
@@ -221,18 +222,35 @@ export default function Builder({ title, path, view, published, blocks, blockTyp
     );
 }
 
-type TopState = { styles: string; published: boolean; view: string; changed: boolean; busy: boolean; save: () => void; back: () => void };
+type TopState = { library: Library; types: BlockType[]; styles: string; published: boolean; view: string; changed: boolean; busy: boolean; save: () => void; back: () => void };
 const Top = createContext<TopState>(null!);
 
 function HeaderActions() {
-    const { published, view, changed, busy, save, back } = useContext(Top);
+    const { library, types, published, view, changed, busy, save, back } = useContext(Top);
+    const getPuck = useGetPuck();
+    const selected = useBuilder((s) => s.selectedItem);
+    const [choosing, setChoosing] = useState(false);
+    const [keeping, setKeeping] = useState<{ kind: 'block' | 'page'; blocks: Block[] } | null>(null);
+    // Added as one change, so one press of undo takes it away again.
+    const add = (blocks: Block[]) => {
+        const { dispatch, appState } = getPuck();
+        dispatch({ type: 'setData', recordHistory: true, data: { ...appState.data, content: [...appState.data.content, ...toEditor(blocks, types)] } as any });
+    };
+    const keep = (kind: 'block' | 'page') => {
+        const items = (kind === 'block' ? [selected] : getPuck().appState.data.content) as Item[];
+        setKeeping({ kind, blocks: fromEditor(items, types) });
+    };
 
     return (
         <>
             {published && <span className="text-muted-foreground text-xs">{__('Saving changes the live page.')}</span>}
+            <Button type="button" variant="ghost" size="sm" onClick={() => setChoosing(true)}>{__('Layouts')}</Button>
+            <Button type="button" variant="ghost" size="sm" onClick={() => keep(selected ? 'block' : 'page')}>{selected ? __('Keep this block') : __('Keep this page')}</Button>
             <Button type="button" variant="ghost" size="sm" onClick={back}>{__('Back')}</Button>
             <Button asChild variant="outline" size="sm"><a href={view} target="_blank" rel="noopener">{__('View')}</a></Button>
             <Button type="button" size="sm" disabled={!changed || busy} onClick={save}>{__('Save')}</Button>
+            {choosing && <LibraryModal library={library} onClose={() => setChoosing(false)} onAdd={add} />}
+            {keeping && <KeepModal kind={keeping.kind} blocks={keeping.blocks} onClose={() => setKeeping(null)} />}
         </>
     );
 }

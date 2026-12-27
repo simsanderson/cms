@@ -55,4 +55,6 @@ Roadmap 76 to 80.
 - The preview is an iframe dressed with the public page's own styles (`theme-tokens`, `site-styles`, `block-styles`).
 - Saving in the builder changes a published page at once. Drafts and history are roadmap 82.
 
-Still to do: saved blocks and page layouts (81), undo after saving, drafts and history (82).
+Saved blocks and page layouts are rows in `saved_blocks`; using one makes a copy. Ready-made layouts are in `app/Blocks/Layouts.php`.
+
+Still to do: undo after saving, drafts and history (82).

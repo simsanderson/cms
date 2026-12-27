@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Blocks\Blocks;
+use App\Blocks\Layouts;
 use App\Models\Form;
 use App\Models\Media;
 use App\Models\Page;
+use App\Models\SavedBlock;
 use App\Services\ContentSharing;
 use App\Services\Languages;
 use App\Services\MachineTranslator;
@@ -244,6 +246,7 @@ abstract class ContentController extends ListController
             'published' => (bool) $record->published,
             'blocks' => Blocks::clean($record->blocks),
             'blockTypes' => Blocks::describe(),
+            'library' => $this->library(),
             'forms' => Form::orderBy('name')->get(['name', 'slug']),
             // The preview is dressed as the public page is.
             'styles' => view('theme-tokens')->render().view('site-styles')->render().view('block-styles')->render(),
@@ -279,6 +282,15 @@ abstract class ContentController extends ListController
         return back();
     }
 
+    /** What has been kept for later, and the pages that come ready made. */
+    private function library(): array
+    {
+        return [
+            'saved' => SavedBlock::orderBy('name')->get()->map(fn (SavedBlock $one) => ['id' => $one->id, 'name' => $one->name, 'kind' => $one->kind, 'blocks' => Blocks::clean($one->blocks)])->all(),
+            'layouts' => Layouts::all(),
+        ];
+    }
+
     public function draw(Request $request)
     {
         return response()->json(['html' => Blocks::render($request->validate(['blocks' => ['required', 'array', 'max:1']])['blocks'], editing: true)]);
@@ -311,6 +323,7 @@ abstract class ContentController extends ListController
             'image' => $record->image_id ? Media::find($record->image_id)?->only(['id', 'thumb_url', 'title']) : null,
             'forms' => Form::orderBy('name')->get(['name', 'slug']),
             'blockTypes' => Blocks::describe(),
+            'library' => $this->library(),
             'view' => $record->exists ? url($this->prefix.$record->slug) : null,
         ]);
     }
