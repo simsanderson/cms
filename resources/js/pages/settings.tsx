@@ -19,7 +19,7 @@ type Props = {
     languageChoices: { added: Record<string, string>; site: string; available: Record<string, string> } | null;
     github: { saved: boolean; repository: string } | null;
     translator: { model: string } | null;
-    accounts: { registration: string; notify: number[]; emails: string; people: { id: number; name: string }[]; questions: FieldRow[]; numbers: Numbers } | null;
+    accounts: { registration: string; notify: number[]; emails: string; people: { id: number; name: string }[]; questions: FieldRow[]; numbers: Numbers; messages: Record<string, string>; defaults: Record<string, string> } | null;
     paypal: { client_id: string; mode: string; saved: boolean } | null;
     updates: { installed: string; latest: string | null; available: boolean; problem: string | null } | null;
 };
@@ -57,7 +57,7 @@ function MailTab({ mail }: { mail: Mail }) {
 type Numbers = { on: boolean; pattern: string; start: number; when: string };
 
 function AccountsTab({ accounts }: { accounts: NonNullable<Props['accounts']> }) {
-    const form = useForm({ registration: accounts.registration, notify: accounts.notify, emails: accounts.emails, questions: accounts.questions, numbers: accounts.numbers });
+    const form = useForm({ registration: accounts.registration, notify: accounts.notify, emails: accounts.emails, questions: accounts.questions, numbers: accounts.numbers, messages: accounts.messages });
     const numbers = form.data.numbers;
     const setNumbers = (change: Partial<Numbers>) => form.setData('numbers', { ...numbers, ...change });
     const errors = form.errors as Record<string, string>;
@@ -85,6 +85,23 @@ function AccountsTab({ accounts }: { accounts: NonNullable<Props['accounts']> })
                         <Row label={__('Also email these addresses')} htmlFor="emails" help={__('One on each line. With nobody chosen, owners and admins are told.')} error={errors.emails}>
                             <textarea id="emails" className={boxed} rows={2} maxLength={2000} value={form.data.emails} onChange={(e) => form.setData('emails', e.target.value)} />
                         </Row>
+                    </>
+                )}
+                {form.data.registration !== 'closed' && (
+                    <>
+                        <h2 className="font-bold">{__('Sign-up messages')}</h2>
+                        <p className="text-muted-foreground text-sm">{__('Leave one empty to use the wording shown in it. :site is your site’s name. After the email is confirmed, :name and :number may be used too.')}</p>
+                        {[
+                            ['confirm', __('Email asking them to confirm')],
+                            ...(form.data.registration === 'approval'
+                                ? [['waiting', __('Shown while they wait for approval')], ['approved', __('Email when approved')], ['declined', __('Email when declined')]]
+                                : [['ready', __('Shown when their account is ready')]]),
+                        ].map(([key, label]) => (
+                            <Row key={key} label={label} htmlFor={`message-${key}`} error={errors[`messages.${key}`]}>
+                                <textarea id={`message-${key}`} className={boxed} rows={3} maxLength={2000} placeholder={accounts.defaults[key]}
+                                    value={form.data.messages[key]} onChange={(e) => form.setData('messages', { ...form.data.messages, [key]: e.target.value })} />
+                            </Row>
+                        ))}
                     </>
                 )}
                 <h2 className="font-bold">{__('Questions at sign-up')}</h2>

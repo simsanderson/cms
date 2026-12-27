@@ -10,7 +10,9 @@ use App\Services\Notifier;
 use App\Support\Own;
 use App\Support\MemberNumber;
 use App\Support\Questions;
+use App\Support\Duplicates;
 use App\Support\Registration;
+use App\Support\SignupMessages;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
@@ -93,7 +95,7 @@ class RegisterController extends Controller
 
             try {
                 Mail::to($account->email)->send(new SiteNotice(__('Confirm your email'),
-                    __('Open this to finish making your account at :site. The link works for one day. If you did not ask for it, ignore this email.', ['site' => config('app.name')]), $link));
+                    SignupMessages::get('confirm'), $link));
             } catch (Throwable $e) {
                 report($e);
                 $account->delete();
@@ -130,19 +132,25 @@ class RegisterController extends Controller
 
         [$users, $addresses] = Registration::told();
 
+        $duplicates = new Duplicates;
+
         // Staff are written to in the site's language, not whichever the newcomer was reading.
         defer(fn () => $notifier->send(
             $users,
             fn () => $open ? __('Someone made an account') : __('Someone is waiting for approval'),
             fn () => collect([['label' => __('Name'), 'value' => $user->name], ['label' => __('Email'), 'value' => $user->email]])
                 ->merge(collect($user->answers)->map(fn ($answer) => ['label' => Own::t($answer['label'])] + $answer))
-                ->map(fn ($answer) => $answer['label'].': '.$answer['value'])->implode("\n"),
+                ->map(fn ($answer) => $answer['label'].': '.$answer['value'])
+                ->push($duplicates->line($user))->filter()->implode("\n"),
             url('/admin/users'),
             $addresses,
             'signup',
         ));
 
-        return view('register.done', ['open' => $open, 'number' => $user->number]);
+        return view('register.done', [
+            'open' => $open, 'number' => $user->number,
+            'message' => SignupMessages::get($open ? 'ready' : 'waiting', ['name' => $user->name, 'number' => $user->number]),
+        ]);
     }
 
     private function check(Request $request, User $user): void

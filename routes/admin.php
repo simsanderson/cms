@@ -80,6 +80,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::post('/users/{user}/number', [UsersController::class, 'number']);
         Route::post('/users/{user}/two-step-off', [UsersController::class, 'twoStepOff'])->middleware('can:owner');
         Route::post('/users/{user}/approve', [UsersController::class, 'approve']);
+        Route::post('/users/{user}/decline', [UsersController::class, 'decline']);
         Route::post('/users/{user}/site-access', [UsersController::class, 'siteAccess'])->middleware('can:owner-sites');
 
         Route::get('/translations', [TranslationsController::class, 'index']);

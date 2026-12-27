@@ -14,7 +14,9 @@ use App\Models\User;
 use App\Services\RemoteUsers;
 use App\Support\Act;
 use App\Support\Field;
+use App\Support\Duplicates;
 use App\Support\MemberNumber;
+use App\Support\SignupMessages;
 use App\Support\Notice;
 use App\Support\Questions;
 use App\Support\Registration;
@@ -30,6 +32,13 @@ class UsersController extends ListController
     protected array $searchable = ['name', 'email', 'number'];
 
     protected array $sortable = ['name', 'number'];
+
+    private Duplicates $duplicates;
+
+    public function __construct()
+    {
+        $this->duplicates = new Duplicates;
+    }
 
     protected function title(): string
     {
@@ -49,7 +58,7 @@ class UsersController extends ListController
     protected function cells(Model $user): array
     {
         return ['name' => $user->name, 'number' => $user->number, 'email' => $user->email, 'role' => $user->role->label(), 'level' => $user->memberLevel?->name, 'status' => match ($user->pending) {
-            'approval' => __('Waiting for approval'),
+            'approval' => collect([__('Waiting for approval'), $this->duplicates->line($user)])->filter()->implode(' · '),
             'email' => __('Email not confirmed'),
             'invite' => __('Invited'),
             default => __('Active'),
@@ -79,6 +88,10 @@ class UsersController extends ListController
             $mine->role === Role::Owner && $user->hasTwoStepSignIn() && ! $user->is($mine)
                 ? Act::send(__('Turn off two-step'), "/admin/users/{$user->id}/two-step-off", confirm: __('Turn off two-step sign-in for :name? Do this only for someone who has lost their phone and backup codes.', ['name' => $user->name])) : null,
             $user->pending === 'approval' ? Act::send(__('Approve'), "/admin/users/{$user->id}/approve") : null,
+            $user->pending === 'approval' ? Act::form(__('Decline'), "/admin/users/{$user->id}/decline", [
+                Field::make('about', __('What happens'), 'note', help: __('They are emailed that the account was not approved, and it is removed.')),
+                Field::make('reason', __('Reason to give them (optional)'), 'textarea'),
+            ], ['reason' => ''], submit: __('Decline')) : null,
             $mayChange && ! $user->pending && ! $user->number && MemberNumber::settings()['on'] ? $this->numberAction($user) : null,
             // The owner already reaches everything; only admins can use connected sites at all.
             $mine->can('owner-sites') && $user->role === Role::Admin ? Act::form(__('Site access'), "/admin/users/{$user->id}/site-access", [
@@ -187,12 +200,33 @@ class UsersController extends ListController
         MemberNumber::issue($user);
 
         $failed = app(Notifier::class)->send([$user], fn () => __('Your account is approved'),
-            fn () => __('You can now sign in at :site.', ['site' => config('app.name')])
-                .($user->number ? "\n".__('Your number is :number.', ['number' => $user->number]) : ''), route('login'));
+            function () use ($user) {
+                $text = SignupMessages::get('approved', ['name' => $user->name, 'number' => $user->number]);
+
+                // The number is said once, by the site's wording if it has a place for it.
+                return $user->number && ! str_contains(SignupMessages::wording('approved'), ':number') ? $text."\n".__('Your number is :number.', ['number' => $user->number]) : $text;
+            }, route('login'));
 
         $failed
             ? Notice::error(__('Approved, but the email to them was not sent'), implode(', ', $failed))
             : Notice::success(__('Approved'));
+
+        return back();
+    }
+
+    /** Turns a sign-up down: they are told, and the account goes, so the address is free again. */
+    public function decline(Request $request, User $user)
+    {
+        abort_unless($user->pending === 'approval', 404);
+        $reason = trim((string) $request->validate(['reason' => ['nullable', 'string', 'max:1000']])['reason'] ?? '');
+
+        $failed = app(Notifier::class)->send([$user], fn () => __('Your account was not approved'),
+            fn () => trim(SignupMessages::get('declined', ['name' => $user->name])."\n".$reason));
+        $user->delete();
+
+        $failed
+            ? Notice::error(__('Declined, but the email to them was not sent'), implode(', ', $failed))
+            : Notice::success(__('Declined'));
 
         return back();
     }

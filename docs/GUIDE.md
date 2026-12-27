@@ -58,6 +58,12 @@ In a form, choose a group under **Add the sender to a group**. Each entry then h
 sender. Someone with an account is added; anyone else is emailed a link (good for seven days) to make one with
 their own password. Nothing happens to anyone you do not approve.
 
+## Approving sign-ups
+
+Under **Users**, someone waiting can be approved or declined. Declining emails them (with your reason, if you give
+one) and removes the account. A warning appears when the name, mailbox or telephone number matches another account.
+What sign-ups are told can be worded under **Settings**, on the accounts tab.
+
 ## Your language and notices
 
 Under **Profile**, each person picks their language and, for form entries and new accounts, whether they are told

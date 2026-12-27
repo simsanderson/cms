@@ -22,6 +22,7 @@ use App\Support\MemberNumber;
 use App\Support\Questions;
 use App\Support\Notice;
 use App\Support\Registration;
+use App\Support\SignupMessages;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -175,6 +176,8 @@ class SettingsController extends Controller
             'notify' => User::whereIn('role', Registration::STAFF)->whereIn('id', $settings['notify'] ?? [])->pluck('id')->all(),
             'emails' => implode("\n", $settings['emails'] ?? []),
             'questions' => Registration::questions(),
+            'messages' => collect(SignupMessages::KEYS)->mapWithKeys(fn (string $key) => [$key => Registration::settings()['messages'][$key] ?? ''])->all(),
+            'defaults' => collect(SignupMessages::KEYS)->mapWithKeys(fn (string $key) => [$key => SignupMessages::default($key)])->all(),
             'numbers' => MemberNumber::settings(),
             'people' => User::whereIn('role', Registration::STAFF)->orderBy('name')->get(['id', 'name']),
         ];
@@ -189,6 +192,8 @@ class SettingsController extends Controller
             'emails' => ['nullable', 'string', 'max:2000'],
             'questions' => ['array', 'max:30'],
             ...Questions::editing('questions'),
+            'messages' => ['array'],
+            'messages.*' => ['nullable', 'string', 'max:2000'],
             'numbers.on' => ['boolean'],
             'numbers.pattern' => ['required_if_accepted:numbers.on', 'nullable', 'string', 'max:100'],
             'numbers.start' => ['nullable', 'integer', 'min:1', 'max:100000000'],
@@ -207,6 +212,7 @@ class SettingsController extends Controller
             'notify' => array_map(intval(...), $data['notify'] ?? []),
             'emails' => Addresses::parse($data['emails'] ?? null, 'emails'),
             'questions' => $questions,
+            'messages' => array_filter(array_intersect_key(($data['messages'] ?? []) + (Registration::settings()['messages'] ?? []), array_flip(SignupMessages::KEYS)), filled(...)),
             'numbers' => ['on' => ! empty($numbers['on']), 'pattern' => (string) $numbers['pattern'], 'start' => (int) ($numbers['start'] ?: 1), 'when' => $numbers['when']],
         ]);
         Notice::success(__('Saved'));

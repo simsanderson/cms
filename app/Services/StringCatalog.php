@@ -69,7 +69,7 @@ class StringCatalog
     private function written(): array
     {
         $questions = Registration::questions();
-        $texts = [];
+        $texts = array_values(Registration::settings()['messages'] ?? []);
 
         foreach (MenuItem::pluck('label') as $label) {
             $texts[] = $label;
