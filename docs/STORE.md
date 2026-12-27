@@ -2,9 +2,9 @@
 
 ## What is sold
 
-Physical goods, digital goods and courses (owner, 2026-12-27), through one shop and one checkout. Physical goods and
-downloads are products now. A course or program is sold the same way once courses exist: buying it enrols the buyer
-([LMS.md](LMS.md)). Orders (item 92) are built to hold all three from the start.
+Physical goods, digital goods and courses (owner, 2026-12-27). The shop holds physical goods and downloads. Courses
+and programs are not listed in the shop: they have their own pages, sign-up and approval ([LMS.md](LMS.md)) and use the
+same payment behind them. Orders (item 92) are built so a payment for a course is recorded with the others.
 
 ## Existing packages (checked 2026-12-27)
 
