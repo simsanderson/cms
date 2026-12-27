@@ -17,7 +17,7 @@ function Details({ file, onClose }: { file: Media; onClose: () => void }) {
             <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.put('/admin/media/' + file.id, { preserveScroll: true, onSuccess: onClose }); }}>
                 <div className="mx-auto w-40"><Thumb file={file} /></div>
                 <a href={file.url} target="_blank" rel="noopener" className="text-primary text-sm break-all">{file.url}</a>
-                <p className="text-muted-foreground text-xs">{file.type} · {Math.ceil(file.size / 1024)} KB{file.width ? ` · ${file.width}×${file.height}` : ''}</p>
+                <p className="text-muted-foreground text-xs">{file.type} · {__(':size KB', { size: Math.ceil(file.size / 1024) })}{file.width ? ` · ${file.width}×${file.height}` : ''}</p>
                 <Row label={__('Title')} htmlFor="title" error={form.errors.title}><Input id="title" value={form.data.title} onChange={(e) => form.setData('title', e.target.value)} /></Row>
                 <Row label={__('Description for screen readers')} htmlFor="alt" error={form.errors.alt}><Input id="alt" value={form.data.alt} onChange={(e) => form.setData('alt', e.target.value)} /></Row>
                 <div className="flex justify-between gap-2">

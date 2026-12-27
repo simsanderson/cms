@@ -5,12 +5,13 @@ import { GripVertical, Trash2 } from 'lucide-react';
 import { boxed, Toggle } from '@/components/field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { dragWords } from '@/lib/dnd';
 import { __ } from '@/lib/words';
 
 export type FieldRow = { key: string; label: string; type: string; required: boolean; options: string[] };
 
 function Question({ field, onChange, onRemove, only }: { field: FieldRow; onChange: (field: FieldRow) => void; onRemove: () => void; only: boolean }) {
-    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: field.key });
+    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: field.key, attributes: { roleDescription: __('sortable') } });
     const types = { text: __('Short answer'), email: __('Email'), tel: __('Phone number'), textarea: __('Long answer'), select: __('List to choose from'), checkbox: __('Tick box') };
 
     return (
@@ -52,7 +53,7 @@ export function QuestionList({ fields, onChange, least = 0, most = 50 }: { field
 
     return (
         <>
-            <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={drop}>
+            <DndContext accessibility={dragWords()} sensors={sensors} collisionDetection={closestCenter} onDragEnd={drop}>
                 <SortableContext items={fields.map((field) => field.key)} strategy={verticalListSortingStrategy}>
                     <ul className="grid gap-2">
                         {fields.map((field) => (

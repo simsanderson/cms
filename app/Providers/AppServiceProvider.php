@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Support\FieldNames;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -27,6 +29,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Validator::resolver(fn (...$arguments) => new FieldNames(...$arguments));
         // Public forms: a few a minute from one address, and a ceiling on each form whatever
         // addresses are claimed.
         RateLimiter::for('register', fn (Request $request) => [

@@ -35,13 +35,13 @@ test('the menu and pages follow the language a person picks, and changed English
     Translation::put('es', 'Content', 'Contenido', 'Content');
     Translation::put('es', 'pages', 'páginas', 'pages');
 
-    $this->get('/language/es')->assertRedirect()->assertCookie('locale', 'es');
+    $this->get('/language/es')->assertRedirect()->assertPlainCookie('locale', 'es');
     $this->get('/language/xx')->assertNotFound();
 
     Page::create(['title' => 'Hola', 'slug' => 'hola', 'published' => true]);
-    $this->withCookie('locale', 'es')->get('/hola')->assertSee('lang="es"', false);
+    $this->withUnencryptedCookie('locale', 'es')->get('/hola')->assertSee('lang="es"', false);
 
-    $this->actingAs(person(Role::Owner, twoStep: true))->withCookie('locale', 'es')->get('/admin')
+    $this->actingAs(person(Role::Owner, twoStep: true))->withUnencryptedCookie('locale', 'es')->get('/admin')
         ->assertInertia(fn ($page) => $page->where('menu.1.label', 'Contenido')->where('menu.1.items.0.label', 'Pages'));
 
     Translation::put('en', 'Content', 'Writing');
@@ -81,4 +81,26 @@ test('a string is edited in English and each language together, and strings can 
 
 test('only owners and admins manage translations', function () {
     $this->actingAs(person(Role::Editor))->get('/admin/translations')->assertForbidden();
+});
+
+test('framework English, field names and error pages can be translated', function () {
+    $strings = app(StringCatalog::class)->all();
+
+    foreach (['Reset Password Notification', 'Regards,', 'The provided password was incorrect.', 'email', 'from address', 'This page was open for a long time. Please send it again.'] as $english) {
+        expect($strings)->toHaveKey($english);
+    }
+
+    Languages::add('es');
+    Translation::put('es', 'validation.required', 'Falta :attribute.', 'x');
+    Translation::put('es', 'email', 'correo', 'email');
+    Translation::put('es', 'from address', 'remitente', 'from address');
+    Translation::put('es', 'Not Found', 'No existe', 'Not Found');
+    Translation::put('es', 'Unauthenticated.', 'Sin sesión.', 'x');
+
+    $this->withUnencryptedCookie('locale', 'es')->get('/no/such/page')->assertNotFound()->assertSee('No existe');
+    app()->setLocale('es');
+    $errors = validator([], ['email' => 'required', 'mail_from' => 'required'])->errors();
+
+    expect($errors->first('email'))->toBe('Falta correo.')->and($errors->first('mail_from'))->toBe('Falta remitente.');
+    $this->withUnencryptedCookie('locale', 'es')->getJson('/admin')->assertJson(['message' => 'Sin sesión.']);
 });

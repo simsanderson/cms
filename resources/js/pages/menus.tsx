@@ -8,6 +8,7 @@ import { boxed, Row, Toggle } from '@/components/field';
 import { Confirm, Modal } from '@/components/modal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { dragWords } from '@/lib/dnd';
 import { __ } from '@/lib/words';
 import { move, tidy } from '@/lib/menu-order';
 
@@ -27,7 +28,7 @@ const keyed = (items: Stored[]): Item[] => items.map((item) => ({ ...item, key: 
 function Line({ item, name, note, flat, canIndent, onEdit, onRemove, onDepth }: {
     item: Item; name: string; note: string; flat: boolean; canIndent: boolean; onEdit: () => void; onRemove: () => void; onDepth: (depth: number) => void;
 }) {
-    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.key });
+    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.key, attributes: { roleDescription: __('sortable') } });
     const button = 'size-8';
 
     return (
@@ -222,7 +223,7 @@ export default function Menus({ menus, pages, posts, colors }: { menus: Record<L
             </nav>
             {error && <p className="text-destructive text-sm">{error}</p>}
             {items.length === 0 && <p className="text-muted-foreground text-sm">{__('This menu is empty.')}</p>}
-            <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={drop}>
+            <DndContext accessibility={dragWords()} sensors={sensors} collisionDetection={closestCenter} onDragEnd={drop}>
                 <SortableContext items={items.map((item) => item.key)} strategy={verticalListSortingStrategy}>
                     <ul className="grid gap-1.5">
                         {items.map((item, index) => {

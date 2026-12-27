@@ -26,7 +26,7 @@ function Cell({ value }: { value: any }) {
     if (value === false) return <Minus className="text-muted-foreground size-4" aria-label={__('No')} />;
     if (Array.isArray(value)) return <span className="flex flex-wrap gap-1">{value.map((item) => <Badge key={item} variant="secondary">{item}</Badge>)}</span>;
 
-    if (value?.date) return <>{new Date(value.date).toLocaleString()}</>;
+    if (value?.date) return <>{new Date(value.date).toLocaleString(document.documentElement.lang)}</>;
 
     return <>{value ?? ''}</>;
 }

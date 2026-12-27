@@ -1,3 +1,5 @@
+import { __ } from '@/lib/words';
+
 /** For the few calls that fetch data without changing screen. */
 export async function api<T>(url: string, options: RequestInit = {}): Promise<T> {
     const token = decodeURIComponent(document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/)?.[1] ?? '');
@@ -19,7 +21,7 @@ export async function api<T>(url: string, options: RequestInit = {}): Promise<T>
         const errors = (data as { errors?: Record<string, string[]> }).errors;
         const message = errors ? Object.values(errors)[0][0] : (data as { message?: string }).message;
 
-        throw new Error(message || response.statusText);
+        throw new Error(message || __('Something went wrong'));
     }
 
     return data as T;

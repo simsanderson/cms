@@ -17,16 +17,20 @@ class StringCatalog
     {
         $strings = [];
 
-        foreach ([app_path(), resource_path('views'), resource_path('js')] as $folder) {
-            foreach (File::allFiles($folder) as $file) {
-                preg_match_all('/(?<![\w>])__\(\s*(\'(?:\\\\.|[^\'\\\\])*\'|"(?:\\\\.|[^"\\\\$])*")/s', $file->getContents(), $found);
+        $files = [new \SplFileInfo(base_path('bootstrap/app.php'))];
 
-                foreach ($found[1] as $literal) {
-                    $text = stripcslashes(substr($literal, 1, -1));
+        foreach ([app_path(), resource_path('views'), resource_path('js'), base_path('routes')] as $folder) {
+            array_push($files, ...File::allFiles($folder));
+        }
 
-                    if (! str_contains($text, '::')) {
-                        $strings[$text] = ['english' => $text, 'source' => 'site'];
-                    }
+        foreach ($files as $file) {
+            preg_match_all('/(?:(?<![\w>])__|@lang)\(\s*(\'(?:\\\\.|[^\'\\\\])*\'|"(?:\\\\.|[^"\\\\$])*")/s', file_get_contents($file->getPathname()), $found);
+
+            foreach ($found[1] as $literal) {
+                $text = stripcslashes(substr($literal, 1, -1));
+
+                if (! str_contains($text, '::')) {
+                    $strings[$text] = ['english' => $text, 'source' => 'site'];
                 }
             }
         }

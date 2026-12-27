@@ -17,7 +17,7 @@ class ApplyUpdates
                 Updater::applyIfNeeded();
             } catch (Throwable $e) {
                 report($e);
-                abort(503, 'The update did not finish. The details are in storage/logs.');
+                abort(503, __('The update did not finish. The details are in storage/logs.'));
             }
         }
 

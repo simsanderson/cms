@@ -7,6 +7,7 @@ use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 // Per-site settings (secret key, address) live in site.php, written by `php artisan cms:setup`.
@@ -52,12 +53,21 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
         $middleware->append(RunSetupFirst::class);
         $middleware->append(ApplyUpdates::class);
-        $middleware->web(append: [SetLocale::class, HandleInertiaRequests::class]);
+        // Before anything that can fail, so "page not found" and the like are in the reader's language.
+        // The choice of language is nothing secret, so its cookie is left readable this early.
+        $middleware->append(SetLocale::class);
+        $middleware->encryptCookies(except: ['locale']);
+        $middleware->web(append: [HandleInertiaRequests::class]);
         $middleware->redirectUsersTo(fn (Request $request) => $request->user()?->can('staff') ? '/admin' : '/');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // A public form left open past the session's life keeps what was typed and asks again.
         $exceptions->respond(function ($response, $e, $request) {
+            // The framework's one-line answers to the screens are English unless asked for.
+            if ($response instanceof JsonResponse && is_string($message = $response->getData(true)['message'] ?? null)) {
+                $response->setData(['message' => __($message)] + $response->getData(true));
+            }
+
             return $response->getStatusCode() === 419 && $request->is('form/*')
                 ? back()->withInput($request->except('_token'))->withErrors(['form' => __('This page was open for a long time. Please send it again.')])
                 : $response;
