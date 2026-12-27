@@ -1,0 +1,138 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Models\DiscountCode;
+use App\Models\Product;
+use App\Services\PayPal;
+use App\Support\Act;
+use App\Support\Field;
+use App\Support\Money;
+use App\Support\Notice;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+
+class DiscountsController extends ListController
+{
+    protected array $searchable = ['code'];
+
+    protected array $sortable = ['code', 'ends'];
+
+    protected string $defaultSort = 'code';
+
+    protected function title(): string
+    {
+        return __('Discount codes');
+    }
+
+    protected function query(Request $request): Builder
+    {
+        return DiscountCode::query();
+    }
+
+    protected function columns(): array
+    {
+        return ['code' => __('Code'), 'off' => __('Money off'), 'used' => __('Used'), 'ends' => __('Last day'), 'active' => __('On')];
+    }
+
+    protected function cells(Model $code): array
+    {
+        return [
+            'code' => $code->code,
+            'off' => $code->percent !== null ? ($code->percent + 0).'%' : Money::show((int) $code->amount),
+            'used' => $code->most_uses === null ? (string) $code->uses : $code->uses.' / '.$code->most_uses,
+            'ends' => $code->ends?->translatedFormat('j M Y'),
+            'active' => $code->active,
+        ];
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function fields(): array
+    {
+        return [
+            Field::make('code', __('Code'), help: __('Letters, numbers and dashes. Buyers may type it in any case.')),
+            Field::make('percent', __('Percent off'), help: __('Fill this or the amount, not both.')),
+            Field::make('amount', __('Amount off (:currency)', ['currency' => Money::currency()])),
+            Field::make('minimum', __('Only for orders of at least')),
+            Field::make('most_uses', __('How many times it can be used'), 'number', help: __('Empty means no limit.')),
+            Field::make('ends', __('Last day'), 'date'),
+            Field::make('products', __('Only these products'), 'multiselect', Product::orderBy('title')->pluck('title', 'id')->all(), help: __('None chosen means everything.')),
+            Field::make('active', __('On'), 'toggle'),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function values(?DiscountCode $code): array
+    {
+        return [
+            'code' => $code?->code ?? '', 'percent' => $code?->percent === null ? '' : (string) ($code->percent + 0),
+            'amount' => Money::typed($code?->amount), 'minimum' => Money::typed($code?->minimum), 'most_uses' => (string) ($code?->most_uses ?? ''),
+            'ends' => $code?->ends?->toDateString() ?? '', 'products' => array_map(strval(...), $code?->products ?? []), 'active' => $code?->active ?? true,
+        ];
+    }
+
+    protected function headerActions(): array
+    {
+        return [Act::form(__('New code'), '/admin/discounts', $this->fields(), $this->values(null))];
+    }
+
+    protected function actions(Model $code): array
+    {
+        return [
+            Act::form(__('Edit'), "/admin/discounts/{$code->id}", $this->fields(), $this->values($code), 'put'),
+            Act::delete("/admin/discounts/{$code->id}", __('Delete :name?', ['name' => $code->code])),
+        ];
+    }
+
+    public function store(Request $request)
+    {
+        return $this->keep(new DiscountCode, $request);
+    }
+
+    public function update(Request $request, int $id)
+    {
+        return $this->keep(DiscountCode::findOrFail($id), $request);
+    }
+
+    public function destroy(int $id)
+    {
+        DiscountCode::findOrFail($id)->delete();
+        Notice::success(__('Deleted'));
+
+        return back();
+    }
+
+    private function keep(DiscountCode $code, Request $request)
+    {
+        $request->merge(['code' => mb_strtoupper(trim((string) $request->input('code')))]);
+        $money = ['nullable', 'numeric', 'min:0.01', 'max:1000000', 'decimal:0,'.PayPal::decimals(Money::currency())];
+        $data = $request->validate([
+            'code' => ['required', 'string', 'max:40', 'regex:/^[A-Z0-9-]+$/', Rule::unique('discount_codes')->ignore($code->id)],
+            'percent' => ['nullable', 'numeric', 'min:0.01', 'max:100'],
+            'amount' => $money, 'minimum' => $money,
+            'most_uses' => ['nullable', 'integer', 'min:1', 'max:1000000'],
+            'ends' => ['nullable', 'date_format:Y-m-d'],
+            'products' => ['array'], 'products.*' => ['integer', 'exists:products,id'],
+            'active' => ['boolean'],
+        ]);
+
+        if (filled($data['percent'] ?? null) === filled($data['amount'] ?? null)) {
+            throw ValidationException::withMessages(['percent' => __('Give either a percent or an amount.')]);
+        }
+
+        $kept = fn (string $name) => filled($data[$name] ?? null) ? Money::keep($data[$name]) : null;
+
+        $code->fill([
+            'code' => $data['code'], 'percent' => $data['percent'] ?? null, 'amount' => $kept('amount'), 'minimum' => $kept('minimum'),
+            'most_uses' => $data['most_uses'] ?? null, 'ends' => $data['ends'] ?? null, 'active' => (bool) ($data['active'] ?? false),
+            'products' => array_map(intval(...), $data['products'] ?? []) ?: null,
+        ])->save();
+
+        Notice::success(__('Saved'));
+
+        return back();
+    }
+}

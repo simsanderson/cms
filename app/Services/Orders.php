@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Mail\SiteNotice;
+use App\Models\DiscountCode;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductVariant;
@@ -37,7 +38,20 @@ class Orders
             }
         }
 
-        return true;
+        return $this->codeStillGood($order);
+    }
+
+    /** The code gives the same money off now as when the order was made. */
+    private function codeStillGood(Order $order): bool
+    {
+        if (! $order->code) {
+            return true;
+        }
+
+        $code = DiscountCode::named($order->code);
+        $lines = $order->items->map(fn ($item) => ['product' => (int) $item->product_id, 'total' => $item->price * $item->quantity])->values()->all();
+
+        return $code !== null && array_sum($code->off($lines)) === $order->discount;
     }
 
     /** Sets aside what was ordered. False, and nothing taken, when there is not enough. */
@@ -62,6 +76,15 @@ class Orders
                     }
                 }
 
+                // A use of the code is set aside with the goods, so the last use goes to one buyer.
+                if ($order->code) {
+                    $used = DiscountCode::where('code', $order->code)->where(fn ($query) => $query->whereNull('most_uses')->orWhereColumn('uses', '<', 'most_uses'))->increment('uses');
+
+                    if (! $used) {
+                        throw new \UnderflowException;
+                    }
+                }
+
                 $order->update(['stock_taken' => true]);
             });
         } catch (\UnderflowException) {
@@ -82,6 +105,10 @@ class Orders
         DB::transaction(function () use ($order) {
             foreach ($order->items as $item) {
                 $this->stockRow($item)?->whereNotNull('stock')->increment('stock', $item->quantity);
+            }
+
+            if ($order->code) {
+                DiscountCode::where('code', $order->code)->where('uses', '>', 0)->decrement('uses');
             }
 
             $order->update(['stock_taken' => false]);
@@ -132,6 +159,10 @@ class Orders
     private function lines(Order $order): string
     {
         $lines = $order->items->map(fn ($item) => $item->quantity.' × '.$item->label().' — '.$order->money($item->price * $item->quantity));
+
+        if ($order->discount) {
+            $lines->push(__('Code :code', ['code' => $order->code]).' — -'.$order->money($order->discount));
+        }
 
         if ($order->shipping_name) {
             $lines->push($order->shipping_name.' — '.$order->money($order->shipping));

@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\DiscountCode;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Support\Collection;
@@ -34,7 +35,21 @@ class Cart
 
     public static function clear(): void
     {
-        session()->forget(['cart', 'order']);
+        session()->forget(['cart', 'order', 'code']);
+    }
+
+    /** The discount code this visitor has given, if it is still one. */
+    public static function code(): ?DiscountCode
+    {
+        return DiscountCode::named(session('code'));
+    }
+
+    /** @return list<int> what the code takes off each of these lines */
+    public static function off(Collection $lines): array
+    {
+        $given = $lines->map(fn ($line) => ['product' => $line->product->id, 'total' => $line->price * $line->quantity])->values()->all();
+
+        return self::code()?->off($given) ?? array_fill(0, count($given), 0);
     }
 
     /**

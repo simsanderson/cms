@@ -2,16 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\DiscountCode;
 use App\Models\Product;
 use App\Support\Audience;
 use App\Support\Cart;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 
 class CartController extends Controller
 {
     public function show(Request $request)
     {
-        return view('shop.cart', ['lines' => Cart::lines($request->user())]);
+        $lines = Cart::lines($request->user());
+
+        return view('shop.cart', ['lines' => $lines, 'code' => Cart::code(), 'off' => array_sum(Cart::off($lines))]);
     }
 
     public function add(Request $request)
@@ -49,6 +53,7 @@ class CartController extends Controller
             'quantity' => ['array'],
             'quantity.*' => ['integer', 'min:0', 'max:'.Cart::MOST],
             'remove' => ['nullable', 'string'],
+            'code' => ['nullable', 'string', 'max:40'],
         ]);
 
         foreach ($data['quantity'] ?? [] as $key => $quantity) {
@@ -62,6 +67,41 @@ class CartController extends Controller
             Cart::put($data['remove'], 0);
         }
 
+        if ($request->has('code')) {
+            return $this->useCode($request, trim((string) ($data['code'] ?? '')));
+        }
+
         return redirect('/cart');
+    }
+
+    private function useCode(Request $request, string $typed)
+    {
+        $page = redirect('/cart');
+
+        if ($typed === '') {
+            $request->session()->forget('code');
+
+            return $page;
+        }
+
+        if (mb_strtoupper($typed) === $request->session()->get('code')) {
+            return $page;
+        }
+
+        // Codes are short words, so guessing is slowed.
+        if (! RateLimiter::attempt('code:'.$request->ip(), 10, fn () => true, 600)) {
+            return $page->withErrors(['code' => __('Too many tries. Please wait a little.')]);
+        }
+
+        $code = DiscountCode::named($typed);
+        $lines = Cart::lines($request->user());
+
+        if (! $code || ! array_sum($code->off($lines->map(fn ($line) => ['product' => $line->product->id, 'total' => $line->price * $line->quantity])->values()->all()))) {
+            return $page->withErrors(['code' => __('That code cannot be used on what is in your cart.')])->withInput(['code' => $typed]);
+        }
+
+        $request->session()->put('code', $code->code);
+
+        return $page;
     }
 }

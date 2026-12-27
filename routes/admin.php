@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\ActivityController;
 use App\Http\Controllers\Admin\AnnouncementsController;
 use App\Http\Controllers\Admin\CirclesController;
 use App\Http\Controllers\Admin\ConnectedSitesController;
+use App\Http\Controllers\Admin\DiscountsController;
 use App\Http\Controllers\Admin\FormsController;
 use App\Http\Controllers\Admin\GroupsController;
 use App\Http\Controllers\Admin\MediaController;
@@ -76,6 +77,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::delete('/orders/{id}', [OrdersController::class, 'destroy']);
         Route::post('/products/send-all', [ProductsController::class, 'sendAll'])->middleware('can:sites');
         Route::post('/products/{id}/send', [ProductsController::class, 'send'])->middleware('can:sites');
+        Route::resource('discounts', DiscountsController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['discounts' => 'id']);
         Route::resource('products', ProductsController::class)->except('show')->parameters(['products' => 'id']);
     });
 

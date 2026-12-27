@@ -69,6 +69,9 @@ If a package is preferred: **Lunar core** is the one to take. It runs on our PHP
 - Shared catalogue (item 99): Store, Products sends one product or all published ones to connected sites that allow
   this one to send. A copy arrives unpublished, with pictures, choices and the downloadable file. Sending again updates
   it; its stock, publishing and any price changed there stay. Each site takes its own orders and ships them. Deleting
-  here does not delete copies. Sending is by hand. Not yet tried between two live sites.
+  here does not delete copies. Sending is by hand.
+- Own prices and discount codes (item 100): a price changed on a copy stays, with one press to take the main site's
+  again. Store, Discount codes: percent or amount off, some or all products, smallest order, number of uses, last day.
+  A code is given in the cart, comes off goods (not sending or tax), and is counted when the order is paid. Not yet tried between two live sites.
 - Not built: refunds from here, a list of past orders for signed-in buyers, and editable layouts for the cart,
   checkout and order pages.

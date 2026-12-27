@@ -12,6 +12,9 @@
                     <span>{{ $order->money($item->price * $item->quantity) }}</span>
                 </li>
             @endforeach
+            @if ($order->discount)
+                <li><span class="cart-what">{{ __('Code :code', ['code' => $order->code]) }}</span> <span>-{{ $order->money($order->discount) }}</span></li>
+            @endif
             @if ($order->status !== 'waiting' && $order->shipping_name)
                 <li><span class="cart-what">{{ \App\Support\Own::t($order->shipping_name) }}</span> <span>{{ $order->money($order->shipping) }}</span></li>
             @endif
@@ -27,13 +30,13 @@
                         <legend>{{ __('How should we send it?') }}</legend>
                         @foreach ($methods as $i => $method)
                             <label class="check"><input type="radio" name="method" value="{{ $method['name'] }}" @checked($i === 0)>
-                                {{ \App\Support\Own::t($method['name']) }} — {{ $order->money($method['price']) }} · @if ($tax = $order->taxWith($method['price'])){{ \App\Support\Own::t(\App\Support\Tax::name()) }} {{ $order->money($tax) }} · @endif{{ __('Total: :total', ['total' => $order->money($order->subtotal + $method['price'] + $tax)]) }}</label>
+                                {{ \App\Support\Own::t($method['name']) }} — {{ $order->money($method['price']) }} · @if ($tax = $order->taxWith($method['price'])){{ \App\Support\Own::t(\App\Support\Tax::name()) }} {{ $order->money($tax) }} · @endif{{ __('Total: :total', ['total' => $order->money($order->subtotal - $order->discount + $method['price'] + $tax)]) }}</label>
                         @endforeach
                     </fieldset>
                 @else
                     @php($tax = $order->taxWith(0))
                     @if ($tax)<p>{{ \App\Support\Own::t(\App\Support\Tax::name()) }}: {{ $order->money($tax) }}</p>@endif
-                    <p class="price">{{ __('Total: :total', ['total' => $order->money($order->subtotal + $tax)]) }}</p>
+                    <p class="price">{{ __('Total: :total', ['total' => $order->money($order->subtotal - $order->discount + $tax)]) }}</p>
                 @endif
                 <p class="note">{{ __('You will pay on PayPal and then come back here.') }}</p>
                 <button type="submit">{{ __('Pay with PayPal') }}</button>

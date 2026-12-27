@@ -4,6 +4,9 @@
         @foreach ($lines as $line)
             <li><span class="cart-what">{{ $line->quantity }} × {{ $line->product->shown('title') }}@if ($line->choice) ({{ \App\Support\Own::t($line->choice->name) }})@endif</span> <span>{{ \App\Support\Money::show($line->price * $line->quantity) }}</span></li>
         @endforeach
+        @if (array_sum($off))
+            <li><span class="cart-what">{{ __('Discount code') }}</span> <span>-{{ \App\Support\Money::show(array_sum($off)) }}</span></li>
+        @endif
     </ul>
     <div class="form">
         <form method="post" action="{{ url('/checkout') }}">

@@ -31,6 +31,7 @@ class Menu
             [__('Store'), [
                 $item('users', __('Orders'), '/admin/orders', 'receipt'),
                 $item('users', __('Products'), '/admin/products', 'package'),
+                $item('users', __('Discount codes'), '/admin/discounts', 'percent'),
             ]],
             [__('People'), [
                 $item('users', __('Users'), '/admin/users', 'users'),

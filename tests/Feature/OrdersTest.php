@@ -274,3 +274,30 @@ test('paid orders go out as a spreadsheet, and tracking numbers come back', func
     expect($paid->fresh()->tracking)->toBe('9400AAA')->and($paid->fresh()->status)->toBe('sent')->and($second->fresh()->tracking)->toBe('9400CCC');
     Mail::assertSentCount(2);
 });
+
+test('a discount code takes money off what it covers, once only when it says so', function () {
+    fakePayPal(value: '28.00');
+    $this->actingAs(person(Role::Admin));
+    $mug = shopMug();
+    $book = shopMug(['title' => 'Book', 'slug' => 'book', 'price' => 2000]);
+    $code = ['code' => 'spring', 'percent' => '10', 'amount' => '', 'minimum' => '', 'most_uses' => 1, 'ends' => '', 'products' => [$book->id], 'active' => true];
+    $this->post('/admin/discounts', $code)->assertSessionHasNoErrors();
+    $this->post('/admin/discounts', ['code' => 'BOTH', 'amount' => '1'] + $code)->assertSessionHasErrors('percent');
+    $this->get('/admin/discounts')->assertOk()->assertSee('SPRING');
+    auth()->logout();
+
+    $this->post('/cart', ['product' => $mug->id]);
+    $this->post('/cart/update', ['code' => 'spring'])->assertSessionHasErrors('code');
+    $this->post('/cart', ['product' => $book->id]);
+    $this->post('/cart/update', ['code' => 'Spring'])->assertSessionHasNoErrors();
+    $this->get('/cart')->assertSee('$2.00')->assertSee('$28.00');
+    $this->post('/checkout', shopBuyer())->assertSessionHasNoErrors();
+    $order = Order::sole();
+    $this->post("/order/{$order->token}/pay");
+    $this->get("/order/{$order->token}/paid?token=ORDER1");
+
+    expect($order->fresh()->only('discount', 'total', 'status'))->toBe(['discount' => 200, 'total' => 2800, 'status' => 'paid'])
+        ->and(\App\Models\DiscountCode::sole()->uses)->toBe(1);
+    $this->post('/cart', ['product' => $book->id]);
+    $this->post('/cart/update', ['code' => 'spring'])->assertSessionHasErrors('code');
+});

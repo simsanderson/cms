@@ -33,7 +33,7 @@ class CheckoutController extends Controller
 
         $physical = $lines->contains(fn ($line) => $line->product->kind === 'physical');
 
-        return view('shop.checkout', ['lines' => $lines, 'physical' => $physical, 'where' => $physical || Tax::rates() !== [], 'countries' => Countries::all()]);
+        return view('shop.checkout', ['off' => Cart::off($lines), 'lines' => $lines, 'physical' => $physical, 'where' => $physical || Tax::rates() !== [], 'countries' => Countries::all()]);
     }
 
     public function store(Request $request, Usps $usps)
@@ -86,22 +86,26 @@ class CheckoutController extends Controller
             return back()->withInput()->withErrors(['address.country' => __('We do not send to that country.')]);
         }
 
-        $order = DB::transaction(function () use ($request, $data, $lines, $subtotal) {
+        $off = Cart::off($lines);
+        $discount = array_sum($off);
+        $code = $discount ? Cart::code()?->code : null;
+
+        $order = DB::transaction(function () use ($request, $data, $lines, $subtotal, $off, $discount, $code) {
             // Going back to change something keeps one order, not a pile of them.
             $order = Order::where('token', (string) $request->session()->get('order'))->where('status', 'waiting')->where('stock_taken', false)->first()
                 ?? new Order(['token' => Str::random(40)]);
             $order->fill([
                 'user_id' => $request->user()?->id, 'name' => $data['name'], 'email' => $data['email'], 'phone' => $data['phone'] ?? null,
                 'address' => $data['address'] ?? null, 'language' => app()->getLocale(), 'status' => 'waiting', 'currency' => Money::currency(),
-                'subtotal' => $subtotal, 'shipping' => 0, 'shipping_name' => null, 'tax' => 0, 'tax_name' => null, 'total' => $subtotal, 'paypal_order' => null,
+                'subtotal' => $subtotal, 'shipping' => 0, 'shipping_name' => null, 'tax' => 0, 'tax_name' => null, 'discount' => $discount, 'code' => $code, 'total' => $subtotal - $discount, 'paypal_order' => null,
             ])->save();
             $order->items()->delete();
 
-            foreach ($lines as $line) {
+            foreach ($lines as $i => $line) {
                 $order->items()->create([
                     'product_id' => $line->product->id, 'variant_id' => $line->choice?->id, 'title' => $line->product->shown('title'),
                     'choice' => $line->choice?->name, 'sku' => $line->choice?->sku ?: $line->product->sku, 'kind' => $line->product->kind,
-                    'file_id' => $line->product->file_id, 'price' => $line->price, 'quantity' => $line->quantity, 'taxable' => $line->product->taxable,
+                    'file_id' => $line->product->file_id, 'price' => $line->price, 'quantity' => $line->quantity, 'discount' => $off[$i], 'taxable' => $line->product->taxable,
                     'weight' => $line->choice?->weight ?? $line->product->weight, 'media_mail' => $line->product->media_mail,
                 ]);
             }
@@ -153,7 +157,7 @@ class CheckoutController extends Controller
         }
 
         $tax = $order->taxWith($order->shipping);
-        $order->fill(['tax' => $tax, 'tax_name' => $tax ? Tax::name() : null, 'total' => $order->subtotal + $order->shipping + $tax])->save();
+        $order->fill(['tax' => $tax, 'tax_name' => $tax ? Tax::name() : null, 'total' => $order->subtotal - $order->discount + $order->shipping + $tax])->save();
 
         // Nothing to pay: it is done.
         if ($order->total === 0) {
@@ -272,7 +276,7 @@ class CheckoutController extends Controller
             return [];
         }
 
-        $methods = Shipping::for($order->address['country'] ?? '', (int) $order->items->where('kind', 'physical')->sum('quantity'), $order->subtotal);
+        $methods = Shipping::for($order->address['country'] ?? '', (int) $order->items->where('kind', 'physical')->sum('quantity'), $order->subtotal - $order->discount);
 
         // USPS prices are in dollars, and for addresses in the United States.
         if (($order->address['country'] ?? '') === 'US' && $order->currency === 'USD') {

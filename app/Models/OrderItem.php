@@ -9,9 +9,9 @@ class OrderItem extends Model
 {
     public $timestamps = false;
 
-    protected $fillable = ['product_id', 'variant_id', 'title', 'choice', 'sku', 'kind', 'file_id', 'price', 'quantity', 'taxable', 'weight', 'media_mail'];
+    protected $fillable = ['product_id', 'variant_id', 'title', 'choice', 'sku', 'kind', 'file_id', 'price', 'quantity', 'taxable', 'weight', 'media_mail', 'discount'];
 
-    protected $casts = ['price' => 'integer', 'quantity' => 'integer', 'variant_id' => 'integer', 'taxable' => 'boolean', 'weight' => 'float', 'media_mail' => 'boolean'];
+    protected $casts = ['price' => 'integer', 'quantity' => 'integer', 'variant_id' => 'integer', 'taxable' => 'boolean', 'weight' => 'float', 'media_mail' => 'boolean', 'discount' => 'integer'];
 
     public function file(): BelongsTo
     {

@@ -278,7 +278,7 @@ class ProductsController extends ListController
             'languages' => (object) Languages::others(),
             'machine' => MachineTranslator::ready(),
             'view' => $product->exists ? url("shop/{$product->slug}") : null,
-            'source' => $product->source ? ['name' => $product->source->name, 'price' => $product->source_price === null ? null : Money::show($product->source_price)] : null,
+            'source' => $product->source ? ['name' => $product->source->name, 'price' => $product->source_price === null ? null : Money::show($product->source_price), 'typed' => Money::typed($product->source_price), 'was' => Money::typed($product->source_was_price)] : null,
         ]);
     }
 }

@@ -125,6 +125,7 @@ class OrdersController extends ListController
                     'id' => $item->id, 'label' => $item->label(), 'sku' => $item->sku, 'quantity' => $item->quantity, 'total' => $order->money($item->price * $item->quantity),
                 ]),
                 'shipping' => $order->shipping_name ? ['name' => $order->shipping_name, 'price' => $order->money($order->shipping)] : null,
+                'discount' => $order->discount ? ['name' => __('Code :code', ['code' => $order->code]), 'price' => '-'.$order->money($order->discount)] : null,
                 'tax' => $order->tax ? ['name' => $order->tax_name, 'price' => $order->money($order->tax)] : null,
                 'total' => $order->money($order->total), 'physical' => $order->shipped(), 'tracking' => $order->tracking ?? '',
                 'link' => url("/order/{$order->token}"),
