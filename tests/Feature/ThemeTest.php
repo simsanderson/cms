@@ -45,7 +45,7 @@ it('keeps the theme readable in light and in dark', function () {
 
         return 0.2126 * $r + 0.7152 * $g + 0.0722 * $b;
     };
-    $pairs = [['text', 'background'], ['muted', 'background'], ['link', 'background'], ['text', 'surface'], ['text', 'field'], ['on-accent', 'accent'], ['on-notice', 'notice']];
+    $pairs = [['text', 'background'], ['muted', 'background'], ['link', 'background'], ['text', 'surface'], ['text', 'field'], ['text', 'tint'], ['muted', 'tint'], ['on-accent', 'accent'], ['on-notice', 'notice']];
 
     foreach (array_keys(Theme::styles()) as $key) {
         $color = Theme::style($key)['color'];

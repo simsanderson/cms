@@ -1,4 +1,4 @@
-@props(['title' => null, 'draft' => false])
+@props(['title' => null, 'draft' => false, 'blocks' => false])
 <!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ \App\Services\Languages::direction() }}">
 <head>
@@ -85,6 +85,7 @@
         .form .sent { border: 1px solid var(--color-success); border-radius: var(--corner-small); padding: .8rem 1rem; }
         .draft { background: var(--color-notice); color: var(--color-on-notice); text-align: center; padding: .4rem; }
     </style>
+    @if ($blocks)@include('block-styles')@endif
 </head>
 <body>
     @if ($draft)<div class="draft">{{ __('Draft: only editors can see this page.') }}</div>@endif
@@ -143,7 +144,7 @@
         @endif
         <button type="button" onclick="toggleTheme()" title="{{ __('Light or dark') }}" aria-label="{{ __('Light or dark') }}">&#9680;</button>
     </header>
-    <main>
+    <main @class(['blocks' => $blocks])>
         {{ $slot }}
     </main>
     @php($footer = \App\Models\MenuItem::tree('footer'))

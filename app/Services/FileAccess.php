@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Blocks\Blocks;
 use App\Models\Announcement;
 use App\Models\Media;
 use App\Models\MenuItem;
@@ -69,11 +70,16 @@ class FileAccess
             foreach ($model::query()->lazyById(100) as $record) {
                 $mark = $record->wordsMark();
                 $record->body = $swap($record->body);
+                $record->blocks = Blocks::rewrite($record->blocks, $swap);
                 $translations = $record->translations;
 
                 foreach ($translations ?? [] as $code => $one) {
                     if (isset($one['body'])) {
                         $translations[$code]['body'] = $swap($one['body']);
+                    }
+
+                    if (isset($one['blocks'])) {
+                        $translations[$code]['blocks'] = array_map($swap, $one['blocks']);
                     }
                 }
 

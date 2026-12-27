@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Blocks\Blocks;
 use App\Models\Form;
 use App\Models\Media;
 use App\Models\Page;
@@ -136,8 +137,13 @@ abstract class ContentController extends ListController
     {
         $sent = $data['translations'] ?? [];
         unset($data['translations']);
+        if (isset($data['blocks'])) {
+            $data['blocks'] = Blocks::clean($data['blocks']);
+        }
+
         $record->fill($data);
         $kept = $record->translations ?? [];
+        $places = Blocks::words($record->blocks);
 
         foreach (array_keys(Languages::others()) as $code) {
             if (! array_key_exists($code, $sent)) {
@@ -146,13 +152,18 @@ abstract class ContentController extends ListController
 
             $now = array_filter(array_intersect_key($sent[$code] ?? [], array_flip($record::TRANSLATED)), fn ($text) => filled($text));
 
+            // Words for blocks that are gone go with them.
+            if ($blocks = array_filter(array_intersect_key($sent[$code]['blocks'] ?? [], $places), 'filled')) {
+                $now['blocks'] = $blocks;
+            }
+
             if ($now === []) {
                 unset($kept[$code]);
 
                 continue;
             }
 
-            $before = array_intersect_key($kept[$code] ?? [], array_flip($record::TRANSLATED));
+            $before = array_intersect_key($kept[$code] ?? [], array_flip([...$record::TRANSLATED, 'blocks']));
             $changed = $now != $before || ! empty($sent[$code]['current']);
             $kept[$code] = $now + ['mark' => $changed ? $record->wordsMark() : ($kept[$code]['mark'] ?? null)];
         }
@@ -169,18 +180,38 @@ abstract class ContentController extends ListController
             'title' => ['required', 'string', 'max:200'],
             'excerpt' => ['nullable', 'string', 'max:500'],
             'body' => ['nullable', 'string', 'max:100000'],
+            'blocks' => ['nullable', 'array', 'max:2000'],
+            'blocks.*' => ['string', 'max:100000'],
         ]);
         set_time_limit(180);
 
         try {
             $words = array_filter(Arr::only($data, ['title', 'excerpt', 'body']), fn ($text) => filled($text));
-            $done = $translator->several($words, $data['locale']);
+            // Block wording is keyed by its place; the mark keeps it apart from the title and body.
+            foreach ($data['blocks'] ?? [] as $place => $text) {
+                $words['@'.$place] = $text;
+            }
+
+            $done = [];
+
+            foreach (array_chunk($words, MachineTranslator::PER_REQUEST, true) as $batch) {
+                $done += $translator->several($batch, $data['locale']);
+            }
 
             if (count($done) < count($words)) {
                 return response()->json(['message' => __('Some of it could not be translated. Try again, or write it yourself.')], 422);
             }
 
-            return response()->json($done);
+            $blocks = [];
+
+            foreach ($done as $key => $text) {
+                if (str_starts_with((string) $key, '@')) {
+                    $blocks[substr($key, 1)] = $text;
+                    unset($done[$key]);
+                }
+            }
+
+            return response()->json($done + ($blocks ? ['blocks' => $blocks] : []));
         } catch (Throwable $e) {
             report($e);
 
@@ -207,12 +238,13 @@ abstract class ContentController extends ListController
             'kind' => $post ? 'post' : 'page',
             'id' => $record->id,
             'record' => [
-                'title' => $record->title ?? '', 'slug' => $record->slug ?? '', 'body' => $record->body ?? '',
+                'title' => $record->title ?? '', 'slug' => $record->slug ?? '', 'body' => $record->body ?? '', 'blocks' => $record->blocks,
                 'excerpt' => $record->excerpt ?? '', 'published' => (bool) $record->published,
                 'is_home' => (bool) $record->is_home, 'image_id' => $record->image_id, 'audience' => $record->audience ?? 'all',
                 'translations' => (object) collect(Languages::others())->map(fn ($name, $code) => [
                     'title' => $record->translations[$code]['title'] ?? '', 'excerpt' => $record->translations[$code]['excerpt'] ?? '',
                     'body' => $record->translations[$code]['body'] ?? '', 'current' => false,
+                    'blocks' => (object) ($record->translations[$code]['blocks'] ?? []),
                 ])->all(),
             ],
             'audiences' => collect(Audience::options())->map(fn (string $label, string $value) => compact('value', 'label'))->values(),
@@ -236,6 +268,7 @@ abstract class ContentController extends ListController
                 $this->model === Page::class ? Rule::notIn(Page::RESERVED) : null,
             ]),
             'body' => ['nullable', 'string'],
+            'blocks' => ['sometimes', 'nullable', 'array', 'max:'.Blocks::MAX],
             'published' => ['boolean'],
             'audience' => ['sometimes', Rule::in([...array_keys(Audience::options()), $record?->audience ?? 'all'])],
             'image_id' => ['nullable', 'exists:media,id'],
@@ -243,6 +276,8 @@ abstract class ContentController extends ListController
             'translations.*.title' => ['nullable', 'string', 'max:200'],
             'translations.*.excerpt' => ['nullable', 'string', 'max:500'],
             'translations.*.body' => ['nullable', 'string'],
+            'translations.*.blocks' => ['array', 'max:2000'],
+            'translations.*.blocks.*' => ['nullable', 'string', 'max:100000'],
             'translations.*.current' => ['boolean'],
         ] + $this->extraRules());
     }

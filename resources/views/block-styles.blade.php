@@ -1,0 +1,79 @@
+{{-- How blocks look. The public page and the builder's preview both use this. Screen sizes: tablet up to 64rem, phone up to 40rem. --}}
+<style>
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    main.blocks { max-width: none; padding-inline: 0; }
+    main.blocks > h1, main.blocks > .lead { max-width: var(--width-content); margin-inline: auto; padding-inline: var(--space-5); }
+    .blk { padding-block: var(--space-3); }
+    .blk > .in { max-width: var(--width-content); margin-inline: auto; padding-inline: var(--space-5); }
+    .blk .blk > .in { max-width: none; padding-inline: 0; }
+    .blk .in > :first-child { margin-top: 0; }
+    .blk .in > :last-child { margin-bottom: 0; }
+    .blk figure { margin: 0; }
+    .blk figcaption, .blk .role { color: var(--color-muted); font-size: var(--text-tiny); }
+    .blk .lines { white-space: pre-line; }
+    .blk hr { border: 0; border-top: 1px solid var(--color-line); }
+    .blk-columns > .in > .grid { display: grid; gap: var(--space-5); }
+    .columns-2 > .in > .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .columns-3 > .in > .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .columns-4 > .in > .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .blk .buttons { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+    .a-center .buttons { justify-content: center; }
+    .blk a.button { display: inline-block; padding: var(--button-space); border: var(--button-line) solid var(--color-accent); border-radius: var(--button-corner); background: var(--color-accent); color: var(--color-on-accent); font-weight: var(--button-weight); text-decoration: none; }
+    .blk a.button.outline { background: none; color: inherit; }
+    .video { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; }
+    .hero { display: grid; }
+    .hero > div { padding-block: var(--space-6); }
+    .hero.pictured > * { grid-area: 1 / 1; }
+    .hero.pictured > img { width: 100%; height: 100%; max-height: 36rem; min-height: 18rem; object-fit: cover; border-radius: var(--corner-large); }
+    .hero.pictured > div { align-self: center; padding: var(--space-6) var(--space-5); color: #fff; text-shadow: 0 1px 6px #000c; background: #00000073; border-radius: var(--corner-large); height: 100%; box-sizing: border-box; display: grid; align-content: center; }
+    .hero h2 { margin: 0; font-size: var(--text-h1); }
+    .cards { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+    .blk .card { margin: 0; padding: var(--space-4); border: 1px solid var(--color-line); border-radius: var(--corner-large); background: var(--color-surface); color: var(--color-text); }
+    .blk .card img { display: block; width: 100%; border-radius: var(--corner-small); }
+    .blk .card.person img { aspect-ratio: 1; object-fit: cover; }
+    .blk blockquote footer { font-weight: var(--button-weight); }
+    .steps { list-style: none; padding: 0; counter-reset: step; }
+    .steps li { counter-increment: step; position: relative; padding-inline-start: 3rem; margin-block: var(--space-4); text-align: start; }
+    .steps li::before { content: counter(step); position: absolute; inset-inline-start: 0; top: 0; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--color-accent); color: var(--color-on-accent); font-weight: 700; }
+    .steps p { margin: var(--space-1) 0 0; }
+    .question { border-bottom: 1px solid var(--color-line); padding-block: var(--space-3); text-align: start; }
+    .question summary { cursor: pointer; font-weight: var(--button-weight); }
+    .numbers { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-6); text-align: center; }
+    .numbers dt { font-size: var(--text-h1); font-weight: var(--text-heading-weight); }
+    .numbers dd { margin: 0; }
+    .times > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); border-bottom: 1px solid var(--color-line); padding-block: var(--space-2); }
+    .times dt { font-weight: var(--button-weight); }
+    .times dd { margin: 0; }
+    .helpline .phone { font-size: var(--text-h2); font-weight: 700; }
+    .blk.bg-accent .button { background: var(--color-on-accent); border-color: var(--color-on-accent); color: var(--color-accent); }
+    .blk.bg-accent .button.outline { background: none; color: inherit; }
+@foreach (['' => null, 't-' => '64rem', 'p-' => '40rem'] as $p => $max)
+    @if ($max)@@media (max-width: {{ $max }}) {@endif
+    .{{ $p }}s-none { padding-block: 0; }
+    .{{ $p }}s-small { padding-block: var(--space-2); }
+    .{{ $p }}s-medium { padding-block: var(--space-5); }
+    .{{ $p }}s-large { padding-block: var(--space-6); }
+    .{{ $p }}s-huge { padding-block: 4rem; }
+    .{{ $p }}a-start { text-align: start; }
+    .{{ $p }}a-center { text-align: center; }
+    .{{ $p }}a-end { text-align: end; }
+    .{{ $p }}bg-none { background: none; color: inherit; }
+    .{{ $p }}bg-tint { background: var(--color-tint); color: var(--color-text); }
+    .{{ $p }}bg-accent { background: var(--color-accent); color: var(--color-on-accent); }
+    .{{ $p }}bg-accent a:not(.button) { color: inherit; }
+    .blk .blk.{{ $p }}bg-tint > .in, .blk .blk.{{ $p }}bg-accent > .in { padding-inline: var(--space-4); }
+    .blk.{{ $p }}w-content > .in { max-width: var(--width-content); padding-inline: var(--space-5); }
+    .blk.{{ $p }}w-wide > .in { max-width: var(--width-wide); padding-inline: var(--space-5); }
+    .blk.{{ $p }}w-full > .in { max-width: none; padding-inline: 0; }
+    .blk .blk.{{ $p }}w-content > .in, .blk .blk.{{ $p }}w-wide > .in, .blk .blk.{{ $p }}w-full > .in { max-width: none; padding-inline: 0; }
+    .blk.{{ $p }}c-1 > .in > .grid { grid-template-columns: minmax(0, 1fr); }
+    .blk.{{ $p }}c-2 > .in > .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .blk.{{ $p }}c-3 > .in > .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .blk.{{ $p }}c-4 > .in > .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .{{ $p }}h-yes { display: none; }
+    .{{ $p }}h-no { display: block; }
+    @if ($p === 'p-').blk-columns > .in > .grid { grid-template-columns: minmax(0, 1fr); }
+    .blk.p-c-2 > .in > .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }@endif
+    @if ($max)}@endif
+@endforeach
+</style>

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Blocks\Blocks;
 use App\Models\ConnectedSite;
 use App\Models\Media;
 use App\Models\Page;
@@ -33,11 +34,12 @@ class ContentSharing
                 'title' => $record->title,
                 'slug' => $record->slug,
                 'body' => $this->fromHere($record->body),
+                'blocks' => Blocks::rewrite($record->blocks, fn (string $value) => $this->namedHere($value)),
                 // Levels are each site's own, so there it is kept to anyone signed in.
                 'members' => $record->audience !== 'all',
                 'excerpt' => $record->excerpt,
                 // Each says whether it was behind here, so it is not taken for current there.
-                'translations' => collect($record->translations ?? [])->map(fn (array $one) => array_merge(Arr::except($one, 'mark'), isset($one['body']) ? ['body' => $this->fromHere($one['body'])] : [])
+                'translations' => collect($record->translations ?? [])->map(fn (array $one) => array_merge(Arr::except($one, 'mark'), isset($one['body']) ? ['body' => $this->fromHere($one['body'])] : [], isset($one['blocks']) ? ['blocks' => array_map($this->namedHere(...), $one['blocks'])] : [])
                     + ['behind' => ($one['mark'] ?? null) !== $record->wordsMark()])->all(),
                 // A picture kept for members cannot be fetched, so their copy keeps what it has.
                 'keep_image' => $record->image?->disk === 'local',
@@ -55,6 +57,12 @@ class ContentSharing
     private function fromHere(?string $body): ?string
     {
         return $body === null ? null : str_replace(['src="/private/', 'href="/private/'], ['src="'.url('/private').'/', 'href="'.url('/private').'/'], $body);
+    }
+
+    /** As fromHere, also for a value that is nothing but the address. */
+    private function namedHere(string $value): string
+    {
+        return str_starts_with($value, '/private/') ? url($value) : (string) $this->fromHere($value);
     }
 
     /** @param array<string, mixed> $data */
@@ -75,6 +83,7 @@ class ContentSharing
             $record->audience = 'members';
         }
         $record->body = $this->bringFiles($from, (string) ($data['body'] ?? ''));
+        $record->blocks = isset($data['blocks']) ? Blocks::clean($this->bringBlockFiles($from, $data['blocks'])) : null;
 
         if ($record instanceof Post) {
             $record->excerpt = $data['excerpt'] ?? null;
@@ -85,6 +94,7 @@ class ContentSharing
         $new = collect($theirs)->map(fn (array $one) => array_filter([
             'title' => $one['title'] ?? null, 'excerpt' => $one['excerpt'] ?? null,
             'body' => isset($one['body']) ? $this->bringFiles($from, $one['body']) : null,
+            'blocks' => is_array($one['blocks'] ?? null) ? array_map(fn ($text) => $this->bringFiles($from, (string) $text), array_filter($one['blocks'], 'is_string')) : null,
         ]) + ['mark' => empty($one['behind']) ? $mark : null])->all();
         // Languages the sender has not sent (an older site sends none) stay as they are here.
         $record->translations = ($new + ($record->translations ?? [])) ?: null;
@@ -109,6 +119,20 @@ class ContentSharing
         }
 
         return $free;
+    }
+
+    /** The same for blocks, where a picture or link may be nothing but the address. */
+    private function bringBlockFiles(ConnectedSite $from, array $blocks): array
+    {
+        $alone = '~^(?:'.preg_quote($from->url, '~').')?/uploads/[A-Za-z0-9._-]+$~';
+
+        return Blocks::rewrite($blocks, function (string $value) use ($from, $alone) {
+            if (! preg_match($alone, $value)) {
+                return $this->bringFiles($from, $value);
+            }
+
+            return $this->bring($from, $value)?->url ?? (str_starts_with($value, '/') ? $from->url.$value : $value);
+        });
     }
 
     /** Copies what the words link to in the sender's uploads, and points the words at the copies. */

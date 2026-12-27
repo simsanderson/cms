@@ -11,9 +11,9 @@ class Page extends Model
 
     use HasMainImage, HasTranslations;
 
-    protected $fillable = ['audience', 'image_id', 'title', 'slug', 'body', 'published', 'is_home'];
+    protected $fillable = ['audience', 'image_id', 'title', 'slug', 'body', 'blocks', 'published', 'is_home'];
 
-    protected $casts = ['published' => 'boolean', 'is_home' => 'boolean'];
+    protected $casts = ['blocks' => 'array', 'published' => 'boolean', 'is_home' => 'boolean'];
 
     protected static function booted(): void
     {

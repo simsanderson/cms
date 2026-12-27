@@ -50,6 +50,8 @@ Route::middleware([ConnectedSiteAuth::class, 'throttle:120,1'])->group(function 
             'title' => ['required', 'string', 'max:200'],
             'slug' => ['required', 'string', 'max:200', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/'],
             'body' => ['nullable', 'string', 'max:500000'],
+            'blocks' => ['nullable', 'array', 'max:200'],
+            'translations.*.blocks' => ['nullable', 'array', 'max:2000'],
             'excerpt' => ['nullable', 'string', 'max:500'],
             'members' => ['sometimes', 'boolean'],
             'keep_image' => ['sometimes', 'boolean'],

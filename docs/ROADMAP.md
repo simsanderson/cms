@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 76. Sections and blocks: the one block model the editors, themes, translation and AI all use
+**Next:** 77. Block editor
 
 ## Built
 
@@ -104,7 +104,7 @@ Read this before starting work.
 - [x] 73. Open and try live theme demos (ThemeForest and others), and record layouts and features worth having ([what was seen](THEMING.md))
 - [x] 74. Design tokens
 - [x] 75. Style variations, light and dark; emails take the chosen style's colour too
-- [ ] 76. Sections and blocks: the one block model the editors, themes, translation and AI all use
+- [x] 76. Sections and blocks: the one block model the editors, themes, translation and AI all use
 
 ### Editors
 - [ ] 77. Block editor

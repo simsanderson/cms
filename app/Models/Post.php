@@ -8,9 +8,9 @@ class Post extends Model
 {
     use HasMainImage, HasTranslations;
 
-    protected $fillable = ['audience', 'image_id', 'title', 'slug', 'excerpt', 'body', 'published', 'published_at'];
+    protected $fillable = ['audience', 'image_id', 'title', 'slug', 'excerpt', 'body', 'blocks', 'published', 'published_at'];
 
-    protected $casts = ['published' => 'boolean', 'published_at' => 'datetime'];
+    protected $casts = ['blocks' => 'array', 'published' => 'boolean', 'published_at' => 'datetime'];
 
     protected static function booted(): void
     {
