@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 101. Courses and lesson player
+**Next:** 101. Pirate Ship connected directly
 
 ## Built
 
@@ -135,47 +135,48 @@ Read this before starting work.
 - [x] 98. Pirate Ship: send paid orders to it as a spreadsheet and bring tracking numbers back; it has no connection a site like ours can use directly (owner, 2026-12-27)
 - [x] 99. Shared catalogue: manage products on one site and send them to connected sites (owner, 2026-12-26)
 - [x] 100. Each site's own price and discount codes for a shared product
+- [ ] 101. Pirate Ship connected directly: it takes paid orders and returns tracking numbers by itself, our site answering as WooCommerce does; the spreadsheet stays (owner, 2026-12-28). Built; not ticked until a real Pirate Ship account has connected and an order has made the round trip
 
 ### Courses (LMS) ([design](LMS.md))
-- [ ] 101. Courses and lesson player
-- [ ] 102. Programs (certificate, master's, doctorate): each holds courses, and a course can be in more than one; a program can require another first, and staff can let a student skip it
-- [ ] 103. Assignments that staff mark, and tests
-- [ ] 104. Enrollment, on the courses' own pages, not in the shop; paying enrols the student (owner, 2026-12-27)
-- [ ] 105. Progress that survives re-enrollment
-- [ ] 106. Approval that sends the payment link and enrolls
-- [ ] 107. Pay for a program in full or in set payments over time; a missed payment tells staff and the student by email and push, and staff decide
-- [ ] 108. Certificates
-- [ ] 109. Orders and courses across sites
+- [ ] 102. Courses and lesson player
+- [ ] 103. Programs (certificate, master's, doctorate): each holds courses, and a course can be in more than one; a program can require another first, and staff can let a student skip it
+- [ ] 104. Assignments that staff mark, and tests
+- [ ] 105. Enrollment, on the courses' own pages, not in the shop; paying enrols the student (owner, 2026-12-27)
+- [ ] 106. Progress that survives re-enrollment
+- [ ] 107. Approval that sends the payment link and enrolls
+- [ ] 108. Pay for a program in full or in set payments over time; a missed payment tells staff and the student by email and push, and staff decide
+- [ ] 109. Certificates
+- [ ] 110. Orders and courses across sites
 
 ### Memberships
-- [ ] 110. Paid and free access to content and video
-- [ ] 111. Video library, separate from courses in look and sorting: paid monthly or yearly, and a switch on each program or other thing sold says whether it includes the library, and for how long after finishing
+- [ ] 111. Paid and free access to content and video
+- [ ] 112. Video library, separate from courses in look and sorting: paid monthly or yearly, and a switch on each program or other thing sold says whether it includes the library, and for how long after finishing
 
 ### Ministry pieces
-- [ ] 112. Events
-- [ ] 113. Sermons: speaker, passage, series and service; sound, video or a PDF; a list people can filter, and a section showing the latest
-- [ ] 114. Prayer letters and several blogs: each missionary or evangelist has their own page and address, writes only their own, a letter typed on the page or an uploaded PDF shown on it (readable on phones too, with a link to download it), and people can follow the ones they choose by email
+- [ ] 113. Events
+- [ ] 114. Sermons: speaker, passage, series and service; sound, video or a PDF; a list people can filter, and a section showing the latest
+- [ ] 115. Prayer letters and several blogs: each missionary or evangelist has their own page and address, writes only their own, a letter typed on the page or an uploaded PDF shown on it (readable on phones too, with a link to download it), and people can follow the ones they choose by email
 
 ### Finished themes and starter sites
-- [ ] 115. Finished theme, good-looking and checked on phone and desktop: church
-- [ ] 116. Finished theme: recovery ministry
-- [ ] 117. Finished theme: nonprofit
-- [ ] 118. Finished theme: store
-- [ ] 119. Finished theme: school and courses
-- [ ] 120. Starter sites
-- [ ] 121. Theme import, export and sharing across a circle
+- [ ] 116. Finished theme, good-looking and checked on phone and desktop: church
+- [ ] 117. Finished theme: recovery ministry
+- [ ] 118. Finished theme: nonprofit
+- [ ] 119. Finished theme: store
+- [ ] 120. Finished theme: school and courses
+- [ ] 121. Starter sites
+- [ ] 122. Theme import, export and sharing across a circle
 
 ### AI and MCP
-- [ ] 122. Log of every AI change, with undo
-- [ ] 123. AI companion through OpenRouter, able to change anything, code included
-- [ ] 124. AI works across the circle in use
-- [ ] 125. AI makes pictures through OpenRouter, the app icon first: describe it, see choices, keep one in Media
-- [ ] 126. MCP, within a user's permissions
+- [ ] 123. Log of every AI change, with undo
+- [ ] 124. AI companion through OpenRouter, able to change anything, code included
+- [ ] 125. AI works across the circle in use
+- [ ] 126. AI makes pictures through OpenRouter, the app icon first: describe it, see choices, keep one in Media
+- [ ] 127. MCP, within a user's permissions
 
 ### Testing by the owner (after building)
-- [ ] 127. Owner runs the setup wizard on a fresh test site
-- [ ] 128. Owner tries a real sign-up, a form notice and a PayPal test payment with real mail and keys
-- [ ] 129. Check the site and the installed app on a real phone
+- [ ] 128. Owner runs the setup wizard on a fresh test site
+- [ ] 129. Owner tries a real sign-up, a form notice and a PayPal test payment with real mail and keys
+- [ ] 130. Check the site and the installed app on a real phone
 
 ### Migration (owner: after the system is built)
-- [ ] 130. Rebuild an existing WordPress site in full here, with its pages, posts, media, members and the numbers they already have, forms, events and store (owner, 2026-12-26)
+- [ ] 131. Rebuild an existing WordPress site in full here, with its pages, posts, media, members and the numbers they already have, forms, events and store (owner, 2026-12-26)

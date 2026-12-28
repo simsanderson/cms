@@ -57,6 +57,8 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::post('/settings/mail/test', [SettingsController::class, 'testMail']);
         Route::post('/settings/paypal', [SettingsController::class, 'savePayPal']);
         Route::post('/settings/paypal/check', [SettingsController::class, 'checkPayPal']);
+        Route::post('/settings/shop-keys', [SettingsController::class, 'makeShopKey']);
+        Route::delete('/settings/shop-keys/{id}', [SettingsController::class, 'removeShopKey']);
         Route::post('/settings/usps', [SettingsController::class, 'saveUsps']);
         Route::post('/settings/usps/check', [SettingsController::class, 'checkUsps']);
         Route::post('/settings/translator', [SettingsController::class, 'translator']);

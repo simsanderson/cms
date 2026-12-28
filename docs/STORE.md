@@ -73,5 +73,10 @@ If a package is preferred: **Lunar core** is the one to take. It runs on our PHP
 - Own prices and discount codes (item 100): a price changed on a copy stays, with one press to take the main site's
   again. Store, Discount codes: percent or amount off, some or all products, smallest order, number of uses, last day.
   A code is given in the cart, comes off goods (not sending or tax), and is counted when the order is paid. Not yet tried between two live sites.
+- Pirate Ship connected (item 101): the site answers `/wp-json/wc/v1` to `v3` (orders, one order, status, notes) and
+  `/wc-auth/v1/authorize`, as WooCommerce's published REST API does. Only the owner can allow it, only addresses at
+  pirateship.com are given keys, and keys can be made by hand and removed in Settings, Store. Recent requests are listed
+  there, because Pirate Ship does not publish what it asks for. **Not yet connected to a real Pirate Ship account.**
+  A firewall or bot blocker must let "Pirate Ship WooCommerce Integration" through.
 - Not built: refunds from here, a list of past orders for signed-in buyers, and editable layouts for the cart,
   checkout and order pages.

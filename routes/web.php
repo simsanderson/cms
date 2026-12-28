@@ -18,10 +18,20 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\SetupController;
 use App\Http\Controllers\SharedFileController;
+use App\Http\Controllers\WooConnectController;
 use App\Http\Controllers\ShopController;
 use App\Models\Page;
 use App\Services\Languages;
 use Illuminate\Support\Facades\Route;
+
+// Ahead of everything, and without the session that browsers get.
+Route::withoutMiddleware('web')->group(base_path('routes/woocommerce.php'));
+
+// A shipping service asking the owner to let it in.
+Route::middleware(['auth', 'can:owner'])->group(function () {
+    Route::get('/wc-auth/v1/authorize', [WooConnectController::class, 'show']);
+    Route::post('/wc-auth/v1/authorize', [WooConnectController::class, 'approve'])->middleware('throttle:10,1');
+});
 
 Route::get('/', [PageController::class, 'home']);
 

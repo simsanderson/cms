@@ -14,11 +14,11 @@ class Order extends Model
 {
     protected $fillable = [
         'token', 'user_id', 'name', 'email', 'phone', 'address', 'language', 'status', 'currency', 'subtotal', 'shipping',
-        'shipping_name', 'total', 'paypal_order', 'capture', 'live', 'stock_taken', 'tracking', 'paid_at', 'sent_at', 'tax', 'tax_name', 'discount', 'code',
+        'shipping_name', 'total', 'paypal_order', 'capture', 'live', 'stock_taken', 'tracking', 'paid_at', 'sent_at', 'tax', 'tax_name', 'discount', 'code', 'untold_since',
     ];
 
     protected $casts = [
-        'address' => 'array', 'subtotal' => 'integer', 'shipping' => 'integer', 'total' => 'integer', 'tax' => 'integer', 'discount' => 'integer',
+        'address' => 'array', 'subtotal' => 'integer', 'shipping' => 'integer', 'total' => 'integer', 'tax' => 'integer', 'discount' => 'integer', 'untold_since' => 'datetime',
         'live' => 'boolean', 'stock_taken' => 'boolean', 'paid_at' => 'datetime', 'sent_at' => 'datetime',
     ];
 

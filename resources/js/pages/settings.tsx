@@ -23,6 +23,7 @@ type Props = {
         tax_rates: string; tax_name: string; tax_shipping: boolean;
         usps: { origin: string; services: string[]; length: number | string; width: number | string; height: number | string; packing: number | string };
         services: Record<string, string>; keys: { client_id: string; saved: boolean } | null;
+        pirate: { url: string; made: { key: string; secret: string } | null; keys: { id: number; name: string; used: string | null }[]; calls: { at: string; method: string; path: string; status: number }[] } | null;
     } | null;
     icon: Icon | null;
     appearance: Appearance | null;
@@ -140,6 +141,7 @@ function StoreTab({ store }: { store: NonNullable<Props['store']> }) {
                 <div><Button type="submit" disabled={form.processing || !form.isDirty}>{__('Save')}</Button></div>
             </form>
             {store.keys && <UspsKeys keys={store.keys} />}
+            {store.pirate && <PirateShip pirate={store.pirate} />}
         </Card>
     );
 }
@@ -161,6 +163,42 @@ function UspsKeys({ keys }: { keys: { client_id: string; saved: boolean } }) {
                 {keys.saved && <Button type="button" variant="outline" onClick={() => router.post('/admin/settings/usps/check', {}, { preserveScroll: true })}>{__('Ask USPS for a test price')}</Button>}
             </div>
         </form>
+    );
+}
+
+function PirateShip({ pirate }: { pirate: NonNullable<NonNullable<Props['store']>['pirate']> }) {
+    const [removing, setRemoving] = useState<number | null>(null);
+
+    return (
+        <div className="grid gap-3 border-t pt-4">
+            <p className="text-sm font-medium">Pirate Ship</p>
+            <p className="text-muted-foreground text-sm">{__('In Pirate Ship, open Settings, Integrations, choose WooCommerce, and give this address. Sign in here when asked and choose Allow. Paid orders then appear there, and tracking numbers come back by themselves.')}</p>
+            <p className="bg-muted rounded-md p-2 font-mono text-sm break-all">{pirate.url}</p>
+            {pirate.keys.map((key) => (
+                <div key={key.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                    <span>{key.name} · {key.used ? __('Last used :when').replace(':when', key.used) : __('Not used yet')}</span>
+                    <Button type="button" variant="ghost" size="sm" onClick={() => setRemoving(key.id)}>{__('Disconnect')}</Button>
+                </div>
+            ))}
+            {pirate.made && (
+                <div className="bg-muted grid gap-1 rounded-md p-3 text-sm break-all">
+                    <p>{__('Copy these now. They are not shown again.')}</p>
+                    <p>{__('Consumer key')}: <span className="font-mono">{pirate.made.key}</span></p>
+                    <p>{__('Consumer secret')}: <span className="font-mono">{pirate.made.secret}</span></p>
+                </div>
+            )}
+            <div><Button type="button" variant="outline" size="sm" onClick={() => router.post('/admin/settings/shop-keys', {}, { preserveScroll: true })}>{__('Make keys by hand')}</Button></div>
+            {pirate.calls.length > 0 && (
+                <details className="text-sm">
+                    <summary className="cursor-pointer">{__('What was asked for lately')}</summary>
+                    <ul className="mt-2 grid gap-1 font-mono text-xs break-all">
+                        {pirate.calls.map((call, i) => <li key={i}>{new Date(call.at).toLocaleString()} · {call.status} · {call.method} {call.path}</li>)}
+                    </ul>
+                </details>
+            )}
+            <Confirm open={removing !== null} danger title={__('Disconnect')} question={__('It can no longer see orders or mark them as sent.')}
+                onClose={() => setRemoving(null)} onYes={() => router.delete(`/admin/settings/shop-keys/${removing}`, { preserveScroll: true })} />
+        </div>
     );
 }
 

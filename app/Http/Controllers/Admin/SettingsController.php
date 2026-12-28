@@ -10,6 +10,7 @@ use App\Models\Media;
 use App\Models\PushSubscription;
 use App\Services\AppIcon;
 use App\Models\Setting;
+use App\Models\ShopKey;
 use App\Models\User;
 use App\Models\Template;
 use App\Blocks\Templates;
@@ -26,6 +27,7 @@ use App\Support\Money;
 use Illuminate\Support\Facades\Gate;
 use App\Support\Shipping;
 use App\Support\Tax;
+use App\Support\Woo;
 use App\Support\Countries;
 use App\Services\Design;
 use App\Support\Addresses;
@@ -121,6 +123,10 @@ class SettingsController extends Controller
         $saved = Setting::group('store');
 
         return [
+            'pirate' => Gate::allows('owner') ? [
+                'url' => url('/'), 'made' => session('new_key'), 'calls' => Woo::calls(),
+                'keys' => ShopKey::latest('id')->get()->map(fn (ShopKey $key) => ['id' => $key->id, 'name' => $key->name, 'used' => $key->last_used_at?->diffForHumans()])->all(),
+            ] : null,
             'currency' => Money::currency(), 'currencies' => PayPal::CURRENCIES, 'priced' => Product::exists(),
             'people' => User::all()->filter(fn (User $user) => Gate::forUser($user)->allows('users'))->map->only(['id', 'name'])->values(),
             'notify' => $saved['notify'] ?? [], 'emails' => implode("\n", $saved['emails'] ?? []),
@@ -184,6 +190,22 @@ class SettingsController extends Controller
             'emails' => Addresses::parse($data['emails'] ?? null, 'emails'), 'shipping' => $shipping,
         ]);
         Notice::success(__('Saved'));
+
+        return back();
+    }
+
+    /** For a service that asks for keys to be typed in. */
+    public function makeShopKey()
+    {
+        [, $key, $secret] = ShopKey::make('Pirate Ship');
+
+        return back()->with('new_key', ['key' => $key, 'secret' => $secret]);
+    }
+
+    public function removeShopKey(int $id)
+    {
+        ShopKey::findOrFail($id)->delete();
+        Notice::success(__('Disconnected'));
 
         return back();
     }
