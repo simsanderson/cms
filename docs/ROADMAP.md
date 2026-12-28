@@ -135,10 +135,10 @@ Read this before starting work.
 - [x] 98. Pirate Ship: send paid orders to it as a spreadsheet and bring tracking numbers back; it has no connection a site like ours can use directly (owner, 2026-12-27)
 - [ ] 99. Shared catalogue: manage products on one site and send them to connected sites (owner, 2026-12-26). Unfinished: unpublishing does not stop copies selling; category changes and choice names are not carried over; a failed file fetch still says sent (found 2026-12-28)
 - [ ] 100. Each site's own price and discount codes for a shared product. Unfinished: "Use that price" does not restore the prices of choices (found 2026-12-28)
-- [ ] 101. Pirate Ship connected directly: it takes paid orders and returns tracking numbers by itself, our site answering as WooCommerce does; the spreadsheet stays (owner, 2026-12-28). Built; not ticked until a real Pirate Ship account has connected and an order has made the round trip
+- [x] 101. Pirate Ship connected directly: it takes paid orders and returns tracking numbers by itself, our site answering as WooCommerce does; the spreadsheet stays (owner, 2026-12-28)
 
 ### Courses (LMS) ([design](LMS.md))
-- [ ] 102. Courses and lesson player
+- [ ] 102. Courses and lesson player: a lesson can be audio, video or a YouTube or Vimeo link (owner, 2026-12-28)
 - [ ] 103. Programs (certificate, master's, doctorate): each holds courses, and a course can be in more than one; a program can require another first, and staff can let a student skip it
 - [ ] 104. Assignments that staff mark, and tests
 - [ ] 105. Enrollment, on the courses' own pages, not in the shop; paying enrols the student (owner, 2026-12-27)
@@ -177,6 +177,9 @@ Read this before starting work.
 - [ ] 128. Owner runs the setup wizard on a fresh test site
 - [ ] 129. Owner tries a real sign-up, a form notice and a PayPal test payment with real mail and keys
 - [ ] 130. Check the site and the installed app on a real phone
+- [ ] 131. Owner connects a real Pirate Ship account and an order makes the round trip (101)
+- [ ] 132. Owner tries USPS rates with real keys (97)
+- [ ] 133. Owner sends a product from one live site to another (99)
 
 ### Migration (owner: after the system is built)
-- [ ] 131. Rebuild an existing WordPress site in full here, with its pages, posts, media, members and the numbers they already have, forms, events and store (owner, 2026-12-26)
+- [ ] 134. Rebuild an existing WordPress site in full here, with its pages, posts, media, members and the numbers they already have, forms, events and store (owner, 2026-12-26)

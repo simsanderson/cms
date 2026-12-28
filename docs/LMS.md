@@ -10,6 +10,7 @@ Owner, 2026-12-27. The first use is a counseling school, but any site can set up
 
 ## Proposed design
 - The library is its own part of the site, not a kind of course: its own menu link and layout, sorted by topic and speaker with search, a Watch button, and no enrolling, progress or certificate.
+- A lesson can be uploaded audio, uploaded video or a YouTube or Vimeo link, with text and handouts beside it (owner, 2026-12-28).
 - A video is stored once and can appear in a lesson and in the library.
 - A course can belong to more than one program.
 - Each thing sold says what it opens. A program opens its courses. Each program, and anything else sold later, has its own "includes the video library" switch, off until turned on. With it on, you also choose how long the library stays open after the student finishes: a set time, no time at all, or for good (owner, 2026-12-27). A library subscription opens only the library.
