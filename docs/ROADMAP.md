@@ -138,7 +138,7 @@ Read this before starting work.
 - [x] 101. Pirate Ship connected directly: it takes paid orders and returns tracking numbers by itself, our site answering as WooCommerce does; the spreadsheet stays (owner, 2026-12-28)
 
 ### Courses (LMS) ([design](LMS.md))
-- [ ] 102. Courses and lesson player: a lesson can be audio, video or a YouTube or Vimeo link (owner, 2026-12-28)
+- [ ] 102. Courses and lesson player: a lesson can be text, documents and resources, audio, video or a YouTube or Vimeo link, alone or together (owner, 2026-12-28)
 - [ ] 103. Programs (certificate, master's, doctorate): each holds courses, and a course can be in more than one; a program can require another first, and staff can let a student skip it
 - [ ] 104. Assignments that staff mark, and tests
 - [ ] 105. Enrollment, on the courses' own pages, not in the shop; paying enrols the student (owner, 2026-12-27)
