@@ -1634,5 +1634,11 @@
     "Approved, but nothing was sent": "Aprobado, pero no se envió nada",
     "Something else still stands in the way, such as a program they have to finish first or who it is for.": "Todavía hay algo que lo impide, como un programa que debe terminar antes o para quién es.",
     "Approved. The link to pay is on its way.": "Aprobado. El enlace de pago va en camino.",
-    "Approved and enrolled": "Aprobado e inscrito"
+    "Approved and enrolled": "Aprobado e inscrito",
+    "Watch the video to the end to finish this lesson.": "Vea el video hasta el final para terminar esta lección.",
+    "You can go back in it, but not skip ahead.": "Puede retroceder, pero no adelantar.",
+    "These lessons are taken in order: each opens when the one before it is finished.": "Estas lecciones se toman en orden: cada una se abre cuando termina la anterior.",
+    "Finish the earlier lessons first.": "Termine primero las lecciones anteriores.",
+    "Lessons are taken in order": "Las lecciones se toman en orden",
+    "Each opens when the one before is finished. Off: any order.": "Cada una se abre cuando termina la anterior. Desactivado: en cualquier orden."
 }

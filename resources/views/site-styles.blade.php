@@ -92,6 +92,7 @@
         .lesson .turn [rel=next] { margin-inline-start: auto; }
         .lesson [aria-current] { font-weight: 700; }
         .lesson .due { font-weight: 700; }
+        .lesson button:disabled { opacity: .45; cursor: default; }
         .lesson fieldset { margin-block: var(--space-4); }
         .lesson legend { font-weight: 700; margin-bottom: var(--space-2); }
         .lesson .handed { border: 1px solid var(--color-line); border-radius: var(--corner-small); padding-inline: var(--space-4); margin-block: var(--space-4); }

@@ -49,3 +49,8 @@ Owner, 2026-12-27. The first use is a counseling school, but any site can set up
   page, editors are told, and Learning, Applications approves or declines. Approving a priced one makes their order and
   sends the link by email and push; paying enrolls them. A free one enrolls them at once. Approval stands, so enrolling
   again later needs only payment, until staff decline it.
+- Lesson order and video (item 109): a course is either in any order or in order, where a lesson (and the work after it)
+  opens only when the lessons before it are finished. A video, uploaded or on YouTube or Vimeo, cannot be skipped forward
+  until it has been watched once, going back is free, it resumes where they left off, and the lesson can be finished only
+  once it has played to the end. Audio is not held. Staff who edit courses are not held. The player enforces this in the
+  browser, so it stops ordinary skipping, not someone who goes around it with browser tools.

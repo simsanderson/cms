@@ -3,9 +3,12 @@
 namespace App\Services;
 
 use App\Models\Course;
+use App\Models\Lesson;
 use App\Models\Program;
 use App\Models\ProgramStudent;
 use App\Models\Submission;
+use App\Models\User;
+use App\Support\VideoLink;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -26,6 +29,62 @@ class Progress
         $finished
             ? DB::table('lesson_progress')->insertOrIgnore($row + ['finished_at' => now()])
             : DB::table('lesson_progress')->where($row)->delete();
+    }
+
+    /**
+     * The lessons this person may open. Where a course is taken in order, that is every one
+     * finished and the first after an unbroken run of them; otherwise all of them.
+     *
+     * @param  Collection<int, Lesson>  $lessons  in order
+     * @return Collection<int, int>
+     */
+    public function open(Course $course, ?User $user, Collection $lessons): Collection
+    {
+        if (! $course->in_order || $user?->role->editsContent()) {
+            return $lessons->pluck('id');
+        }
+
+        $done = $user ? $this->lessons($course, $user->id) : collect();
+        $reached = true;
+
+        return $lessons->filter(function (Lesson $lesson) use ($done, &$reached) {
+            $finished = $done->contains($lesson->id);
+            $open = $reached || $finished;
+            $reached = $reached && $finished;
+
+            return $open;
+        })->pluck('id')->values();
+    }
+
+    /** @return list<string> the videos a lesson has: an uploaded file, a YouTube or Vimeo link, or both */
+    public function videos(Lesson $lesson): array
+    {
+        return array_values(array_filter([$lesson->video ? 'file' : null, VideoLink::embed($lesson->video_url) ? 'link' : null]));
+    }
+
+    /** Whether every video in it has been watched to the end. One with no video has nothing to watch. */
+    public function watched(Lesson $lesson, int $user): bool
+    {
+        $ended = DB::table('lesson_watching')->where('user_id', $user)->where('lesson_id', $lesson->id)->where('ended', true)->pluck('source')->all();
+
+        return array_diff($this->videos($lesson), $ended) === [];
+    }
+
+    /** @return array<string, int> how many seconds into each of its videos they have been */
+    public function positions(Lesson $lesson, int $user): array
+    {
+        return DB::table('lesson_watching')->where('user_id', $user)->where('lesson_id', $lesson->id)->pluck('seconds', 'source')->map(fn ($seconds) => (int) $seconds)->all();
+    }
+
+    public function watch(Lesson $lesson, int $user, string $source, int $seconds, bool $ended): void
+    {
+        $row = ['user_id' => $user, 'lesson_id' => $lesson->id, 'source' => $source];
+        DB::table('lesson_watching')->insertOrIgnore($row);
+        DB::table('lesson_watching')->where($row)->where('seconds', '<', $seconds)->update(['seconds' => $seconds]);
+
+        if ($ended) {
+            DB::table('lesson_watching')->where($row)->update(['ended' => true]);
+        }
     }
 
     /**

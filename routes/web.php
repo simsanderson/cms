@@ -71,6 +71,7 @@ Route::post('/courses/{slug}/work/{work}', [WorkController::class, 'store'])->wh
 Route::get('/my-work/{submission}/file', [WorkController::class, 'file'])->middleware('auth');
 Route::get('/courses/{slug}/{lesson}', [CourseController::class, 'lesson'])->whereNumber('lesson');
 Route::post('/courses/{slug}/{lesson}/finished', [CourseController::class, 'finished'])->whereNumber('lesson')->middleware(['auth', 'throttle:60,1']);
+Route::post('/courses/{slug}/{lesson}/watched', [CourseController::class, 'watched'])->whereNumber('lesson')->middleware(['auth', 'throttle:240,1']);
 Route::get('/courses/{slug}/{lesson}/file/{media}', [CourseController::class, 'file'])->whereNumber('lesson');
 
 // A file for sale, fetched by a connected site it was sent to.
