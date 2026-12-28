@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 114. Paid and free access to content and video
+**Next:** 115. Video library, separate from courses in look and sorting: paid monthly or yearly, and a switch on each program or other thing sold says whether it includes the library, and for how long after finishing
 
 ## Built
 
@@ -152,7 +152,7 @@ Read this before starting work.
 - [x] 113. Orders and courses across sites
 
 ### Memberships
-- [ ] 114. Paid and free access to content and video
+- [x] 114. Paid and free access to content and video
 - [ ] 115. Video library, separate from courses in look and sorting: paid monthly or yearly, and a switch on each program or other thing sold says whether it includes the library, and for how long after finishing
 
 ### Ministry pieces

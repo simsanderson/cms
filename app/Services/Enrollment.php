@@ -5,12 +5,14 @@ namespace App\Services;
 use App\Models\Application;
 use App\Models\Course;
 use App\Models\Enrollment as Enrolled;
+use App\Models\MemberLevel;
 use App\Models\Order;
 use App\Models\Program;
 use App\Models\ProgramStudent;
 use App\Models\User;
 use App\Support\Audience;
 use App\Support\Money;
+use App\Support\Own;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -34,7 +36,7 @@ class Enrollment
     }
 
     /** The running enrollment in a course or program, the longest lasting if there are several. */
-    public function of(Course|Program $what, ?User $user): ?Enrolled
+    public function of(Course|Program|MemberLevel $what, ?User $user): ?Enrolled
     {
         return $user ? Enrolled::running()->where('user_id', $user->id)->where($this->column($what), $what->id)
             ->orderByRaw('ends_at is null desc')->orderByDesc('ends_at')->first() : null;
@@ -91,8 +93,14 @@ class Enrollment
     }
 
     /** Whether this person may enroll now, at the price on it. */
-    public function offered(Course|Program $what, User $user): bool
+    public function offered(Course|Program|MemberLevel $what, User $user): bool
     {
+        if ($what instanceof MemberLevel) {
+            // Again while it runs adds time. There is nothing to add to one held for good, by purchase or from staff.
+            return $what->price !== null && ! Enrolled::running()->where('user_id', $user->id)->where('member_level_id', $what->id)->whereNull('ends_at')->exists()
+                && ! ($user->member_level_id && MemberLevel::whereKey($user->member_level_id)->where('rank', '>=', $what->rank)->exists());
+        }
+
         return $what->published && $what->price !== null && (new Audience($user))->allows($what->audience)
             && ! $this->of($what, $user) && ! ($what instanceof Program && $this->needs($what, $user))
             && ! $this->has($what, $user)
@@ -100,13 +108,13 @@ class Enrollment
     }
 
     /** What this person last asked about it, and the answer. */
-    public function application(Course|Program $what, User $user): ?Application
+    public function application(Course|Program|MemberLevel $what, User $user): ?Application
     {
         return Application::where('user_id', $user->id)->where($this->column($what), $what->id)->latest('id')->first();
     }
 
     /** The order they pay: the unpaid one brought up to date, or a new one. One already being paid is left as it is. */
-    public function order(Course|Program $what, User $user, string $language): Order
+    public function order(Course|Program|MemberLevel $what, User $user, string $language): Order
     {
         $column = $this->column($what);
         $earlier = Order::where('user_id', $user->id)->whereIn('status', ['waiting', 'held'])
@@ -124,8 +132,9 @@ class Enrollment
             ])->save();
             $order->items()->delete();
             $order->items()->create([
-                $column => $what->id, 'months' => $what->months, 'title' => $what->shown('title'),
-                'kind' => $what instanceof Course ? 'course' : 'program', 'price' => $what->price, 'quantity' => 1, 'taxable' => false,
+                $column => $what->id, 'months' => $what->months,
+                'title' => $what instanceof MemberLevel ? Own::t($what->name) : $what->shown('title'),
+                'kind' => match (true) { $what instanceof MemberLevel => 'membership', $what instanceof Course => 'course', default => 'program' }, 'price' => $what->price, 'quantity' => 1, 'taxable' => false,
             ]);
 
             return $order;
@@ -133,21 +142,26 @@ class Enrollment
     }
 
     /** Already in the course by another way, such as a program that holds it. */
-    public function has(Course|Program $what, User $user): bool
+    public function has(Course|Program|MemberLevel $what, User $user): bool
     {
         return $what instanceof Course && ! $user->role->editsContent() && $this->course($what, $user)['open'];
     }
 
-    public function enroll(Course|Program $what, int $user, ?int $months, ?int $order = null): Enrolled
+    public function enroll(Course|Program|MemberLevel $what, int $user, ?int $months, ?int $order = null): Enrolled
     {
         // Staff see them on the program's list of students, where finishing is marked.
         if ($what instanceof Program) {
             ProgramStudent::firstOrCreate(['program_id' => $what->id, 'user_id' => $user]);
         }
 
+        // Renewing a membership early loses nothing: the new time begins where the old ends.
+        $from = $what instanceof MemberLevel
+            ? Enrolled::running()->where('user_id', $user)->where('member_level_id', $what->id)->orderByDesc('ends_at')->first()?->ends_at
+            : null;
+
         return Enrolled::create([
             'user_id' => $user, $this->column($what) => $what->id, 'order_id' => $order,
-            'ends_at' => $months ? now()->addMonthsNoOverflow($months) : null,
+            'ends_at' => $months ? ($from?->copy() ?? now())->addMonthsNoOverflow($months) : null,
         ]);
     }
 
@@ -168,6 +182,7 @@ class Enrollment
             $what = match (true) {
                 $item->course_id !== null => Course::find($item->course_id),
                 $item->program_id !== null => Program::find($item->program_id),
+                $item->member_level_id !== null => MemberLevel::find($item->member_level_id),
                 default => null,
             };
 
@@ -177,8 +192,12 @@ class Enrollment
         }
     }
 
-    private function column(Course|Program $what): string
+    private function column(Course|Program|MemberLevel $what): string
     {
-        return $what instanceof Course ? 'course_id' : 'program_id';
+        return match (true) {
+            $what instanceof MemberLevel => 'member_level_id',
+            $what instanceof Course => 'course_id',
+            default => 'program_id',
+        };
     }
 }

@@ -10,6 +10,7 @@ use App\Models\Page;
 use App\Models\Post;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Models\MemberLevel;
 use App\Models\Setting;
 use App\Models\Work;
 use App\Support\Shipping;
@@ -108,6 +109,10 @@ class StringCatalog
             array_push($texts, $form->name, $form->button, $form->thanks, $form->payment['description'] ?? null,
                 $form->automations['reply']['subject'] ?? null, $form->automations['reply']['message'] ?? null);
             array_push($questions, ...$form->fields);
+        }
+
+        foreach (MemberLevel::all() as $level) {
+            array_push($texts, $level->name, $level->about);
         }
 
         // What tests ask, and the answers to choose from.

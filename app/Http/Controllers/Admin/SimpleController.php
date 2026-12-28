@@ -30,6 +30,12 @@ abstract class SimpleController extends ListController
     /** @return array<string, mixed> */
     abstract protected function rules(?Model $record): array;
 
+    /** What the record's columns are filled from. */
+    protected function prepared(array $data): array
+    {
+        return $data;
+    }
+
     /** Saves what the form holds beyond the record's own columns. */
     protected function saveRelations(Model $record, array $data): void {}
 
@@ -69,7 +75,7 @@ abstract class SimpleController extends ListController
     private function save(Request $request, Model $record)
     {
         $data = $request->validate($this->rules($record->exists ? $record : null));
-        $record->fill($data)->save();
+        $record->fill($this->prepared($data))->save();
         $this->saveRelations($record, $data);
         Notice::success(__('Saved'));
 

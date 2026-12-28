@@ -2,8 +2,10 @@
 
 namespace App\Support;
 
+use App\Models\Enrollment;
 use App\Models\MemberLevel;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Who something is for: everyone, visitors, anyone signed in, or a member level and higher,
@@ -32,13 +34,26 @@ class Audience
         };
     }
 
+    /** @return Collection<int, MemberLevel> the memberships to be joined that would open this */
+    public static function opening(?string $audience): Collection
+    {
+        if (! str_starts_with((string) $audience, 'level:')) {
+            return new Collection;
+        }
+
+        $rank = MemberLevel::whereKey((int) substr($audience, strlen('level:')))->value('rank');
+
+        return $rank === null ? new Collection : MemberLevel::sold()->where('rank', '>=', $rank)->get();
+    }
+
     /** A level that no longer exists lets nobody in but staff. */
     private function reaches(int $level): bool
     {
         $this->ranks ??= MemberLevel::pluck('rank', 'id')->map(intval(...))->all();
 
-        // The highest of the person's own level and their groups'.
-        $this->mine ??= collect([$this->user->member_level_id, ...$this->user->groups()->pluck('member_level_id')])
+        // The highest of the person's own level, their groups' and any they have joined that has not run out.
+        $this->mine ??= collect([$this->user->member_level_id, ...$this->user->groups()->pluck('member_level_id'),
+            ...Enrollment::running()->where('user_id', $this->user->id)->whereNotNull('member_level_id')->pluck('member_level_id')])
             ->map(fn ($id) => $this->ranks[$id] ?? -1)->max();
 
         return isset($this->ranks[$level]) && $this->mine >= $this->ranks[$level];

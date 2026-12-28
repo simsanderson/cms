@@ -23,7 +23,11 @@ class FullLoad implements LoginResponse, LogoutResponse, TwoFactorLoginResponse
             return Inertia::location($request->header('X-Inertia') ? url('/admin/login') : url('/'));
         }
 
-        // Members have no admin, so they land on the site.
-        return Inertia::location(Gate::forUser($user)->allows('staff') ? redirect()->intended('/admin')->getTargetUrl() : url('/'));
+        // Whoever was sent here from a page goes back to it. Members have no admin, so never there.
+        $staff = Gate::forUser($user)->allows('staff');
+        $to = redirect()->intended($staff ? '/admin' : '/')->getTargetUrl();
+        $path = (string) parse_url($to, PHP_URL_PATH);
+
+        return Inertia::location($staff || ! preg_match('#(^|/)admin(/|$)#', $path) ? $to : url('/'));
     }
 }

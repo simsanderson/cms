@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Models\Course;
 use App\Models\Enrollment;
+use App\Models\MemberLevel;
 use App\Models\Program;
 use App\Models\User;
 use App\Services\Enrollment as Enrolling;
@@ -34,7 +35,7 @@ class EnrollmentsController extends ListController
 
     protected function query(Request $request): Builder
     {
-        return Enrollment::query()->with(['user', 'course', 'program', 'order.plan']);
+        return Enrollment::query()->with(['user', 'course', 'program', 'memberLevel', 'order.plan']);
     }
 
     protected function searchMore(Builder $query, string $search): void
@@ -42,7 +43,8 @@ class EnrollmentsController extends ListController
         $like = '%'.addcslashes($search, '%_\\').'%';
         $query->orWhereHas('user', fn ($user) => $user->where('name', 'like', $like)->orWhere('email', 'like', $like))
             ->orWhereHas('course', fn ($course) => $course->where('title', 'like', $like))
-            ->orWhereHas('program', fn ($program) => $program->where('title', 'like', $like));
+            ->orWhereHas('program', fn ($program) => $program->where('title', 'like', $like))
+            ->orWhereHas('memberLevel', fn ($level) => $level->where('name', 'like', $like));
     }
 
     protected function columns(): array
@@ -54,7 +56,7 @@ class EnrollmentsController extends ListController
     {
         return [
             'student' => $one->user->name.' ('.$one->user->email.')',
-            'what' => $one->course?->title ?? $one->program?->title,
+            'what' => $one->course?->title ?? $one->program?->title ?? __('Membership: :name', ['name' => $one->memberLevel?->name]),
             'progress' => $this->progress($one),
             'id' => $one->created_at->translatedFormat('j F Y'),
             'ends_at' => $one->ends_at?->translatedFormat('j F Y') ?? __('No end'),
@@ -77,6 +79,10 @@ class EnrollmentsController extends ListController
             return __(':done of :total lessons', ['done' => $at->done, 'total' => $at->of]);
         }
 
+        if (! $one->program) {
+            return '';
+        }
+
         $at = $progress->program($one->program, $one->user_id);
 
         return __(':done of :total courses', ['done' => $at->done, 'total' => $at->of]);
@@ -85,7 +91,8 @@ class EnrollmentsController extends ListController
     protected function headerActions(): array
     {
         $choices = Course::orderBy('title')->get()->mapWithKeys(fn (Course $one) => ["course:{$one->id}" => __('Course: :name', ['name' => $one->title])])->all()
-            + Program::orderBy('title')->get()->mapWithKeys(fn (Program $one) => ["program:{$one->id}" => __('Program: :name', ['name' => $one->title])])->all();
+            + Program::orderBy('title')->get()->mapWithKeys(fn (Program $one) => ["program:{$one->id}" => __('Program: :name', ['name' => $one->title])])->all()
+            + MemberLevel::orderBy('rank')->get()->mapWithKeys(fn (MemberLevel $one) => ["level:{$one->id}" => __('Membership: :name', ['name' => $one->name])])->all();
 
         return [$choices ? Act::form(__('Enroll someone'), '/admin/enrollments', [
             Field::make('email', __('Email of their account'), 'email'),
@@ -105,7 +112,7 @@ class EnrollmentsController extends ListController
 
     public function store(Request $request, Enrolling $enrolling)
     {
-        $data = $request->validate(['email' => ['required', 'email', 'max:255'], 'what' => ['required', 'regex:/^(course|program):\d+$/']]);
+        $data = $request->validate(['email' => ['required', 'email', 'max:255'], 'what' => ['required', 'regex:/^(course|program|level):\d+$/']]);
         $user = User::where('email', mb_strtolower(trim($data['email'])))->first();
 
         if (! $user) {
@@ -113,7 +120,11 @@ class EnrollmentsController extends ListController
         }
 
         [$kind, $id] = explode(':', $data['what']);
-        $what = $kind === 'course' ? Course::findOrFail($id) : Program::findOrFail($id);
+        $what = match ($kind) {
+            'course' => Course::findOrFail($id),
+            'program' => Program::findOrFail($id),
+            default => MemberLevel::findOrFail($id),
+        };
 
         if (! $enrolling->of($what, $user)) {
             $enrolling->enroll($what, $user->id, $what->months);

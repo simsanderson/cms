@@ -12,7 +12,13 @@ class PrivateFileController extends Controller
     public function __invoke(Media $media, string $kind)
     {
         if (! (new Audience(auth()->user()))->allows($media->audience)) {
-            return auth()->guest() ? redirect()->guest(route('login')) : abort(403, __('This is for other members.'));
+            if (auth()->guest()) {
+                return redirect()->guest(route('login'));
+            }
+
+            abort_if(Audience::opening($media->audience)->isEmpty(), 403, __('This is for other members.'));
+
+            return redirect('/membership');
         }
 
         $disk = Storage::disk($media->disk);

@@ -124,6 +124,15 @@ Write your content in English; other languages are added on top of it.
 - **Menu links, header buttons, announcements, forms and sign-up questions:** they appear under **Translations**
   (choose **Your own wording**) once saved. Answers people send are kept as you wrote the question and its choices.
 
+## Memberships
+
+Under **People, Member Levels**, give a level a **price to join** to let people buy it, or 0 to let anyone signed in
+join free. Leave the price empty for levels only staff give. **How many months** sets how long it lasts; empty is for
+good. Then keep a page, post, course, product or file to that level and higher. Someone without it who opens the page
+sees its title and a button to join, and `/membership` lists every level on offer (add it to a menu). Members renew
+there or from My account, and early renewal adds on to the time left. Money is taken once each time, not charged again
+by itself. Staff can also give or end a membership under **Enrollments**.
+
 ## Connected sites
 
 On one site get a one-time code; on the other enter that site's address and the code. Sites can be grouped into circles.

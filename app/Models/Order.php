@@ -68,10 +68,10 @@ class Order extends Model
         return \App\Support\Tax::on($goods + (\App\Support\Tax::onShipping() ? $shipping : 0), $rate);
     }
 
-    /** A course or program, not goods. */
+    /** A course, program or membership, not goods. */
     public function enrolls(): bool
     {
-        return $this->items->contains(fn (OrderItem $item) => in_array($item->kind, ['course', 'program'], true));
+        return $this->items->contains(fn (OrderItem $item) => in_array($item->kind, ['course', 'program', 'membership'], true));
     }
 
     public function shipped(): bool

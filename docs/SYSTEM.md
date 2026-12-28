@@ -77,6 +77,10 @@ same permission as pages; each site keeps its own copy, price, terms and student
 separate permission: the newest of every site together, or one site's page by page. Sending, cancelling and refunds are
 done on the site the order is on.
 
+**Paid and free access (item 114).** A member level may have a price (0 is free to join) and a number of months. Joining is
+an enrollment, so it is paid, cancelled, ended and run out the same way as a course. A page or post kept to a level that
+can be joined offers it to whoever does not have it. Each payment is one-time.
+
 **Content and accounts across sites.** Each is off until the receiving site's owner allows it for that connection.
 - Pages and posts are sent from their list. A new copy arrives as a draft, with the pictures and files it uses; sending again
   replaces the copy's words and pictures and keeps its address and whether it shows. Files are only fetched from the sender's

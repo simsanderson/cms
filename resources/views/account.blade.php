@@ -1,5 +1,17 @@
 <x-templated type="account" :title="__('My account')">
     <div class="form">
+        @if ($memberships->isNotEmpty() || $canJoin)
+            <h2>{{ __('My membership') }}</h2>
+            <ul class="cart">
+                @foreach ($memberships as $one)
+                    <li>
+                        <span class="cart-what">{{ \App\Support\Own::t($one->memberLevel->name) }}</span>
+                        @if ($one->ends_at)<span>{{ __('Open until :date', ['date' => $one->ends_at->translatedFormat('j F Y')]) }}</span>@endif
+                    </li>
+                @endforeach
+            </ul>
+            @if ($canJoin)<p><a href="{{ url('/membership') }}">{{ $memberships->isEmpty() ? __('See memberships') : __('Renew or change') }}</a></p>@endif
+        @endif
         @if ($programs->isNotEmpty())
             <h2>{{ __('My programs') }}</h2>
             <ul class="cart">

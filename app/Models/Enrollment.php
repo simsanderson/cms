@@ -6,12 +6,12 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** One person let into one course or program, perhaps for a set time. */
+/** One person let into one course, program or membership, perhaps for a set time. */
 class Enrollment extends Model
 {
-    protected $fillable = ['user_id', 'course_id', 'program_id', 'order_id', 'ends_at', 'ended_at'];
+    protected $fillable = ['user_id', 'course_id', 'program_id', 'member_level_id', 'order_id', 'ends_at', 'ended_at'];
 
-    protected $casts = ['ends_at' => 'datetime', 'ended_at' => 'datetime', 'course_id' => 'integer', 'program_id' => 'integer'];
+    protected $casts = ['ends_at' => 'datetime', 'ended_at' => 'datetime', 'course_id' => 'integer', 'program_id' => 'integer', 'member_level_id' => 'integer'];
 
     public function scopeRunning(Builder $query): void
     {
@@ -31,6 +31,11 @@ class Enrollment extends Model
     public function program(): BelongsTo
     {
         return $this->belongsTo(Program::class);
+    }
+
+    public function memberLevel(): BelongsTo
+    {
+        return $this->belongsTo(MemberLevel::class);
     }
 
     public function order(): BelongsTo

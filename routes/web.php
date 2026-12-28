@@ -4,6 +4,7 @@ use App\Models\PushSubscription;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\EnrollController;
+use App\Http\Controllers\MembershipController;
 use App\Http\Controllers\ProgramController;
 use App\Http\Controllers\WorkController;
 use App\Http\Controllers\EmailChangeController;
@@ -59,6 +60,8 @@ Route::get('/language/{code}', function (string $code) {
 // A member's own things; they have no admin.
 Route::get('/account', [AccountController::class, 'show'])->middleware('auth');
 
+Route::get('/membership', [MembershipController::class, 'index']);
+Route::match(['get', 'post'], '/membership/{id}/join', [MembershipController::class, 'join'])->whereNumber('id')->middleware(['auth', 'throttle:20,1']);
 Route::get('/programs', [ProgramController::class, 'index']);
 Route::get('/programs/{slug}', [ProgramController::class, 'show']);
 Route::get('/certificate/{code}', [CertificateController::class, 'show'])->where('code', '[A-Za-z0-9]+')->middleware('throttle:60,1');

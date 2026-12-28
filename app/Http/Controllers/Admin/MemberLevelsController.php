@@ -2,7 +2,11 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Models\Enrollment;
 use App\Models\MemberLevel;
+use App\Services\PayPal;
+use App\Support\Act;
+use App\Support\Money;
 use App\Support\Field;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -36,12 +40,12 @@ class MemberLevelsController extends SimpleController
 
     protected function columns(): array
     {
-        return ['name' => __('Name'), 'rank' => __('Rank')];
+        return ['name' => __('Name'), 'rank' => __('Rank'), 'price' => __('To join')];
     }
 
     protected function cells(Model $level): array
     {
-        return ['name' => $level->name, 'rank' => $level->rank];
+        return ['name' => $level->name, 'rank' => $level->rank, 'price' => $level->price === null ? __('Given by staff') : $level->terms()];
     }
 
     protected function fields(): array
@@ -49,12 +53,18 @@ class MemberLevelsController extends SimpleController
         return [
             Field::make('name', __('Name')),
             Field::make('rank', __('Rank'), 'number', help: __('A higher number is a higher level.')),
+            Field::make('price', __('Price to join (:currency)', ['currency' => Money::currency()]), help: __('Leave empty if only staff give this level. 0 lets anyone signed in join free. People join at /membership.')),
+            Field::make('months', __('How many months it lasts'), 'number', help: __('Leave empty for good.')),
+            Field::make('about', __('What members get'), 'textarea'),
         ];
     }
 
     protected function values(?Model $level): array
     {
-        return ['name' => $level?->name ?? '', 'rank' => $level?->rank ?? 0];
+        return [
+            'name' => $level?->name ?? '', 'rank' => $level?->rank ?? 0, 'price' => Money::typed($level?->price),
+            'months' => $level?->months ?? '', 'about' => $level?->about ?? '',
+        ];
     }
 
     protected function rules(?Model $level): array
@@ -62,6 +72,26 @@ class MemberLevelsController extends SimpleController
         return [
             'name' => ['required', 'string', 'max:80', Rule::unique('member_levels')->ignore($level)],
             'rank' => ['required', 'integer', 'min:0'],
+            'price' => ['nullable', 'numeric', 'min:0', 'max:1000000000', 'decimal:0,'.PayPal::decimals(Money::currency())],
+            'months' => ['nullable', 'integer', 'min:1', 'max:600'],
+            'about' => ['nullable', 'string', 'max:1000'],
         ];
+    }
+
+    /** The price is typed as money and kept in its smallest part. */
+    protected function prepared(array $data): array
+    {
+        return ['price' => filled($data['price'] ?? null) ? Money::keep($data['price']) : null] + $data;
+    }
+
+    protected function actions(Model $level): array
+    {
+        $actions = parent::actions($level);
+
+        if (Enrollment::running()->where('member_level_id', $level->id)->exists()) {
+            $actions[1] = Act::delete("{$this->path}/{$level->id}", __('Delete :name? People who joined it lose it, and nothing is paid back.', ['name' => $level->name]));
+        }
+
+        return $actions;
     }
 }

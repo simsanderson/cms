@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Mail\SiteNotice;
 use App\Models\Course;
 use App\Models\DiscountCode;
+use App\Models\MemberLevel;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductVariant;
@@ -27,8 +28,12 @@ class Orders
         $audience = new Audience($user);
 
         foreach ($order->items as $item) {
-            if (in_array($item->kind, ['course', 'program'], true)) {
-                $what = $item->kind === 'course' ? Course::find($item->course_id) : Program::find($item->program_id);
+            if (in_array($item->kind, ['course', 'program', 'membership'], true)) {
+                $what = match ($item->kind) {
+                    'course' => Course::find($item->course_id),
+                    'program' => Program::find($item->program_id),
+                    default => MemberLevel::find($item->member_level_id),
+                };
 
                 if (! $what || ! $user || $user->id !== $order->user_id || ! app(Enrollment::class)->offered($what, $user) || $what->price !== $item->price || $order->currency !== Money::currency()) {
                     return false;

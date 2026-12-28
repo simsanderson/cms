@@ -9,9 +9,9 @@ class OrderItem extends Model
 {
     public $timestamps = false;
 
-    protected $fillable = ['product_id', 'variant_id', 'title', 'choice', 'sku', 'kind', 'file_id', 'price', 'quantity', 'taxable', 'weight', 'media_mail', 'discount', 'course_id', 'program_id', 'months'];
+    protected $fillable = ['member_level_id', 'product_id', 'variant_id', 'title', 'choice', 'sku', 'kind', 'file_id', 'price', 'quantity', 'taxable', 'weight', 'media_mail', 'discount', 'course_id', 'program_id', 'months'];
 
-    protected $casts = ['price' => 'integer', 'quantity' => 'integer', 'variant_id' => 'integer', 'product_id' => 'integer', 'taxable' => 'boolean', 'weight' => 'float', 'media_mail' => 'boolean', 'discount' => 'integer', 'course_id' => 'integer', 'program_id' => 'integer', 'months' => 'integer'];
+    protected $casts = ['member_level_id' => 'integer', 'price' => 'integer', 'quantity' => 'integer', 'variant_id' => 'integer', 'product_id' => 'integer', 'taxable' => 'boolean', 'weight' => 'float', 'media_mail' => 'boolean', 'discount' => 'integer', 'course_id' => 'integer', 'program_id' => 'integer', 'months' => 'integer'];
 
     public function order(): BelongsTo
     {

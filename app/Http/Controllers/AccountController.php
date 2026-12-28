@@ -6,6 +6,7 @@ use App\Models\Application;
 use App\Models\Certificate;
 use App\Models\Course;
 use App\Models\Enrollment;
+use App\Models\MemberLevel;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\PaymentPlan;
@@ -71,6 +72,11 @@ class AccountController extends Controller
 
         $certificates = Certificate::where('user_id', $user->id)->whereNull('withdrawn_at')->with(['course', 'program'])->latest('id')->get();
 
-        return response()->view('account', compact('certificates', 'plans', 'applications', 'user', 'downloads', 'orders', 'courses', 'anyCourses', 'programs', 'work'))->header('Cache-Control', 'private, no-store');
+        $memberships = $enrolled->whereNotNull('member_level_id')->loadMissing('memberLevel')
+            // Renewed early, it is one membership lasting to the later date.
+            ->sortByDesc(fn (Enrollment $one) => $one->ends_at?->timestamp ?? PHP_INT_MAX)->unique('member_level_id')->values();
+        $canJoin = MemberLevel::sold()->exists();
+
+        return response()->view('account', compact('memberships', 'canJoin', 'certificates', 'plans', 'applications', 'user', 'downloads', 'orders', 'courses', 'anyCourses', 'programs', 'work'))->header('Cache-Control', 'private, no-store');
     }
 }
