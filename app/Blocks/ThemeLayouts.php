@@ -15,6 +15,10 @@ class ThemeLayouts
         // Shows nothing until a number is typed into it; then the number is on every page.
         $help = $theme === 'recovery' && $type === 'footer' ? [self::block('help', ['pin' => 'yes'])] : [];
 
+        if ($theme === 'store' && $own = self::storeTemplate($type)) {
+            return $own;
+        }
+
         return match ($type) {
             // The home page is all sections; a heading saying "Home" above them would spoil it.
             'home' => [self::block('page-content')],
@@ -38,6 +42,7 @@ class ThemeLayouts
             'church' => self::church(),
             'recovery' => self::recovery(),
             'nonprofit' => self::nonprofit(),
+            'store' => self::store(),
             default => [],
         };
     }
@@ -164,9 +169,54 @@ class ThemeLayouts
         ];
     }
 
-    protected static function banner(string $title, string $text, string $button, array $style = ['width' => 'wide']): array
+    private static function storeTemplate(string $type): ?array
     {
-        return self::block('hero', compact('title', 'text', 'button') + ['url' => '#'], $style);
+        $block = fn (string $kind, array $props = [], array $style = []) => ['id' => $kind.'-store'] + self::block($kind, $props, $style);
+
+        return match ($type) {
+            // One row that wraps: the style sheet puts the menu under the search on a wide screen.
+            'header' => [['id' => 'row-store', 'type' => 'section', 'slots' => ['content' => [
+                $block('site-name'), $block('search-box'), $block('member-number'), $block('header-buttons'), $block('cart-link'), $block('languages'), $block('theme-toggle'), $block('main-menu'),
+            ]]]],
+            'product' => [
+                $block('page-title'), $block('product-pictures'), $block('product-price'), $block('page-content'),
+                $block('products', ['title' => __('You may also like'), 'show' => 'related', 'count' => '4'], ['width' => 'wide', 'space' => 'large']),
+            ],
+            'cart', 'checkout', 'order' => [$block('checkout-steps'), $block('page-title'), $block('page-content')],
+            default => null,
+        };
+    }
+
+    private static function store(): array
+    {
+        $trust = self::block('cards', ['items' => [
+            ['title' => __('Fast shipping'), 'text' => __('Say how quickly you send orders.')],
+            ['title' => __('Safe payment'), 'text' => __('Pay securely by card or PayPal.')],
+            ['title' => __('Easy returns'), 'text' => __('Say what happens if something is not right.')],
+        ]], ['background' => 'tint', 'width' => 'wide', 'space' => 'medium']);
+        $row = fn (string $title, string $show) => self::block('products', ['title' => $title, 'show' => $show, 'count' => '4'], ['width' => 'wide', 'space' => 'large']);
+
+        return [
+            [__('Store home page'), __('A banner, new arrivals, a trust strip and what is on sale.'), [
+                self::banner(__('Good things, made to last'), __('Say in a sentence what you sell.'), __('Shop now'), ['width' => 'wide'], '/shop'),
+                $row(__('New arrivals'), 'newest'),
+                $trust,
+                $row(__('On sale'), 'sale'),
+            ]],
+            [__('Shipping and returns'), __('A trust strip and common questions about orders.'), [
+                self::block('heading', ['text' => __('Shipping and returns')]),
+                $trust,
+                self::block('questions', ['title' => __('Questions people ask'), 'items' => [
+                    ['question' => __('When will my order arrive?'), 'answer' => __('Say how long shipping takes.')],
+                    ['question' => __('Can I return something?'), 'answer' => __('Say what your rule is.')],
+                ]]),
+            ]],
+        ];
+    }
+
+    protected static function banner(string $title, string $text, string $button, array $style = ['width' => 'wide'], string $url = '#'): array
+    {
+        return self::block('hero', compact('title', 'text', 'button', 'url'), $style);
     }
 
     protected static function text(string $words): array

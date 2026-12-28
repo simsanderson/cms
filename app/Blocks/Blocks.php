@@ -37,7 +37,7 @@ class Blocks
     private const TYPES = [
         Types\Section::class, Types\Columns::class, Types\Divider::class,
         Types\Heading::class, Types\Text::class, Types\Image::class, Types\Buttons::class, Types\Video::class,
-        Types\Hero::class, Types\Give::class, Types\Steps::class, Types\Cards::class, Types\Team::class, Types\Stories::class,
+        Types\Hero::class, Types\Give::class, Types\Products::class, Types\Steps::class, Types\Cards::class, Types\Team::class, Types\Stories::class,
         Types\Questions::class, Types\Numbers::class, Types\HelpLine::class, Types\Times::class,
         Types\FormBlock::class, Types\LatestPosts::class, Types\UpcomingEvents::class, Types\LatestSermons::class, Types\Site\SearchBox::class,
         Types\Site\PageTitle::class, Types\Site\PageImage::class, Types\Site\PageContent::class,
@@ -45,7 +45,7 @@ class Blocks
         Types\Site\LanguageSwitch::class, Types\Site\ThemeToggle::class, Types\Site\MemberNumber::class,
         Types\Site\FooterMenu::class, Types\Site\Copyright::class,
         Types\Site\PostDate::class, Types\Site\PostList::class, Types\Site\SearchResults::class,
-        Types\Site\ProductList::class, Types\Site\ProductPictures::class, Types\Site\ProductPrice::class, Types\Site\CartLink::class,
+        Types\Site\ProductList::class, Types\Site\ProductPictures::class, Types\Site\ProductPrice::class, Types\Site\CartLink::class, Types\Site\CheckoutSteps::class,
     ];
 
     /** @return array<string, Block> */

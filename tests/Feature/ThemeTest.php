@@ -1,12 +1,15 @@
 <?php
 
 use App\Blocks\Blocks;
+use App\Blocks\Context;
 use App\Blocks\Layouts;
 use App\Mail\SiteNotice;
 use App\Models\Form;
+use App\Models\Product;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\Theme;
+use Illuminate\Support\Str;
 
 it('ships themes whose every choice passes the check', function () {
     foreach (array_keys(Theme::themes()) as $name) {
@@ -120,4 +123,23 @@ it('keeps a help line in reach once a number is typed, and offers a call back', 
     expect(Blocks::render([['type' => 'help', 'props' => ['pin' => 'yes']]]))->toBe('')
         ->and(Blocks::render([['type' => 'help', 'props' => ['pin' => 'yes', 'phone' => '555 0100', 'form' => 'call-me']]]))->toContain('class="callbar" href="tel:5550100"')->toContain('/form/call-me')
         ->and(Blocks::render([['type' => 'help', 'props' => ['phone' => '555 0100']]]))->not->toContain('callbar');
+});
+
+it('draws product rows for who is looking, and related ones on a product page', function () {
+    $make = fn (string $title, array $more = []) => Product::create($more + ['title' => $title, 'slug' => Str::slug($title), 'kind' => 'physical', 'price' => 1000, 'category' => 'Goods', 'published' => true, 'audience' => 'all']);
+    $mug = $make('Mug');
+    $make('Tote', ['was_price' => 2000]);
+    $make('Secret', ['audience' => 'members']);
+    $make('Draft', ['published' => false]);
+    $row = fn (string $show) => Blocks::render([['type' => 'products', 'props' => ['show' => $show]]]);
+
+    expect($row('newest'))->toContain('Mug', 'Tote')->not->toContain('Secret')->not->toContain('Draft')
+        ->and($row('sale'))->toContain('Tote')->not->toContain('>Mug<')
+        ->and($row('category'))->toBe('')
+        ->and(Context::with(['record' => $mug], fn () => $row('related')))->toContain('Tote')->not->toContain('>Mug<');
+
+    Setting::saveGroup('appearance', ['theme' => 'store']);
+    User::factory()->create();
+    $this->get('/shop/mug')->assertOk()->assertSee('Tote');
+    $this->get('/cart')->assertOk()->assertSee('checkout-steps', false)->assertSee('class="cart-link"', false);
 });

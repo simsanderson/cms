@@ -3,6 +3,7 @@
 namespace App\Blocks\Types\Site;
 
 use App\Blocks\SiteBlock;
+use App\Services\Theme;
 use App\Support\Cart;
 
 class CartLink extends SiteBlock
@@ -29,6 +30,7 @@ class CartLink extends SiteBlock
 
     public function data(array $props): array
     {
-        return ['count' => array_sum(Cart::raw())];
+        // A store keeps its cart in sight; elsewhere it appears once something is in it.
+        return ['count' => array_sum(Cart::raw()), 'always' => Theme::name() === 'store'];
     }
 }

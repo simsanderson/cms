@@ -43,6 +43,10 @@
     .times > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); border-bottom: 1px solid var(--color-line); padding-block: var(--space-2); }
     .times dt { font-weight: var(--button-weight); }
     .times dd { margin: 0; }
+    .checkout-steps { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-5); color: var(--color-muted); }
+    .checkout-steps li span { display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem; border: 2px solid; border-radius: 50%; font-weight: 700; }
+    .checkout-steps [aria-current] { color: var(--color-text); font-weight: 700; }
+    .checkout-steps [aria-current] span { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
     .helpline .phone { font-size: var(--text-h2); font-weight: 700; }
     .blk a.callbar, a.callbar { position: fixed; inset-inline-end: var(--space-4); bottom: var(--space-4); z-index: 30; padding: var(--space-3) var(--space-5); border-radius: 999px; background: var(--color-accent); color: var(--color-on-accent); border: 2px solid var(--color-on-accent); font-weight: 700; text-decoration: none; box-shadow: var(--shadow-raised); }
     body:has(.callbar) { padding-bottom: 4.5rem; }
