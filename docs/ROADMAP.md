@@ -176,13 +176,13 @@ Read this before starting work.
 - [ ] 129. AI makes pictures through OpenRouter, the app icon first: describe it, see choices, keep one in Media
 - [ ] 130. MCP, within a user's permissions
 
-### Testing by the owner (after building)
-- [ ] 131. Owner runs the setup wizard on a fresh test site
-- [ ] 132. Owner tries a real sign-up, a form notice, a PayPal test payment and a set of monthly payments with real mail and keys
-- [ ] 133. Check the site and the installed app on a real phone
-- [ ] 134. Owner connects a real Pirate Ship account and an order makes the round trip (101)
-- [ ] 135. Owner tries USPS rates with real keys (97)
-- [ ] 136. Owner sends a product from one live site to another (99)
-
 ### Migration (owner: after the system is built)
-- [ ] 137. Rebuild an existing WordPress site in full here, with its pages, posts, media, members and the numbers they already have, forms, events and store (owner, 2026-12-26)
+- [ ] 131. Rebuild an existing WordPress site in full here, with its pages, posts, media, members and the numbers they already have, forms, events and store (owner, 2026-12-26)
+
+### Testing by the owner (after building, and after the first site is rebuilt: owner, 2026-12-28)
+- [ ] 132. Owner runs the setup wizard on a fresh test site
+- [ ] 133. Owner tries a real sign-up, a form notice, a PayPal test payment and a set of monthly payments with real mail and keys
+- [ ] 134. Check the site and the installed app on a real phone
+- [ ] 135. Owner connects a real Pirate Ship account and an order makes the round trip (101)
+- [ ] 136. Owner tries USPS rates with real keys (97)
+- [ ] 137. Owner sends a product from one live site to another (99)
