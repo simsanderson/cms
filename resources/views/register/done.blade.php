@@ -1,5 +1,4 @@
-<x-site :title="__('Create account')">
-    <h1>{{ __('Thank you') }}</h1>
+<x-templated type="register" :title="__('Thank you')">
     @if ($number)
         <p><strong>{{ __('Your number is :number.', ['number' => $number]) }}</strong></p>
     @endif
@@ -8,4 +7,4 @@
     @else
         <p style="white-space: pre-line">{{ $message }}</p>
     @endif
-</x-site>
+</x-templated>

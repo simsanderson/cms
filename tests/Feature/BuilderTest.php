@@ -202,3 +202,17 @@ it('lets the copyright name be typed on the page', function () {
 
     expect($html)->toContain('data-edit="text"', 'Our Fellowship');
 });
+
+it('lays out the cart, sign-up and account pages from their own templates', function () {
+    $this->actingAs(person(Role::Owner, true));
+
+    foreach (['cart' => '/cart', 'account' => '/account'] as $type => $address) {
+        $this->put("/admin/templates/$type/blocks", ['blocks' => [['type' => 'page-title'], ['type' => 'text', 'props' => ['html' => "<p>Above the $type</p>"]], ['type' => 'page-content']]])->assertSessionHasNoErrors();
+        $this->get($address)->assertOk()->assertSee("Above the $type");
+    }
+
+    foreach (['cart', 'checkout', 'order', 'register', 'account'] as $type) {
+        $this->get("/admin/templates/$type/builder")->assertOk();
+        $this->put("/admin/templates/$type/blocks", ['blocks' => [['type' => 'page-title']]])->assertSessionHasErrors('blocks');
+    }
+});

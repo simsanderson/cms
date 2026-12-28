@@ -1,5 +1,4 @@
-<x-site :title="__('My account')">
-    <h1>{{ __('My account') }}</h1>
+<x-templated type="account" :title="__('My account')">
     <div class="form">
         <p>{{ $user->name }} · {{ $user->email }}</p>
         @if ($user->number)
@@ -22,4 +21,4 @@
             show();
         })();
     </script>
-</x-site>
+</x-templated>

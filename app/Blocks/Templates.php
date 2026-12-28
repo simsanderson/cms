@@ -17,16 +17,17 @@ use Illuminate\Pagination\Paginator;
  */
 class Templates
 {
-    public const TYPES = ['home', 'page', 'post', 'blog', 'shop', 'product', 'search', 'form', 'missing', 'header', 'footer'];
+    public const TYPES = ['home', 'page', 'post', 'blog', 'shop', 'product', 'cart', 'checkout', 'order', 'register', 'account', 'search', 'form', 'missing', 'header', 'footer'];
 
     /** The block a type cannot do without, or the page would have nothing to say. */
-    private const NEEDS = ['home' => 'page-content', 'page' => 'page-content', 'post' => 'page-content', 'form' => 'page-content', 'blog' => 'post-list', 'shop' => 'product-list', 'product' => 'page-content', 'search' => 'search-results'];
+    private const NEEDS = ['home' => 'page-content', 'page' => 'page-content', 'post' => 'page-content', 'form' => 'page-content', 'blog' => 'post-list', 'shop' => 'product-list', 'product' => 'page-content', 'cart' => 'page-content', 'checkout' => 'page-content', 'order' => 'page-content', 'register' => 'page-content', 'account' => 'page-content', 'search' => 'search-results'];
 
     /** @return array<string, string> */
     public static function labels(): array
     {
         return [
             'home' => __('Home page'), 'page' => __('Pages'), 'post' => __('Posts'), 'blog' => __('Blog'), 'shop' => __('Shop'), 'product' => __('Product pages'),
+            'cart' => __('Cart'), 'checkout' => __('Check out'), 'order' => __('Order pages'), 'register' => __('Sign-up pages'), 'account' => __('My account'),
             'search' => __('Search'), 'form' => __('Form pages'), 'missing' => __('Page not found'),
             'header' => __('Header'), 'footer' => __('Footer'),
         ];
@@ -68,7 +69,7 @@ class Templates
         return Blocks::clean(match ($type) {
             'home', 'page' => [$block('page-title'), $block('page-image'), $block('page-content')],
             'post' => [$block('page-title'), $block('post-date'), $block('page-image'), $block('page-content')],
-            'form' => [$block('page-title'), $block('page-content')],
+            'form', 'cart', 'checkout', 'order', 'register', 'account' => [$block('page-title'), $block('page-content')],
             'blog' => [$block('heading', ['text' => __('Blog')]), $block('post-list')],
             'shop' => [$block('heading', ['text' => __('Shop')]), $block('product-list')],
             'product' => [$block('page-title'), $block('product-pictures'), $block('product-price'), $block('page-content')],
@@ -133,6 +134,7 @@ class Templates
             'shop' => ['products' => Product::where('published', true)->with(['image', 'variants'])->latest('id')->simplePaginate(3)],
             'product' => ['record' => Product::where('published', true)->latest('id')->first() ?? new Product($words + ['price' => 1000, 'kind' => 'physical'])],
             'search' => ['words' => __('Page title'), 'results' => new Paginator([['title' => __('Page title'), 'url' => '#', 'excerpt' => __('What is written on the page shows here.'), 'date' => null]], 10)],
+            'cart', 'checkout', 'order', 'register', 'account' => ['part' => ['title' => self::labels()[$type], 'html' => '<p>'.e(__('What the page shows goes here.')).'</p>']],
             default => [],
         };
     }

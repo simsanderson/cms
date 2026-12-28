@@ -21,7 +21,7 @@ class PageContent extends SiteBlock
 
     public function where(): array
     {
-        return ['home', 'page', 'post', 'form', 'product'];
+        return ['home', 'page', 'post', 'form', 'product', 'cart', 'checkout', 'order', 'register', 'account'];
     }
 
     /** A page made of blocks brings its own widths and spacing. */
@@ -34,13 +34,14 @@ class PageContent extends SiteBlock
     {
         $record = Context::get('record');
         $form = Context::get('form');
+        $part = Context::get('part');
 
         // Drawn with nothing in the context, so a page cannot contain itself.
         return ['html' => Context::with([], fn () => match (true) {
             $record !== null && $record->blocks !== null => $record->shownBlocks(),
             $record !== null => Form::place(Html::clean($record->shown('body'))),
             $form !== null => view('forms.form', ['form' => $form])->render(),
-            default => '',
+            default => $part['html'] ?? '',
         })];
     }
 }

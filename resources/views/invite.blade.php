@@ -1,5 +1,4 @@
-<x-site :title="__('Make your account')">
-    <h1>{{ __('Make your account') }}</h1>
+<x-templated type="register" :title="__('Make your account')">
     <div class="form">
         <form method="post" action="{{ request()->fullUrl() }}">
             @csrf
@@ -19,4 +18,4 @@
             <button type="submit">{{ __('Make my account') }}</button>
         </form>
     </div>
-</x-site>
+</x-templated>

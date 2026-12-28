@@ -1,5 +1,4 @@
-<x-site :title="__('Check out')">
-    <h1>{{ __('Check out') }}</h1>
+<x-templated type="checkout" :title="__('Check out')">
     <ul class="cart">
         @foreach ($lines as $line)
             <li><span class="cart-what">{{ $line->quantity }} × {{ $line->product->shown('title') }}@if ($line->choice) ({{ \App\Support\Own::t($line->choice->name) }})@endif</span> <span>{{ \App\Support\Money::show($line->price * $line->quantity) }}</span></li>
@@ -45,4 +44,4 @@
         </form>
     </div>
     <p><a href="{{ url('/cart') }}">{{ __('Back to the cart') }}</a></p>
-</x-site>
+</x-templated>

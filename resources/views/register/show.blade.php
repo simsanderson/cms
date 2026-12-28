@@ -1,5 +1,4 @@
-<x-site :title="__('Create account')">
-    <h1>{{ __('Create account') }}</h1>
+<x-templated type="register" :title="__('Create account')">
     <div class="form">
         @if (session('register_sent'))
             <p class="sent" role="status">{{ __('Check your email. We have sent you a link to finish.') }}</p>
@@ -27,4 +26,4 @@
             </form>
         @endif
     </div>
-</x-site>
+</x-templated>

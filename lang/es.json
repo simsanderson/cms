@@ -1396,5 +1396,8 @@
     "Email address": "Dirección de correo",
     "Words to ignore in names": "Palabras que se ignoran en los nombres",
     "Such as Jr, Pastor or Dr, with spaces between.": "Como Jr, Pastor o Dr, separadas por espacios.",
-    "A layout takes the place of what is there, and Undo brings it back. A saved block is added to the end.": "Un diseño reemplaza lo que hay, y Deshacer lo devuelve. Un bloque guardado se añade al final."
+    "A layout takes the place of what is there, and Undo brings it back. A saved block is added to the end.": "Un diseño reemplaza lo que hay, y Deshacer lo devuelve. Un bloque guardado se añade al final.",
+    "Order pages": "Páginas de pedido",
+    "Sign-up pages": "Páginas de registro",
+    "What the page shows goes here.": "Aquí va lo que muestra la página."
 }

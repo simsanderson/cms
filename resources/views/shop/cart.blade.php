@@ -1,5 +1,4 @@
-<x-site :title="__('Cart')" :draft="false">
-    <h1>{{ __('Cart') }}</h1>
+<x-templated type="cart" :title="__('Cart')">
     <div class="form">
         @error('cart')<p class="errors" role="alert">{{ $message }}</p>@enderror
         @if ($lines->isEmpty())
@@ -32,4 +31,4 @@
         @endif
     </div>
     <p><a href="{{ url('/shop') }}">{{ __('Back to the shop') }}</a></p>
-</x-site>
+</x-templated>

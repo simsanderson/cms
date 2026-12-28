@@ -1,5 +1,4 @@
-<x-site :title="__('Confirm your email')">
-    <h1>{{ __('Confirm your email') }}</h1>
+<x-templated type="register" :title="__('Confirm your email')">
     <div class="form">
         <form method="post" action="{{ request()->fullUrl() }}">
             @csrf
@@ -14,4 +13,4 @@
             <button type="submit">{{ __('Confirm') }}</button>
         </form>
     </div>
-</x-site>
+</x-templated>

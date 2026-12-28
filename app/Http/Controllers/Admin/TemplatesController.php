@@ -97,6 +97,11 @@ class TemplatesController extends Controller
             'shop' => '/shop',
             'product' => ($product = $slug(Product::class)) ? "/shop/$product" : null,
             'search' => '/search',
+            'cart' => '/cart',
+            'checkout' => '/checkout',
+            'account' => '/account',
+            // An order is the buyer's alone, and sign-up is closed to anyone signed in.
+            'order', 'register' => null,
             'missing' => '/no-such-page',
             'page' => ($page = Page::where('published', true)->where('audience', 'all')->where('is_home', false)->value('slug')) ? "/$page" : null,
             'post' => ($post = $slug(Post::class)) ? "/blog/$post" : null,

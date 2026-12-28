@@ -19,7 +19,7 @@ class PageTitle extends SiteBlock
 
     public function where(): array
     {
-        return ['home', 'page', 'post', 'form', 'product'];
+        return ['home', 'page', 'post', 'form', 'product', 'cart', 'checkout', 'order', 'register', 'account'];
     }
 
     public function data(array $props): array
@@ -28,7 +28,7 @@ class PageTitle extends SiteBlock
         $form = Context::get('form');
 
         return [
-            'title' => $record ? $record->shown('title') : \App\Support\Own::t($form?->name),
+            'title' => $record ? $record->shown('title') : (Context::get('part')['title'] ?? \App\Support\Own::t($form?->name)),
             // A banner at the top already says what the page is, so the title is only read out.
             'hidden' => ($record->blocks[0]['type'] ?? null) === 'hero',
         ];

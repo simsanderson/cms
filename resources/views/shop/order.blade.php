@@ -1,5 +1,4 @@
-<x-site :title="__('Order :number', ['number' => $order->number()])" :draft="false">
-    <h1>{{ __('Order :number', ['number' => $order->number()]) }}</h1>
+<x-templated type="order" :title="__('Order :number', ['number' => $order->number()])">
     <div class="form">
         @error('order')<p class="errors" role="alert">{{ $message }}</p>@enderror
         <p class="{{ $order->status === 'waiting' ? 'note' : 'sent' }}" role="status">{{ $order->statusLabel() }}@if ($order->tracking) · {{ __('Tracking: :tracking', ['tracking' => $order->tracking]) }}@endif</p>
@@ -46,4 +45,4 @@
             <p class="price">{{ __('Total: :total', ['total' => $order->money($order->total)]) }}</p>
         @endif
     </div>
-</x-site>
+</x-templated>
