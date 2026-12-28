@@ -195,3 +195,10 @@ it('draws every ready-made header and footer', function () {
         expect(Blocks::render($layout['blocks']))->toContain('<');
     }
 });
+
+it('lets the copyright name be typed on the page', function () {
+    $html = $this->actingAs(person(Role::Owner, true))->postJson('/admin/blocks/draw', ['template' => 'footer', 'blocks' => [['id' => 'copy-one', 'type' => 'copyright', 'props' => ['text' => 'Our Fellowship'], 'style' => []]]])
+        ->assertOk()->json('html');
+
+    expect($html)->toContain('data-edit="text"', 'Our Fellowship');
+});

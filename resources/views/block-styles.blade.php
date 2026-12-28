@@ -67,7 +67,8 @@
     .blk.{{ $p }}w-content > .in { max-width: var(--width-content); padding-inline: var(--space-5); }
     .blk.{{ $p }}w-wide > .in { max-width: var(--width-wide); padding-inline: var(--space-5); }
     .blk.{{ $p }}w-full > .in { max-width: none; padding-inline: 0; }
-    .blk .blk.{{ $p }}w-content > .in, .blk .blk.{{ $p }}w-wide > .in, .blk .blk.{{ $p }}w-full > .in { max-width: none; padding-inline: 0; }
+    /* Inside a section or column the chosen width still holds, centred, with no second margin at the sides. */
+    .blk .blk.{{ $p }}w-content > .in, .blk .blk.{{ $p }}w-wide > .in { padding-inline: 0; margin-inline: auto; }
     .blk.{{ $p }}c-1 > .in > .grid { grid-template-columns: minmax(0, 1fr); }
     .blk.{{ $p }}c-2 > .in > .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .blk.{{ $p }}c-3 > .in > .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }

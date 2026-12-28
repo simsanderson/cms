@@ -249,9 +249,9 @@ function HeaderActions() {
     const [choosing, setChoosing] = useState(false);
     const [keeping, setKeeping] = useState<{ kind: 'block' | 'page'; blocks: Block[] } | null>(null);
     // Added as one change, so one press of undo takes it away again.
-    const add = (blocks: Block[]) => {
+    const add = (blocks: Block[], whole: boolean) => {
         const { dispatch, appState } = getPuck();
-        dispatch({ type: 'setData', recordHistory: true, data: { ...appState.data, content: [...(library.replace ? [] : appState.data.content), ...toEditor(blocks, types)] } as any });
+        dispatch({ type: 'setData', recordHistory: true, data: { ...appState.data, content: [...(library.replace && whole ? [] : appState.data.content), ...toEditor(blocks, types)] } as any });
     };
     const keep = (kind: 'block' | 'page') => {
         const items = (kind === 'block' ? [selected] : getPuck().appState.data.content) as Item[];

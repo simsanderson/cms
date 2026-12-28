@@ -17,10 +17,10 @@ use Throwable;
 /** Every string the site shows, with its wording in each language. */
 class TranslationsController extends Controller
 {
-    /** Most strings one click sends away, to stay inside a web request. */
     /** As long as the longest block of text a page can hold. */
     private const LONGEST = 100000;
 
+    /** Most strings one click sends away, to stay inside a web request. */
     private const PER_CLICK = 160;
 
     public function __construct(private StringCatalog $catalog) {}

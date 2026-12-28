@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 78. Page builder
+**Next:** 84. Templates per page type, for what exists; each later part adds its own
 
 ## Built
 
@@ -108,10 +108,10 @@ Read this before starting work.
 
 ### Editors
 - [x] 77. Block editor
-- [ ] 78. Page builder: full-screen editor on Puck, blocks drawn by the server, text typed straight onto the page ([notes](PAGEBUILDER.md)). Unfinished: the name in the copyright line cannot be typed on the page (found 2026-12-28)
+- [x] 78. Page builder: full-screen editor on Puck, blocks drawn by the server, text typed straight onto the page ([notes](PAGEBUILDER.md))
 - [x] 79. Page builder: drag, drop and reorder sections and blocks, with live preview
-- [ ] 80. Page builder: columns, spacing and style for each block, on phone, tablet and desktop. Unfinished: the width setting does nothing inside a section or column (found 2026-12-28)
-- [ ] 81. Page builder: saved blocks and ready-made page layouts. Unfinished: adding a saved block to a header or footer replaces all of it, without saying so (found 2026-12-28)
+- [x] 80. Page builder: columns, spacing and style for each block, on phone, tablet and desktop
+- [x] 81. Page builder: saved blocks and ready-made page layouts
 - [x] 82. Page builder: undo, drafts and page history
 
 ### Theming ([design](THEMING.md))
