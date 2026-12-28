@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 101. Pirate Ship connected directly
+**Next:** 43. This device shows on or off, with a way to turn it off
 
 ## Built
 
@@ -61,7 +61,7 @@ Read this before starting work.
 - [x] 40. Push notifications to installed apps
 - [x] 41. Notices go out by push and email from one place
 - [x] 42. Settings are one page with tabs, at the foot of the menu
-- [x] 43. This device shows on or off, with a way to turn it off
+- [ ] 43. This device shows on or off, with a way to turn it off. Unfinished: members are asked to turn notices on but have no screen to turn them off (found 2026-12-28)
 - [x] 44. Styled email and notifications
 
 ### Content
@@ -71,7 +71,7 @@ Read this before starting work.
 - [x] 48. Menus: header and footer, one level of submenu, drag to order
 - [x] 49. Menu button on phones; links that do not fit move under More on wide screens (owner, 2026-12-26)
 - [x] 50. Menu links for everyone, signed-in people or visitors; sign in and out link (owner, 2026-12-26)
-- [x] 51. Header buttons with your own wording, link and colour (owner, 2026-12-26)
+- [ ] 51. Header buttons with your own wording, link and colour (owner, 2026-12-26). Unfinished: the "Centred" header leaves out the header buttons and the member number (found 2026-12-28)
 - [x] 52. Announcements: strip above the header or pop-up, scheduled, with or without an end (owner, 2026-12-26)
 - [x] 53. Forms: build them, put them on a page, entries kept and downloadable, notices by email and push, spam limits
 - [x] 54. Form automations: reply to the sender, tell particular people by answer, send the entry to another service (owner, 2026-12-26)
@@ -79,8 +79,8 @@ Read this before starting work.
 - [x] 56. Visitors make their own accounts: off, open, or approval needed, chosen on each site (owner, 2026-12-26)
 - [x] 57. Choose who is emailed about sign-ups and form entries, account or not (owner, 2026-12-26)
 - [x] 58. Form rules on any question, telling a person or any email address (owner, 2026-12-26)
-- [x] 59. Custom sign-up forms: each site asks its own questions when someone makes an account (owner, 2026-12-26)
-- [x] 60. Member numbers each site can design: its own pattern, what each count runs within, where it starts, issued at sign-up or on approval ([design](SYSTEM.md#member-numbers-owner-2026-12-26))
+- [ ] 59. Custom sign-up forms: each site asks its own questions when someone makes an account (owner, 2026-12-26). Unfinished: people who join by invitation are not asked the sign-up questions and get no number if it needs one (found 2026-12-28)
+- [ ] 60. Member numbers each site can design: its own pattern, what each count runs within, where it starts, issued at sign-up or on approval ([design](SYSTEM.md#member-numbers-owner-2026-12-26)). Unfinished: a number typed by hand can be given out again after that account is gone (found 2026-12-28)
 - [x] 61. Sign in with a member number as well as email, and show the number to its member
 - [x] 62. Give number button for people added by hand (owner, 2026-12-26)
 - [x] 63. Page builder: check existing packages
@@ -92,11 +92,11 @@ Read this before starting work.
 ## To build, in order
 
 ### Languages, app and accounts
-- [x] 66. Translate page and post content, and your own menu links, header buttons, announcements, forms and sign-up questions
+- [ ] 66. Translate page and post content, and your own menu links, header buttons, announcements, forms and sign-up questions. Unfinished: text over 5,000 characters cannot be translated on the Translations screen (found 2026-12-28)
 - [x] 67. Each site's own app icon, from the media library
 - [x] 68. Each person chooses which notices they get, and in which language
 - [x] 69. Add a form sender to a group
-- [x] 70. Warn about likely duplicate sign-ups; decline a sign-up; let each site word its sign-up messages
+- [ ] 70. Warn about likely duplicate sign-ups; decline a sign-up; let each site word its sign-up messages. Unfinished: no warning when staff add a person; a site cannot choose what is compared or which words to ignore (found 2026-12-28)
 - [x] 71. Menus by member level
 - [x] 72. Pages, posts and files for signed-in people or a member level only
 
@@ -108,33 +108,33 @@ Read this before starting work.
 
 ### Editors
 - [x] 77. Block editor
-- [x] 78. Page builder: full-screen editor on Puck, blocks drawn by the server, text typed straight onto the page ([notes](PAGEBUILDER.md))
+- [ ] 78. Page builder: full-screen editor on Puck, blocks drawn by the server, text typed straight onto the page ([notes](PAGEBUILDER.md)). Unfinished: the name in the copyright line cannot be typed on the page (found 2026-12-28)
 - [x] 79. Page builder: drag, drop and reorder sections and blocks, with live preview
-- [x] 80. Page builder: columns, spacing and style for each block, on phone, tablet and desktop
-- [x] 81. Page builder: saved blocks and ready-made page layouts
+- [ ] 80. Page builder: columns, spacing and style for each block, on phone, tablet and desktop. Unfinished: the width setting does nothing inside a section or column (found 2026-12-28)
+- [ ] 81. Page builder: saved blocks and ready-made page layouts. Unfinished: adding a saved block to a header or footer replaces all of it, without saying so (found 2026-12-28)
 - [x] 82. Page builder: undo, drafts and page history
 
 ### Theming ([design](THEMING.md))
 - [x] 83. Search the public site: pages and posts, showing each person only what they may read
-- [x] 84. Templates per page type, for what exists; each later part adds its own
+- [ ] 84. Templates per page type, for what exists; each later part adds its own. Unfinished: cart, checkout, order and account pages have no template (found 2026-12-28)
 - [x] 85. Header and footer builder
 - [x] 86. Theme, site and page layers
 - [x] 87. Updating never overwrites theme and layout customizations (with the theme layers)
-- [x] 88. Live preview, draft and rollback
+- [ ] 88. Live preview, draft and rollback. Unfinished: "View" on an old layout opens the home page; the sticky header switch and saving a published page go public at once (found 2026-12-28)
 
 ### Store
 - [x] 89. Check existing Laravel store packages ([findings](STORE.md))
-- [x] 90. Products
+- [ ] 90. Products. Unfinished: a file that a product sells can be deleted, leaving buyers with nothing to download (found 2026-12-28)
 - [x] 91. Products for everyone or for registered users only
-- [x] 92. Orders
-- [x] 93. Payments
+- [ ] 92. Orders. Unfinished: the tracking number is not shown after sending; a sent order can be cancelled into stock; cancelling tells no one; no search by order number; buyers get no push (found 2026-12-28)
+- [ ] 93. Payments. Unfinished: a buyer can pay twice after a lost answer; unconfirmed, held and refunded payments are never rechecked (found 2026-12-28)
 - [x] 94. Shipping
 - [x] 95. Cart and checkout
-- [x] 96. Sales tax: rates you set by country, state and postal code, charged at checkout and shown on the order (owner, 2026-12-27)
-- [x] 97. USPS rates at checkout, from each product's weight, beside your own flat ways of sending (owner, 2026-12-27)
+- [ ] 96. Sales tax: rates you set by country, state and postal code, charged at checkout and shown on the order (owner, 2026-12-27). Unfinished: leaving the postal code blank can avoid tax set by postal code; one field hint is not translatable (found 2026-12-28)
+- [ ] 97. USPS rates at checkout, from each product's weight, beside your own flat ways of sending (owner, 2026-12-27). Unfinished: an item with no weight can leave checkout with no way to send or pay; large parcels are priced as ordinary ones (found 2026-12-28)
 - [x] 98. Pirate Ship: send paid orders to it as a spreadsheet and bring tracking numbers back; it has no connection a site like ours can use directly (owner, 2026-12-27)
-- [x] 99. Shared catalogue: manage products on one site and send them to connected sites (owner, 2026-12-26)
-- [x] 100. Each site's own price and discount codes for a shared product
+- [ ] 99. Shared catalogue: manage products on one site and send them to connected sites (owner, 2026-12-26). Unfinished: unpublishing does not stop copies selling; category changes and choice names are not carried over; a failed file fetch still says sent (found 2026-12-28)
+- [ ] 100. Each site's own price and discount codes for a shared product. Unfinished: "Use that price" does not restore the prices of choices (found 2026-12-28)
 - [ ] 101. Pirate Ship connected directly: it takes paid orders and returns tracking numbers by itself, our site answering as WooCommerce does; the spreadsheet stays (owner, 2026-12-28). Built; not ticked until a real Pirate Ship account has connected and an order has made the round trip
 
 ### Courses (LMS) ([design](LMS.md))
