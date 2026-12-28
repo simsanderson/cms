@@ -10,6 +10,8 @@ import { MediaPicker, type Media } from '@/components/media-picker';
 import { Confirm } from '@/components/modal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { arrayMove } from '@dnd-kit/sortable';
+import { Sortable } from '@/components/sortable';
 import { __ } from '@/lib/words';
 
 type Mail = Record<'host' | 'port' | 'username' | 'password' | 'from_address' | 'from_name', string | number>;
@@ -90,8 +92,9 @@ function StoreTab({ store }: { store: NonNullable<Props['store']> }) {
                 <fieldset className="grid gap-2">
                     <legend className="mb-1 text-sm font-medium">{__('Shipping')}</legend>
                     <p className="text-muted-foreground text-sm">{__('Each way of sending, and what it costs. Give two-letter country codes (such as US, CA) to offer it only there; leave them empty for everywhere else. With none set up and no USPS service chosen, nothing is charged for sending.')}</p>
-                    {ways.map((one, i) => (
-                        <div key={i} className="grid gap-2 rounded-md border p-3 sm:grid-cols-2">
+                    <Sortable ids={ways.map((_, i) => String(i))} onMove={(from, to) => form.setData('shipping', arrayMove(ways, from, to))}>
+                        {(i) => { const one = ways[i]; return (
+                        <div className="grid gap-2 sm:grid-cols-2">
                             <Input aria-label={__('Name, such as Standard post')} placeholder={__('Name, such as Standard post')} required value={one.name} onChange={(e) => setWay(i, { name: e.target.value })} />
                             <Input inputMode="decimal" aria-label={__('Price')} placeholder={__('Price')} required value={one.price} onChange={(e) => setWay(i, { price: e.target.value.trim() })} />
                             <Input inputMode="decimal" aria-label={__('Added for each further item')} placeholder={__('Added for each further item')} value={one.extra} onChange={(e) => setWay(i, { extra: e.target.value.trim() })} />
@@ -100,7 +103,8 @@ function StoreTab({ store }: { store: NonNullable<Props['store']> }) {
                             <div><Button type="button" variant="ghost" size="sm" onClick={() => form.setData('shipping', ways.filter((_, at) => at !== i))}>{__('Remove')}</Button></div>
                             {['name', 'price', 'extra', 'free_over', 'countries'].map((key) => errors[`shipping.${i}.${key}`]).filter(Boolean).map((message) => <p key={message} className="text-destructive text-sm sm:col-span-2">{message}</p>)}
                         </div>
-                    ))}
+                        ); }}
+                    </Sortable>
                     <div><Button type="button" variant="outline" size="sm" onClick={() => form.setData('shipping', [...ways, { name: '', price: '', extra: '', free_over: '', countries: '' }])}>{__('Add a way of sending')}</Button></div>
                 </fieldset>
                 <fieldset className="grid gap-2">

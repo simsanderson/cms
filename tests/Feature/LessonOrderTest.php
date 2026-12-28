@@ -45,3 +45,19 @@ test('a video lesson is finished only once the video has played to the end', fun
 
     $this->actingAs(person(Role::Editor))->get($address)->assertDontSee('data-watch', false);
 });
+
+test('lessons and work are put in a new order all at once, and only with every one of them', function () {
+    $course = Course::create(['title' => 'Grief', 'slug' => 'grief', 'audience' => 'members', 'published' => true]);
+    $lessons = collect([1, 2, 3])->map(fn (int $at) => $course->lessons()->create(['title' => "L$at", 'position' => $at]));
+    $work = collect([1, 2])->map(fn (int $at) => $course->works()->create(['kind' => 'assignment', 'title' => "W$at", 'position' => $at]));
+    $new = [$lessons[2]->id, $lessons[0]->id, $lessons[1]->id];
+    $address = "/admin/courses/{$course->id}";
+
+    $this->actingAs(person(Role::Member))->post("$address/lessons/order", ['ids' => $new])->assertForbidden();
+    $this->actingAs(person(Role::Editor));
+    $this->post("$address/lessons/order", ['ids' => array_slice($new, 0, 2)])->assertSessionHasErrors('ids');
+    $this->post("$address/lessons/order", ['ids' => $new])->assertSessionHasNoErrors();
+    expect($course->lessons()->pluck('id')->all())->toBe($new);
+    $this->post("$address/work/order", ['ids' => [$work[1]->id, $work[0]->id]]);
+    expect($course->works()->pluck('title')->all())->toBe(['W2', 'W1']);
+});

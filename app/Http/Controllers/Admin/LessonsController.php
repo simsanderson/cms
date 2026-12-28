@@ -9,6 +9,7 @@ use App\Models\Media;
 use App\Services\Languages;
 use App\Services\MachineTranslator;
 use App\Support\Notice;
+use App\Support\Reorder;
 use App\Support\VideoLink;
 use Closure;
 use Illuminate\Http\Request;
@@ -61,6 +62,14 @@ class LessonsController extends Controller
                 Lesson::whereKey($one)->update(['position' => $position]);
             }
         }
+
+        return back();
+    }
+
+    /** The whole order at once, as left by dragging. */
+    public function order(Request $request, int $course)
+    {
+        Reorder::keep(Course::findOrFail($course)->lessons(), $request);
 
         return back();
     }

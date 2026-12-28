@@ -102,6 +102,8 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::post('/applications/{id}/approve', [ApplicationsController::class, 'approve'])->whereNumber('id');
         Route::post('/applications/{id}/decline', [ApplicationsController::class, 'decline'])->whereNumber('id');
         Route::resource('enrollments', EnrollmentsController::class)->only(['index', 'store', 'destroy'])->parameters(['enrollments' => 'id']);
+        Route::post('/courses/{course}/lessons/order', [LessonsController::class, 'order'])->whereNumber('course');
+        Route::post('/courses/{course}/work/order', [WorksController::class, 'order'])->whereNumber('course');
         Route::get('/courses/{course}/work/create', [WorksController::class, 'create'])->whereNumber('course');
         Route::post('/courses/{course}/work', [WorksController::class, 'store'])->whereNumber('course');
         Route::get('/work/{id}/edit', [WorksController::class, 'edit'])->whereNumber('id');

@@ -7,6 +7,7 @@ import { RichText } from '@/components/rich-text';
 import { LanguageTabs, Translated, type Words } from '@/components/translated';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Sortable, useKeptOrder } from '@/components/sortable';
 import { __ } from '@/lib/words';
 
 type Lesson = { id: number; title: string; published: boolean };
@@ -28,6 +29,8 @@ export default function CourseEditor({ title, id, currency, view, machine, recor
     const [removing, setRemoving] = useState<Lesson | null>(null);
     const [dropping, setDropping] = useState<{ id: number; title: string } | null>(null);
     const words = form.data.translations[language];
+    const [orderedLessons, moveLesson] = useKeptOrder(lessons, `/admin/courses/${id}/lessons/order`);
+    const [orderedWorks, moveWork] = useKeptOrder(works, `/admin/courses/${id}/work/order`);
     const errors = form.errors as Record<string, string>;
 
     const save = (event: React.FormEvent) => {
@@ -109,17 +112,17 @@ export default function CourseEditor({ title, id, currency, view, machine, recor
                     {id && <Button asChild variant="outline"><Link href={`/admin/courses/${id}/lessons/create`}>{__('Add a lesson')}</Link></Button>}
                 </div>
                 {!id && <p className="text-muted-foreground text-sm">{__('Save the course first, then add its lessons.')}</p>}
-                <ol className="grid gap-2">
-                    {lessons.map((one, i) => (
-                        <li key={one.id} className="flex flex-wrap items-center gap-2 rounded-md border p-2">
+                <Sortable ids={orderedLessons.map((one) => String(one.id))} onMove={moveLesson}>
+                    {(i) => { const one = orderedLessons[i]; return (
+                        <div className="flex flex-wrap items-center gap-2">
                             <span className="min-w-40 flex-1">{i + 1}. {one.title}{!one.published && <span className="text-muted-foreground"> · {__('Draft')}</span>}</span>
                             <Button type="button" variant="ghost" size="sm" disabled={i === 0} onClick={() => router.post(`/admin/lessons/${one.id}/move`, { by: -1 }, { preserveScroll: true, preserveState: true })}>{__('Up')}</Button>
-                            <Button type="button" variant="ghost" size="sm" disabled={i === lessons.length - 1} onClick={() => router.post(`/admin/lessons/${one.id}/move`, { by: 1 }, { preserveScroll: true, preserveState: true })}>{__('Down')}</Button>
+                            <Button type="button" variant="ghost" size="sm" disabled={i === orderedLessons.length - 1} onClick={() => router.post(`/admin/lessons/${one.id}/move`, { by: 1 }, { preserveScroll: true, preserveState: true })}>{__('Down')}</Button>
                             <Button asChild variant="outline" size="sm"><Link href={`/admin/lessons/${one.id}/edit`}>{__('Edit')}</Link></Button>
                             <Button type="button" variant="ghost" size="sm" onClick={() => setRemoving(one)}>{__('Delete')}</Button>
-                        </li>
-                    ))}
-                </ol>
+                        </div>
+                    ); }}
+                </Sortable>
             </section>
             {id && (
                 <section className="grid gap-2">
@@ -127,17 +130,17 @@ export default function CourseEditor({ title, id, currency, view, machine, recor
                         <h2 className="me-auto text-lg font-bold">{__('Assignments and tests')}</h2>
                         <Button asChild variant="outline"><Link href={`/admin/courses/${id}/work/create`}>{__('Add an assignment or test')}</Link></Button>
                     </div>
-                    <ol className="grid gap-2">
-                        {works.map((one, i) => (
-                            <li key={one.id} className="flex flex-wrap items-center gap-2 rounded-md border p-2">
+                    <Sortable ids={orderedWorks.map((one) => String(one.id))} onMove={moveWork}>
+                        {(i) => { const one = orderedWorks[i]; return (
+                            <div className="flex flex-wrap items-center gap-2">
                                 <span className="min-w-40 flex-1">{one.title} <span className="text-muted-foreground text-sm">· {one.kind === 'test' ? __('Test') : __('Assignment')}{!one.published && ` · ${__('Draft')}`}</span></span>
                                 <Button type="button" variant="ghost" size="sm" disabled={i === 0} onClick={() => router.post(`/admin/work/${one.id}/move`, { by: -1 }, { preserveScroll: true, preserveState: true })}>{__('Up')}</Button>
-                                <Button type="button" variant="ghost" size="sm" disabled={i === works.length - 1} onClick={() => router.post(`/admin/work/${one.id}/move`, { by: 1 }, { preserveScroll: true, preserveState: true })}>{__('Down')}</Button>
+                                <Button type="button" variant="ghost" size="sm" disabled={i === orderedWorks.length - 1} onClick={() => router.post(`/admin/work/${one.id}/move`, { by: 1 }, { preserveScroll: true, preserveState: true })}>{__('Down')}</Button>
                                 <Button asChild variant="outline" size="sm"><Link href={`/admin/work/${one.id}/edit`}>{__('Edit')}</Link></Button>
                                 <Button type="button" variant="ghost" size="sm" onClick={() => setDropping(one)}>{__('Delete')}</Button>
-                            </li>
-                        ))}
-                    </ol>
+                            </div>
+                        ); }}
+                    </Sortable>
                 </section>
             )}
             <Confirm open={dropping !== null} title={__('Delete')} question={__('Delete :name? What students handed in for it is deleted too.').replace(':name', dropping?.title ?? '')}

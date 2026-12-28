@@ -8,6 +8,7 @@ use App\Models\Work;
 use App\Services\Languages;
 use App\Services\MachineTranslator;
 use App\Support\Notice;
+use App\Support\Reorder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -60,6 +61,14 @@ class WorksController extends Controller
                 Work::whereKey($one)->update(['position' => $position]);
             }
         }
+
+        return back();
+    }
+
+    /** The whole order at once, as left by dragging. */
+    public function order(Request $request, int $course)
+    {
+        Reorder::keep(Course::findOrFail($course)->works(), $request);
 
         return back();
     }

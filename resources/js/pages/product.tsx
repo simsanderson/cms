@@ -7,6 +7,8 @@ import { RichText } from '@/components/rich-text';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { api } from '@/lib/api';
+import { arrayMove } from '@dnd-kit/sortable';
+import { Sortable } from '@/components/sortable';
 import { __ } from '@/lib/words';
 
 type Words = { title: string; excerpt: string; body: string };
@@ -150,8 +152,9 @@ export default function ProductEditor({ title, id, currency, view, source, machi
                 <fieldset className="grid gap-2">
                     <legend className="mb-1 text-sm font-medium">{__('Choices')}</legend>
                     <p className="text-muted-foreground text-sm">{__('Such as sizes or colours. Each can have its own price and stock; an empty price means the one above.')}</p>
-                    {variants.map((one, i) => (
-                        <div key={i} className="grid gap-1">
+                    <Sortable ids={variants.map((_, i) => String(i))} onMove={(from, to) => form.setData('variants', arrayMove(variants, from, to))}>
+                        {(i) => { const one = variants[i]; return (
+                        <div className="grid gap-1">
                             <div className="flex flex-wrap items-center gap-2">
                                 <Input className="min-w-40 flex-1" aria-label={__('Name of the choice')} placeholder={__('Name of the choice')} required={!words} value={one.name} onChange={(e) => setVariant(i, { name: e.target.value })} />
                                 <Input className="w-28" inputMode="decimal" aria-label={__('Price (:currency)', { currency })} placeholder={form.data.price || __('Price')} value={one.price} onChange={(e) => setVariant(i, { price: e.target.value.trim() })} />
@@ -162,7 +165,8 @@ export default function ProductEditor({ title, id, currency, view, source, machi
                             </div>
                             {['name', 'price', 'sku', 'stock', 'weight'].map((key) => errors[`variants.${i}.${key}`]).filter(Boolean).map((message) => <p key={message} className="text-destructive text-sm">{message}</p>)}
                         </div>
-                    ))}
+                        ); }}
+                    </Sortable>
                     <div><Button type="button" variant="outline" size="sm" onClick={() => form.setData('variants', [...variants, { id: null, name: '', price: '', sku: '', stock: '', weight: '' }])}>{__('Add a choice')}</Button></div>
                 </fieldset>
                 <Row label={__('What is it')} htmlFor="kind" error={errors.kind}>

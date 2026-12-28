@@ -6,6 +6,7 @@ import { RichText } from '@/components/rich-text';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { type BlockField, type BlockStyle, type Device, devices, newItem, styleChoices } from '@/lib/blocks';
+import { Sortable } from '@/components/sortable';
 import { __ } from '@/lib/words';
 
 export type FormChoice = { name: string; slug: string };
@@ -34,8 +35,9 @@ function Items({ field, value, onChange, id, forms }: { field: BlockField; value
     return (
         <fieldset className="grid gap-2">
             <legend className="mb-1.5 text-sm font-medium">{field.label}</legend>
-            {value.map((item, i) => (
-                <div key={i} className="grid gap-3 rounded-md border p-3">
+            <Sortable ids={value.map((_, i) => String(i))} onMove={move}>
+                {(i) => { const item = value[i]; return (
+                <div className="grid gap-3">
                     <div className="flex items-center gap-1">
                         <span className="text-muted-foreground me-auto text-sm">{i + 1}</span>
                         <Button type="button" variant="ghost" size="icon" className="size-8" disabled={i === 0} aria-label={__('Move up')} title={__('Move up')} onClick={() => move(i, i - 1)}><ChevronUp /></Button>
@@ -45,7 +47,8 @@ function Items({ field, value, onChange, id, forms }: { field: BlockField; value
                     <BlockFields fields={field.fields!} props={item} forms={forms} id={`${id}-${i}`}
                         onChange={(props) => onChange(value.map((one, at) => (at === i ? props : one)))} />
                 </div>
-            ))}
+                ); }}
+            </Sortable>
             <div><Button type="button" variant="outline" size="sm" disabled={value.length >= 30} onClick={() => onChange([...value, newItem(field.fields!)])}><Plus />{__('Add')}</Button></div>
         </fieldset>
     );

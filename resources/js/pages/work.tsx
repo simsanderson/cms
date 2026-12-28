@@ -5,6 +5,8 @@ import { RichText } from '@/components/rich-text';
 import { LanguageTabs, Translated, type Words } from '@/components/translated';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { arrayMove } from '@dnd-kit/sortable';
+import { Sortable } from '@/components/sortable';
 import { __ } from '@/lib/words';
 
 type Question = { id: string | null; q: string; type: string; options: string[]; right: number[]; answers: string[] };
@@ -76,8 +78,9 @@ export default function WorkEditor({ title, id, course, lessons, view, machine, 
                             <legend className="mb-1 text-sm font-medium">{__('Questions')}</legend>
                             <p className="text-muted-foreground text-sm">{__('The test marks itself unless it has a written answer, which staff read. Question wording is translated on the Translations screen.')}</p>
                             {errors.questions && <p className="text-destructive text-sm">{errors.questions}</p>}
-                            {questions.map((one, i) => (
-                                <div key={i} className="grid gap-2 rounded-md border p-3">
+                            <Sortable ids={questions.map((_, i) => String(i))} onMove={(from, to) => form.setData('questions', arrayMove(questions, from, to))}>
+                                {(i) => { const one = questions[i]; return (
+                                <div className="grid gap-2">
                                     <div className="flex flex-wrap items-center gap-2">
                                         <Input className="min-w-60 flex-1" required={!words} aria-label={__('Question')} placeholder={__('Question')} value={one.q} onChange={(e) => set(i, { q: e.target.value })} />
                                         <div className="w-56"><select className={boxed} aria-label={__('Kind of answer')} value={one.type} onChange={(e) => set(i, { type: e.target.value, right: [] })}>
@@ -107,7 +110,8 @@ export default function WorkEditor({ title, id, course, lessons, view, machine, 
                                     )}
                                     {errors[`questions.${i}.q`] && <p role="alert" className="text-destructive text-sm">{errors[`questions.${i}.q`]}</p>}
                                 </div>
-                            ))}
+                                ); }}
+                            </Sortable>
                             <div><Button type="button" variant="outline" size="sm" onClick={() => form.setData('questions', [...questions, { id: null, q: '', type: 'one', options: ['', ''], right: [], answers: [] }])}>{__('Add a question')}</Button></div>
                         </fieldset>
                     </>

@@ -7,6 +7,8 @@ import { RichText } from '@/components/rich-text';
 import { LanguageTabs, Translated, type Words } from '@/components/translated';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { arrayMove } from '@dnd-kit/sortable';
+import { Sortable } from '@/components/sortable';
 import { __ } from '@/lib/words';
 
 type Named = { id: number; title: string };
@@ -83,16 +85,16 @@ export default function ProgramEditor({ title, id, currency, view, machine, reco
                     <fieldset className="grid gap-2">
                         <legend className="mb-1 text-sm font-medium">{__('Courses')}</legend>
                         <p className="text-muted-foreground text-sm">{__('In the order they are taken. A course can be in more than one program.')}</p>
-                        <ol className="grid gap-2">
-                            {chosen.map((course, i) => (
-                                <li key={course} className="flex flex-wrap items-center gap-2 rounded-md border p-2">
-                                    <span className="min-w-40 flex-1">{i + 1}. {courses.find((one) => one.id === course)?.title}</span>
+                        <Sortable ids={chosen.map(String)} onMove={(from, to) => form.setData('courses', arrayMove(chosen, from, to))}>
+                            {(i) => (
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <span className="min-w-40 flex-1">{i + 1}. {courses.find((one) => one.id === chosen[i])?.title}</span>
                                     <Button type="button" variant="ghost" size="sm" disabled={i === 0} onClick={() => move(i, -1)}>{__('Up')}</Button>
                                     <Button type="button" variant="ghost" size="sm" disabled={i === chosen.length - 1} onClick={() => move(i, 1)}>{__('Down')}</Button>
-                                    <Button type="button" variant="ghost" size="sm" onClick={() => form.setData('courses', chosen.filter((other) => other !== course))}>{__('Remove')}</Button>
-                                </li>
-                            ))}
-                        </ol>
+                                    <Button type="button" variant="ghost" size="sm" onClick={() => form.setData('courses', chosen.filter((other) => other !== chosen[i]))}>{__('Remove')}</Button>
+                                </div>
+                            )}
+                        </Sortable>
                         <select className={boxed} aria-label={__('Add a course')} value="" onChange={(e) => e.target.value && form.setData('courses', [...chosen, Number(e.target.value)])}>
                             <option value="">{__('Add a course')}</option>
                             {courses.filter((one) => !chosen.includes(one.id)).map((one) => <option key={one.id} value={one.id}>{one.title}</option>)}
