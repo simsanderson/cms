@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 
@@ -103,8 +104,30 @@ class User extends Authenticatable implements HasLocalePreference
         }
     }
 
+    /** A number once held is remembered, so the count never gives it to someone else. */
+    private static function remember(?string ...$numbers): void
+    {
+        foreach (array_filter($numbers, 'filled') as $number) {
+            DB::table('used_numbers')->insertOrIgnore(['number' => mb_strtolower($number)]);
+        }
+    }
+
+    public static function numberUsed(string $number): bool
+    {
+        $number = mb_strtolower($number);
+
+        return DB::table('used_numbers')->where('number', $number)->exists() || self::whereRaw('lower(number) = ?', [$number])->exists();
+    }
+
     protected static function booted(): void
     {
+        static::saved(function (User $user) {
+            if ($user->wasRecentlyCreated || $user->wasChanged('number')) {
+                self::remember($user->number, $user->getOriginal('number'));
+            }
+        });
+        static::deleted(fn (User $user) => self::remember($user->number));
+
         // "Remember me" cookies made before a password change stop working.
         static::updating(function (User $user) {
             if ($user->isDirty('password')) {

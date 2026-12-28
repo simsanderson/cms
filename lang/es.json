@@ -1390,5 +1390,6 @@
     "“:name” asks to see the orders to be sent, with names, addresses, emails and phone numbers, and to mark them as sent.": "«:name» pide ver los pedidos por enviar, con nombres, direcciones, correos y teléfonos, y marcarlos como enviados.",
     "“:words” on “:behind” is hard to read (:mode).": "«:words» sobre «:behind» se lee con dificultad (:mode).",
     "My account": "Mi cuenta",
-    "My account and member number": "Mi cuenta y número de miembro"
+    "My account and member number": "Mi cuenta y número de miembro",
+    "Open the link in your invitation to make your account.": "Abra el enlace de su invitación para crear su cuenta."
 }

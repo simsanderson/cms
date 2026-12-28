@@ -103,3 +103,13 @@ test('someone added by hand is asked what the number is made of, then numbered',
     expect($sam->refresh()->number)->toBe('US-TX001')->and($sam->answers[1]['value'])->toBe('TX');
     $this->post("/admin/users/{$sam->id}/number", ['q_country' => 'Brazil (BR)'])->assertForbidden();
 });
+
+test('a number typed by hand is not handed out again once its account is gone or renumbered', function () {
+    numbering();
+    $typed = member('Brazil (BR)');
+    $typed->forceFill(['number' => 'BR-001'])->save();
+    $typed->forceFill(['number' => 'BR-002'])->save();
+    $typed->delete();
+
+    expect(numbered('Brazil (BR)'))->toBe('BR-003');
+});

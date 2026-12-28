@@ -11,6 +11,7 @@
             <p>{{ $user->email }}</p>
             <label for="name">{{ __('Name') }}</label>
             <input id="name" name="name" value="{{ old('name', $user->name) }}" required maxlength="120" autocomplete="name">
+            @include('partials.questions', ['fields' => $questions, 'prefix' => 'signup', 'mine' => true])
             <label for="password">{{ __('Password') }}</label>
             <input id="password" name="password" type="password" required autocomplete="new-password">
             <label for="password_confirmation">{{ __('The same password again') }}</label>

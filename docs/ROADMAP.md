@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 51. Header buttons with your own wording, link and colour (owner, 2026-12-26)
+**Next:** 66. Translate page and post content, and your own menu links, header buttons, announcements, forms and sign-up questions
 
 ## Built
 
@@ -71,7 +71,7 @@ Read this before starting work.
 - [x] 48. Menus: header and footer, one level of submenu, drag to order
 - [x] 49. Menu button on phones; links that do not fit move under More on wide screens (owner, 2026-12-26)
 - [x] 50. Menu links for everyone, signed-in people or visitors; sign in and out link (owner, 2026-12-26)
-- [ ] 51. Header buttons with your own wording, link and colour (owner, 2026-12-26). Unfinished: the "Centred" header leaves out the header buttons and the member number (found 2026-12-28)
+- [x] 51. Header buttons with your own wording, link and colour (owner, 2026-12-26)
 - [x] 52. Announcements: strip above the header or pop-up, scheduled, with or without an end (owner, 2026-12-26)
 - [x] 53. Forms: build them, put them on a page, entries kept and downloadable, notices by email and push, spam limits
 - [x] 54. Form automations: reply to the sender, tell particular people by answer, send the entry to another service (owner, 2026-12-26)
@@ -79,8 +79,8 @@ Read this before starting work.
 - [x] 56. Visitors make their own accounts: off, open, or approval needed, chosen on each site (owner, 2026-12-26)
 - [x] 57. Choose who is emailed about sign-ups and form entries, account or not (owner, 2026-12-26)
 - [x] 58. Form rules on any question, telling a person or any email address (owner, 2026-12-26)
-- [ ] 59. Custom sign-up forms: each site asks its own questions when someone makes an account (owner, 2026-12-26). Unfinished: people who join by invitation are not asked the sign-up questions and get no number if it needs one (found 2026-12-28)
-- [ ] 60. Member numbers each site can design: its own pattern, what each count runs within, where it starts, issued at sign-up or on approval ([design](SYSTEM.md#member-numbers-owner-2026-12-26)). Unfinished: a number typed by hand can be given out again after that account is gone (found 2026-12-28)
+- [x] 59. Custom sign-up forms: each site asks its own questions when someone makes an account (owner, 2026-12-26)
+- [x] 60. Member numbers each site can design: its own pattern, what each count runs within, where it starts, issued at sign-up or on approval ([design](SYSTEM.md#member-numbers-owner-2026-12-26))
 - [x] 61. Sign in with a member number as well as email, and show the number to its member
 - [x] 62. Give number button for people added by hand (owner, 2026-12-26)
 - [x] 63. Page builder: check existing packages

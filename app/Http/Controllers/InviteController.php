@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Services\EmailChange;
 use App\Support\MemberNumber;
+use App\Support\Questions;
+use App\Support\Registration;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rules\Password;
 
@@ -15,19 +17,25 @@ class InviteController extends Controller
     {
         $this->check($request, $user);
 
-        return view('invite', ['user' => $user]);
+        return view('invite', ['user' => $user, 'questions' => MemberNumber::asking(Registration::questions())]);
     }
 
     public function accept(Request $request, User $user)
     {
         $this->check($request, $user);
 
-        $data = $request->validate([
+        $questions = MemberNumber::asking(Registration::questions());
+        [$rules, $names] = Questions::answering($questions);
+
+        $data = $request->validate($rules + [
             'name' => ['required', 'string', 'max:120'],
             'password' => ['required', 'string', 'confirmed', Password::defaults()],
-        ], [], ['name' => __('Name'), 'password' => __('Password')]);
+        ], [], $names + ['name' => __('Name'), 'password' => __('Password')]);
 
-        $user->forceFill($data + ['pending' => null, 'email_verified_at' => now(), 'locale' => app()->getLocale()])->save();
+        $user->forceFill([
+            'name' => $data['name'], 'password' => $data['password'], 'answers' => Questions::answers($questions, $data['f'] ?? []) ?: null,
+            'pending' => null, 'email_verified_at' => now(), 'locale' => app()->getLocale(),
+        ])->save();
         MemberNumber::issue($user);
 
         return redirect('/admin/login')->with('status', __('Your account is ready. Sign in.'));

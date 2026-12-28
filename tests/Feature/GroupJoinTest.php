@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Setting;
 use App\Enums\Role;
 use App\Mail\SiteNotice;
 use App\Models\Form;
@@ -69,4 +70,25 @@ test('correcting a mistyped address ends the invitation sent to it', function ()
     auth()->logout();
 
     $this->get($link)->assertStatus(410);
+});
+
+test('someone invited is asked the site\'s sign-up questions, and a password reset does not skip them', function () {
+    Mail::fake();
+    Setting::saveGroup('accounts', ['questions' => [['key' => 'city', 'label' => 'City', 'type' => 'text', 'required' => true, 'options' => []]]]);
+    $form = volunteerForm(Group::create(['name' => 'Volunteers']));
+    $sent = entry($form, 'ann@example.test');
+    $this->actingAs(person(Role::Admin))->post("/admin/forms/{$form->id}/entries/{$sent->id}/join");
+    $link = null;
+    Mail::assertSent(SiteNotice::class, function (SiteNotice $mail) use (&$link) {
+        return (bool) ($link = $mail->url);
+    });
+    auth()->logout();
+    $given = ['name' => 'Ann', 'password' => 'a-long-password-1', 'password_confirmation' => 'a-long-password-1'];
+    $ann = User::where('email', 'ann@example.test')->sole();
+
+    expect(fn () => (new App\Actions\Fortify\ResetUserPassword)->reset($ann, $given))->toThrow(Illuminate\Validation\ValidationException::class);
+    $this->get($link)->assertSee('City');
+    $this->post($link, $given)->assertSessionHasErrors('f.city');
+    $this->post($link, $given + ['f' => ['city' => 'Waco']])->assertRedirect('/admin/login');
+    expect($ann->fresh()->answers[0]['value'])->toBe('Waco')->and($ann->fresh()->pending)->toBeNull();
 });

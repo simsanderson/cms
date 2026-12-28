@@ -82,7 +82,7 @@ class MemberNumber
 
         do {
             $number = preg_replace_callback('/\x00(\d+)\x00/', fn ($width) => str_pad((string) $next, (int) $width[1], '0', STR_PAD_LEFT), $shape);
-        } while (User::whereRaw('lower(number) = ?', [mb_strtolower($number)])->exists() && ++$next);
+        } while (User::numberUsed($number) && ++$next);
 
         return $number;
     }
@@ -115,7 +115,7 @@ class MemberNumber
 
             do {
                 $number = preg_replace_callback('/\x00(\d+)\x00/', fn ($width) => str_pad((string) $next, (int) $width[1], '0', STR_PAD_LEFT), $shape);
-                $taken = User::whereRaw('lower(number) = ?', [mb_strtolower($number)])->exists();
+                $taken = User::numberUsed($number);
             } while ($taken && ++$next);
 
             DB::table('member_counters')->where('scope', $scope)->update(['last' => $next]);

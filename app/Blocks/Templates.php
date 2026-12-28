@@ -91,7 +91,7 @@ class Templates
                 [__('Menu underneath'), __('The name and buttons on top, the menu below them.'),
                     [$row([$block('site-name'), $block('member-number'), $block('header-buttons'), ...$side]), $row([$block('main-menu')])]],
                 [__('Centred'), __('The name in the middle, the menu centred below it.'),
-                    [$row([$block('site-name')], 'center'), $row([$block('main-menu'), ...$side], 'center')]],
+                    [$row([$block('site-name')], 'center'), $row([$block('main-menu'), $block('member-number'), $block('header-buttons'), ...$side], 'center')]],
             ],
             'footer' => [
                 [__('Menu'), __('The footer menu on its own.'), [$block('footer-menu')]],
