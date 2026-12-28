@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\PaymentPlans;
 use App\Services\Payments;
 use Closure;
 use Illuminate\Http\Request;
@@ -17,7 +18,10 @@ class SweepPayments
 
         try {
             if ($request->isMethod('GET') && Cache::add('paypal-sweep', 1, now()->addMinutes(10))) {
-                defer(fn () => app(Payments::class)->sweep());
+                defer(function () {
+                    app(Payments::class)->sweep();
+                    app(PaymentPlans::class)->sweep();
+                });
             }
         } catch (Throwable $e) {
             report($e);

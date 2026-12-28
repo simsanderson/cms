@@ -207,7 +207,13 @@ class Orders
             $lines->push(Own::t($order->tax_name).' — '.$order->money($order->tax));
         }
 
-        return $lines->push(__('Total: :total', ['total' => $order->money($order->total)]))->implode("\n");
+        $lines->push(__('Total: :total', ['total' => $order->money($order->total)]));
+
+        if ($plan = $order->plan()->first()) {
+            $lines->push($plan->progress());
+        }
+
+        return $lines->implode("\n");
     }
 
     private function tellBuyer(Order $order, \Closure $title, \Closure $body): void

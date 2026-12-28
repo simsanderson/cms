@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 111. Pay for a program in full or in set payments over time; a missed payment tells staff and the student by email and push, and staff decide
+**Next:** 112. Certificates
 
 ## Built
 
@@ -147,7 +147,7 @@ Read this before starting work.
 - [x] 108. Approval that sends the payment link and enrolls
 - [x] 109. Lesson order and video: each course is either in order (a lesson opens only when the one before is finished) or any order; lesson videos, YouTube and Vimeo too, cannot be skipped forward, only back (owner, 2026-12-28)
 - [x] 110. Drag to reorder lessons, assignments and tests, and the other ordered lists such as a program's courses; Up and Down stay, for keyboards (owner, 2026-12-28)
-- [ ] 111. Pay for a program in full or in set payments over time; a missed payment tells staff and the student by email and push, and staff decide
+- [x] 111. Pay for a program in full or in set payments over time; a missed payment tells staff and the student by email and push, and staff decide
 - [ ] 112. Certificates
 - [ ] 113. Orders and courses across sites
 
@@ -178,7 +178,7 @@ Read this before starting work.
 
 ### Testing by the owner (after building)
 - [ ] 131. Owner runs the setup wizard on a fresh test site
-- [ ] 132. Owner tries a real sign-up, a form notice and a PayPal test payment with real mail and keys
+- [ ] 132. Owner tries a real sign-up, a form notice, a PayPal test payment and a set of monthly payments with real mail and keys
 - [ ] 133. Check the site and the installed app on a real phone
 - [ ] 134. Owner connects a real Pirate Ship account and an order makes the round trip (101)
 - [ ] 135. Owner tries USPS rates with real keys (97)

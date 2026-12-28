@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Support\Money;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Something bought. It waits to be paid, may be held by PayPal, is paid, then sent; or it is
@@ -28,6 +29,10 @@ class Order extends Model
         static::updated(function (Order $order) {
             if ($order->wasChanged('status')) {
                 app(\App\Services\Enrollment::class)->follow($order);
+
+                if ($order->status === 'cancelled' && $order->plan) {
+                    app(\App\Services\PaymentPlans::class)->stop($order->plan);
+                }
             }
         });
     }
@@ -35,6 +40,12 @@ class Order extends Model
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    /** The set payments it is being paid by, if it is. */
+    public function plan(): HasOne
+    {
+        return $this->hasOne(PaymentPlan::class);
     }
 
     /** What the buyer and staff call it. */
@@ -76,6 +87,11 @@ class Order extends Model
 
     public function statusLabel(): string
     {
+        // In by its first payment, with more to come or owed.
+        if ($this->status === 'paid' && $this->plan && $this->plan->paid > 0 && $this->plan->status !== 'done') {
+            return __(':paid of :count payments made', ['paid' => $this->plan->paid, 'count' => $this->plan->count]);
+        }
+
         return match ($this->status) {
             'waiting' => __('Waiting for payment'),
             'held' => __('Held by PayPal'),

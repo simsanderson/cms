@@ -101,6 +101,62 @@ class PayPal
         return $this->client()->get($this->base().'/v2/payments/captures/'.rawurlencode($capture))->throw()->json();
     }
 
+    /** What subscriptions are sold under in PayPal's books. */
+    public function createProduct(string $name): string
+    {
+        return $this->client()->post($this->base().'/v1/catalogs/products', ['name' => mb_substr($name, 0, 127), 'type' => 'SERVICE'])->throw()->json('id');
+    }
+
+    /**
+     * A set number of monthly payments, the first taken when the buyer agrees.
+     *
+     * @return array{id: string, url: string} the subscription, and where the buyer agrees to it
+     */
+    public function createSubscription(string $product, string $name, string $amount, string $currency, int $count, string $return, string $cancel, string $once): array
+    {
+        $plan = $this->client()->withHeaders(['PayPal-Request-Id' => $once.'-plan'])->post($this->base().'/v1/billing/plans', [
+            'product_id' => $product,
+            'name' => mb_substr($name, 0, 127),
+            'billing_cycles' => [[
+                'frequency' => ['interval_unit' => 'MONTH', 'interval_count' => 1],
+                'tenure_type' => 'REGULAR', 'sequence' => 1, 'total_cycles' => $count,
+                'pricing_scheme' => ['fixed_price' => ['value' => $amount, 'currency_code' => $currency]],
+            ]],
+            // A missed one is asked for again with the next; after three in a row PayPal pauses.
+            'payment_preferences' => ['auto_bill_outstanding' => true, 'payment_failure_threshold' => 3],
+        ])->throw()->json('id');
+
+        $made = $this->client()->withHeaders(['PayPal-Request-Id' => $once])->post($this->base().'/v1/billing/subscriptions', [
+            'plan_id' => $plan,
+            'application_context' => ['return_url' => $return, 'cancel_url' => $cancel, 'user_action' => 'SUBSCRIBE_NOW', 'shipping_preference' => 'NO_SHIPPING'],
+        ])->throw()->json();
+
+        $link = collect($made['links'] ?? [])->firstWhere('rel', 'approve');
+
+        abort_if(! $link, 502);
+
+        return ['id' => $made['id'], 'url' => $link['href']];
+    }
+
+    public function subscription(string $id): array
+    {
+        return $this->client()->get($this->base().'/v1/billing/subscriptions/'.rawurlencode($id))->throw()->json();
+    }
+
+    /** The payments made or tried on a subscription. */
+    public function transactions(string $id, \DateTimeInterface $from, \DateTimeInterface $to): array
+    {
+        $zulu = fn (\DateTimeInterface $at) => gmdate('Y-m-d\TH:i:s\Z', $at->getTimestamp());
+
+        return $this->client()->get($this->base().'/v1/billing/subscriptions/'.rawurlencode($id).'/transactions', ['start_time' => $zulu($from), 'end_time' => $zulu($to)])
+            ->throw()->json('transactions') ?? [];
+    }
+
+    public function cancelSubscription(string $id, string $reason): void
+    {
+        $this->client()->post($this->base().'/v1/billing/subscriptions/'.rawurlencode($id).'/cancel', ['reason' => mb_substr($reason, 0, 128)])->throw();
+    }
+
     private function client(): PendingRequest
     {
         return Http::withToken($this->token())->acceptJson()->timeout(30);

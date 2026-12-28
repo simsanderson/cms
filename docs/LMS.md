@@ -54,3 +54,9 @@ Owner, 2026-12-27. The first use is a counseling school, but any site can set up
   until it has been watched once, going back is free, it resumes where they left off, and the lesson can be finished only
   once it has played to the end. Audio is not held. Staff who edit courses are not held. The player enforces this in the
   browser, so it stops ordinary skipping, not someone who goes around it with browser tools.
+- Set payments (item 111): a program with a price can also be paid in a set number of monthly payments of a set amount.
+  The order page offers both. PayPal charges them as a subscription; the first lets the student in. The site asks PayPal
+  what has arrived when visits come in, so no scheduled task or webhook is needed. A missed payment tells staff and the
+  student once, by email and push, and locks nothing; staff decide, under Learning, Payment plans and Enrollments. Ending
+  the enrollment or cancelling the order stops the charges. A discount code lowers each payment alike. After three failed
+  charges in a row PayPal pauses the subscription. Refunds of single payments are made in PayPal and not tracked here.

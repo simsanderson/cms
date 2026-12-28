@@ -37,6 +37,7 @@ class Menu
                 $item('mark', __('Marking'), '/admin/marking', 'check'),
                 $item('content', __('Applications'), '/admin/applications', 'inbox'),
                 $item('content', __('Enrollments'), '/admin/enrollments', 'badge'),
+                $item('content', __('Payment plans'), '/admin/payment-plans', 'badge'),
                 $item('content', __('Courses'), '/admin/courses', 'graduation'),
                 $item('content', __('Programs'), '/admin/programs', 'layers'),
             ]],

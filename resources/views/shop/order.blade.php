@@ -2,6 +2,10 @@
     <div class="form">
         @error('order')<p class="errors" role="alert">{{ $message }}</p>@enderror
         <p class="{{ $order->status === 'waiting' ? 'note' : 'sent' }}" role="status">{{ $order->statusLabel() }}@if ($order->tracking) · {{ __('Tracking: :tracking', ['tracking' => $order->tracking]) }}@endif</p>
+        @if ($order->plan?->subscription)
+            <p class="note">{{ $order->plan->statusLabel() }} · {{ $order->plan->progress() }}@if ($order->plan->next_at) · {{ __('Next on :date', ['date' => $order->plan->next_at->translatedFormat('j F Y')]) }}@endif</p>
+            @if ($order->plan->missed_at)<p class="errors" role="alert">{{ __('PayPal could not take a payment. Please check the card or account you pay with in PayPal.') }}</p>@endif
+        @endif
         <ul class="cart">
             @foreach ($order->items as $item)
                 <li>
@@ -59,7 +63,11 @@
                     <button type="submit">{{ __('Finish, nothing to pay') }}</button>
                 @else
                     <p class="note">{{ __('You will pay on PayPal and then come back here.') }}</p>
-                    <button type="submit">{{ __('Pay with PayPal') }}</button>
+                    <button type="submit">{{ $offer ? __('Pay it all with PayPal') : __('Pay with PayPal') }}</button>
+                    @if ($offer)
+                        <button type="submit" name="how" value="parts">{{ __('Pay in :count monthly payments of :amount', ['count' => $offer['count'], 'amount' => $order->money($offer['amount'])]) }}</button>
+                        <p class="note">{{ __('PayPal takes the first payment now and one each month after it, until all are paid.') }}</p>
+                    @endif
                 @endif
             </form>
             @unless ($order->enrolls())<p><a href="{{ url('/cart') }}">{{ __('Back to the cart') }}</a></p>@endunless

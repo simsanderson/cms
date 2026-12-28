@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Models\Order;
 use App\Services\Orders;
+use App\Services\PaymentPlans;
 use App\Services\Payments;
 use App\Support\Act;
 use App\Support\Countries;
@@ -229,6 +230,20 @@ class OrdersController extends ListController
         $order = Order::findOrFail($id);
         // What was paid for is kept.
         abort_unless(in_array($order->status, ['waiting', 'cancelled'], true) && ! $order->stock_taken, 409);
+
+        // With the record gone, nothing here could stop charges agreed to later.
+        if ($order->plan?->running() && ! app(PaymentPlans::class)->stop($order->plan)) {
+            Notice::error(__('PayPal would not stop them just now'), __('It will be tried again. You can also cancel it in PayPal.'));
+
+            return back();
+        }
+
+        if ($order->plan()->where('status', 'pending')->whereNotNull('subscription')->exists()) {
+            Notice::error(__('Cancel it first, and delete it in a few days'), __('The buyer could still agree to the payments on PayPal.'));
+
+            return back();
+        }
+
         $order->delete();
         Notice::success(__('Deleted'));
 

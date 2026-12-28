@@ -7,6 +7,7 @@ use App\Models\Enrollment;
 use App\Models\Program;
 use App\Models\User;
 use App\Services\Enrollment as Enrolling;
+use App\Services\PaymentPlans;
 use App\Services\Progress;
 use App\Support\Act;
 use App\Support\Field;
@@ -33,7 +34,7 @@ class EnrollmentsController extends ListController
 
     protected function query(Request $request): Builder
     {
-        return Enrollment::query()->with(['user', 'course', 'program', 'order']);
+        return Enrollment::query()->with(['user', 'course', 'program', 'order.plan']);
     }
 
     protected function searchMore(Builder $query, string $search): void
@@ -98,7 +99,7 @@ class EnrollmentsController extends ListController
 
         return [
             $one->order && auth()->user()->can('users') ? Act::go(__('Order'), "/admin/orders/{$one->order_id}") : null,
-            $running ? Act::send(__('End now'), "/admin/enrollments/{$one->id}", 'delete', __('End this enrollment now? Any payment is not given back.'), true) : null,
+            $running ? Act::send(__('End now'), "/admin/enrollments/{$one->id}", 'delete', $one->order?->plan?->running() ? __('End this enrollment now? Any payment is not given back, and the payments still to come are stopped.') : __('End this enrollment now? Any payment is not given back.'), true) : null,
         ];
     }
 
@@ -123,10 +124,15 @@ class EnrollmentsController extends ListController
         return back();
     }
 
-    public function destroy(int $id)
+    public function destroy(int $id, PaymentPlans $plans)
     {
+        $one = Enrollment::with('order.plan')->findOrFail($id);
         Enrollment::whereKey($id)->whereNull('ended_at')->update(['ended_at' => now()]);
-        Notice::success(__('Ended'));
+        $plan = $one->order?->plan;
+
+        $plan && ! $plans->stop($plan)
+            ? Notice::error(__('Ended, but PayPal would not stop the payments just now'), __('It will be tried again. You can also cancel it in PayPal.'))
+            : Notice::success(__('Ended'));
 
         return back();
     }

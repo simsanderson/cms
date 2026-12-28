@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\MemberLevelsController;
 use App\Http\Controllers\Admin\MenusController;
 use App\Http\Controllers\Admin\OrdersController;
+use App\Http\Controllers\Admin\PaymentPlansController;
 use App\Http\Controllers\Admin\PagesController;
 use App\Http\Controllers\Admin\PostsController;
 use App\Http\Controllers\Admin\CoursesController;
@@ -98,6 +99,9 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
     });
 
     Route::middleware('can:content')->group(function () {
+        Route::get('/payment-plans', [PaymentPlansController::class, 'index']);
+        Route::post('/payment-plans/{id}/check', [PaymentPlansController::class, 'check'])->whereNumber('id');
+        Route::delete('/payment-plans/{id}', [PaymentPlansController::class, 'destroy'])->whereNumber('id');
         Route::get('/applications', [ApplicationsController::class, 'index']);
         Route::post('/applications/{id}/approve', [ApplicationsController::class, 'approve'])->whereNumber('id');
         Route::post('/applications/{id}/decline', [ApplicationsController::class, 'decline'])->whereNumber('id');

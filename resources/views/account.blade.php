@@ -28,6 +28,18 @@
             @endif
             <p><a href="{{ url('/courses') }}">{{ __('All courses') }}</a></p>
         @endif
+        @if ($plans->isNotEmpty())
+            <h2>{{ __('My payments') }}</h2>
+            <ul class="cart">
+                @foreach ($plans as $plan)
+                    <li>
+                        <span class="cart-what"><a href="{{ url('/order/'.$plan->order->token) }}">{{ $plan->order->items->first()?->title }}</a></span>
+                        <span>{{ $plan->progress() }}</span>
+                        <span>{{ $plan->statusLabel() }}</span>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
         @if ($applications->isNotEmpty())
             <h2>{{ __('My applications') }}</h2>
             <ul class="cart">

@@ -15,7 +15,7 @@ type Named = { id: number; title: string };
 type Student = { id: number; name: string; email: string; finished: boolean; skip: boolean };
 type Props = {
     title: string; id: number | null; view: string | null; machine: boolean; currency: string;
-    record: Words & { slug: string; image_id: number | null; audience: string; published: boolean; price: string; months: number | string; approval: boolean; requires_id: number | null; courses: number[]; translations: Record<string, Words> };
+    record: Words & { slug: string; image_id: number | null; audience: string; published: boolean; price: string; months: number | string; payments: number | string; payment_amount: string; approval: boolean; requires_id: number | null; courses: number[]; translations: Record<string, Words> };
     image: Pick<Media, 'id' | 'thumb_url' | 'title'> | null; courses: Named[]; others: Named[]; students: Student[];
     audiences: { value: string; label: string }[]; languages: Record<string, string>;
 };
@@ -119,6 +119,14 @@ export default function ProgramEditor({ title, id, currency, view, machine, reco
                         </Row>
                         <Row label={__('Months it stays open')} htmlFor="months" help={__('Empty means for good.')} error={errors.months}>
                             <Input id="months" type="number" min={1} max={600} value={form.data.months} onChange={(e) => form.setData('months', e.target.value)} />
+                        </Row>
+                    </div>
+                    <div className="grid items-start gap-4 sm:grid-cols-2">
+                        <Row label={__('Or in this many monthly payments')} htmlFor="payments" help={__('Empty: only in full. PayPal takes one each month, the first at once.')} error={errors.payments}>
+                            <Input id="payments" type="number" min={2} max={60} value={form.data.payments} onChange={(e) => form.setData('payments', e.target.value)} />
+                        </Row>
+                        <Row label={__('Each payment (:currency)').replace(':currency', currency)} htmlFor="payment-amount" help={__('A discount code takes the same share off each one.')} error={errors.payment_amount}>
+                            <Input id="payment-amount" inputMode="decimal" value={form.data.payment_amount} onChange={(e) => form.setData('payment_amount', e.target.value.trim())} />
                         </Row>
                     </div>
                     <Toggle label={__('Staff approve each person first')} help={__('They apply on its page. Approving sends them the link to pay, and paying enrolls them. Needs a price, or 0.')}

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\DiscountCode;
 use App\Models\Order;
 use App\Services\Orders;
+use App\Services\PaymentPlans;
 use App\Services\PayPal;
 use App\Services\Payments;
 use App\Services\Usps;
@@ -141,7 +142,9 @@ class CheckoutController extends Controller
     {
         $order = $this->find($token);
 
-        return response()->view('shop.order', ['order' => $order, 'methods' => $this->methods($order)])
+        $offer = $order->status === 'waiting' && $order->enrolls() ? app(PaymentPlans::class)->offer($order) : null;
+
+        return response()->view('shop.order', ['order' => $order, 'methods' => $this->methods($order), 'offer' => $offer])
             // The address is the only key to it, so it is passed on to no one.
             ->header('Referrer-Policy', 'no-referrer')->header('Cache-Control', 'private, no-store');
     }
@@ -207,6 +210,19 @@ class CheckoutController extends Controller
             };
         }
 
+        $plan = $order->plan;
+
+        // Set payments already agreed to must not be paid for a second time.
+        if ($plan?->running() && ($found = app(PaymentPlans::class)->check($plan)) !== 'waiting') {
+            if ($found === 'unknown') {
+                return $back(__('We are still checking your last payment. Please do not pay again.'));
+            }
+
+            if ($found !== 'none') {
+                return redirect('/order/'.$order->token);
+            }
+        }
+
         if (! $orders->stillOffered($order, $request->user())) {
             if ($order->enrolls()) {
                 return $back($request->user() ? __('This is no longer offered as it was. Please go to its page and enroll again.') : __('Sign in to the account you enrolled with to pay.'));
@@ -251,6 +267,24 @@ class CheckoutController extends Controller
             return $back(__('This site cannot take payments yet.'));
         }
 
+        if ($request->input('how') === 'parts') {
+            $plans = app(PaymentPlans::class);
+
+            if (! $offer = $plans->offer($order)) {
+                return $back(__('Set payments are not offered for this.'));
+            }
+
+            try {
+                $url = $plans->start($order, $offer);
+            } catch (Throwable $e) {
+                report($e);
+
+                return $back(__('The payment could not be started. Please try again later.'));
+            }
+
+            return $url ? redirect()->away($url) : redirect('/order/'.$order->token);
+        }
+
         try {
             $made = $paypal->createOrder(Money::typed($order->total, $order->currency), $order->currency, __('Order :number', ['number' => $order->number()]),
                 url("/order/{$order->token}/paid"), url("/order/{$order->token}"), 'shop-'.Str::uuid());
@@ -263,6 +297,18 @@ class CheckoutController extends Controller
         $order->update(['paypal_order' => $made['id'], 'live' => $paypal->live()]);
 
         return redirect()->away($made['url']);
+    }
+
+    /** PayPal sends the buyer back here once they agree to set payments. */
+    public function plan(string $token, PaymentPlans $plans)
+    {
+        $order = $this->find($token);
+
+        if ($order->plan) {
+            $plans->check($order->plan);
+        }
+
+        return redirect('/order/'.$order->token);
     }
 
     /** PayPal sends the buyer back here once they approve; only now is the money taken. */

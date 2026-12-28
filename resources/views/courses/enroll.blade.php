@@ -6,6 +6,9 @@
 @elseif ($what->price !== null && $what->published && ! (auth()->user() && $enrollment->has($what, auth()->user())))
     <div class="enroll form">
         <p class="price">{{ $what->price === 0 ? __('Free') : \App\Support\Money::show($what->price) }} · {{ $what->months ? __('Open for :months months', ['months' => $what->months]) : __('Open for good') }}</p>
+        @if ($what instanceof \App\Models\Program && $what->payments && $what->payment_amount && $what->price > 0)
+            <p class="note">{{ __('Or :count monthly payments of :amount', ['count' => $what->payments, 'amount' => \App\Support\Money::show($what->payment_amount)]) }}</p>
+        @endif
         @if ($what->approval)
             @php($asked = auth()->user() ? $enrollment->application($what, auth()->user()) : null)
             @guest

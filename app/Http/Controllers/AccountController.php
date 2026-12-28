@@ -7,6 +7,7 @@ use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\PaymentPlan;
 use App\Models\Program;
 use App\Models\ProgramStudent;
 use App\Models\Submission;
@@ -64,6 +65,9 @@ class AccountController extends Controller
         $applications = Application::where('user_id', $user->id)->with(['course', 'program'])->latest('id')->get()
             ->reject(fn (Application $one) => app(Enrolling::class)->of($one->what(), $user))->values();
 
-        return response()->view('account', compact('applications', 'user', 'downloads', 'orders', 'courses', 'anyCourses', 'programs', 'work'))->header('Cache-Control', 'private, no-store');
+        // What they are paying for in parts.
+        $plans = PaymentPlan::where('user_id', $user->id)->where('paid', '>', 0)->with('order.items')->latest('id')->get();
+
+        return response()->view('account', compact('plans', 'applications', 'user', 'downloads', 'orders', 'courses', 'anyCourses', 'programs', 'work'))->header('Cache-Control', 'private, no-store');
     }
 }

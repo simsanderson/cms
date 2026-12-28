@@ -159,6 +159,8 @@ class ProgramsController extends ListController
             'published' => ['boolean'],
             'price' => ['nullable', 'numeric', 'min:0', 'max:1000000000', 'decimal:0,'.PayPal::decimals(Money::currency())],
             'months' => ['nullable', 'integer', 'min:1', 'max:600'],
+            'payments' => ['nullable', 'integer', 'min:2', 'max:60', 'required_with:payment_amount', Rule::when(filled($request->input('payments')) && ! ((float) $request->input('price') > 0), 'prohibited')],
+            'payment_amount' => ['nullable', 'numeric', 'gt:0', 'max:1000000000', 'required_with:payments', 'decimal:0,'.PayPal::decimals(Money::currency())],
             'approval' => ['boolean', Rule::when($request->boolean('approval') && ! filled($request->input('price')), 'declined')],
             'requires_id' => ['nullable', 'integer', Rule::exists('programs', 'id')],
             'courses' => ['array', 'max:100'],
@@ -183,6 +185,7 @@ class ProgramsController extends ListController
         DB::transaction(function () use ($program, $data) {
             $program->fill(array_diff_key($data, ['translations' => 1, 'courses' => 1]));
             $program->price = filled($data['price'] ?? null) ? Money::keep($data['price']) : null;
+            $program->payment_amount = filled($data['payment_amount'] ?? null) ? Money::keep($data['payment_amount']) : null;
             $program->translations = CoursesController::translations($data, Program::TRANSLATED);
             $program->save();
             $program->courses()->sync(collect(array_values($data['courses'] ?? []))->mapWithKeys(fn ($id, int $position) => [(int) $id => ['position' => $position]])->all());
@@ -204,6 +207,7 @@ class ProgramsController extends ListController
                 'title' => $program->title ?? '', 'slug' => $program->slug ?? '', 'excerpt' => $program->excerpt ?? '', 'body' => $program->body ?? '',
                 'image_id' => $program->image_id, 'audience' => $program->audience, 'published' => (bool) $program->published,
                 'price' => Money::typed($program->price), 'months' => $program->months ?? '', 'approval' => (bool) $program->approval,
+                'payments' => $program->payments ?? '', 'payment_amount' => Money::typed($program->payment_amount),
                 'requires_id' => $program->requires_id, 'courses' => $program->exists ? $program->courses()->pluck('courses.id') : [],
                 'translations' => CoursesController::words($program->translations),
             ],
