@@ -33,6 +33,7 @@ function everyBlock(): array
         block('times', ['items' => [['name' => 'Meeting', 'when' => 'Friday 7pm']], 'map' => 'https://example.test/map']),
         block('form', ['form' => 'contact']),
         block('posts', ['count' => '3']),
+        block('events', ['count' => '3']),
     ];
 }
 

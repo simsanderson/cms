@@ -22,6 +22,18 @@
             @endforeach
             <p><a href="{{ url('/library') }}">{{ $library->open ? __('Watch the video library') : __('See the video library') }}</a></p>
         @endif
+        @if ($coming->isNotEmpty())
+            <h2>{{ __('My events') }}</h2>
+            <ul class="cart">
+                @foreach ($coming as $one)
+                    <li>
+                        <span class="cart-what"><a href="{{ url('/events/'.$one->event->slug) }}">{{ $one->event->shown('title') }}</a></span>
+                        <span>{{ $one->starts_at->copy()->setTimezone($one->event->timezone)->translatedFormat('j F Y') }}</span>
+                        <a href="{{ url('/events/signup/'.$one->token) }}">{{ __('Cancel your sign-up') }}</a>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
         @if ($programs->isNotEmpty())
             <h2>{{ __('My programs') }}</h2>
             <ul class="cart">

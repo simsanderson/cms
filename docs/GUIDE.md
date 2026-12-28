@@ -133,6 +133,17 @@ sees its title and a button to join, and `/membership` lists every level on offe
 there or from My account, and early renewal adds on to the time left. Money is taken once each time, not charged again
 by itself. Staff can also give or end a membership under **Enrollments**.
 
+## Events
+
+**Content, Events.** Give an event a title, when it starts, its time zone and, if it has them, a place, an address (a
+map link is made from it) and a link to join online. It can repeat every week, every two weeks or every month, with
+single dates left out. Visitors find events at `/events` (add it to a menu), and the page builder has an **Upcoming
+events** section.
+
+Turn on **People can sign up** to take names for each date, with a limit on places if you like. Each person gets a
+confirmation with a link to cancel, and a reminder the day before. Choose which staff are told. Changing a date's time,
+leaving a date out or deleting a published event tells those signed up. Reminders go out when someone visits the site.
+
 ## Video library
 
 **Learning, Videos** holds the library: each video has a title, a topic, a speaker, and a YouTube or Vimeo link or an

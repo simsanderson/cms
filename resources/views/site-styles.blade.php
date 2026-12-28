@@ -74,6 +74,12 @@
         .library-find label { display: grid; gap: var(--space-1); }
         .library-find button, .library-prices button { margin-top: 0 !important; }
         .library-find label { margin-top: 0 !important; }
+        .events { list-style: none; padding: 0; display: grid; gap: var(--space-4); }
+        .events li { display: flex; gap: var(--space-4); align-items: flex-start; }
+        .events li > span:last-child { display: grid; }
+        .events .date { margin: 0; }
+        .event-day { flex: none; display: grid; text-align: center; min-width: 3.5rem; padding: var(--space-2); border: 1px solid var(--color-line); border-radius: var(--corner-small); line-height: 1.2; }
+        .event-day strong { font-size: var(--text-h2); }
         .shop img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
         .shop-name { display: block; font-weight: 600; margin-top: var(--space-2); }
         .shop p { margin: var(--space-2) 0 0; }

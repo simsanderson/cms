@@ -1,0 +1,57 @@
+<x-templated type="page" :title="$event->shown('title')">
+    <p><a href="{{ url('/events') }}">{{ __('All events') }}</a></p>
+    @if (session('left'))<p class="sent" role="status">{{ __('Your sign-up is cancelled.') }}</p>@endif
+    @if ($event->image)<p><img src="{{ $event->image->url }}" alt="{{ $event->image->alt }}"></p>@endif
+    @if ($chosen)
+        <p><strong>{{ $event->when($chosen) }}</strong> <a href="{{ url('/events/'.$event->slug.'/calendar?date='.$chosen->date) }}">{{ __('Add to my calendar') }}</a></p>
+    @else
+        <p class="note">{{ __('This event is over.') }}</p>
+    @endif
+    @if ($event->place || $event->address)
+        <p>{{ $event->place }}@if ($event->place && $event->address)<br>@endif{{ $event->address }}
+            @if ($event->address) · <a href="https://www.google.com/maps/search/?api=1&amp;query={{ urlencode($event->address) }}" target="_blank" rel="noopener noreferrer">{{ __('Map') }}</a>@endif</p>
+    @endif
+    @if ($event->online_url)<p><a href="{{ $event->online_url }}" target="_blank" rel="noopener noreferrer">{{ __('Join online') }}</a></p>@endif
+    {!! \App\Support\Html::clean($event->shown('body')) !!}
+    @if ($event->repeats && count($dates) > 1)
+        <h2>{{ __('Coming dates') }}</h2>
+        <ul>
+            @foreach ($dates as $one)
+                <li><a href="{{ url('/events/'.$event->slug.'?date='.$one->date) }}" @if ($chosen && $one->date === $chosen->date) aria-current="date" @endif>{{ $event->when($one) }}</a></li>
+            @endforeach
+        </ul>
+    @endif
+    @if ($event->signup && $event->published && $open)
+        <div class="form" id="signup">
+            <h2>{{ __('Sign up') }}</h2>
+            @if (session('signed'))<p class="sent" role="status">{{ __('You are signed up. A confirmation has been sent to you.') }}</p>@endif
+            @if ($errors->any())<p class="errors" role="alert">{{ $errors->first() }}</p>@endif
+            @foreach ($mine as $one)
+                <p>{{ __('You are down for :date.', ['date' => $one->starts_at->copy()->setTimezone($event->timezone)->translatedFormat('l, j F')]) }} <a href="{{ url('/events/signup/'.$one->token) }}">{{ __('Cancel your sign-up') }}</a></p>
+            @endforeach
+            <form method="post" action="{{ url('/events/'.$event->slug.'/signup') }}">
+                @csrf
+                <div class="hp" aria-hidden="true"><input type="text" name="hp_web" tabindex="-1" autocomplete="off"></div>
+                @if (count($open) > 1)
+                    <label>{{ __('Date') }}
+                        <select name="date">
+                            @foreach ($open as $one)
+                                <option value="{{ $one->date }}" @selected(old('date', $chosen?->date) === $one->date)>{{ $one->start->translatedFormat('l, j F') }}@if ($left($one) !== null) · {{ $left($one) ? __('Places left: :count', ['count' => $left($one)]) : __('Full') }}@endif</option>
+                            @endforeach
+                        </select>
+                    </label>
+                @else
+                    <input type="hidden" name="date" value="{{ $open[0]->date }}">
+                    @if ($left($open[0]) !== null)<p class="note">{{ $left($open[0]) ? __('Places left: :count', ['count' => $left($open[0])]) : __('Full') }}</p>@endif
+                @endif
+                @guest
+                    <label>{{ __('Name') }} <input type="text" name="name" value="{{ old('name') }}" required maxlength="150" autocomplete="name"></label>
+                    <label>{{ __('Email') }} <input type="email" name="email" value="{{ old('email') }}" required maxlength="255" autocomplete="email"></label>
+                @endguest
+                <label>{{ __('How many are coming') }} <input type="number" name="people" value="{{ old('people', 1) }}" min="1" max="{{ $event->party }}" required></label>
+                <label>{{ __('Anything we should know') }} <textarea name="note" rows="2" maxlength="1000">{{ old('note') }}</textarea></label>
+                <button type="submit">{{ __('Sign up') }}</button>
+            </form>
+        </div>
+    @endif
+</x-templated>
