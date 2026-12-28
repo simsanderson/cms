@@ -7,4 +7,7 @@
 {{ __('Open') }}
 </x-mail::button>
 @endif
+@if ($stop)
+<p><a href="{{ $stop }}">{{ __('Stop these emails') }}</a></p>
+@endif
 </x-mail::message>

@@ -14,6 +14,8 @@ use App\Http\Controllers\Admin\MenusController;
 use App\Http\Controllers\Admin\OrdersController;
 use App\Http\Controllers\Admin\PaymentPlansController;
 use App\Http\Controllers\Admin\EventsController;
+use App\Http\Controllers\Admin\BlogsController;
+use App\Http\Controllers\Admin\EntriesController;
 use App\Http\Controllers\Admin\SermonsController;
 use App\Http\Controllers\Admin\SiteOrdersController;
 use App\Http\Controllers\Admin\SubscriptionsController;
@@ -107,6 +109,24 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::get('/marking', [MarkingController::class, 'index']);
         Route::get('/marking/{id}', [MarkingController::class, 'show'])->whereNumber('id');
         Route::put('/marking/{id}', [MarkingController::class, 'update'])->whereNumber('id');
+    });
+
+    // Each of these also checks that the blog is theirs to write on.
+    Route::middleware('can:write')->group(function () {
+        Route::get('/blogs', [BlogsController::class, 'index']);
+        Route::get('/blogs/create', [BlogsController::class, 'create']);
+        Route::post('/blogs', [BlogsController::class, 'store']);
+        Route::get('/blogs/{id}/edit', [BlogsController::class, 'edit'])->whereNumber('id');
+        Route::put('/blogs/{id}', [BlogsController::class, 'update'])->whereNumber('id');
+        Route::delete('/blogs/{id}', [BlogsController::class, 'destroy'])->whereNumber('id');
+        Route::get('/blogs/{id}/followers', [BlogsController::class, 'followers'])->whereNumber('id');
+        Route::delete('/blogs/{id}/followers/{follower}', [BlogsController::class, 'unfollow'])->whereNumber(['id', 'follower']);
+        Route::get('/blogs/{blog}/entries', [EntriesController::class, 'index'])->whereNumber('blog');
+        Route::get('/blogs/{blog}/entries/create', [EntriesController::class, 'create'])->whereNumber('blog');
+        Route::post('/blogs/{blog}/entries', [EntriesController::class, 'store'])->whereNumber('blog');
+        Route::get('/blogs/{blog}/entries/{entry}/edit', [EntriesController::class, 'edit'])->whereNumber(['blog', 'entry']);
+        Route::put('/blogs/{blog}/entries/{entry}', [EntriesController::class, 'update'])->whereNumber(['blog', 'entry']);
+        Route::delete('/blogs/{blog}/entries/{entry}', [EntriesController::class, 'destroy'])->whereNumber(['blog', 'entry']);
     });
 
     Route::middleware('can:content')->group(function () {

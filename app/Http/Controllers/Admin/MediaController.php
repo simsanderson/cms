@@ -101,6 +101,12 @@ class MediaController extends Controller
             return back();
         }
 
+        if ($written = \App\Models\BlogEntry::where('pdf_id', $media->id)->value('title')) {
+            Notice::error(__('Not deleted'), __('“:name” in :section uses this file. Take it out there first.', ['name' => $written, 'section' => __('Blogs')]));
+
+            return back();
+        }
+
         $library->remove($media);
         Notice::success(__('Deleted'));
 

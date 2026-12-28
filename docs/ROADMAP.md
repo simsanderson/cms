@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 118. Prayer letters and several blogs: each missionary or evangelist has their own page and address, writes only their own, a letter typed on the page or an uploaded PDF shown on it (readable on phones too, with a link to download it), and people can follow the ones they choose by email
+**Next:** 119. Finished theme, good-looking and checked on phone and desktop: church
 
 ## Built
 
@@ -158,7 +158,7 @@ Read this before starting work.
 ### Ministry pieces
 - [x] 116. Events
 - [x] 117. Sermons: speaker, passage, series and service; sound, video or a PDF; a list people can filter, and a section showing the latest. Each site can rename the section, its web address and its fields, and do without the Bible passage and service
-- [ ] 118. Prayer letters and several blogs: each missionary or evangelist has their own page and address, writes only their own, a letter typed on the page or an uploaded PDF shown on it (readable on phones too, with a link to download it), and people can follow the ones they choose by email
+- [x] 118. Prayer letters and several blogs: each missionary or evangelist has their own page and address, writes only their own, a letter typed on the page or an uploaded PDF shown on it (readable on phones too, with a link to download it), and people can follow the ones they choose by email
 
 ### Finished themes and starter sites
 - [ ] 119. Finished theme, good-looking and checked on phone and desktop: church

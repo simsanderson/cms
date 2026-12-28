@@ -24,6 +24,7 @@ class Menu
                 $item('content', __('Posts'), '/admin/posts', 'newspaper'),
                 $item('content', __('Events'), '/admin/events', 'calendar'),
                 $item('content', SermonSection::name(), '/admin/sermons', 'mic'),
+                $item('write', __('Blogs'), '/admin/blogs', 'pen'),
                 $item('content', __('Media'), '/admin/media', 'image'),
                 $item('content', __('Menus'), '/admin/menus', 'menu'),
                 $item('content', __('Forms'), '/admin/forms', 'inbox'),

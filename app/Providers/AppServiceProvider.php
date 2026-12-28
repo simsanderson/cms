@@ -76,6 +76,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('staff', fn (User $user) => $user->role->isStaff());
         Gate::define('content', fn (User $user) => $user->role->editsContent());
         Gate::define('mark', fn (User $user) => $user->role->editsContent() || $user->role === Role::Instructor);
+        Gate::define('write', fn (User $user) => $user->role->editsContent() || ($user->role->isStaff() && \App\Models\Blog::where('user_id', $user->id)->exists()));
         Gate::define('users', fn (User $user) => $user->role->managesUsers());
         Gate::define('owner', fn (User $user) => $user->role === Role::Owner);
         // Anything that reaches another site needs two-step sign-in.

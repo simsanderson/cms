@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Services\PaymentPlans;
+use App\Services\Blogs;
 use App\Services\Events;
 use App\Services\Payments;
 use App\Services\Subscriptions;
@@ -26,6 +27,7 @@ class SweepPayments
                     app(Subscriptions::class)->sweep();
                     // Not a payment, but due the same way: reminders of tomorrow's events.
                     app(Events::class)->remind();
+                    app(Blogs::class)->send();
                 });
             }
         } catch (Throwable $e) {

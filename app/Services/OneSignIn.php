@@ -19,7 +19,7 @@ class OneSignIn
 {
     public const SECONDS = 180;
 
-    private const RANK = ['member' => 0, 'instructor' => 1, 'editor' => 2, 'admin' => 3, 'owner' => 4];
+    private const RANK = ['member' => 0, 'writer' => 1, 'instructor' => 2, 'editor' => 3, 'admin' => 4, 'owner' => 5];
 
     public function __construct(private SiteConnector $connector) {}
 

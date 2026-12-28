@@ -146,6 +146,20 @@ section. Sermons are open to everyone.
 address, rename the speaker, passage, series and service fields, and switch off the passage (with its Bible book filter)
 or the service. Old `/sermons` links go on to the new address. The menu, headings and settings tab follow the new name.
 
+## Blogs and prayer letters
+
+**Content, Blogs.** Make one for each writer: a name, a picture, a few words about them and its own address. Choose the
+**writer**; give a new person the **Writer** role under Users, which lets them into the admin to write on their own blog
+and nothing else. Editors can write on any. Make two-step sign-in part of a writer's setup if their letters matter.
+
+Each letter or post has a title and a date, with words typed on the page, a PDF, or both. A PDF is drawn on the page so
+it can be read on a phone, with a link to download it. Visitors find the blogs at `/blogs` (add it, or one blog, to a
+menu).
+
+People can **follow** a blog by email. A visitor first confirms by the link sent to them; someone signed in presses
+once. When a letter is first published its followers are emailed, a few at a time as people visit the site, and every
+email to a visitor has a link to stop. Turn **Email followers** off to publish quietly. Everything on a blog is public.
+
 ## Events
 
 **Content, Events.** Give an event a title, when it starts, its time zone and, if it has them, a place, an address (a

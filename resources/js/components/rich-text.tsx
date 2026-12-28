@@ -11,7 +11,7 @@ import { __ } from '@/lib/words';
 
 type Choice = { name: string; slug: string };
 
-export function RichText({ value, onChange, forms = [] }: { value: string; onChange: (html: string) => void; forms?: Choice[] }) {
+export function RichText({ value, onChange, forms = [], images = true }: { value: string; onChange: (html: string) => void; forms?: Choice[]; images?: boolean }) {
     const [adding, setAdding] = useState(false);
     const [picking, setPicking] = useState(false);
     const [link, setLink] = useState<string | null>(null);
@@ -49,7 +49,7 @@ export function RichText({ value, onChange, forms = [] }: { value: string; onCha
         [__('Numbered list'), ListOrdered, () => run().toggleOrderedList().run(), on.ordered],
         [__('Quote'), Quote, () => run().toggleBlockquote().run(), on.quote],
         [__('Link'), Link2, () => setLink(editor.getAttributes('link').href ?? ''), on.link],
-        [__('Image from the library'), ImagePlus, () => setPicking(true)],
+        ...(images ? [[__('Image from the library'), ImagePlus, () => setPicking(true)] as [string, React.ComponentType, () => void]] : []),
         ...(forms.length ? [[__('Add a form'), Inbox, () => setAdding(true)] as [string, React.ComponentType, () => void]] : []),
         [__('Undo'), Undo2, () => run().undo().run()],
         [__('Redo'), Redo2, () => run().redo().run()],

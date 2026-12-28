@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\BlogEntry;
 use App\Models\Course;
 use App\Models\Event;
 use App\Models\Page;
@@ -33,10 +34,11 @@ class SiteSearch
         $allowed = array_values(array_filter(array_keys(Audience::options()), $audience->allows(...)));
         $found = collect();
 
-        foreach ([Page::class, Post::class, Product::class, Course::class, Program::class, Event::class, Sermon::class] as $model) {
+        foreach ([Page::class, Post::class, Product::class, Course::class, Program::class, Event::class, Sermon::class, BlogEntry::class] as $model) {
             $records = $model::where('published', true)
                 // Sermons are open to all and have no such column.
-                ->when(! $user?->role->editsContent() && $model !== Sermon::class, fn ($query) => $query->whereIn('audience', $allowed))
+                ->when(! $user?->role->editsContent() && ! in_array($model, [Sermon::class, BlogEntry::class], true), fn ($query) => $query->whereIn('audience', $allowed))
+                ->when($model === BlogEntry::class, fn ($query) => $query->with('blog')->whereHas('blog', fn ($query) => $query->where('published', true)))
                 ->where(function ($query) use ($words) {
                     foreach ($words as $word) {
                         $query->where('search_text', 'like', '%'.addcslashes($word, '%_\\').'%');
@@ -63,6 +65,7 @@ class SiteSearch
                         $record instanceof Course => url('courses/'.$record->slug),
                         $record instanceof Program => url('programs/'.$record->slug),
                         $record instanceof Event => url('events/'.$record->slug),
+                        $record instanceof BlogEntry => url($record->path()),
                         $record instanceof Sermon => SermonSection::url('/'.$record->slug),
                         default => url('blog/'.$record->slug),
                     },

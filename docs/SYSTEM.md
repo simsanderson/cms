@@ -91,6 +91,9 @@ to an address for each date. Events are not shared between connected sites.
 **Sermons (item 117).** Open to all, unlike other content, which can be kept to members. Not shared between connected
 sites.
 
+**Blogs (item 118).** Several, each with one writer who writes on that one only. Public, like sermons. Not shared
+between connected sites.
+
 **Content and accounts across sites.** Each is off until the receiving site's owner allows it for that connection.
 - Pages and posts are sent from their list. A new copy arrives as a draft, with the pictures and files it uses; sending again
   replaces the copy's words and pictures and keeps its address and whether it shows. Files are only fetched from the sender's

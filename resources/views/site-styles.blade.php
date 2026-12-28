@@ -80,6 +80,8 @@
         .sermon audio { width: 100%; }
         .sermon iframe.sermon-pdf { width: 100%; height: 80vh; aspect-ratio: auto; background: #fff; border: 1px solid var(--color-line); }
         @media (max-width: 40rem) { .sermon iframe.sermon-pdf { display: none; } }
+        .pdf-pages canvas { display: block; width: 100%; height: auto; margin-bottom: var(--space-3); border: 1px solid var(--color-line); background: #fff; }
+        img.writer { max-width: 12rem; border-radius: var(--corner-small); }
         .events { list-style: none; padding: 0; display: grid; gap: var(--space-4); }
         .events li { display: flex; gap: var(--space-4); align-items: flex-start; }
         .events li > span:last-child { display: grid; }

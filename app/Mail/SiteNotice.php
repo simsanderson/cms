@@ -10,9 +10,10 @@ use Illuminate\Mail\Mailables\Envelope;
 /** Every email of our own looks like this, and like the password reset. */
 class SiteNotice extends Mailable
 {
-    public function __construct(public string $heading, public string $body, public ?string $url = null)
+    public function __construct(public string $heading, public string $body, public ?string $url = null, public ?string $stop = null)
     {
         $this->url = SiteUrl::own($url);
+        $this->stop = $stop === null ? null : SiteUrl::own($stop);
     }
 
     public function envelope(): Envelope

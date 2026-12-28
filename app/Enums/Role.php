@@ -9,6 +9,8 @@ enum Role: string
     case Admin = 'admin';
     case Editor = 'editor';
     case Instructor = 'instructor';
+    // Writes on their own blog and nothing else.
+    case Writer = 'writer';
     case Member = 'member';
 
     public function label(): string
@@ -18,6 +20,7 @@ enum Role: string
             self::Admin => __('Admin'),
             self::Editor => __('Editor'),
             self::Instructor => __('Instructor'),
+            self::Writer => __('Writer'),
             self::Member => __('Member'),
         };
     }
