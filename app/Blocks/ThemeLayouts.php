@@ -12,10 +12,14 @@ class ThemeLayouts
             return null;
         }
 
+        // Shows nothing until a number is typed into it; then the number is on every page.
+        $help = $theme === 'recovery' && $type === 'footer' ? [self::block('help', ['pin' => 'yes'])] : [];
+
         return match ($type) {
             // The home page is all sections; a heading saying "Home" above them would spoil it.
             'home' => [self::block('page-content')],
             'footer' => [
+                ...$help,
                 self::block('columns', ['count' => '3'], slots: [
                     'col1' => [self::block('site-name'), self::text(__('Say in a sentence who you are and who you help.'))],
                     'col2' => [self::block('footer-menu')],
@@ -32,6 +36,7 @@ class ThemeLayouts
     {
         return match ($theme) {
             'church' => self::church(),
+            'recovery' => self::recovery(),
             default => [],
         };
     }
@@ -65,6 +70,55 @@ class ThemeLayouts
                     ['question' => __('Is there something for children?'), 'answer' => __('Say what there is, and where to take them.')],
                 ]]),
                 self::block('help', ['title' => __('Have a question?'), 'text' => __('We would be glad to hear from you.'), 'button' => __('Contact us')], ['background' => 'tint']),
+            ]],
+        ];
+    }
+
+    private static function recovery(): array
+    {
+        $help = self::block('help', ['title' => __('Need help now?'), 'text' => __('Call us. Someone will answer.'), 'button' => __('Contact us'), 'url' => '#'], ['background' => 'accent', 'width' => 'full', 'space' => 'large', 'align' => 'center']);
+        $meetings = self::block('times', ['title' => __('Weekly meetings'), 'items' => [
+            ['name' => __('Recovery meeting'), 'when' => __('Friday, 7pm')],
+            ['name' => __('Family support'), 'when' => __('Tuesday, 6:30pm')],
+        ], 'address' => __('Your address')], ['space' => 'large']);
+        $team = self::block('team', ['title' => __('Who you will meet'), 'items' => [
+            ['name' => __('A name'), 'role' => __('What they do')],
+            ['name' => __('A name'), 'role' => __('What they do')],
+            ['name' => __('A name'), 'role' => __('What they do')],
+        ]], ['width' => 'wide', 'space' => 'large']);
+
+        return [
+            [__('Recovery home page'), __('One clear way to start, the journey in steps, programs, meetings, stories and a help line.'), [
+                self::banner(__('There is a way out'), __('You do not have to do this alone. Take the first step today.'), __('Start your recovery')),
+                self::block('steps', ['title' => __('Your journey'), 'items' => [
+                    ['title' => __('Reach out'), 'text' => __('Tell us where you are.')],
+                    ['title' => __('Join'), 'text' => __('Meet with others on the same road.')],
+                    ['title' => __('Grow'), 'text' => __('Keep going, and help the next one.')],
+                ]], ['width' => 'wide', 'space' => 'large']),
+                self::block('cards', ['title' => __('Programs'), 'items' => [
+                    ['title' => __('For you'), 'text' => __('Weekly meetings and someone to walk with you.')],
+                    ['title' => __('For families'), 'text' => __('Support for those who love someone struggling.')],
+                    ['title' => __('For leaders'), 'text' => __('Training to start and lead a group.')],
+                ]], ['background' => 'tint', 'width' => 'wide', 'space' => 'large']),
+                $meetings,
+                self::block('stories', ['title' => __('Stories'), 'items' => [['quote' => __('What someone says about how they were helped.'), 'name' => __('A name')]]], ['background' => 'tint', 'space' => 'large']),
+                $team,
+                $help,
+            ]],
+            [__('Get a call back'), __('A short form so someone can ring them, with the help line under it.'), [
+                self::block('heading', ['text' => __('Get a call back')]),
+                self::text(__('Leave your name and number and someone will call you.')),
+                self::block('form'),
+                $help,
+            ]],
+            [__('Meetings and questions'), __('When you meet, common questions and a help line.'), [
+                self::block('heading', ['text' => __('Meetings')]),
+                $meetings,
+                self::block('questions', ['title' => __('Questions people ask'), 'items' => [
+                    ['question' => __('Do I need to sign up first?'), 'answer' => __('No. Come as you are.')],
+                    ['question' => __('What does it cost?'), 'answer' => __('Nothing.')],
+                ]]),
+                $help,
             ]],
         ];
     }

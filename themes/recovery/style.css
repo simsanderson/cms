@@ -1,0 +1,27 @@
+/* Recovery: calm, rounded, one clear way forward. */
+header, footer { max-width: var(--width-wide); }
+.blk h2 { text-align: center; }
+.hero:not(.pictured) { text-align: center; background: radial-gradient(120% 140% at 50% 0%, var(--color-accent), color-mix(in srgb, var(--color-accent) 50%, #000)); color: var(--color-on-accent); border-radius: var(--corner-large); }
+.hero:not(.pictured) > div { padding: 4.5rem var(--space-5); }
+.hero .buttons { justify-content: center; }
+.hero:not(.pictured) a.button { background: var(--color-on-accent); border-color: var(--color-on-accent); color: var(--color-accent); }
+.hero a.button { font-size: 1.15rem; padding: .9rem 2.4rem; }
+.hero h2 { font-size: calc(var(--text-h1) * 1.15); }
+.hero .lines { font-size: 1.2rem; max-width: 36rem; margin-inline: auto; }
+.blk-steps .steps { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.blk-steps .steps li { margin: 0; padding: 4rem var(--space-4) var(--space-4); background: var(--color-surface); color: var(--color-text); border-radius: var(--corner-large); box-shadow: var(--shadow-raised); text-align: center; }
+.blk-steps .steps li::before { inset-inline-start: calc(50% - 1.4rem); top: var(--space-4); width: 2.8rem; height: 2.8rem; }
+.blk .card { box-shadow: var(--shadow-raised); text-align: center; }
+.blk .card h3 { margin-top: 0; color: var(--color-link); }
+.blk-times dl { max-width: 30rem; margin-inline: auto; }
+.blk-times p, .blk-stories blockquote { text-align: center; }
+.blk-team .card img { border-radius: 50%; width: 8rem; margin-inline: auto; }
+.blk-help { text-align: center; }
+.blk-help .buttons { justify-content: center; }
+.helpline .phone { font-size: var(--text-h1); }
+footer { padding-block: var(--space-6); }
+@media (max-width: 40rem) {
+    header .cta { flex-basis: auto; margin-inline-start: auto; }
+    .hero h2 { font-size: var(--text-h1); }
+    .hero:not(.pictured) > div { padding-block: 3rem; }
+}

@@ -44,6 +44,9 @@
     .times dt { font-weight: var(--button-weight); }
     .times dd { margin: 0; }
     .helpline .phone { font-size: var(--text-h2); font-weight: 700; }
+    .blk a.callbar, a.callbar { position: fixed; inset-inline-end: var(--space-4); bottom: var(--space-4); z-index: 30; padding: var(--space-3) var(--space-5); border-radius: 999px; background: var(--color-accent); color: var(--color-on-accent); border: 2px solid var(--color-on-accent); font-weight: 700; text-decoration: none; box-shadow: var(--shadow-raised); }
+    body:has(.callbar) { padding-bottom: 4.5rem; }
+    @@media (max-width: 40rem) { .blk a.callbar, a.callbar { inset-inline: var(--space-4); text-align: center; } }
     .blk.bg-accent .button { background: var(--color-on-accent); border-color: var(--color-on-accent); color: var(--color-accent); }
     .blk.bg-accent .button.outline { background: none; color: inherit; }
 @foreach (['' => null, 't-' => '64rem', 'p-' => '40rem'] as $p => $max)

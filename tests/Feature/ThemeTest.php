@@ -113,3 +113,11 @@ it('offers set amounts that open the payment form with the amount filled in', fu
     $this->get('/form/give?amount=25')->assertOk()->assertSee('value="25"', false);
     $this->get('/form/give?amount=%22%3E')->assertOk()->assertDontSee('value=""&gt;', false);
 });
+
+it('keeps a help line in reach once a number is typed, and offers a call back', function () {
+    Form::create(['name' => 'Call me', 'slug' => 'call-me', 'fields' => [['key' => 'phone', 'label' => 'Phone', 'type' => 'text', 'required' => true]], 'notify' => [], 'open' => true]);
+
+    expect(Blocks::render([['type' => 'help', 'props' => ['pin' => 'yes']]]))->toBe('')
+        ->and(Blocks::render([['type' => 'help', 'props' => ['pin' => 'yes', 'phone' => '555 0100', 'form' => 'call-me']]]))->toContain('class="callbar" href="tel:5550100"')->toContain('/form/call-me')
+        ->and(Blocks::render([['type' => 'help', 'props' => ['phone' => '555 0100']]]))->not->toContain('callbar');
+});

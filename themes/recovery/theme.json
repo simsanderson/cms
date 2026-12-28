@@ -1,0 +1,161 @@
+{
+    "name": "Recovery ministry",
+    "color": {
+        "background": [
+            "#f8fbfa",
+            "#0f1718"
+        ],
+        "text": [
+            "#16292a",
+            "#e6efee"
+        ],
+        "muted": [
+            "#48605f",
+            "#a9bdbb"
+        ],
+        "line": [
+            "#3d6b6833",
+            "#9fd0ca33"
+        ],
+        "surface": [
+            "#ffffff",
+            "#182426"
+        ],
+        "tint": [
+            "#e8f2f0",
+            "#152022"
+        ],
+        "field": [
+            "#ffffff",
+            "#223133"
+        ],
+        "field-line": [
+            "#5f807d99",
+            "#5f807d99"
+        ],
+        "link": [
+            "#0f5e59",
+            "#7fd6cc"
+        ],
+        "accent": [
+            "#0f5e59",
+            "#15736c"
+        ],
+        "on-accent": [
+            "#ffffff",
+            "#ffffff"
+        ],
+        "success": [
+            "#15803d",
+            "#22c55e"
+        ],
+        "danger": [
+            "#b91c1c",
+            "#f87171"
+        ],
+        "notice": [
+            "#fde68a",
+            "#fde68a"
+        ],
+        "on-notice": [
+            "#111111",
+            "#111111"
+        ],
+        "backdrop": [
+            "#00000088",
+            "#000000aa"
+        ]
+    },
+    "font": {
+        "body": "system-ui, sans-serif",
+        "heading": "\"Trebuchet MS\", system-ui, sans-serif"
+    },
+    "text": {
+        "size": "1.075rem",
+        "small": "0.95rem",
+        "tiny": "0.9rem",
+        "h1": "2.4rem",
+        "h2": "1.7rem",
+        "h3": "1.2rem",
+        "line": "1.7",
+        "heading-line": "1.2",
+        "heading-weight": "700"
+    },
+    "space": {
+        "1": "0.25rem",
+        "2": "0.5rem",
+        "3": "0.75rem",
+        "4": "1rem",
+        "5": "1.25rem",
+        "6": "2.25rem"
+    },
+    "width": {
+        "content": "46rem",
+        "wide": "70rem"
+    },
+    "corner": {
+        "small": "10px",
+        "large": "18px"
+    },
+    "shadow": {
+        "raised": "0 10px 28px #0b3b3822"
+    },
+    "button": {
+        "corner": "999px",
+        "space": "0.7rem 1.8rem",
+        "weight": "700",
+        "line": "2px"
+    },
+    "styles": {
+        "sunrise": {
+            "name": "Sunrise",
+            "color": {
+                "accent": [
+                    "#9a3412",
+                    "#b04a1c"
+                ],
+                "link": [
+                    "#9a3412",
+                    "#fdba8c"
+                ],
+                "background": [
+                    "#fdfaf7",
+                    "#171210"
+                ],
+                "tint": [
+                    "#f8ede4",
+                    "#1f1915"
+                ],
+                "surface": [
+                    "#ffffff",
+                    "#241d18"
+                ]
+            }
+        },
+        "navy": {
+            "name": "Navy",
+            "color": {
+                "accent": [
+                    "#1e3a8a",
+                    "#2a4bab"
+                ],
+                "link": [
+                    "#1e3a8a",
+                    "#a5bdf5"
+                ],
+                "background": [
+                    "#f9fafd",
+                    "#10131c"
+                ],
+                "tint": [
+                    "#e9edf8",
+                    "#171b27"
+                ],
+                "surface": [
+                    "#ffffff",
+                    "#1b202e"
+                ]
+            }
+        }
+    }
+}
