@@ -60,7 +60,7 @@ class EnrollController extends Controller
                 $order = $earlier ?? new Order(['token' => Str::random(40)]);
                 $order->fill([
                     'user_id' => $user->id, 'name' => $user->name, 'email' => $user->email, 'language' => app()->getLocale(), 'status' => 'waiting',
-                    'currency' => Money::currency(), 'subtotal' => $what->price, 'shipping' => 0, 'total' => $what->price, 'paypal_order' => null,
+                    'currency' => Money::currency(), 'subtotal' => $what->price, 'shipping' => 0, 'discount' => 0, 'code' => null, 'total' => $what->price, 'paypal_order' => null,
                 ])->save();
                 $order->items()->delete();
                 $order->items()->create([

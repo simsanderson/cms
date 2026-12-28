@@ -61,7 +61,7 @@ class Orders
         }
 
         $code = DiscountCode::named($order->code);
-        $lines = $order->items->map(fn ($item) => ['product' => (int) $item->product_id, 'total' => $item->price * $item->quantity])->values()->all();
+        $lines = $order->items->map->line()->values()->all();
 
         return $code !== null && array_sum($code->off($lines)) === $order->discount;
     }

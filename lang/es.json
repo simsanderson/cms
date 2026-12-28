@@ -1586,5 +1586,11 @@
     "Months it stays open": "Meses que permanece disponible",
     "Empty means for good.": "Vacío significa para siempre.",
     "Anyone else does not see it in the list or in search. To sell to people who have no account yet, choose Everyone.": "Los demás no lo ven en la lista ni en la búsqueda. Para vender a quienes aún no tienen cuenta, elija Todos.",
-    "Open until :date": "Disponible hasta el :date"
+    "Open until :date": "Disponible hasta el :date",
+    "That code cannot be used on this.": "Ese código no se puede usar aquí.",
+    "Use code": "Usar el código",
+    "Finish, nothing to pay": "Terminar, no hay nada que pagar",
+    "With nothing chosen here or below, the code is good on everything.": "Si no elige nada aquí ni abajo, el código sirve para todo.",
+    "Only these courses": "Solo estos cursos",
+    "Only these programs": "Solo estos programas"
 }

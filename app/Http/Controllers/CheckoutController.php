@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\DiscountCode;
 use App\Models\Order;
 use App\Services\Orders;
 use App\Services\PayPal;
@@ -143,6 +144,50 @@ class CheckoutController extends Controller
         return response()->view('shop.order', ['order' => $order, 'methods' => $this->methods($order)])
             // The address is the only key to it, so it is passed on to no one.
             ->header('Referrer-Policy', 'no-referrer')->header('Cache-Control', 'private, no-store');
+    }
+
+    /** A code for a course or program, typed on its order; goods have theirs typed in the cart. */
+    public function code(Request $request, string $token)
+    {
+        $order = $this->find($token);
+        $page = redirect('/order/'.$order->token);
+        abort_unless($order->enrolls() && $order->user_id === $request->user()?->id, 404);
+        $typed = (string) $request->validate(['code' => ['nullable', 'string', 'max:40']])['code'];
+        // Not while the buyer's payment is being taken.
+        $lock = Cache::lock('order:'.$order->id, 60);
+
+        if (! $lock->get()) {
+            return $page;
+        }
+
+        try {
+            $order->refresh()->load('items');
+
+            if ($order->status !== 'waiting' || $order->stock_taken) {
+                return $page;
+            }
+
+            $code = DiscountCode::named($typed);
+            $off = $code?->off($order->items->map->line()->values()->all()) ?? [];
+
+            if (filled($typed) && ! array_sum($off)) {
+                return $page->withInput()->withErrors(['code' => __('That code cannot be used on this.')]);
+            }
+
+            foreach ($order->items->values() as $i => $item) {
+                $item->update(['discount' => $off[$i] ?? 0]);
+            }
+
+            // A payment already started was for the old amount.
+            $order->update([
+                'discount' => array_sum($off), 'code' => array_sum($off) ? $code->code : null,
+                'tax' => 0, 'tax_name' => null, 'total' => $order->subtotal - array_sum($off), 'paypal_order' => null,
+            ]);
+        } finally {
+            $lock->release();
+        }
+
+        return $page;
     }
 
     public function pay(Request $request, string $token, Orders $orders, PayPal $paypal)

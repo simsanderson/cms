@@ -30,6 +30,16 @@
                 <button type="submit">{{ __('Check my payment') }}</button>
             </form>
         @elseif ($order->status === 'waiting')
+            @php($free = $order->subtotal === $order->discount)
+            @if ($order->enrolls() && auth()->id() === $order->user_id)
+                <form method="post" action="{{ url('/order/'.$order->token.'/code') }}">
+                    @csrf
+                    <label for="code">{{ __('Discount code') }}</label>
+                    <input id="code" name="code" maxlength="40" autocomplete="off" value="{{ old('code', $order->code) }}">
+                    @error('code')<p class="errors" role="alert">{{ $message }}</p>@enderror
+                    <button type="submit">{{ __('Use code') }}</button>
+                </form>
+            @endif
             <form method="post" action="{{ url('/order/'.$order->token.'/pay') }}">
                 @csrf
                 @if ($methods)
@@ -45,8 +55,12 @@
                     @if ($tax)<p>{{ \App\Support\Own::t(\App\Support\Tax::name()) }}: {{ $order->money($tax) }}</p>@endif
                     <p class="price">{{ __('Total: :total', ['total' => $order->money($order->subtotal - $order->discount + $tax)]) }}</p>
                 @endif
-                <p class="note">{{ __('You will pay on PayPal and then come back here.') }}</p>
-                <button type="submit">{{ __('Pay with PayPal') }}</button>
+                @if ($free && ! $methods)
+                    <button type="submit">{{ __('Finish, nothing to pay') }}</button>
+                @else
+                    <p class="note">{{ __('You will pay on PayPal and then come back here.') }}</p>
+                    <button type="submit">{{ __('Pay with PayPal') }}</button>
+                @endif
             </form>
             @unless ($order->enrolls())<p><a href="{{ url('/cart') }}">{{ __('Back to the cart') }}</a></p>@endunless
         @else

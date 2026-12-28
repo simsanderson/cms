@@ -90,6 +90,7 @@ Route::post('/cart/update', [CartController::class, 'update'])->middleware('thro
 Route::get('/checkout', [CheckoutController::class, 'show']);
 Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:checkout');
 Route::get('/order/{token}', [CheckoutController::class, 'order'])->middleware('throttle:60,1');
+Route::post('/order/{token}/code', [CheckoutController::class, 'code'])->middleware(['auth', 'throttle:10,1']);
 Route::post('/order/{token}/pay', [CheckoutController::class, 'pay'])->middleware('throttle:checkout');
 Route::get('/order/{token}/paid', [CheckoutController::class, 'paid'])->middleware('throttle:20,1');
 Route::get('/order/{token}/file/{item}', [CheckoutController::class, 'file'])->whereNumber('item')->middleware('throttle:60,1');

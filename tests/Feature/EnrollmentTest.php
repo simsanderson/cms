@@ -2,6 +2,7 @@
 
 use App\Enums\Role;
 use App\Models\Course;
+use App\Models\DiscountCode;
 use App\Models\Enrollment;
 use App\Models\Order;
 use App\Models\Program;
@@ -113,4 +114,42 @@ test('staff enroll someone without payment and can end it', function () {
     expect($course->refresh()->only('price', 'months'))->toBe(['price' => 1250, 'months' => 3]);
     $this->put("/admin/courses/{$course->id}", ['title' => 'Grief', 'slug' => 'grief', 'audience' => 'all', 'published' => true, 'price' => ''])->assertSessionHasNoErrors();
     expect($course->refresh()->price)->toBeNull();
+});
+
+test('a discount code comes off a course, only one made for it, and can make it free', function () {
+    $course = paidCourse();
+    $other = Course::create(['title' => 'Other', 'slug' => 'other', 'audience' => 'all', 'published' => true]);
+    $half = DiscountCode::create(['code' => 'HALF', 'percent' => 50, 'courses' => [$course->id]]);
+    DiscountCode::create(['code' => 'ELSE', 'percent' => 50, 'courses' => [$other->id]]);
+    DiscountCode::create(['code' => 'GOODS', 'percent' => 50, 'products' => [99]]);
+    $free = DiscountCode::create(['code' => 'FREE', 'percent' => 100, 'most_uses' => 1]);
+
+    $this->actingAs(person(Role::Member))->post('/courses/grief/enroll');
+    $order = Order::sole();
+    $address = '/order/'.$order->token;
+
+    foreach (['ELSE', 'GOODS', 'nothing'] as $wrong) {
+        $this->post($address.'/code', ['code' => $wrong])->assertSessionHasErrors('code');
+    }
+
+    $this->post($address.'/code', ['code' => 'half'])->assertSessionHasNoErrors();
+    expect($order->refresh()->only('discount', 'total', 'code'))->toBe(['discount' => 1250, 'total' => 1250, 'code' => 'HALF']);
+    $this->get($address)->assertSee('Code HALF')->assertSee('Pay with PayPal');
+
+    // A code turned off since is not honoured at payment.
+    $half->update(['active' => false]);
+    $this->post($address.'/pay')->assertSessionHasErrors('order');
+
+    $this->post($address.'/code', ['code' => 'FREE']);
+    $this->get($address)->assertSee('Finish, nothing to pay');
+    $this->post($address.'/pay')->assertRedirect($address);
+    expect(Enrollment::running()->count())->toBe(1)->and($free->refresh()->uses)->toBe(1);
+});
+
+test('staff limit a code to courses', function () {
+    $course = paidCourse();
+    $this->actingAs(person(Role::Owner, true));
+    $this->post('/admin/discounts', ['code' => 'ONE', 'percent' => 10, 'courses' => [$course->id], 'active' => true])->assertSessionHasNoErrors();
+    expect(DiscountCode::sole()->courses)->toBe([$course->id]);
+    $this->get('/admin/discounts')->assertOk();
 });

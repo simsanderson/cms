@@ -40,4 +40,5 @@ Owner, 2026-12-27. The first use is a counseling school, but any site can set up
   enroll on its own page, not in the shop; a price makes an order paid with PayPal, and payment lets them in. A held
   payment lets nobody in; a cancelled or fully refunded order ends the enrollment. An enrollment in a program opens its
   courses. Staff see them under Learning, Enrollments, and can enroll someone without payment or end one. No tax is
-  charged on enrollments, and discount codes do not apply to them. A course with no price works as before.
+  charged on enrollments. A discount code is typed on the order before paying, and may be limited to chosen courses
+  or programs; one that names nothing is good on everything. A course with no price works as before.

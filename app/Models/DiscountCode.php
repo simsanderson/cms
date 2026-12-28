@@ -7,11 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 /** Money off for whoever has the word. Each site has its own. */
 class DiscountCode extends Model
 {
-    protected $fillable = ['code', 'percent', 'amount', 'minimum', 'most_uses', 'ends', 'active', 'products'];
+    protected $fillable = ['code', 'percent', 'amount', 'minimum', 'most_uses', 'ends', 'active', 'products', 'courses', 'programs'];
 
     protected $casts = [
         'percent' => 'float', 'amount' => 'integer', 'minimum' => 'integer', 'most_uses' => 'integer', 'uses' => 'integer',
-        'ends' => 'date', 'active' => 'boolean', 'products' => 'array',
+        'ends' => 'date', 'active' => 'boolean', 'products' => 'array', 'courses' => 'array', 'programs' => 'array',
     ];
 
     public static function named(?string $typed): ?self
@@ -33,7 +33,7 @@ class DiscountCode extends Model
     /**
      * What comes off each line, in the order given. Nothing when the code cannot be used on them.
      *
-     * @param  list<array{product: int, total: int}>  $lines
+     * @param  list<array{product?: ?int, course?: ?int, program?: ?int, total: int}>  $lines
      * @return list<int>
      */
     public function off(array $lines): array
@@ -44,7 +44,7 @@ class DiscountCode extends Model
             return $none;
         }
 
-        $eligible = array_filter($lines, fn (array $line) => ! $this->products || in_array($line['product'], $this->products, true));
+        $eligible = array_filter($lines, $this->covers(...));
         $on = array_sum(array_column($eligible, 'total'));
 
         if ($on === 0) {
@@ -61,5 +61,17 @@ class DiscountCode extends Model
         }
 
         return $none;
+    }
+
+    /** A code naming nothing is good on everything; one naming anything is good on those alone. */
+    private function covers(array $line): bool
+    {
+        if (! $this->products && ! $this->courses && ! $this->programs) {
+            return true;
+        }
+
+        return in_array($line['product'] ?? null, $this->products ?? [], true)
+            || in_array($line['course'] ?? null, $this->courses ?? [], true)
+            || in_array($line['program'] ?? null, $this->programs ?? [], true);
     }
 }
