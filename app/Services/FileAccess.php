@@ -16,6 +16,7 @@ use App\Models\Revision;
 use App\Models\SavedBlock;
 use App\Models\DesignVersion;
 use App\Models\Template;
+use App\Models\Work;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
@@ -106,7 +107,7 @@ class FileAccess
             });
         }
 
-        foreach ([Product::class, Course::class, Lesson::class, Program::class] as $model) {
+        foreach ([Product::class, Course::class, Lesson::class, Program::class, Work::class] as $model) {
             foreach ($model::query()->lazyById(100) as $record) {
                 $record->body = $swap($record->body);
                 $translations = $record->translations;

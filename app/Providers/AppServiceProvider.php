@@ -75,6 +75,7 @@ class AppServiceProvider extends ServiceProvider
         // Who may do what in the admin. Menu entries, routes and screens all ask here.
         Gate::define('staff', fn (User $user) => $user->role->isStaff());
         Gate::define('content', fn (User $user) => $user->role->editsContent());
+        Gate::define('mark', fn (User $user) => $user->role->editsContent() || $user->role === Role::Instructor);
         Gate::define('users', fn (User $user) => $user->role->managesUsers());
         Gate::define('owner', fn (User $user) => $user->role === Role::Owner);
         // Anything that reaches another site needs two-step sign-in.

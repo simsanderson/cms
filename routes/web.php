@@ -4,6 +4,7 @@ use App\Models\PushSubscription;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\ProgramController;
+use App\Http\Controllers\WorkController;
 use App\Http\Controllers\EmailChangeController;
 use App\Http\Controllers\AppManifestController;
 use App\Http\Controllers\BlogController;
@@ -60,6 +61,9 @@ Route::get('/programs', [ProgramController::class, 'index']);
 Route::get('/programs/{slug}', [ProgramController::class, 'show']);
 Route::get('/courses', [CourseController::class, 'index']);
 Route::get('/courses/{slug}', [CourseController::class, 'show']);
+Route::get('/courses/{slug}/work/{work}', [WorkController::class, 'show'])->whereNumber('work');
+Route::post('/courses/{slug}/work/{work}', [WorkController::class, 'store'])->whereNumber('work')->middleware(['auth', 'throttle:10,1']);
+Route::get('/my-work/{submission}/file', [WorkController::class, 'file'])->middleware('auth');
 Route::get('/courses/{slug}/{lesson}', [CourseController::class, 'lesson'])->whereNumber('lesson');
 Route::get('/courses/{slug}/{lesson}/file/{media}', [CourseController::class, 'file'])->whereNumber('lesson');
 

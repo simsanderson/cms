@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Models\Course;
 use App\Models\Media;
+use App\Models\User;
 use App\Services\Languages;
 use App\Services\MachineTranslator;
 use App\Support\Act;
@@ -12,6 +13,7 @@ use App\Support\Notice;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
@@ -88,7 +90,9 @@ class CoursesController extends ListController
 
     public function destroy(int $id)
     {
-        Course::findOrFail($id)->delete();
+        $course = Course::findOrFail($id);
+        $course->works->each->removeFiles();
+        $course->delete();
         Notice::success(__('Deleted'));
 
         return back();
@@ -104,6 +108,8 @@ class CoursesController extends ListController
             'image_id' => ['nullable', 'integer', Rule::exists('media', 'id')->where(fn ($query) => $query->where('type', 'like', 'image/%'))],
             'audience' => ['required', Rule::in(array_keys(Audience::options()))],
             'published' => ['boolean'],
+            'markers' => ['array'],
+            'markers.*' => ['integer'],
             'translations' => ['nullable', 'array'],
             'translations.*.title' => ['nullable', 'string', 'max:200'],
             'translations.*.excerpt' => ['nullable', 'string', 'max:500'],
@@ -153,9 +159,12 @@ class CoursesController extends ListController
                 'title' => $course->title ?? '', 'slug' => $course->slug ?? '', 'excerpt' => $course->excerpt ?? '', 'body' => $course->body ?? '',
                 'image_id' => $course->image_id, 'audience' => $course->audience, 'published' => (bool) $course->published,
                 'translations' => self::words($course->translations),
+                'markers' => $course->markers ?? [],
             ],
             'image' => $image?->only(['id', 'thumb_url', 'title']),
             'lessons' => $course->exists ? $course->lessons->map->only(['id', 'title', 'published'])->values() : [],
+            'works' => $course->exists ? $course->works->map->only(['id', 'title', 'kind', 'published'])->values() : [],
+            'staff' => User::where('role', '!=', 'member')->orderBy('name')->get()->filter(fn (User $user) => Gate::forUser($user)->allows('mark'))->map->only(['id', 'name'])->values(),
             'audiences' => collect(Audience::options())->map(fn (string $label, string $value) => compact('value', 'label'))->values(),
             'languages' => (object) Languages::others(),
             'machine' => MachineTranslator::ready(),

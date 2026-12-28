@@ -20,6 +20,9 @@
                 @endforeach
             </ul>
         @endif
+        @foreach ($works as $one)
+            <p><a class="due" href="{{ url('/courses/'.$course->slug.'/work/'.$one->id) }}">{{ $one->kind === 'test' ? __('Test') : __('Assignment') }}: {{ $one->shown('title') }}</a></p>
+        @endforeach
         <nav class="turn" aria-label="{{ __('Lessons') }}">
             @if ($before)<a rel="prev" href="{{ url('/courses/'.$course->slug.'/'.$before->id) }}">← {{ $before->shown('title') }}</a>@endif
             @if ($after)<a rel="next" href="{{ url('/courses/'.$course->slug.'/'.$after->id) }}">{{ $after->shown('title') }} →</a>@endif

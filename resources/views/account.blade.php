@@ -25,6 +25,17 @@
             @endif
             <p><a href="{{ url('/courses') }}">{{ __('All courses') }}</a></p>
         @endif
+        @if ($work->isNotEmpty())
+            <h2>{{ __('My assignments and tests') }}</h2>
+            <ul class="cart">
+                @foreach ($work as $one)
+                    <li>
+                        <span class="cart-what"><a href="{{ url('/courses/'.$one->work->course->slug.'/work/'.$one->work_id) }}">{{ $one->work->shown('title') }}</a></span>
+                        <span>{{ $one->statusLabel() }}@if ($one->score !== null) · {{ $one->score }}%@endif</span>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
         @if ($downloads->isNotEmpty())
             <h2>{{ __('My downloads') }}</h2>
             <ul class="cart">

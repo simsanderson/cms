@@ -2,11 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Concerns\ReadsContent;
+use App\Http\Controllers\Concerns\OpensCourses;
 use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Media;
-use App\Services\Enrollment;
 use App\Support\Audience;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,7 +13,7 @@ use Illuminate\Support\Facades\Storage;
 
 class CourseController extends Controller
 {
-    use ReadsContent;
+    use OpensCourses;
 
     public function index()
     {
@@ -30,24 +29,16 @@ class CourseController extends Controller
     {
         $course = Course::where('slug', $slug)->firstOrFail();
 
-        if (! $this->mayRead($course)) {
-            return $this->refuse($course);
-        }
-
         if ($shut = $this->shut($course)) {
             return $shut;
         }
 
-        return view('courses.show', ['course' => $course, 'lessons' => $this->lessons($course)]);
+        return view('courses.show', ['course' => $course, 'lessons' => $this->lessons($course), 'works' => $this->works($course)]);
     }
 
     public function lesson(Request $request, string $slug, int $lesson)
     {
         $course = Course::where('slug', $slug)->firstOrFail();
-
-        if (! $this->mayRead($course)) {
-            return $this->refuse($course);
-        }
 
         if ($shut = $this->shut($course)) {
             return $shut;
@@ -66,7 +57,7 @@ class CourseController extends Controller
         }
 
         return response()->view('courses.lesson', [
-            'course' => $course, 'lessons' => $lessons, 'lesson' => $lessons[$at],
+            'course' => $course, 'lessons' => $lessons, 'lesson' => $lessons[$at], 'works' => $this->works($course)->where('lesson_id', $lesson),
             'before' => $at > 0 ? $lessons[$at - 1] : null, 'after' => $lessons[$at + 1] ?? null,
         ])->header('Cache-Control', 'private, no-store');
     }
@@ -75,10 +66,6 @@ class CourseController extends Controller
     public function file(string $slug, int $lesson, Media $media)
     {
         $course = Course::where('slug', $slug)->firstOrFail();
-
-        if (! $this->mayRead($course)) {
-            return $this->refuse($course);
-        }
 
         if ($shut = $this->shut($course)) {
             return $shut;
@@ -101,17 +88,9 @@ class CourseController extends Controller
         return $response;
     }
 
-    /** What to answer when the programs it is part of do not let this person in yet. */
-    private function shut(Course $course)
+    private function works(Course $course)
     {
-        ['open' => $open, 'first' => $first] = app(Enrollment::class)->course($course, auth()->user());
-
-        return match (true) {
-            $open => null,
-            auth()->guest() => redirect()->guest(route('login')),
-            $first === null => abort(403, __('This is for other members.')),
-            default => response()->view('courses.shut', ['course' => $course, 'first' => $first], 403),
-        };
+        return $course->works()->when(! auth()->user()?->role->editsContent(), fn ($query) => $query->where('published', true))->get();
     }
 
     private function lessons(Course $course)

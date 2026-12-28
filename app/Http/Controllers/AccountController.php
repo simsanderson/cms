@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Program;
 use App\Models\ProgramStudent;
+use App\Models\Submission;
 use App\Support\Audience;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -47,6 +48,9 @@ class AccountController extends Controller
             ->orderBy('title')->get()->filter(fn (Program $program) => $user->role->editsContent() || $audience->allows($program->audience))
             ->map(fn (Program $program) => (object) ['program' => $program, 'finished' => (bool) $records->get($program->id)?->finished_at])->values();
 
-        return response()->view('account', compact('user', 'downloads', 'orders', 'courses', 'anyCourses', 'programs'))->header('Cache-Control', 'private, no-store');
+        // The latest of each thing they have handed in.
+        $work = Submission::where('user_id', $user->id)->with('work.course')->orderByDesc('id')->get()->unique('work_id')->take(20);
+
+        return response()->view('account', compact('user', 'downloads', 'orders', 'courses', 'anyCourses', 'programs', 'work'))->header('Cache-Control', 'private, no-store');
     }
 }

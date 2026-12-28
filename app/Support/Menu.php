@@ -34,6 +34,7 @@ class Menu
                 $item('users', __('Discount codes'), '/admin/discounts', 'percent'),
             ]],
             [__('Learning'), [
+                $item('mark', __('Marking'), '/admin/marking', 'check'),
                 $item('content', __('Courses'), '/admin/courses', 'graduation'),
                 $item('content', __('Programs'), '/admin/programs', 'layers'),
             ]],

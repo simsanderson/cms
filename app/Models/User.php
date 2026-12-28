@@ -6,6 +6,7 @@ use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Contracts\Translation\HasLocalePreference;
 use App\Services\Languages;
 use App\Services\MailConfig;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use App\Enums\Role;
 use Database\Factories\UserFactory;
@@ -127,6 +128,8 @@ class User extends Authenticatable implements HasLocalePreference
             }
         });
         static::deleted(fn (User $user) => self::remember($user->number));
+        // What they handed in goes with them.
+        static::deleted(fn (User $user) => Storage::disk('local')->deleteDirectory('submissions/'.$user->id));
 
         // "Remember me" cookies made before a password change stop working.
         static::updating(function (User $user) {

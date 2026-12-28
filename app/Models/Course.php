@@ -11,9 +11,9 @@ class Course extends Model
 {
     use HasMainImage, HasTranslations, Searchable;
 
-    protected $fillable = ['title', 'slug', 'excerpt', 'body', 'image_id', 'audience', 'published'];
+    protected $fillable = ['title', 'slug', 'excerpt', 'body', 'image_id', 'audience', 'published', 'markers'];
 
-    protected $casts = ['published' => 'boolean'];
+    protected $casts = ['published' => 'boolean', 'markers' => 'array'];
 
     /** Courses are written in the writing box, not built from blocks. */
     public ?array $blocks = null;
@@ -21,6 +21,11 @@ class Course extends Model
     public function programs(): BelongsToMany
     {
         return $this->belongsToMany(Program::class);
+    }
+
+    public function works(): HasMany
+    {
+        return $this->hasMany(Work::class)->orderBy('position')->orderBy('id');
     }
 
     public function lessons(): HasMany

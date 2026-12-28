@@ -30,3 +30,9 @@ Owner, 2026-12-27. The first use is a counseling school, but any site can set up
   may require another first; its courses stay shut until the student has finished that one or staff let them skip it,
   unless another open program holds the same course. Staff add a student by the email of their account and mark
   "finished" or "may skip" by hand, until progress is recorded (item 107).
+- Assignments and tests (item 105): added to a course, optionally after a lesson. An assignment takes writing, a file or
+  both, and staff mark it under Learning, Marking. A test marks itself (one choice, several, or a short answer) unless it
+  has a written answer, which staff read; it has a pass mark and may limit the tries. Students are not shown which answer
+  was right. Staff named on the course (or everyone who can mark, including Instructors) are told of work to mark, and the
+  student is told the result, by email and push. Files handed in are kept out of the public folder. Question wording is
+  translated on the Translations screen.

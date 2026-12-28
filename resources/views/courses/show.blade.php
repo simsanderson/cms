@@ -13,6 +13,14 @@
                 @endforeach
             </ol>
         @endif
+        @if ($works->isNotEmpty())
+            <h2>{{ __('Assignments and tests') }}</h2>
+            <ul>
+                @foreach ($works as $one)
+                    <li><a href="{{ url('/courses/'.$course->slug.'/work/'.$one->id) }}">{{ $one->shown('title') }}</a></li>
+                @endforeach
+            </ul>
+        @endif
         <p><a href="{{ url('/courses') }}">{{ __('All courses') }}</a></p>
     </div>
 </x-templated>

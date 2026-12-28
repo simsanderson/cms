@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\PagesController;
 use App\Http\Controllers\Admin\PostsController;
 use App\Http\Controllers\Admin\CoursesController;
 use App\Http\Controllers\Admin\LessonsController;
+use App\Http\Controllers\Admin\MarkingController;
 use App\Http\Controllers\Admin\ProductsController;
 use App\Http\Controllers\Admin\ProgramsController;
 use App\Http\Controllers\Admin\SavedBlocksController;
@@ -24,6 +25,7 @@ use App\Http\Controllers\Admin\DesignController;
 use App\Http\Controllers\Admin\TemplatesController;
 use App\Http\Controllers\Admin\TranslationsController;
 use App\Http\Controllers\Admin\UsersController;
+use App\Http\Controllers\Admin\WorksController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -87,7 +89,19 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::resource('products', ProductsController::class)->except('show')->parameters(['products' => 'id']);
     });
 
+    Route::middleware('can:mark')->group(function () {
+        Route::get('/marking', [MarkingController::class, 'index']);
+        Route::get('/marking/{id}', [MarkingController::class, 'show'])->whereNumber('id');
+        Route::put('/marking/{id}', [MarkingController::class, 'update'])->whereNumber('id');
+    });
+
     Route::middleware('can:content')->group(function () {
+        Route::get('/courses/{course}/work/create', [WorksController::class, 'create'])->whereNumber('course');
+        Route::post('/courses/{course}/work', [WorksController::class, 'store'])->whereNumber('course');
+        Route::get('/work/{id}/edit', [WorksController::class, 'edit'])->whereNumber('id');
+        Route::put('/work/{id}', [WorksController::class, 'update'])->whereNumber('id');
+        Route::post('/work/{id}/move', [WorksController::class, 'move'])->whereNumber('id');
+        Route::delete('/work/{id}', [WorksController::class, 'destroy'])->whereNumber('id');
         Route::resource('programs', ProgramsController::class)->except('show')->parameters(['programs' => 'id']);
         Route::post('/programs/{id}/students', [ProgramsController::class, 'addStudent'])->whereNumber('id');
         Route::put('/program-students/{id}', [ProgramsController::class, 'student'])->whereNumber('id');

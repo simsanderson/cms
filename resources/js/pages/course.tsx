@@ -12,19 +12,21 @@ import { __ } from '@/lib/words';
 type Lesson = { id: number; title: string; published: boolean };
 type Props = {
     title: string; id: number | null; view: string | null; machine: boolean;
-    record: Words & { slug: string; image_id: number | null; audience: string; published: boolean; translations: Record<string, Words> };
+    record: Words & { slug: string; image_id: number | null; audience: string; published: boolean; translations: Record<string, Words>; markers: number[] };
+    works: { id: number; title: string; kind: string; published: boolean }[]; staff: { id: number; name: string }[];
     image: Pick<Media, 'id' | 'thumb_url' | 'title'> | null; lessons: Lesson[];
     audiences: { value: string; label: string }[]; languages: Record<string, string>;
 };
 
 const slugify = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
-export default function CourseEditor({ title, id, view, machine, record, image, lessons, audiences, languages }: Props) {
+export default function CourseEditor({ title, id, view, machine, record, image, lessons, works, staff, audiences, languages }: Props) {
     const form = useForm(record);
     const [picture, setPicture] = useState(image);
     const [picking, setPicking] = useState(false);
     const [language, setLanguage] = useState('en');
     const [removing, setRemoving] = useState<Lesson | null>(null);
+    const [dropping, setDropping] = useState<{ id: number; title: string } | null>(null);
     const words = form.data.translations[language];
     const errors = form.errors as Record<string, string>;
 
@@ -78,6 +80,14 @@ export default function CourseEditor({ title, id, view, machine, record, image, 
                             {!audiences.some((choice) => choice.value === form.data.audience) && <option value={form.data.audience}>{__('a level that was removed')}</option>}
                         </select>
                     </Row>
+                    <fieldset className="grid gap-1">
+                        <legend className="mb-1 text-sm font-medium">{__('Who is told when work is handed in')}</legend>
+                        <p className="text-muted-foreground text-sm">{__('With nobody ticked, everyone who can mark is told.')}</p>
+                        {staff.map((one) => (
+                            <Toggle key={one.id} label={one.name} checked={form.data.markers.includes(one.id)}
+                                onChange={(on) => form.setData('markers', on ? [...form.data.markers, one.id] : form.data.markers.filter((other) => other !== one.id))} />
+                        ))}
+                    </fieldset>
                     <Toggle label={__('Published')} help={__('Off keeps it from everyone but editors.')} checked={form.data.published} onChange={(value) => form.setData('published', value)} />
                 </div>
             </form>
@@ -99,6 +109,27 @@ export default function CourseEditor({ title, id, view, machine, record, image, 
                     ))}
                 </ol>
             </section>
+            {id && (
+                <section className="grid gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="me-auto text-lg font-bold">{__('Assignments and tests')}</h2>
+                        <Button asChild variant="outline"><Link href={`/admin/courses/${id}/work/create`}>{__('Add an assignment or test')}</Link></Button>
+                    </div>
+                    <ol className="grid gap-2">
+                        {works.map((one, i) => (
+                            <li key={one.id} className="flex flex-wrap items-center gap-2 rounded-md border p-2">
+                                <span className="min-w-40 flex-1">{one.title} <span className="text-muted-foreground text-sm">· {one.kind === 'test' ? __('Test') : __('Assignment')}{!one.published && ` · ${__('Draft')}`}</span></span>
+                                <Button type="button" variant="ghost" size="sm" disabled={i === 0} onClick={() => router.post(`/admin/work/${one.id}/move`, { by: -1 }, { preserveScroll: true, preserveState: true })}>{__('Up')}</Button>
+                                <Button type="button" variant="ghost" size="sm" disabled={i === works.length - 1} onClick={() => router.post(`/admin/work/${one.id}/move`, { by: 1 }, { preserveScroll: true, preserveState: true })}>{__('Down')}</Button>
+                                <Button asChild variant="outline" size="sm"><Link href={`/admin/work/${one.id}/edit`}>{__('Edit')}</Link></Button>
+                                <Button type="button" variant="ghost" size="sm" onClick={() => setDropping(one)}>{__('Delete')}</Button>
+                            </li>
+                        ))}
+                    </ol>
+                </section>
+            )}
+            <Confirm open={dropping !== null} title={__('Delete')} question={__('Delete :name? What students handed in for it is deleted too.').replace(':name', dropping?.title ?? '')}
+                onClose={() => setDropping(null)} onYes={() => router.delete(`/admin/work/${dropping?.id}`, { preserveScroll: true, preserveState: true })} />
             <Confirm open={removing !== null} title={__('Delete')} question={__('Delete :name?').replace(':name', removing?.title ?? '')}
                 onClose={() => setRemoving(null)} onYes={() => router.delete(`/admin/lessons/${removing?.id}`, { preserveScroll: true, preserveState: true })} />
             {picking && <MediaPicker onClose={() => setPicking(false)} onPick={(file) => { setPicture(file); form.setData('image_id', file.id); setPicking(false); }} />}
