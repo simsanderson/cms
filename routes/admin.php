@@ -59,6 +59,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::get('/templates/{type}/builder', [TemplatesController::class, 'builder']);
         Route::put('/templates/{type}/blocks', [TemplatesController::class, 'save']);
         Route::delete('/templates/{type}', [TemplatesController::class, 'reset']);
+        Route::post('/settings/starter', [DesignController::class, 'starter']);
         Route::post('/settings/accounts', [SettingsController::class, 'saveAccounts']);
         Route::post('/settings/certificate', [SettingsController::class, 'saveCertificate']);
         Route::post('/settings/library', [SettingsController::class, 'saveLibrary']);

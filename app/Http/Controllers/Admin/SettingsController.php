@@ -20,6 +20,7 @@ use App\Services\MailConfig;
 use App\Services\Notifier;
 use App\Services\PayPal;
 use App\Services\SelfUpdate;
+use App\Services\StarterSite;
 use App\Services\Theme;
 use App\Services\Usps;
 use App\Models\Product;
@@ -112,6 +113,8 @@ class SettingsController extends Controller
             'history' => Design::history('look'),
             'fields' => Theme::fields(),
             // Each style's own values: what shows while the site has not changed them.
+            'starters' => collect(StarterSite::all())->map(fn (array $one, string $key) => ['key' => $key] + $one)->values(),
+            'fresh' => StarterSite::fresh(),
             'themes' => collect(Theme::themes())->map(fn (array $one, string $key) => ['key' => $key] + $one + [
                 'styles' => collect(Theme::styles($key))->map(fn (string $name, string $style) => ['key' => $style, 'name' => $name, 'tokens' => Theme::style($style, $key)])->values(),
             ])->values(),

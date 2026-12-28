@@ -78,6 +78,12 @@
             <label>{{ __('Your email') }} <input name="email" type="email" value="{{ old('email') }}" required autocomplete="email"></label>
             <label>{{ __('Password') }} <small>{{ __('12 characters or more.') }}</small> <input name="password" type="password" minlength="12" required autocomplete="new-password"></label>
             <label>{{ __('Password again') }} <input name="password_confirmation" type="password" minlength="12" required autocomplete="new-password"></label>
+            <label>{{ __('Start with') }} <small>{{ __('A starter site adds a theme, pages and sample entries. You can also add one later under Settings, Appearance.') }}</small>
+                <select name="starter">
+                    <option value="">{{ __('An empty site') }}</option>
+                    @foreach (\App\Services\StarterSite::all() as $key => $one)<option value="{{ $key }}" @selected(old('starter') === $key)>{{ $one['name'] }}</option>@endforeach
+                </select>
+            </label>
         </fieldset>
 
         <fieldset data-step>

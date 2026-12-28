@@ -80,7 +80,7 @@ function MailTab({ mail }: { mail: Mail }) {
     );
 }
 
-type Appearance = { style: string; design: Design; drafted: boolean; history: Version[]; fields: DesignField[]; theme: string; themes: { key: string; name: string; description: string; styles: { key: string; name: string; tokens: Design }[] }[] };
+type Appearance = { style: string; design: Design; drafted: boolean; history: Version[]; fields: DesignField[]; theme: string; fresh: boolean; starters: { key: string; name: string; description: string }[]; themes: { key: string; name: string; description: string; styles: { key: string; name: string; tokens: Design }[] }[] };
 
 function StoreTab({ store }: { store: NonNullable<Props['store']> }) {
     const form = useForm({ currency: store.currency, notify: store.notify, emails: store.emails, shipping: store.shipping, tax_rates: store.tax_rates, tax_name: store.tax_name, tax_shipping: store.tax_shipping, usps: store.usps });
@@ -249,6 +249,7 @@ function AppearanceTab({ appearance }: { appearance: Appearance }) {
     const form = useForm({ theme: appearance.theme, style: appearance.style, design: appearance.design, draft: false });
     const [looking, setLooking] = useState(false);
     const [discarding, setDiscarding] = useState(false);
+    const [starting, setStarting] = useState<{ key: string; name: string } | null>(null);
     const styles = appearance.themes.find((theme) => theme.key === form.data.theme)!.styles;
     const chosen = (styles.find((style) => style.key === form.data.style) ?? styles[0]).tokens;
     const send = (draft: boolean) => {
@@ -317,7 +318,20 @@ function AppearanceTab({ appearance }: { appearance: Appearance }) {
                 <p className="text-muted-foreground text-sm">{__('These are laid over whichever style you choose. What you leave empty follows the style, and updates never overwrite them.')}</p>
                 <DesignFields fields={appearance.fields} inherited={chosen} value={form.data.design} errors={form.errors as Record<string, string>} onChange={(design) => form.setData('design', design)} />
             </Card>
+            <Card>
+                <h2 className="font-semibold">{__('Starter sites')}</h2>
+                <p className="text-muted-foreground text-sm">{appearance.fresh
+                    ? __('Your site is empty. A starter site gives it a theme, pages, menus, a contact form and a few sample entries to change or delete.')
+                    : __('Your site has content, so a starter site only changes the theme and adds its pages as drafts. Nothing you have is changed or removed.')}</p>
+                <div className="flex flex-wrap gap-2">
+                    {appearance.starters.map((one) => <Button key={one.key} type="button" variant="outline" size="sm" title={one.description} onClick={() => setStarting(one)}>{one.name}</Button>)}
+                </div>
+            </Card>
             <DesignHistory open={looking} versions={appearance.history} to="/" onClose={() => setLooking(false)} />
+            <Confirm open={starting !== null} title={__('Add starter site')} question={appearance.fresh
+                ? __('Add the “:name” starter site? Its pages, menus and sample entries are published.', { name: starting?.name ?? '' })
+                : __('Add the “:name” starter site? The theme changes at once and its pages arrive as drafts.', { name: starting?.name ?? '' })}
+                onClose={() => setStarting(null)} onYes={() => router.post('/admin/settings/starter', { starter: starting!.key }, { preserveState: false, preserveScroll: true, onFinish: () => setStarting(null) })} />
             <Confirm open={discarding} danger title={__('Discard draft')} question={__('The unpublished changes are thrown away and the site stays as it is now public.')}
                 onClose={() => setDiscarding(false)} onYes={() => router.delete('/admin/settings/look/draft', { preserveState: false, preserveScroll: true })} />
         </form>

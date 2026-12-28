@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\DesignVersion;
 use App\Services\Design;
+use App\Services\StarterSite;
 use App\Services\Theme;
 use App\Support\Notice;
 use Illuminate\Http\Request;
@@ -41,6 +42,17 @@ class DesignController extends Controller
             Design::discard('look');
             Notice::success(__('Published'));
         }
+
+        return back();
+    }
+
+    /** Adds a starter site: its theme, pages and, on an empty site, menus and sample content. */
+    public function starter(Request $request)
+    {
+        $data = $request->validate(['starter' => ['required', Rule::in(array_keys(StarterSite::all()))]]);
+        $fresh = StarterSite::fresh();
+        StarterSite::apply($data['starter'], $request->user());
+        Notice::success($fresh ? __('The starter site is in place.') : __('The theme is on, and its pages were added as drafts.'));
 
         return back();
     }

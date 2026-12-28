@@ -207,3 +207,7 @@ or Store, Orders, **All sites** for the newest from every site together. To act 
 Settings, Appearance: choose a theme (Plain, Church, Recovery ministry, Nonprofit, Store, School and courses) and then a
 style. Each theme also adds ready-made pages to the page builder. Courses can be given a category, which the course list
 and search go by, and a lesson can say how many minutes it takes.
+
+A starter site, chosen in the setup wizard or under Settings, Appearance, adds a theme with its pages, menus, a contact
+form and a few entries marked "Sample". On a site that already has content it only changes the theme and adds drafts. A
+giving button is added where payments are already set up.

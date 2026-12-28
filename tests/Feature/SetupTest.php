@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Page;
+use App\Services\Theme;
 use App\Enums\Role;
 use App\Models\Setting;
 use App\Models\User;
@@ -56,6 +58,12 @@ test('finishing the wizard writes site.php, the owner and the mail settings', fu
         ->and($settings['APP_KEY'])->toStartWith('base64:')
         ->and(User::sole()->role)->toBe(Role::Owner)
         ->and(Setting::group('mail')['host'])->toBe('smtp.new.test');
+});
+
+test('the wizard can begin the site from a starter', function () {
+    $this->post('/setup', answers(['starter' => 'church']))->assertRedirect('/admin/login');
+
+    expect(Theme::name())->toBe('church')->and(Page::where('is_home', true)->value('slug'))->toBe('home');
 });
 
 test('a database that already has accounts is refused', function () {

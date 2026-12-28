@@ -7,12 +7,14 @@ use App\Enums\Role;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\Installer;
+use App\Services\StarterSite;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Throwable;
@@ -53,6 +55,7 @@ class SetupController extends Controller
             'name' => 'required|string|max:120',
             'email' => 'required|email|max:255',
             'password' => 'required|string|min:12|confirmed',
+            'starter' => ['nullable', Rule::in(array_keys(StarterSite::all()))],
             'mail_host' => 'nullable|string',
             'mail_port' => 'required_with:mail_host|nullable|integer',
             'mail_username' => 'nullable|string',
@@ -122,6 +125,11 @@ class SetupController extends Controller
             report($e);
 
             throw ValidationException::withMessages(['db' => __('Setup did not finish: :reason', ['reason' => $e->getMessage()])]);
+        }
+
+        if (! empty($data['starter'])) {
+            // The site is set up by now: a starter that fails is reported, and can be added from Settings.
+            rescue(fn () => StarterSite::apply($data['starter'], User::where('email', $data['email'])->firstOrFail()));
         }
 
         return redirect('/admin/login');
