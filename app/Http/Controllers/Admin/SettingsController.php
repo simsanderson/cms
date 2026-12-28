@@ -105,13 +105,16 @@ class SettingsController extends Controller
         $look = $draft ?? Design::live('look');
 
         return [
-            'style' => isset(Theme::styles()[$look['style']]) ? $look['style'] : Theme::BASE,
+            'theme' => $theme = isset(Theme::themes()[$look['theme'] ?? '']) ? $look['theme'] : Theme::BASE,
+            'style' => isset(Theme::styles($theme)[$look['style']]) ? $look['style'] : Theme::BASE,
             'design' => (object) Theme::clean($look['design']),
             'drafted' => $draft !== null,
             'history' => Design::history('look'),
             'fields' => Theme::fields(),
             // Each style's own values: what shows while the site has not changed them.
-            'styles' => collect(Theme::styles())->map(fn (string $name, string $key) => ['key' => $key, 'name' => $name, 'tokens' => Theme::style($key)])->values(),
+            'themes' => collect(Theme::themes())->map(fn (array $one, string $key) => ['key' => $key] + $one + [
+                'styles' => collect(Theme::styles($key))->map(fn (string $name, string $style) => ['key' => $style, 'name' => $name, 'tokens' => Theme::style($style, $key)])->values(),
+            ])->values(),
         ];
     }
 

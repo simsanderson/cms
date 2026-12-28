@@ -26,7 +26,7 @@ class UpcomingEvents extends Block
     {
         return [
             $this->field('title', 'text', __('Title')),
-            $this->choice('count', __('How many'), ['3' => '3', '6' => '6', '9' => '9']),
+            $this->choice('count', __('How many'), ['3' => '3', '1' => '1', '6' => '6', '9' => '9']),
         ];
     }
 

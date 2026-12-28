@@ -123,31 +123,72 @@ class Theme
         return self::layer(self::layer(self::style(), self::site()), $page);
     }
 
-    public static function path(string $name = 'plain'): string
+    public static function path(string $name = 'plain', string $file = 'theme.json'): string
     {
-        return base_path("themes/$name/theme.json");
+        return base_path("themes/$name/$file");
     }
 
     /** @return array<string, mixed> */
-    public static function read(string $name = 'plain'): array
+    public static function read(?string $name = null): array
     {
+        $name ??= self::name();
+
         return once(fn () => json_decode((string) file_get_contents(self::path($name)), true, flags: JSON_THROW_ON_ERROR));
     }
 
-    /** The theme's own look, under which its variations are listed. */
+    /** Every theme shipped, the plain one first. @return array<string, array{name: string, description: string}> */
+    public static function themes(): array
+    {
+        $known = [
+            'plain' => [__('Plain'), __('Simple and quiet, for any site.')],
+            'church' => [__('Church'), __('Warm and steady: the next event, sermons, service times and giving.')],
+            'recovery' => [__('Recovery ministry'), __('Hopeful and calm: a help line always in reach, steps and weekly meetings.')],
+            'nonprofit' => [__('Nonprofit'), __('Bold: one clear call, three ways in, numbers and stories.')],
+            'store' => [__('Store'), __('Clean and roomy, with the products in front.')],
+            'school' => [__('School and courses'), __('Clear and orderly, with courses in front.')],
+        ];
+
+        return array_map(fn (array $one) => ['name' => $one[0], 'description' => $one[1]], array_filter($known, fn (string $key) => is_file(self::path($key)), ARRAY_FILTER_USE_KEY));
+    }
+
+    /** The theme this site wears. */
+    public static function name(): string
+    {
+        try {
+            $name = (string) (Design::shown('look')['theme'] ?? '');
+        } catch (Throwable) {
+            return self::BASE; // not set up yet
+        }
+
+        return preg_match('/^[a-z0-9-]+$/', $name) && is_file(self::path($name)) ? $name : self::BASE;
+    }
+
+    /** The plain theme's name, and the key of every theme's own look, under which its variations are listed. */
     public const BASE = 'plain';
 
     /** @return array<string, string> key => name shown */
-    public static function styles(): array
+    public static function styles(?string $theme = null): array
     {
-        $known = [self::BASE => __('Plain'), 'ocean' => __('Ocean'), 'forest' => __('Forest'), 'plum' => __('Plum'), 'parchment' => __('Parchment')];
-        $names = [self::BASE => $known[self::BASE]];
+        $theme ??= self::name();
+        $known = [
+            'ocean' => __('Ocean'), 'forest' => __('Forest'), 'plum' => __('Plum'), 'parchment' => __('Parchment'),
+            'wine' => __('Wine'), 'slate' => __('Slate'), 'sunrise' => __('Sunrise'), 'teal' => __('Teal'), 'ink' => __('Ink'), 'berry' => __('Berry'), 'navy' => __('Navy'),
+        ];
+        $names = [self::BASE => $theme === self::BASE ? __('Plain') : __('As designed')];
 
-        foreach (self::read()['styles'] ?? [] as $key => $style) {
+        foreach (self::read($theme)['styles'] ?? [] as $key => $style) {
             $names[$key] = $known[$key] ?? (string) ($style['name'] ?? $key);
         }
 
         return $names;
+    }
+
+    /** The theme's own layout rules, beyond what its values can say. */
+    public static function sheet(): string
+    {
+        $file = self::path(self::name(), 'style.css');
+
+        return is_file($file) ? (string) file_get_contents($file) : '';
     }
 
     /** The style this site has chosen, or the theme's own look. */
@@ -163,10 +204,10 @@ class Theme
     }
 
     /** @return array<string, mixed> the theme's tokens with one style's changes laid over them */
-    public static function style(?string $key = null): array
+    public static function style(?string $key = null, ?string $name = null): array
     {
-        $theme = self::read();
-        $changes = $theme['styles'][$key ?? self::chosen()] ?? [];
+        $theme = self::read($name);
+        $changes = $theme['styles'][$key ?? ($name === null ? self::chosen() : self::BASE)] ?? [];
         unset($theme['styles'], $changes['name']);
 
         return array_replace_recursive($theme, $changes);

@@ -80,7 +80,7 @@ function MailTab({ mail }: { mail: Mail }) {
     );
 }
 
-type Appearance = { style: string; design: Design; drafted: boolean; history: Version[]; fields: DesignField[]; styles: { key: string; name: string; tokens: Design }[] };
+type Appearance = { style: string; design: Design; drafted: boolean; history: Version[]; fields: DesignField[]; theme: string; themes: { key: string; name: string; description: string; styles: { key: string; name: string; tokens: Design }[] }[] };
 
 function StoreTab({ store }: { store: NonNullable<Props['store']> }) {
     const form = useForm({ currency: store.currency, notify: store.notify, emails: store.emails, shipping: store.shipping, tax_rates: store.tax_rates, tax_name: store.tax_name, tax_shipping: store.tax_shipping, usps: store.usps });
@@ -246,10 +246,11 @@ function TemplatesTab({ templates, stickyHeader }: { templates: NonNullable<Prop
 }
 
 function AppearanceTab({ appearance }: { appearance: Appearance }) {
-    const form = useForm({ style: appearance.style, design: appearance.design, draft: false });
+    const form = useForm({ theme: appearance.theme, style: appearance.style, design: appearance.design, draft: false });
     const [looking, setLooking] = useState(false);
     const [discarding, setDiscarding] = useState(false);
-    const chosen = appearance.styles.find((style) => style.key === form.data.style)!.tokens;
+    const styles = appearance.themes.find((theme) => theme.key === form.data.theme)!.styles;
+    const chosen = (styles.find((style) => style.key === form.data.style) ?? styles[0]).tokens;
     const send = (draft: boolean) => {
         form.transform((data) => ({ ...data, draft }));
         form.post('/admin/settings/look', { preserveScroll: true, onSuccess: () => form.setDefaults() });
@@ -266,10 +267,30 @@ function AppearanceTab({ appearance }: { appearance: Appearance }) {
                 <Button type="submit" size="sm" disabled={form.processing || (!form.isDirty && !appearance.drafted)}>{__('Publish')}</Button>
             </div>
             <Card>
+                <h2 className="font-semibold">{__('Theme')}</h2>
+                <p className="text-muted-foreground text-sm">{__('A theme sets the look and layout. Your pages and words stay the same whichever you wear. Each theme also offers ready-made pages in the builder.')}</p>
+                <fieldset className="grid gap-3 sm:grid-cols-2">
+                    <legend className="sr-only">{__('Theme')}</legend>
+                    {appearance.themes.map((theme) => (
+                        <label key={theme.key} className={'flex cursor-pointer gap-2 rounded-lg border p-3 ' + (form.data.theme === theme.key ? 'border-primary ring-primary ring-1' : '')}>
+                            <input type="radio" name="theme" value={theme.key} checked={form.data.theme === theme.key} className="mt-1"
+                                onChange={() => form.setData((data) => ({ ...data, theme: theme.key, style: 'plain' }))} />
+                            <span className="grid gap-1">
+                                <span className="text-sm font-medium">{theme.name}</span>
+                                <span className="text-muted-foreground text-xs">{theme.description}</span>
+                                <span className="flex gap-1" aria-hidden="true">
+                                    {(['background', 'accent', 'link', 'text'] as const).map((name) => <span key={name} className="size-4 rounded-full border" style={{ background: theme.styles[0].tokens.color[name][0] }} />)}
+                                </span>
+                            </span>
+                        </label>
+                    ))}
+                </fieldset>
+            </Card>
+            <Card>
                 <p className="text-muted-foreground text-sm">{__('The colours and fonts of your public pages and emails. This admin keeps its own look.')}</p>
                 <fieldset className="grid gap-3 sm:grid-cols-2">
                     <legend className="sr-only">{__('Style')}</legend>
-                    {appearance.styles.map((style) => (
+                    {styles.map((style) => (
                         <label key={style.key} className={'grid cursor-pointer gap-2 rounded-lg border p-3 ' + (form.data.style === style.key ? 'border-primary ring-primary ring-1' : '')}>
                             <span className="flex items-center gap-2 text-sm font-medium">
                                 <input type="radio" name="style" value={style.key} checked={form.data.style === style.key} onChange={() => form.setData('style', style.key)} />

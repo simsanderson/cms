@@ -7,6 +7,7 @@ use App\Models\MenuItem;
 use App\Models\Page;
 use App\Models\Post;
 use App\Support\Audience;
+use App\Services\Theme;
 use App\Support\Colors;
 use App\Support\Notice;
 use Illuminate\Http\Request;
@@ -35,7 +36,7 @@ class MenusController extends Controller
             'pages' => Page::orderBy('title')->get(['id', 'title', 'published']),
             'posts' => Post::latest('id')->get(['id', 'title', 'published']),
             'audiences' => collect(Audience::options(visitors: true))->map(fn (string $label, string $value) => compact('value', 'label'))->values(),
-            'colors' => collect(Colors::names())->map(fn ($name, $key) => ['key' => $key, 'name' => $name, 'hex' => Colors::ALL[$key]])->values(),
+            'colors' => collect(Colors::names())->map(fn ($name, $key) => ['key' => $key, 'name' => $name, 'hex' => $key === 'theme' ? Theme::color('accent') : Colors::ALL[$key]])->values(),
         ]);
     }
 
@@ -84,7 +85,7 @@ class MenusController extends Controller
                     'position' => $position,
                     'audience' => $item['audience'] ?? 'all',
                     'style' => $item['style'] ?? 'solid',
-                    'color' => $item['color'] ?? 'amber',
+                    'color' => $item['color'] ?? 'theme',
                 ]);
 
                 if (! $item['depth']) {

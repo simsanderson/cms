@@ -2,6 +2,8 @@
 
 namespace App\Blocks;
 
+use App\Services\Theme;
+
 /** Pages ready to be filled in, in the language of whoever is building. */
 class Layouts
 {
@@ -51,6 +53,9 @@ class Layouts
                 $help,
             ]],
         ];
+
+        // The theme's own pages come first.
+        $layouts = [...ThemeLayouts::pages(Theme::name()), ...$layouts];
 
         return array_map(fn (array $one) => ['name' => $one[0], 'description' => $one[1], 'blocks' => Blocks::clean($one[2])], $layouts);
     }

@@ -66,3 +66,11 @@ Pages are edited with the [page builder](PAGEBUILDER.md).
 12. **Import and export** of a theme as one zip, and sharing a theme across a circle of sites.
 
 All themes are our own work. Commercial themes are looked at for features and layout ideas; their code, images and designs are not copied.
+
+## The themes that ship
+
+A theme is a folder in `themes/`: `theme.json` (values and style variations), and optionally
+`style.css` (layout rules over the common ones). What a theme lays out itself, its home template,
+footer and ready-made pages, is in `app/Blocks/ThemeLayouts.php`. Owners choose it under
+Settings, Appearance. Pages and words are the site's own and do not change with the theme.
+Built layouts and a site's own colours are kept over whichever theme is worn.

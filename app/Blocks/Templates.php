@@ -8,6 +8,7 @@ use App\Models\Post;
 use App\Models\Product;
 use App\Models\Template;
 use App\Services\Design;
+use App\Services\Theme;
 use App\Support\Own;
 use Illuminate\Pagination\Paginator;
 
@@ -61,6 +62,10 @@ class Templates
     public static function default(string $type): array
     {
         $block = fn (string $kind, array $props = []) => ['id' => $kind.'-default', 'type' => $kind, 'props' => $props];
+
+        if ($own = ThemeLayouts::template(Theme::name(), $type)) {
+            return Blocks::clean($own);
+        }
 
         if (in_array($type, ['header', 'footer'], true)) {
             return self::layouts($type)[0]['blocks'];

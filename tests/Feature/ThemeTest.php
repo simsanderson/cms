@@ -1,15 +1,20 @@
 <?php
 
+use App\Blocks\Blocks;
+use App\Blocks\Layouts;
 use App\Mail\SiteNotice;
+use App\Models\Form;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\Theme;
 
-it('ships a theme whose every choice passes the check', function () {
-    expect(Theme::problems(Theme::read()))->toBe([]);
+it('ships themes whose every choice passes the check', function () {
+    foreach (array_keys(Theme::themes()) as $name) {
+        expect(Theme::problems(Theme::read($name)))->toBe([], $name);
 
-    foreach (array_keys(Theme::styles()) as $key) {
-        expect(Theme::problems(Theme::style($key)))->toBe([], $key);
+        foreach (array_keys(Theme::styles($name)) as $key) {
+            expect(Theme::problems(Theme::style($key, $name)))->toBe([], "$name $key");
+        }
     }
 });
 
@@ -47,15 +52,17 @@ it('keeps the theme readable in light and in dark', function () {
     };
     $pairs = [['text', 'background'], ['muted', 'background'], ['link', 'background'], ['text', 'surface'], ['text', 'field'], ['text', 'tint'], ['muted', 'tint'], ['on-accent', 'accent'], ['on-notice', 'notice']];
 
-    foreach (array_keys(Theme::styles()) as $key) {
-        $color = Theme::style($key)['color'];
+    foreach (array_keys(Theme::themes()) as $name) {
+        foreach (array_keys(Theme::styles($name)) as $key) {
+            $color = Theme::style($key, $name)['color'];
 
-        foreach ([0, 1] as $mode) {
-            foreach ($pairs as [$front, $back]) {
-                $a = $light($color[$front][$mode]);
-                $b = $light($color[$back][$mode]);
+            foreach ([0, 1] as $mode) {
+                foreach ($pairs as [$front, $back]) {
+                    $a = $light($color[$front][$mode]);
+                    $b = $light($color[$back][$mode]);
 
-                expect((max($a, $b) + 0.05) / (min($a, $b) + 0.05))->toBeGreaterThanOrEqual(4.5, "$key: $front on $back");
+                    expect((max($a, $b) + 0.05) / (min($a, $b) + 0.05))->toBeGreaterThanOrEqual(4.5, "$name $key: $front on $back");
+                }
             }
         }
     }
@@ -80,4 +87,29 @@ it('falls back to the theme\'s own look when the chosen style is gone', function
     Setting::saveGroup('appearance', ['style' => 'removed-since']);
 
     expect(Theme::chosen())->toBe('plain')->and(Theme::color('accent'))->toBe('#b45309');
+});
+
+it('lets the owner wear another theme, with its own layouts and pages', function () {
+    $this->actingAs(User::factory()->create(['role' => 'owner']));
+    $this->post('/admin/settings/look', ['theme' => 'nonsense', 'style' => 'plain', 'design' => []])->assertSessionHasErrors('theme');
+
+    foreach (array_keys(Theme::themes()) as $name) {
+        $this->post('/admin/settings/look', ['theme' => $name, 'style' => 'plain', 'design' => []])->assertSessionHasNoErrors();
+        expect(Theme::name())->toBe($name)->and(Layouts::all())->not->toBeEmpty();
+        $this->get('/offline')->assertOk()->assertSee('--color-accent:'.Theme::style('plain', $name)['color']['accent'][0].';', false);
+    }
+
+    $this->post('/admin/settings/look', ['theme' => 'church', 'style' => 'slate', 'design' => []])->assertSessionHasNoErrors();
+    expect(Theme::chosen())->toBe('slate')->and(Layouts::all()[0]['name'])->toBe('Church home page');
+});
+
+it('offers set amounts that open the payment form with the amount filled in', function () {
+    $form = Form::create(['name' => 'Give', 'slug' => 'give', 'fields' => [['key' => 'name', 'label' => 'Name', 'type' => 'text', 'required' => true]], 'notify' => [], 'open' => true, 'payment' => ['type' => 'choose', 'amount' => '5', 'currency' => 'USD', 'description' => '']]);
+    $html = Blocks::render([['type' => 'give', 'props' => ['form' => 'give', 'amounts' => '10, nonsense, 25']]]);
+
+    expect($html)->toContain('/form/give?amount=10')->toContain('/form/give?amount=25')->not->toContain('nonsense');
+
+    User::factory()->create();
+    $this->get('/form/give?amount=25')->assertOk()->assertSee('value="25"', false);
+    $this->get('/form/give?amount=%22%3E')->assertOk()->assertDontSee('value=""&gt;', false);
 });

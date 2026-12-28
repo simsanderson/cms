@@ -56,7 +56,7 @@ function LinkForm({ item, pages, posts, colors, audiences, button, onClose, onSa
     item: Item | null; pages: Target[]; posts: Target[]; colors: Color[]; audiences: Choice[]; button: boolean; onClose: () => void; onSave: (item: Item) => void;
 }) {
     const [type, setType] = useState(item?.post_id ? 'post' : item?.url === ACCOUNT ? 'account' : item?.url === REGISTER ? 'register' : item && !item.page_id ? 'url' : 'page');
-    const [data, setData] = useState<Item>(item ?? { key: 'item-' + next++, label: '', page_id: null, post_id: null, url: '', new_tab: false, audience: 'all', style: 'solid', color: 'amber', depth: 0 });
+    const [data, setData] = useState<Item>(item ?? { key: 'item-' + next++, label: '', page_id: null, post_id: null, url: '', new_tab: false, audience: 'all', style: 'solid', color: 'theme', depth: 0 });
     const targets = type === 'page' ? pages : posts;
     const chosen = type === 'page' ? data.page_id : data.post_id;
 

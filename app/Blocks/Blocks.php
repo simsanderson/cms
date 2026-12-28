@@ -37,7 +37,7 @@ class Blocks
     private const TYPES = [
         Types\Section::class, Types\Columns::class, Types\Divider::class,
         Types\Heading::class, Types\Text::class, Types\Image::class, Types\Buttons::class, Types\Video::class,
-        Types\Hero::class, Types\Steps::class, Types\Cards::class, Types\Team::class, Types\Stories::class,
+        Types\Hero::class, Types\Give::class, Types\Steps::class, Types\Cards::class, Types\Team::class, Types\Stories::class,
         Types\Questions::class, Types\Numbers::class, Types\HelpLine::class, Types\Times::class,
         Types\FormBlock::class, Types\LatestPosts::class, Types\UpcomingEvents::class, Types\LatestSermons::class, Types\Site\SearchBox::class,
         Types\Site\PageTitle::class, Types\Site\PageImage::class, Types\Site\PageContent::class,

@@ -1,0 +1,38 @@
+{
+    "name": "Church",
+    "color": {
+        "background": ["#fdfaf5", "#15130f"],
+        "text": ["#241d17", "#eee8de"],
+        "muted": ["#5d5348", "#bdb3a4"],
+        "line": ["#7c6a5233", "#c9b99a33"],
+        "surface": ["#ffffff", "#1e1b15"],
+        "tint": ["#f4ede1", "#201c16"],
+        "field": ["#ffffff", "#2a261f"],
+        "field-line": ["#8a7a6499", "#8a7a6499"],
+        "link": ["#7c2d12", "#f5c08a"],
+        "accent": ["#7c2d3a", "#8f3544"],
+        "on-accent": ["#ffffff", "#ffffff"],
+        "success": ["#15803d", "#22c55e"],
+        "danger": ["#b91c1c", "#f87171"],
+        "notice": ["#fde68a", "#fde68a"],
+        "on-notice": ["#111111", "#111111"],
+        "backdrop": ["#00000088", "#000000aa"]
+    },
+    "font": { "body": "system-ui, sans-serif", "heading": "Georgia, \"Times New Roman\", serif" },
+    "text": { "size": "1.0625rem", "small": "0.95rem", "tiny": "0.9rem", "h1": "2.5rem", "h2": "1.75rem", "h3": "1.2rem", "line": "1.65", "heading-line": "1.2", "heading-weight": "700" },
+    "space": { "1": "0.25rem", "2": "0.5rem", "3": "0.75rem", "4": "1rem", "5": "1.25rem", "6": "2.25rem" },
+    "width": { "content": "46rem", "wide": "72rem" },
+    "corner": { "small": "4px", "large": "8px" },
+    "shadow": { "raised": "0 8px 24px #3b2a1a1f" },
+    "button": { "corner": "4px", "space": "0.65rem 1.6rem", "weight": "600", "line": "2px" },
+    "styles": {
+        "slate": {
+            "name": "Slate",
+            "color": { "accent": ["#27435e", "#35587a"], "link": ["#27435e", "#a9c8e8"], "background": ["#fbfcfd", "#111418"], "tint": ["#edf1f5", "#1a1f25"], "surface": ["#ffffff", "#181d23"] }
+        },
+        "forest": {
+            "name": "Forest",
+            "color": { "accent": ["#27543a", "#2f6647"], "link": ["#27543a", "#9fd8b4"] }
+        }
+    }
+}

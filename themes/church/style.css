@@ -1,0 +1,26 @@
+/* Church: centred, calm, with a serif voice. */
+header, footer { max-width: var(--width-wide); }
+header { border-bottom: 1px solid var(--color-line); }
+header .name { font-size: 1.35rem; }
+h1, h2 { letter-spacing: .005em; }
+.blk h2 { text-align: center; }
+.blk .lines, .blk-heading { text-wrap: balance; }
+.hero:not(.pictured) { text-align: center; background: linear-gradient(160deg, var(--color-accent), color-mix(in srgb, var(--color-accent) 55%, #000)); color: var(--color-on-accent); border-radius: var(--corner-large); }
+.hero:not(.pictured) > div { padding: 4.5rem var(--space-5); }
+.hero:not(.pictured) .buttons { justify-content: center; }
+.hero:not(.pictured) a.button { background: var(--color-on-accent); border-color: var(--color-on-accent); color: var(--color-accent); }
+.hero h2 { font-size: calc(var(--text-h1) * 1.15); text-align: inherit; }
+.hero .lines { font-size: 1.15rem; max-width: 40rem; margin-inline: auto; }
+.blk .card { box-shadow: var(--shadow-raised); border-top: 3px solid var(--color-accent); }
+.blk .card h3 { margin-top: 0; }
+.blk-times dl { max-width: 28rem; margin-inline: auto; }
+.blk-times p, .blk-give { text-align: center; }
+.blk-give .buttons { justify-content: center; }
+.blk-events .cards, .blk-sermons .cards { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+footer { padding-block: var(--space-6); }
+@media (max-width: 40rem) {
+    header .cta { flex-basis: auto; margin-inline-start: auto; }
+    .hero h2 { font-size: var(--text-h1); }
+    .hero:not(.pictured) > div { padding-block: 3rem; }
+    .blk-give .buttons .button { flex: 1 1 40%; text-align: center; }
+}

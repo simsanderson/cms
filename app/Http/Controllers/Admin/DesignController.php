@@ -16,8 +16,11 @@ class DesignController extends Controller
 {
     public function save(Request $request)
     {
+        $theme = $request->input('theme') ?? Design::draft('look')['theme'] ?? Design::live('look')['theme'];
+        $request->merge(['theme' => $theme]);
         $data = $request->validate([
-            'style' => ['required', Rule::in(array_keys(Theme::styles()))],
+            'theme' => ['required', Rule::in(array_keys(Theme::themes()))],
+            'style' => ['required', Rule::in(array_keys(Theme::styles(is_string($theme) && isset(Theme::themes()[$theme]) ? $theme : Theme::BASE)))],
             'design' => ['present', 'array'],
             'draft' => ['boolean'],
         ]);
@@ -28,7 +31,7 @@ class DesignController extends Controller
             throw ValidationException::withMessages(collect($bad)->mapWithKeys(fn (string $name) => ["design.$name" => __('This value does not fit here. Nothing was saved.')])->all());
         }
 
-        $look = ['style' => $data['style'], 'design' => $clean];
+        $look = ['theme' => $data['theme'], 'style' => $data['style'], 'design' => $clean];
 
         if ($request->boolean('draft')) {
             Design::saveDraft('look', $look);

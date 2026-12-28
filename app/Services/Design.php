@@ -20,7 +20,7 @@ class Design
     public static function live(string $piece): array
     {
         if ($piece === 'look') {
-            return ['style' => Setting::group('appearance')['style'] ?? Theme::BASE, 'design' => Setting::group('design')];
+            return ['theme' => Setting::group('appearance')['theme'] ?? Theme::BASE, 'style' => Setting::group('appearance')['style'] ?? Theme::BASE, 'design' => Setting::group('design')];
         }
 
         $type = substr($piece, strlen('template:'));
@@ -79,7 +79,8 @@ class Design
 
         if ($piece === 'look') {
             if (isset($data['style'])) {
-                Setting::saveGroup('appearance', ['style' => $data['style']]);
+                // What was kept before there were themes to choose was the plain one.
+                Setting::saveGroup('appearance', ['style' => $data['style'], 'theme' => $data['theme'] ?? Theme::BASE]);
             }
 
             if (array_key_exists('design', $data)) {

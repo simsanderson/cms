@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 119. Finished theme, good-looking and checked on phone and desktop: church
+**Next:** 120. Finished theme: recovery ministry
 
 ## Built
 
@@ -161,7 +161,7 @@ Read this before starting work.
 - [x] 118. Prayer letters and several blogs: each missionary or evangelist has their own page and address, writes only their own, a letter typed on the page or an uploaded PDF shown on it (readable on phones too, with a link to download it), and people can follow the ones they choose by email
 
 ### Finished themes and starter sites
-- [ ] 119. Finished theme, good-looking and checked on phone and desktop: church
+- [x] 119. Finished theme, good-looking and checked on phone and desktop: church
 - [ ] 120. Finished theme: recovery ministry
 - [ ] 121. Finished theme: nonprofit
 - [ ] 122. Finished theme: store

@@ -80,3 +80,5 @@
     @if ($max)}@endif
 @endforeach
 </style>
+{{-- The theme's own layout, over the common rules. A file of ours, never anything typed. --}}
+<style>{!! \App\Services\Theme::sheet() !!}</style>
