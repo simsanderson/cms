@@ -1423,5 +1423,8 @@
     "USPS prices are in US dollars, so the shop has to sell in US dollars to use them.": "Los precios de USPS están en dólares estadounidenses, así que la tienda debe vender en esa moneda para usarlos.",
     "Media Mail carries only books and the like. Choose another USPS service too, or add a way of sending of your own.": "Media Mail solo lleva libros y similares. Elija además otro servicio de USPS o añada una forma de envío propia.",
     "These products need a weight first, or add a way of sending of your own: :products": "Estos productos necesitan primero un peso, o añada una forma de envío propia: :products",
-    "USPS needs a weight to work out the cost of sending.": "USPS necesita un peso para calcular el costo del envío."
+    "USPS needs a weight to work out the cost of sending.": "USPS necesita un peso para calcular el costo del envío.",
+    "a picture or the file for “:name” did not arrive; send it again": "no llegó una imagen o el archivo de «:name»; envíelo de nuevo",
+    "Still on sale elsewhere": "Sigue a la venta en otro sitio",
+    "These sites could not be told to stop selling “:name”. Take it off sale there: :sites": "No se pudo avisar a estos sitios para que dejen de vender «:name». Retírelo de la venta allí: :sites"
 }

@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 99. Shared catalogue
+**Next:** 102. My account
 
 ## Built
 
@@ -133,8 +133,8 @@ Read this before starting work.
 - [x] 96. Sales tax: rates you set by country, state and postal code, charged at checkout and shown on the order (owner, 2026-12-27)
 - [x] 97. USPS rates at checkout, from each product's weight, beside your own flat ways of sending (owner, 2026-12-27)
 - [x] 98. Pirate Ship: send paid orders to it as a spreadsheet and bring tracking numbers back; it has no connection a site like ours can use directly (owner, 2026-12-27)
-- [ ] 99. Shared catalogue: manage products on one site and send them to connected sites (owner, 2026-12-26). Unfinished: unpublishing does not stop copies selling; category changes and choice names are not carried over; a failed file fetch still says sent (found 2026-12-28)
-- [ ] 100. Each site's own price and discount codes for a shared product. Unfinished: "Use that price" does not restore the prices of choices (found 2026-12-28)
+- [x] 99. Shared catalogue: manage products on one site and send them to connected sites (owner, 2026-12-26)
+- [x] 100. Each site's own price and discount codes for a shared product
 - [x] 101. Pirate Ship connected directly: it takes paid orders and returns tracking numbers by itself, our site answering as WooCommerce does; the spreadsheet stays (owner, 2026-12-28)
 - [ ] 102. My account: a signed-in person finds what they bought, their downloads and their courses in one place, one press from any page, easy and plain to get around (owner, 2026-12-28)
 

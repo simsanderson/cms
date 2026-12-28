@@ -87,6 +87,8 @@ Route::middleware([ConnectedSiteAuth::class, 'throttle:120,1'])->group(function 
             'translations.*.title' => ['nullable', 'string', 'max:200'],
             'translations.*.excerpt' => ['nullable', 'string', 'max:500'],
             'translations.*.body' => ['nullable', 'string', 'max:100000'],
+            'published' => ['boolean'],
+            'wording' => ['array', 'max:40'], 'wording.*' => ['array', 'max:200'], 'wording.*.*' => ['nullable', 'string', 'max:1000'],
             'kind' => ['required', Rule::in(Product::KINDS)],
             'currency' => ['required', Rule::in(PayPal::CURRENCIES)],
             'price' => ['required', 'integer', 'min:0', 'max:100000000000'],
@@ -105,7 +107,15 @@ Route::middleware([ConnectedSiteAuth::class, 'throttle:120,1'])->group(function 
             'file.key' => ['required_with:file', 'alpha_dash', 'max:100'], 'file.name' => ['required_with:file', 'string', 'max:255'],
         ]);
 
-        return ['id' => $sharing->receive($from, $data)->id];
+        return ['id' => $sharing->receive($from, $data)->id, 'missing' => $sharing->missing()];
+    });
+
+    Route::post('/products/withdraw', function (Request $request, ProductSharing $sharing) {
+        $from = $request->attributes->get('connected_site');
+        abort_unless($from->may_send_content, 403);
+        $sharing->withdrawn($from, (int) $request->validate(['id' => ['required', 'integer', 'min:1']])['id']);
+
+        return ['ok' => true];
     });
 
     Route::get('/users', function (Request $request) {

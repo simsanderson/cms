@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\ConnectedSite;
 use App\Models\Media;
 use App\Models\Product;
+use App\Models\Translation;
 use App\Services\Usps;
 use App\Support\Money;
 use Illuminate\Http\UploadedFile;
@@ -18,9 +19,15 @@ use Throwable;
  * Sends a product to a connected site, which keeps its own copy and goes on selling it if this
  * one is down. Sending again brings the words, pictures and choices up to date. What belongs to
  * that site stays its own: its stock, whether it is published, and any price it has changed.
+ * Taking a product off sale here takes the copies off sale too.
  */
 class ProductSharing
 {
+    /** Answered when the copy was made but a picture or the file for sale did not arrive. */
+    public const PARTLY = 207;
+
+    private bool $missing = false;
+
     public function __construct(private SiteConnector $connector, private ContentSharing $content, private MediaLibrary $library) {}
 
     /** @return int what that site answered; 0 if it did not */
@@ -29,10 +36,13 @@ class ProductSharing
         $picture = fn (?Media $media) => $media && $media->disk !== 'local' ? ['url' => $media->url, 'alt' => $media->alt] : null;
 
         try {
-            return $this->connector->to($site)->timeout(180)->post('/api/products', [
+            $answer = $this->connector->to($site)->timeout(180)->post('/api/products', [
                 'id' => $product->id, 'title' => $product->title, 'slug' => $product->slug, 'category' => $product->category,
                 'excerpt' => $product->excerpt, 'body' => $product->body,
                 'translations' => $product->translations ?? [],
+                'published' => (bool) $product->published,
+                // The names of choices and the category are the site's own wording, translated on their own.
+                'wording' => $this->wording([$product->category, ...$product->variants->pluck('name')->all()]),
                 'kind' => $product->kind, 'currency' => Money::currency(), 'price' => $product->price, 'was_price' => $product->was_price,
                 'sku' => $product->sku, 'weight' => $product->weight, 'media_mail' => $product->media_mail, 'taxable' => $product->taxable,
                 // Levels are each site's own, so there it is kept to anyone signed in.
@@ -47,7 +57,15 @@ class ProductSharing
                     'path' => URL::temporarySignedRoute('shared.file', now()->addHour(), ['media' => $product->file->id], absolute: false),
                     'key' => $product->file->name, 'name' => $product->file->title.'.'.$product->file->ext,
                 ] : null,
-            ])->status();
+            ]);
+
+            if (! $answer->successful()) {
+                return $answer->status();
+            }
+
+            DB::table('product_sends')->insertOrIgnore(['product_id' => $product->id, 'connected_site_id' => $site->id]);
+
+            return $answer->json('missing') ? self::PARTLY : $answer->status();
         } catch (Throwable $e) {
             report($e);
 
@@ -55,9 +73,48 @@ class ProductSharing
         }
     }
 
+    /**
+     * Tells every site holding a copy to stop selling it.
+     *
+     * @return list<string> the names of those that could not be told
+     */
+    public function withdraw(Product $product): array
+    {
+        $failed = [];
+        $ids = DB::table('product_sends')->where('product_id', $product->id)->pluck('connected_site_id');
+
+        foreach (ConnectedSite::whereKey($ids)->get() as $site) {
+            try {
+                $this->connector->to($site)->timeout(20)->post('/api/products/withdraw', ['id' => $product->id])->throw();
+            } catch (Throwable $e) {
+                report($e);
+                $failed[] = $site->name;
+            }
+        }
+
+        return $failed;
+    }
+
+    /**
+     * @param  array<?string>  $strings
+     * @return array<string, array<string, string>> language => the wording => its translation
+     */
+    private function wording(array $strings): array
+    {
+        $strings = array_filter($strings, 'filled');
+        $found = [];
+
+        foreach (Translation::whereIn('key_hash', array_map(sha1(...), $strings))->where('locale', '!=', 'en')->get() as $one) {
+            $found[$one->locale][$one->key] = $one->value;
+        }
+
+        return $found;
+    }
+
     /** @param array<string, mixed> $data */
     public function receive(ConnectedSite $from, array $data): Product
     {
+        $this->missing = false;
         $product = Product::with('variants')->where('source_site_id', $from->id)->where('source_id', $data['id'])->first();
         $new = ! $product;
         // A figure in another money says nothing here.
@@ -75,7 +132,7 @@ class ProductSharing
                 'source_site_id' => $from->id, 'source_id' => $data['id'], 'slug' => $free, 'published' => false,
                 'price' => $same ? $data['price'] : 0, 'was_price' => $same ? $data['was_price'] ?? null : null,
                 // None until this site says how many it has.
-                'stock' => ! empty($data['counted']) ? 0 : null, 'category' => $data['category'] ?? null,
+                'stock' => ! empty($data['counted']) ? 0 : null,
             ]);
         } elseif ($same && $product->price === $product->source_price) {
             // Still the price it came with, so it follows.
@@ -84,7 +141,7 @@ class ProductSharing
         }
 
         $product->forceFill([
-            'title' => $data['title'], 'excerpt' => $data['excerpt'] ?? null, 'body' => $data['body'] ?? null,
+            'title' => $data['title'], 'category' => $data['category'] ?? null, 'excerpt' => $data['excerpt'] ?? null, 'body' => $data['body'] ?? null,
             'kind' => $data['kind'], 'sku' => $data['sku'] ?? null, 'weight' => $data['weight'] ?? null,
             'media_mail' => (bool) ($data['media_mail'] ?? false), 'taxable' => (bool) ($data['taxable'] ?? true),
             'source_price' => $same ? $data['price'] : null, 'source_was_price' => $same ? $data['was_price'] ?? null : null,
@@ -98,12 +155,24 @@ class ProductSharing
             $product->audience = 'members';
         }
 
-        $bring = fn (?array $picture) => $picture ? $this->content->bring($from, $picture['url'], $picture['alt'] ?? null)?->id : null;
+        // Off sale there is off sale here. Putting it back on sale is for this site to do.
+        if (array_key_exists('published', $data) && ! $data['published']) {
+            $product->published = false;
+        }
+
+        $bring = function (?array $picture) use ($from): ?int {
+            $id = $picture ? $this->content->bring($from, $picture['url'], $picture['alt'] ?? null)?->id : null;
+            $this->missing = $this->missing || ($picture && ! $id);
+
+            return $id;
+        };
         $product->image_id = $bring($data['image'] ?? null) ?? (empty($data['image']) ? null : $product->image_id);
         $product->pictures = array_values(array_filter(array_map($bring, $data['pictures'] ?? []))) ?: null;
 
         if ($data['kind'] === 'download' && ! empty($data['file'])) {
-            $product->file_id = $this->bringFile($from, $data['file']) ?? $product->file_id;
+            $brought = $this->bringFile($from, $data['file']);
+            $this->missing = $this->missing || ! $brought;
+            $product->file_id = $brought ?? $product->file_id;
         } else {
             $product->file_id = null;
         }
@@ -140,7 +209,27 @@ class ProductSharing
             }
         });
 
+        foreach (array_intersect_key($data['wording'] ?? [], Languages::AVAILABLE) as $code => $words) {
+            foreach ($words as $english => $value) {
+                // Wording this site already has for the same string stays.
+                if (is_string($value) && ! Translation::where(['locale' => $code, 'key_hash' => sha1((string) $english)])->exists()) {
+                    Translation::put($code, (string) $english, $value, (string) $english);
+                }
+            }
+        }
+
         return $product;
+    }
+
+    public function missing(): bool
+    {
+        return $this->missing;
+    }
+
+    /** The copy of a product the main site has taken off sale. */
+    public function withdrawn(ConnectedSite $from, int $id): void
+    {
+        Product::where('source_site_id', $from->id)->where('source_id', $id)->update(['published' => false]);
     }
 
     /** The file that is sold, kept where only staff can open it. */

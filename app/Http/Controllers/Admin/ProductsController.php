@@ -102,6 +102,12 @@ class ProductsController extends ListController
             foreach ($products as $product) {
                 $status = $sharing->send($site, $product);
 
+                if ($status === ProductSharing::PARTLY) {
+                    $refused[] = $site->name.': '.__('a picture or the file for “:name” did not arrive; send it again', ['name' => $product->title]);
+
+                    continue;
+                }
+
                 if ($status >= 200 && $status < 300) {
                     $sent[$site->name] = true;
 
@@ -160,17 +166,33 @@ class ProductsController extends ListController
 
     public function update(Request $request, int $id)
     {
-        $this->keep(Product::findOrFail($id), $request);
+        $product = Product::findOrFail($id);
+        $was = (bool) $product->published;
+        $this->keep($product, $request);
+
+        if ($was && ! $product->published) {
+            $this->withdraw($product);
+        }
 
         return back();
     }
 
     public function destroy(int $id)
     {
-        Product::findOrFail($id)->delete();
+        $product = Product::findOrFail($id);
         Notice::success(__('Deleted'));
+        $this->withdraw($product);
+        $product->delete();
 
         return back();
+    }
+
+    /** Sites holding a copy stop selling it too. */
+    private function withdraw(Product $product): void
+    {
+        if ($failed = app(ProductSharing::class)->withdraw($product)) {
+            Notice::error(__('Still on sale elsewhere'), __('These sites could not be told to stop selling “:name”. Take it off sale there: :sites', ['name' => $product->title, 'sites' => implode(', ', $failed)]));
+        }
     }
 
     private function keep(Product $product, Request $request): Product
@@ -290,7 +312,8 @@ class ProductsController extends ListController
             'languages' => (object) Languages::others(),
             'machine' => MachineTranslator::ready(),
             'view' => $product->exists ? url("shop/{$product->slug}") : null,
-            'source' => $product->source ? ['name' => $product->source->name, 'price' => $product->source_price === null ? null : Money::show($product->source_price), 'typed' => Money::typed($product->source_price), 'was' => Money::typed($product->source_was_price)] : null,
+            'source' => $product->source ? ['name' => $product->source->name, 'price' => $product->source_price === null ? null : Money::show($product->source_price), 'typed' => Money::typed($product->source_price), 'was' => Money::typed($product->source_was_price),
+                'variants' => (object) $product->variants->whereNotNull('source_id')->mapWithKeys(fn ($one) => [$one->id => $one->source_price === null ? '' : Money::typed($one->source_price)])->all()] : null,
         ]);
     }
 }

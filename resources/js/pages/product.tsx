@@ -15,7 +15,7 @@ type Variant = { id: number | null; name: string; price: string; sku: string; st
 type Shown = Pick<Media, 'id' | 'thumb_url' | 'title'> & { open: boolean };
 
 type Props = {
-    title: string; id: number | null; source: { name: string; price: string | null; typed: string; was: string } | null; currency: string; view: string | null; machine: boolean;
+    title: string; id: number | null; source: { name: string; price: string | null; typed: string; was: string; variants: Record<string, string> } | null; currency: string; view: string | null; machine: boolean;
     record: Words & { slug: string; category: string; kind: string; price: string; was_price: string; sku: string; stock: number | string; image_id: number | null; pictures: number[]; file_id: number | null; published: boolean; taxable: boolean; weight: number | string; media_mail: boolean; audience: string; variants: Variant[]; translations: Record<string, Words> };
     image: Shown | null; gallery: Shown[]; file: Shown | null; categories: string[]; audiences: { value: string; label: string }[]; languages: Record<string, string>;
 };
@@ -83,8 +83,8 @@ export default function ProductEditor({ title, id, currency, view, source, machi
                 <p className="bg-muted rounded-md p-3 text-sm">
                     {__('Copied from :site. Sending it again replaces the words and pictures here; stock and a price you change stay yours.').replace(':site', source.name)}
                     {source.price && <> {__('Price there: :price').replace(':price', source.price)}</>}
-                    {source.price && form.data.price !== source.typed && (
-                        <Button type="button" variant="link" className="h-auto p-0 ps-2" onClick={() => form.setData((data) => ({ ...data, price: source.typed, was_price: source.was }))}>{__('Use that price')}</Button>
+                    {source.price && (form.data.price !== source.typed || form.data.variants.some((one) => one.id && one.id in source.variants && String(one.price) !== source.variants[one.id])) && (
+                        <Button type="button" variant="link" className="h-auto p-0 ps-2" onClick={() => form.setData((data) => ({ ...data, price: source.typed, was_price: source.was, variants: data.variants.map((one) => one.id && one.id in source.variants ? { ...one, price: source.variants[one.id] } : one) }))}>{__('Use that price')}</Button>
                     )}
                 </p>
             )}

@@ -81,3 +81,23 @@ test('an owner sends a product, with an address for its file that only works sig
     $this->get($path)->assertOk()->assertDownload();
     $this->get("/shared-file/{$file->id}")->assertForbidden();
 });
+
+test('taking it off sale, its category and its choice names reach the copy, and a file that does not arrive is said', function () {
+    Storage::fake('local');
+    siteNamed('shop')->update(['may_send_content' => true]);
+    Http::fake(['*' => Http::response('', 404)]);
+    $this->withToken('shop')->postJson('/api/products', sharedProduct(['category' => 'Books']))->assertOk();
+    $copy = Product::sole();
+    $copy->update(['published' => true]);
+
+    $this->withToken('shop')->postJson('/api/products', sharedProduct(['category' => 'Bibles', 'published' => false, 'wording' => ['es' => ['Black' => 'Negro']]]))->assertOk();
+    expect($copy->fresh()->only('category', 'published'))->toBe(['category' => 'Bibles', 'published' => false])
+        ->and(App\Models\Translation::where(['locale' => 'es', 'key' => 'Black'])->value('value'))->toBe('Negro');
+
+    $copy->update(['published' => true]);
+    $this->withToken('shop')->postJson('/api/products/withdraw', ['id' => 7])->assertOk();
+    expect($copy->fresh()->published)->toBeFalse();
+
+    $this->withToken('shop')->postJson('/api/products', sharedProduct(['id' => 8, 'slug' => 'g', 'kind' => 'download', 'variants' => [], 'file' => ['path' => '/shared-file/1?signature=x', 'key' => 'abc', 'name' => 'guide.pdf']]))
+        ->assertOk()->assertJson(['missing' => true]);
+});
