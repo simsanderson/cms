@@ -33,6 +33,9 @@ class Menu
                 $item('users', __('Products'), '/admin/products', 'package'),
                 $item('users', __('Discount codes'), '/admin/discounts', 'percent'),
             ]],
+            [__('Learning'), [
+                $item('content', __('Courses'), '/admin/courses', 'graduation'),
+            ]],
             [__('People'), [
                 $item('users', __('Users'), '/admin/users', 'users'),
                 $item('users', __('Groups'), '/admin/groups', 'building'),

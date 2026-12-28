@@ -3,6 +3,7 @@
 namespace App\Blocks\Types;
 
 use App\Blocks\Block;
+use App\Support\VideoLink;
 
 class Video extends Block
 {
@@ -31,13 +32,7 @@ class Video extends Block
 
     public function data(array $props): array
     {
-        $url = (string) ($props['url'] ?? '');
-
         // Only these two are ever framed, rebuilt from the video's number.
-        return ['embed' => match (true) {
-            (bool) preg_match('~(?:youtube\.com/(?:watch\?v=|embed/|live/|shorts/)|youtu\.be/)([A-Za-z0-9_-]{11})~', $url, $found) => 'https://www.youtube-nocookie.com/embed/'.$found[1],
-            (bool) preg_match('~vimeo\.com/(?:video/)?([0-9]{6,12})~', $url, $found) => 'https://player.vimeo.com/video/'.$found[1],
-            default => null,
-        }];
+        return ['embed' => VideoLink::embed($props['url'] ?? null)];
     }
 }

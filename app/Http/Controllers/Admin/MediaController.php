@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Support\Search;
 use App\Http\Controllers\Controller;
+use App\Models\Lesson;
 use App\Models\Media;
 use App\Models\OrderItem;
 use App\Models\Product;
@@ -78,6 +79,12 @@ class MediaController extends Controller
 
         if ($sold !== null) {
             Notice::error(__('Not deleted'), __('This file is what buyers of “:name” download. Give the product another file first; a file someone has already bought cannot be deleted.', ['name' => $sold]));
+
+            return back();
+        }
+
+        if ($lesson = Lesson::using($media->id)) {
+            Notice::error(__('Not deleted'), __('The lesson “:name” uses this file. Take it out of the lesson first.', ['name' => $lesson]));
 
             return back();
         }

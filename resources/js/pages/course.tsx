@@ -1,0 +1,107 @@
+import { Head, Link, router, useForm } from '@inertiajs/react';
+import { useState } from 'react';
+import { boxed, Row, Toggle } from '@/components/field';
+import { MediaPicker, type Media } from '@/components/media-picker';
+import { Confirm } from '@/components/modal';
+import { RichText } from '@/components/rich-text';
+import { LanguageTabs, Translated, type Words } from '@/components/translated';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { __ } from '@/lib/words';
+
+type Lesson = { id: number; title: string; published: boolean };
+type Props = {
+    title: string; id: number | null; view: string | null; machine: boolean;
+    record: Words & { slug: string; image_id: number | null; audience: string; published: boolean; translations: Record<string, Words> };
+    image: Pick<Media, 'id' | 'thumb_url' | 'title'> | null; lessons: Lesson[];
+    audiences: { value: string; label: string }[]; languages: Record<string, string>;
+};
+
+const slugify = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+export default function CourseEditor({ title, id, view, machine, record, image, lessons, audiences, languages }: Props) {
+    const form = useForm(record);
+    const [picture, setPicture] = useState(image);
+    const [picking, setPicking] = useState(false);
+    const [language, setLanguage] = useState('en');
+    const [removing, setRemoving] = useState<Lesson | null>(null);
+    const words = form.data.translations[language];
+    const errors = form.errors as Record<string, string>;
+
+    const save = (event: React.FormEvent) => {
+        event.preventDefault();
+        const options = { preserveScroll: true, onError: (found: object) => { if (Object.keys(found).some((key) => !key.startsWith('translations.'))) setLanguage('en'); } };
+        if (id) form.put(`/admin/courses/${id}`, options);
+        else form.post('/admin/courses', options);
+    };
+
+    return (
+        <div className="grid max-w-3xl gap-6">
+            <form onSubmit={save} className="grid gap-4">
+                <Head title={title} />
+                <div className="flex flex-wrap items-center gap-2">
+                    <h1 className="me-auto text-2xl font-bold">{title}</h1>
+                    <Button asChild variant="ghost"><Link href="/admin/courses">{__('Back')}</Link></Button>
+                    {view && <Button asChild variant="outline"><a href={view} target="_blank" rel="noreferrer">{__('View')}</a></Button>}
+                    <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
+                </div>
+                <LanguageTabs languages={languages} value={language} onChange={setLanguage} />
+                {words && <Translated key={language} language={language} words={words} original={form.data} summary machine={machine} errors={errors}
+                    onChange={(change) => form.setData((data) => ({ ...data, translations: { ...data.translations, [language]: { ...data.translations[language], ...change } } }))} />}
+                <div className={words ? 'hidden' : 'contents'}>
+                    <Row label={__('Title')} htmlFor="title" error={errors.title}>
+                        <Input id="title" required={!words} value={form.data.title} onChange={(e) => form.setData('title', e.target.value)}
+                            onBlur={() => !form.data.slug && form.setData('slug', slugify(form.data.title))} />
+                    </Row>
+                    <Row label={__('Address')} htmlFor="slug" help={__('Small letters, numbers and dashes.')} error={errors.slug}>
+                        <div className="flex items-center gap-1">
+                            <span className="text-muted-foreground text-sm">/courses/</span>
+                            <Input id="slug" required={!words} value={form.data.slug} onChange={(e) => form.setData('slug', e.target.value)} />
+                        </div>
+                    </Row>
+                    <Row label={__('Summary')} htmlFor="excerpt" help={__('A line or two for the list of courses.')} error={errors.excerpt}>
+                        <textarea id="excerpt" className={boxed} rows={2} maxLength={500} value={form.data.excerpt} onChange={(e) => form.setData('excerpt', e.target.value)} />
+                    </Row>
+                    <Row label={__('Description')} error={errors.body}>
+                        <RichText value={form.data.body} onChange={(body) => form.setData('body', body)} />
+                    </Row>
+                    <Row label={__('Main image')} error={errors.image_id}>
+                        <div className="flex items-center gap-3">
+                            {picture?.thumb_url && <img src={picture.thumb_url} alt={picture.title ?? ''} className="size-20 rounded-md object-cover" />}
+                            <Button type="button" variant="outline" onClick={() => setPicking(true)}>{__('Choose image')}</Button>
+                            {picture && <Button type="button" variant="ghost" onClick={() => { setPicture(null); form.setData('image_id', null); }}>{__('Remove')}</Button>}
+                        </div>
+                    </Row>
+                    <Row label={__('Who can take it')} htmlFor="audience" help={__('Anyone else does not see it in the list or in search.')} error={errors.audience}>
+                        <select id="audience" className={boxed} value={form.data.audience} onChange={(e) => form.setData('audience', e.target.value)}>
+                            {audiences.map((choice) => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
+                            {!audiences.some((choice) => choice.value === form.data.audience) && <option value={form.data.audience}>{__('a level that was removed')}</option>}
+                        </select>
+                    </Row>
+                    <Toggle label={__('Published')} help={__('Off keeps it from everyone but editors.')} checked={form.data.published} onChange={(value) => form.setData('published', value)} />
+                </div>
+            </form>
+            <section className="grid gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="me-auto text-lg font-bold">{__('Lessons')}</h2>
+                    {id && <Button asChild variant="outline"><Link href={`/admin/courses/${id}/lessons/create`}>{__('Add a lesson')}</Link></Button>}
+                </div>
+                {!id && <p className="text-muted-foreground text-sm">{__('Save the course first, then add its lessons.')}</p>}
+                <ol className="grid gap-2">
+                    {lessons.map((one, i) => (
+                        <li key={one.id} className="flex flex-wrap items-center gap-2 rounded-md border p-2">
+                            <span className="min-w-40 flex-1">{i + 1}. {one.title}{!one.published && <span className="text-muted-foreground"> · {__('Draft')}</span>}</span>
+                            <Button type="button" variant="ghost" size="sm" disabled={i === 0} onClick={() => router.post(`/admin/lessons/${one.id}/move`, { by: -1 }, { preserveScroll: true, preserveState: true })}>{__('Up')}</Button>
+                            <Button type="button" variant="ghost" size="sm" disabled={i === lessons.length - 1} onClick={() => router.post(`/admin/lessons/${one.id}/move`, { by: 1 }, { preserveScroll: true, preserveState: true })}>{__('Down')}</Button>
+                            <Button asChild variant="outline" size="sm"><Link href={`/admin/lessons/${one.id}/edit`}>{__('Edit')}</Link></Button>
+                            <Button type="button" variant="ghost" size="sm" onClick={() => setRemoving(one)}>{__('Delete')}</Button>
+                        </li>
+                    ))}
+                </ol>
+            </section>
+            <Confirm open={removing !== null} title={__('Delete')} question={__('Delete :name?').replace(':name', removing?.title ?? '')}
+                onClose={() => setRemoving(null)} onYes={() => router.delete(`/admin/lessons/${removing?.id}`, { preserveScroll: true, preserveState: true })} />
+            {picking && <MediaPicker onClose={() => setPicking(false)} onPick={(file) => { setPicture(file); form.setData('image_id', file.id); setPicking(false); }} />}
+        </div>
+    );
+}

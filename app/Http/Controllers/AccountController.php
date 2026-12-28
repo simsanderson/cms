@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Course;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Support\Audience;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 /** A signed-in person's own page: what they bought, the files they may have, and their details. */
 class AccountController extends Controller
@@ -23,6 +26,18 @@ class AccountController extends Controller
         $orders = Order::where($theirs)->where(fn (Builder $query) => $query->where('status', '!=', 'cancelled')->orWhereNotNull('paid_at'))
             ->latest('id')->simplePaginate(20);
 
-        return response()->view('account', compact('user', 'downloads', 'orders'))->header('Cache-Control', 'private, no-store');
+        // The courses they have opened, newest first, each with the lesson they were on.
+        $audience = new Audience($user);
+        $courses = DB::table('course_visits')->where('user_id', $user->id)->latest('updated_at')->latest('id')->get()
+            ->map(function (object $visit) use ($user, $audience) {
+                $course = Course::find($visit->course_id);
+
+                return $course && ($user->role->editsContent() || ($course->published && $audience->allows($course->audience)))
+                    ? (object) ['course' => $course, 'lesson' => $course->lessons()->where('published', true)->find($visit->lesson_id)]
+                    : null;
+            })->filter()->values();
+        $anyCourses = Course::where('published', true)->get()->contains(fn (Course $course) => $audience->allows($course->audience));
+
+        return response()->view('account', compact('user', 'downloads', 'orders', 'courses', 'anyCourses'))->header('Cache-Control', 'private, no-store');
     }
 }

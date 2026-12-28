@@ -1,0 +1,165 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Models\Course;
+use App\Models\Media;
+use App\Services\Languages;
+use App\Services\MachineTranslator;
+use App\Support\Act;
+use App\Support\Audience;
+use App\Support\Notice;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+
+class CoursesController extends ListController
+{
+    protected array $searchable = ['title'];
+
+    protected array $sortable = ['id', 'title'];
+
+    protected string $defaultSort = 'title';
+
+    protected function title(): string
+    {
+        return __('Courses');
+    }
+
+    protected function query(Request $request): Builder
+    {
+        return Course::query()->withCount('lessons');
+    }
+
+    protected function columns(): array
+    {
+        return ['title' => __('Title'), 'lessons' => __('Lessons'), 'audience' => __('Who can take it'), 'published' => __('Published')];
+    }
+
+    protected function cells(Model $course): array
+    {
+        return [
+            'title' => $course->title, 'lessons' => (string) $course->lessons_count,
+            'audience' => Audience::options()[$course->audience] ?? __('a level that was removed'),
+            'published' => $course->published,
+        ];
+    }
+
+    protected function headerActions(): array
+    {
+        return [Act::go(__('New course'), '/admin/courses/create')];
+    }
+
+    protected function actions(Model $course): array
+    {
+        return [
+            Act::go(__('Edit'), "/admin/courses/{$course->id}/edit"),
+            Act::go(__('View'), url("courses/{$course->slug}"), true),
+            Act::delete("/admin/courses/{$course->id}", __('Delete :name?', ['name' => $course->title])),
+        ];
+    }
+
+    public function create()
+    {
+        return $this->editor(new Course(['audience' => 'members']));
+    }
+
+    public function edit(int $id)
+    {
+        return $this->editor(Course::findOrFail($id));
+    }
+
+    public function store(Request $request)
+    {
+        $course = $this->keep(new Course, $request);
+
+        // Straight back to it, where lessons are added.
+        return redirect("/admin/courses/{$course->id}/edit");
+    }
+
+    public function update(Request $request, int $id)
+    {
+        $this->keep(Course::findOrFail($id), $request);
+
+        return back();
+    }
+
+    public function destroy(int $id)
+    {
+        Course::findOrFail($id)->delete();
+        Notice::success(__('Deleted'));
+
+        return back();
+    }
+
+    private function keep(Course $course, Request $request): Course
+    {
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:200'],
+            'slug' => ['required', 'string', 'max:200', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/', Rule::unique('courses')->ignore($course->id)],
+            'excerpt' => ['nullable', 'string', 'max:500'],
+            'body' => ['nullable', 'string', 'max:100000'],
+            'image_id' => ['nullable', 'integer', Rule::exists('media', 'id')->where(fn ($query) => $query->where('type', 'like', 'image/%'))],
+            'audience' => ['required', Rule::in(array_keys(Audience::options()))],
+            'published' => ['boolean'],
+            'translations' => ['nullable', 'array'],
+            'translations.*.title' => ['nullable', 'string', 'max:200'],
+            'translations.*.excerpt' => ['nullable', 'string', 'max:500'],
+            'translations.*.body' => ['nullable', 'string', 'max:100000'],
+        ]);
+
+        $course->fill(array_diff_key($data, ['translations' => 1]));
+        $course->translations = self::translations($data, Course::TRANSLATED);
+        $course->save();
+        Notice::success(__('Saved'));
+
+        return $course;
+    }
+
+    /** The languages something was written in, or null. */
+    public static function translations(array $data, array $parts): ?array
+    {
+        $kept = [];
+
+        foreach (array_keys(Languages::others()) as $code) {
+            $words = array_filter(array_intersect_key($data['translations'][$code] ?? [], array_flip($parts)), 'filled');
+
+            if ($words) {
+                $kept[$code] = $words;
+            }
+        }
+
+        return $kept ?: null;
+    }
+
+    /** What the screen needs to write in other languages. */
+    public static function words(?array $translations): object
+    {
+        return (object) collect(Languages::others())->map(fn ($name, $code) => [
+            'title' => $translations[$code]['title'] ?? '', 'excerpt' => $translations[$code]['excerpt'] ?? '', 'body' => $translations[$code]['body'] ?? '',
+        ])->all();
+    }
+
+    private function editor(Course $course)
+    {
+        $image = $course->image_id ? Media::find($course->image_id) : null;
+
+        return Inertia::render('course', [
+            'title' => $course->exists ? $course->title : __('New course'),
+            'id' => $course->id,
+            'record' => [
+                'title' => $course->title ?? '', 'slug' => $course->slug ?? '', 'excerpt' => $course->excerpt ?? '', 'body' => $course->body ?? '',
+                'image_id' => $course->image_id, 'audience' => $course->audience, 'published' => (bool) $course->published,
+                'translations' => self::words($course->translations),
+            ],
+            'image' => $image?->only(['id', 'thumb_url', 'title']),
+            'lessons' => $course->exists ? $course->lessons->map->only(['id', 'title', 'published'])->values() : [],
+            'audiences' => collect(Audience::options())->map(fn (string $label, string $value) => compact('value', 'label'))->values(),
+            'languages' => (object) Languages::others(),
+            'machine' => MachineTranslator::ready(),
+            'view' => $course->exists ? url("courses/{$course->slug}") : null,
+        ]);
+    }
+}

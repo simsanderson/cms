@@ -19,3 +19,10 @@ Owner, 2026-12-27. The first use is a counseling school, but any site can set up
 - A missed payment on a program locks nothing by itself. Staff and the student are told by email and push, and staff decide what to do (owner, 2026-12-27).
 - Each program can require another to be finished first. Staff can let a particular student skip that (owner, 2026-12-27).
 - Assignments are read and marked by staff; tests can mark themselves where the answers are fixed.
+
+## Built
+- Courses and lessons (item 103): Learning, Courses in the admin. A course has a picture, a description, who may take it and
+  its lessons in order. `/courses` lists what the visitor may take; a lesson page has the player, the written text, the
+  documents, previous and next, and the list of lessons. Uploaded files are handed out only through the course.
+  My account lists the courses a person has opened, each with the lesson they were on.
+- Until enrollment (item 106), "who can take it" is the only gate: it follows the same choices as pages and products.

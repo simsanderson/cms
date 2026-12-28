@@ -113,6 +113,7 @@ class TemplatesController extends Controller
             'cart' => '/cart',
             'checkout' => '/checkout',
             'account' => '/account',
+            'course' => '/courses',
             // An order is the buyer's alone, and sign-up is closed to anyone signed in.
             'order', 'register' => null,
             'missing' => '/no-such-page',

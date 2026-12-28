@@ -1,5 +1,19 @@
 <x-templated type="account" :title="__('My account')">
     <div class="form">
+        @if ($courses->isNotEmpty() || $anyCourses)
+            <h2>{{ __('My courses') }}</h2>
+            @if ($courses->isNotEmpty())
+                <ul class="cart">
+                    @foreach ($courses as $one)
+                        <li>
+                            <span class="cart-what"><a href="{{ url('/courses/'.$one->course->slug) }}">{{ $one->course->shown('title') }}</a></span>
+                            @if ($one->lesson)<a href="{{ url('/courses/'.$one->course->slug.'/'.$one->lesson->id) }}">{{ __('Continue') }}: {{ $one->lesson->shown('title') }}</a>@endif
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+            <p><a href="{{ url('/courses') }}">{{ __('All courses') }}</a></p>
+        @endif
         @if ($downloads->isNotEmpty())
             <h2>{{ __('My downloads') }}</h2>
             <ul class="cart">

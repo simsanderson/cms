@@ -85,6 +85,12 @@
         .form a.button { display: inline-block; margin-inline-start: var(--space-4); padding: var(--button-space); border-radius: var(--button-corner); background: var(--color-accent); color: var(--color-on-accent); text-decoration: none; font-weight: var(--button-weight); }
         .form fieldset { border: 0; padding: 0; margin: 0; }
         header .cart-link { display: inline-flex; align-items: center; gap: .2rem; color: inherit; padding: .25rem; text-decoration: none; }
+        .lesson iframe, .lesson video { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; margin-block: var(--space-4); background: #000; }
+        .lesson audio { display: block; width: 100%; margin-block: var(--space-4); }
+        .lesson .note { color: var(--color-muted); font-size: var(--text-tiny); }
+        .lesson .turn { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-4); margin-block: var(--space-6); }
+        .lesson .turn [rel=next] { margin-inline-start: auto; }
+        .lesson [aria-current] { font-weight: 700; }
         article + article { border-top: 1px solid var(--color-line); margin-top: var(--space-6); }
         table { display: block; overflow-x: auto; }
         .form label { display: block; margin-top: .9rem; font-weight: var(--button-weight); }

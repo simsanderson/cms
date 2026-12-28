@@ -21,7 +21,7 @@ class PageContent extends SiteBlock
 
     public function where(): array
     {
-        return ['home', 'page', 'post', 'form', 'product', 'cart', 'checkout', 'order', 'register', 'account'];
+        return ['home', 'page', 'post', 'form', 'product', 'cart', 'checkout', 'order', 'register', 'account', 'course'];
     }
 
     /** A page made of blocks brings its own widths and spacing. */

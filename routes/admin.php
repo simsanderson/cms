@@ -13,6 +13,8 @@ use App\Http\Controllers\Admin\MenusController;
 use App\Http\Controllers\Admin\OrdersController;
 use App\Http\Controllers\Admin\PagesController;
 use App\Http\Controllers\Admin\PostsController;
+use App\Http\Controllers\Admin\CoursesController;
+use App\Http\Controllers\Admin\LessonsController;
 use App\Http\Controllers\Admin\ProductsController;
 use App\Http\Controllers\Admin\SavedBlocksController;
 use App\Http\Controllers\Admin\ProfileController;
@@ -85,6 +87,13 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
     });
 
     Route::middleware('can:content')->group(function () {
+        Route::resource('courses', CoursesController::class)->except('show')->parameters(['courses' => 'id']);
+        Route::get('/courses/{course}/lessons/create', [LessonsController::class, 'create'])->whereNumber('course');
+        Route::post('/courses/{course}/lessons', [LessonsController::class, 'store'])->whereNumber('course');
+        Route::get('/lessons/{id}/edit', [LessonsController::class, 'edit'])->whereNumber('id');
+        Route::put('/lessons/{id}', [LessonsController::class, 'update'])->whereNumber('id');
+        Route::post('/lessons/{id}/move', [LessonsController::class, 'move'])->whereNumber('id');
+        Route::delete('/lessons/{id}', [LessonsController::class, 'destroy'])->whereNumber('id');
         foreach (['pages' => PagesController::class, 'posts' => PostsController::class] as $path => $controller) {
             Route::post("/$path/translate", [$controller, 'translate'])->middleware('throttle:20,1');
             Route::get("/$path/{id}/builder", [$controller, 'builder']);

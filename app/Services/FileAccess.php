@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Blocks\Blocks;
 use App\Models\Announcement;
+use App\Models\Course;
+use App\Models\Lesson;
 use App\Models\Media;
 use App\Models\MenuItem;
 use App\Models\Page;
@@ -103,18 +105,20 @@ class FileAccess
             });
         }
 
-        foreach (Product::query()->lazyById(100) as $product) {
-            $product->body = $swap($product->body);
-            $translations = $product->translations;
+        foreach ([Product::class, Course::class, Lesson::class] as $model) {
+            foreach ($model::query()->lazyById(100) as $record) {
+                $record->body = $swap($record->body);
+                $translations = $record->translations;
 
-            foreach ($translations ?? [] as $code => $one) {
-                if (isset($one['body'])) {
-                    $translations[$code]['body'] = $swap($one['body']);
+                foreach ($translations ?? [] as $code => $one) {
+                    if (isset($one['body'])) {
+                        $translations[$code]['body'] = $swap($one['body']);
+                    }
                 }
-            }
 
-            $product->translations = $translations;
-            $product->save();
+                $record->translations = $translations;
+                $record->save();
+            }
         }
 
         // Earlier versions too, so bringing one back does not bring back an old address.

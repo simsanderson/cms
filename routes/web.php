@@ -2,6 +2,7 @@
 
 use App\Models\PushSubscription;
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\CourseController;
 use App\Http\Controllers\EmailChangeController;
 use App\Http\Controllers\AppManifestController;
 use App\Http\Controllers\BlogController;
@@ -53,6 +54,11 @@ Route::get('/language/{code}', function (string $code) {
 
 // A member's own things; they have no admin.
 Route::get('/account', [AccountController::class, 'show'])->middleware('auth');
+
+Route::get('/courses', [CourseController::class, 'index']);
+Route::get('/courses/{slug}', [CourseController::class, 'show']);
+Route::get('/courses/{slug}/{lesson}', [CourseController::class, 'lesson'])->whereNumber('lesson');
+Route::get('/courses/{slug}/{lesson}/file/{media}', [CourseController::class, 'file'])->whereNumber('lesson');
 
 // A file for sale, fetched by a connected site it was sent to.
 Route::get('/shared-file/{media}', SharedFileController::class)->middleware(['signed:relative', 'throttle:60,1'])->name('shared.file');
