@@ -135,3 +135,10 @@ time, this site asks for their password, to prove both accounts are theirs; afte
 **Share pages, posts and accounts.** In the same Edit box, tick what that site may do here: send pages and posts, or see and add
 accounts. Then on the other site use **Send to sites** on a page or post, **Add to sites** on a user, or **Users** beside this
 site under Connected Sites.
+
+**Courses and programs.** With the pages-and-posts box ticked, use **Send to sites** on a course or program. A new copy
+arrives as a draft with its lessons, assignments, tests and files. Set its price there if that site uses other money, then
+publish it. Sending again updates the words, lessons and files and leaves the price, the address and students' progress.
+
+**Orders.** To let another site see the orders here, tick that box. Then on the other site use **Orders** beside this site,
+or Store, Orders, **All sites** for the newest from every site together. To act on one, open the site it is on.

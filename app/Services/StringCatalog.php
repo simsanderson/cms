@@ -11,6 +11,7 @@ use App\Models\Post;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Setting;
+use App\Models\Work;
 use App\Support\Shipping;
 use App\Support\Tax;
 use App\Models\Template;
@@ -107,6 +108,13 @@ class StringCatalog
             array_push($texts, $form->name, $form->button, $form->thanks, $form->payment['description'] ?? null,
                 $form->automations['reply']['subject'] ?? null, $form->automations['reply']['message'] ?? null);
             array_push($questions, ...$form->fields);
+        }
+
+        // What tests ask, and the answers to choose from.
+        foreach (Work::whereNotNull('questions')->get() as $work) {
+            foreach ($work->questions as $one) {
+                array_push($texts, $one['q'], ...($one['options'] ?? []));
+            }
         }
 
         foreach ($questions as $question) {

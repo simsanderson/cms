@@ -8,6 +8,9 @@ use App\Models\User;
 use App\Services\PayPal;
 use App\Services\ProductSharing;
 use App\Services\ContentSharing;
+use App\Services\CourseSharing;
+use App\Services\RemoteOrders;
+use App\Models\Work;
 use App\Services\OneSignIn;
 use App\Services\RemoteUsers;
 use App\Services\SiteConnector;
@@ -116,6 +119,87 @@ Route::middleware([ConnectedSiteAuth::class, 'throttle:120,1'])->group(function 
         $sharing->withdrawn($from, (int) $request->validate(['id' => ['required', 'integer', 'min:1']])['id']);
 
         return ['ok' => true];
+    });
+
+    $copy = [
+        'id' => ['required', 'integer', 'min:1'],
+        'title' => ['required', 'string', 'max:200'],
+        'slug' => ['required', 'string', 'max:200', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/'],
+        'excerpt' => ['nullable', 'string', 'max:500'],
+        'body' => ['nullable', 'string', 'max:500000'],
+        'translations' => ['nullable', 'array', 'max:40'],
+        'members' => ['boolean'], 'certificate' => ['boolean'], 'approval' => ['boolean'],
+        'months' => ['nullable', 'integer', 'min:1', 'max:600'],
+        'price' => ['nullable', 'integer', 'min:0', 'max:100000000000'],
+        'currency' => ['required', Rule::in(PayPal::CURRENCIES)],
+        'keep_image' => ['boolean'],
+        'image' => ['nullable', 'array'], 'image.url' => ['required_with:image', 'string', 'max:500'], 'image.alt' => ['nullable', 'string', 'max:255'],
+    ];
+    $file = fn (string $at) => [
+        $at => ['nullable', 'array'], "$at.path" => ['required_with:'.$at, 'string', 'max:500'],
+        "$at.key" => ['required_with:'.$at, 'alpha_dash', 'max:100'], "$at.name" => ['required_with:'.$at, 'string', 'max:255'],
+    ];
+
+    Route::post('/courses', function (Request $request, CourseSharing $sharing) use ($copy, $file) {
+        $from = $request->attributes->get('connected_site');
+        abort_unless($from->may_send_content, 403);
+        set_time_limit(900);
+
+        // What passes validation is only part of each lesson and question, so all of it is read once it has.
+        $request->validate($copy + [
+            'in_order' => ['boolean'],
+            'lessons' => ['array', 'max:500'],
+            'lessons.*.id' => ['required', 'integer', 'min:1'],
+            'lessons.*.title' => ['required', 'string', 'max:200'],
+            'lessons.*.body' => ['nullable', 'string', 'max:500000'],
+            'lessons.*.video_url' => ['nullable', 'url:http,https', 'max:500'],
+            'lessons.*.published' => ['required', 'boolean'],
+            'lessons.*.position' => ['required', 'integer', 'min:0'],
+            'lessons.*.translations' => ['nullable', 'array', 'max:40'],
+            'lessons.*.documents' => ['array', 'max:30'],
+            ...$file('lessons.*.video'), ...$file('lessons.*.audio'), ...$file('lessons.*.documents.*'),
+            'works' => ['array', 'max:200'],
+            'works.*.id' => ['required', 'integer', 'min:1'],
+            'works.*.lesson' => ['nullable', 'integer'],
+            'works.*.kind' => ['required', Rule::in(Work::KINDS)],
+            'works.*.title' => ['required', 'string', 'max:200'],
+            'works.*.body' => ['nullable', 'string', 'max:500000'],
+            'works.*.pass_mark' => ['required', 'integer', 'min:0', 'max:100'],
+            'works.*.attempts' => ['nullable', 'integer', 'min:1', 'max:1000'],
+            'works.*.published' => ['required', 'boolean'],
+            'works.*.position' => ['required', 'integer', 'min:0'],
+            'works.*.translations' => ['nullable', 'array', 'max:40'],
+            'works.*.questions' => ['nullable', 'array', 'max:100'],
+            'works.*.questions.*.id' => ['required', 'alpha_num', 'max:20'],
+            'works.*.questions.*.q' => ['required', 'string', 'max:1000'],
+            'works.*.questions.*.type' => ['required', Rule::in(Work::QUESTIONS)],
+            'works.*.questions.*.options' => ['array', 'max:20'], 'works.*.questions.*.options.*' => ['string', 'max:500'],
+            'works.*.questions.*.right' => ['array', 'max:20'], 'works.*.questions.*.right.*' => ['integer', 'min:0'],
+            'works.*.questions.*.answers' => ['array', 'max:20'], 'works.*.questions.*.answers.*' => ['string', 'max:500'],
+            'wording' => ['array', 'max:40'], 'wording.*' => ['array', 'max:5000'], 'wording.*.*' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        return $sharing->receiveCourse($from, $request->json()->all());
+    });
+
+    Route::post('/programs', function (Request $request, CourseSharing $sharing) use ($copy) {
+        $from = $request->attributes->get('connected_site');
+        abort_unless($from->may_send_content, 403);
+
+        $data = $request->validate($copy + [
+            'payments' => ['nullable', 'integer', 'min:2', 'max:60'],
+            'payment_amount' => ['nullable', 'integer', 'min:1', 'max:100000000000'],
+            'courses' => ['array', 'max:100'], 'courses.*' => ['integer'],
+            'requires' => ['nullable', 'integer'],
+        ]);
+
+        return $sharing->receiveProgram($from, $data);
+    });
+
+    Route::get('/orders', function (Request $request, RemoteOrders $orders) {
+        abort_unless($request->attributes->get('connected_site')->may_see_orders, 403);
+
+        return $orders->here(trim((string) $request->query('search')), max(1, (int) $request->query('page', 1)));
     });
 
     Route::get('/users', function (Request $request) {

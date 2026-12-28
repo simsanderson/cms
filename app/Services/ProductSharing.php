@@ -233,7 +233,7 @@ class ProductSharing
     }
 
     /** The file that is sold, kept where only staff can open it. */
-    private function bringFile(ConnectedSite $from, array $file): ?int
+    public function bringFile(ConnectedSite $from, array $file): ?int
     {
         if (! str_starts_with($file['path'], '/shared-file/')) {
             return null;

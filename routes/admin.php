@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\MemberLevelsController;
 use App\Http\Controllers\Admin\MenusController;
 use App\Http\Controllers\Admin\OrdersController;
 use App\Http\Controllers\Admin\PaymentPlansController;
+use App\Http\Controllers\Admin\SiteOrdersController;
 use App\Http\Controllers\Admin\PagesController;
 use App\Http\Controllers\Admin\PostsController;
 use App\Http\Controllers\Admin\CoursesController;
@@ -81,6 +82,8 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
 
     Route::middleware('can:users')->group(function () {
         Route::get('/orders', [OrdersController::class, 'index']);
+        Route::get('/orders/all', [SiteOrdersController::class, 'all'])->middleware('can:sites');
+        Route::get('/connected-sites/{id}/orders', [SiteOrdersController::class, 'one'])->whereNumber('id')->middleware('can:sites');
         Route::get('/orders/pirate-ship', [OrdersController::class, 'spreadsheet']);
         Route::post('/orders/tracking', [OrdersController::class, 'tracking']);
         Route::get('/orders/{id}', [OrdersController::class, 'show']);
@@ -104,6 +107,8 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::get('/payment-plans', [PaymentPlansController::class, 'index']);
         Route::post('/payment-plans/{id}/check', [PaymentPlansController::class, 'check'])->whereNumber('id');
         Route::delete('/payment-plans/{id}', [PaymentPlansController::class, 'destroy'])->whereNumber('id');
+        Route::post('/courses/{id}/send', [CoursesController::class, 'send'])->whereNumber('id')->middleware('can:sites');
+        Route::post('/programs/{id}/send', [ProgramsController::class, 'send'])->whereNumber('id')->middleware('can:sites');
         Route::get('/certificates', [CertificatesController::class, 'index']);
         Route::post('/certificates', [CertificatesController::class, 'store']);
         Route::post('/certificates/{id}/name', [CertificatesController::class, 'name'])->whereNumber('id');

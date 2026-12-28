@@ -54,7 +54,7 @@ class ContentSharing
     }
 
     /** A file kept for members stays here, so its link there has to name this site. */
-    private function fromHere(?string $body): ?string
+    public function fromHere(?string $body): ?string
     {
         return $body === null ? null : str_replace(['src="/private/', 'href="/private/'], ['src="'.url('/private').'/', 'href="'.url('/private').'/'], $body);
     }
@@ -136,7 +136,7 @@ class ContentSharing
     }
 
     /** Copies what the words link to in the sender's uploads, and points the words at the copies. */
-    private function bringFiles(ConnectedSite $from, string $body): string
+    public function bringFiles(ConnectedSite $from, string $body): string
     {
         $pattern = '~\b(src|href)="((?:'.preg_quote($from->url, '~').')?/uploads/[A-Za-z0-9._-]+)"~';
 

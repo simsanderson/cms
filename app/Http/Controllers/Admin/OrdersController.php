@@ -65,6 +65,7 @@ class OrdersController extends ListController
     protected function headerActions(): array
     {
         return [
+            auth()->user()->can('sites') && auth()->user()->reachableSites()->exists() ? Act::go(__('All sites'), '/admin/orders/all') : null,
             Act::go(__('Spreadsheet for Pirate Ship'), '/admin/orders/pirate-ship', true),
             Act::form(__('Add tracking numbers'), '/admin/orders/tracking', [
                 Field::make('tracking', __('Paste them here'), 'textarea', help: __('One order on each line: order number, tracking number. A spreadsheet with its headings, naming the order and tracking columns, works too. Each buyer is told by email.')),

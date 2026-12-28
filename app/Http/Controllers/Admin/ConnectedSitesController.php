@@ -70,14 +70,16 @@ class ConnectedSitesController extends ListController
         return [
             Act::go(__('Open'), "$url/open", true),
             $owner || auth()->user()->can('users') ? Act::go(__('Users'), "$url/users") : null,
+            auth()->user()->can('users') ? Act::go(__('Orders'), "$url/orders") : null,
             Act::send(__('Check'), "$url/check"),
             $owner ? Act::form(__('Edit'), $url, [
                 Field::make('name', __('Name')),
                 Field::make('may_sign_in', __('People from that site may sign in here without a password. Only allow a site you run: whoever controls it can get into staff accounts here.'), 'toggle'),
-                Field::make('may_send_content', __('That site may send pages, posts and products here. They can also replace the copies it sent before.'), 'toggle'),
+                Field::make('may_send_content', __('That site may send pages, posts, products, courses and programs here. They can also replace the copies it sent before.'), 'toggle'),
                 Field::make('may_manage_users', __('That site may see the accounts here and add new ones, staff included.'), 'toggle'),
+                Field::make('may_see_orders', __('That site may see the orders here, with the names of who placed them.'), 'toggle'),
                 Field::make('circles', __('Circles'), 'multiselect', Circle::orderBy('name')->pluck('name', 'id')->all()),
-            ], ['name' => $site->name, 'may_sign_in' => (bool) $site->may_sign_in, 'may_send_content' => (bool) $site->may_send_content, 'may_manage_users' => (bool) $site->may_manage_users, 'circles' => $site->circles->pluck('id')->map(strval(...))->all()], 'put') : null,
+            ], ['name' => $site->name, 'may_sign_in' => (bool) $site->may_sign_in, 'may_send_content' => (bool) $site->may_send_content, 'may_manage_users' => (bool) $site->may_manage_users, 'may_see_orders' => (bool) $site->may_see_orders, 'circles' => $site->circles->pluck('id')->map(strval(...))->all()], 'put') : null,
             $owner ? Act::delete($url, __('Disconnect :name?', ['name' => $site->name]), __('Disconnect')) : null,
         ];
     }
@@ -165,11 +167,13 @@ class ConnectedSitesController extends ListController
             'may_sign_in' => ['boolean'],
             'may_send_content' => ['boolean'],
             'may_manage_users' => ['boolean'],
+            'may_see_orders' => ['boolean'],
             'circles' => ['array'], 'circles.*' => ['integer', 'exists:circles,id'],
         ]);
 
         $site->update(['name' => $data['name'], 'may_sign_in' => (bool) ($data['may_sign_in'] ?? false),
-            'may_send_content' => (bool) ($data['may_send_content'] ?? false), 'may_manage_users' => (bool) ($data['may_manage_users'] ?? false)]);
+            'may_send_content' => (bool) ($data['may_send_content'] ?? false), 'may_manage_users' => (bool) ($data['may_manage_users'] ?? false),
+            'may_see_orders' => (bool) ($data['may_see_orders'] ?? false)]);
         $site->circles()->sync($data['circles'] ?? []);
         Notice::success(__('Saved'));
 

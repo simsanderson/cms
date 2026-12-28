@@ -16,6 +16,8 @@ use App\Support\Act;
 use App\Support\Audience;
 use App\Support\Money;
 use App\Support\Notice;
+use App\Services\CourseSharing;
+use App\Support\SendsCourses;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -26,6 +28,8 @@ use Inertia\Inertia;
 
 class ProgramsController extends ListController
 {
+    use SendsCourses;
+
     protected array $searchable = ['title'];
 
     protected array $sortable = ['id', 'title'];
@@ -61,11 +65,17 @@ class ProgramsController extends ListController
         return [Act::go(__('New program'), '/admin/programs/create')];
     }
 
+    public function send(Request $request, int $id, CourseSharing $sharing)
+    {
+        return $this->sendToSites($request, Program::findOrFail($id), $sharing);
+    }
+
     protected function actions(Model $program): array
     {
         return [
             Act::go(__('Edit'), "/admin/programs/{$program->id}/edit"),
             Act::go(__('View'), url("programs/{$program->slug}"), true),
+            $this->sendAction($program, '/admin/programs'),
             Act::delete("/admin/programs/{$program->id}", __('Delete :name?', ['name' => $program->title])),
         ];
     }

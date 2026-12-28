@@ -72,6 +72,11 @@ only for a staff account that already exists there with the same email and a rol
 asking site. The asking site only lets people with two-step sign-in use it; the receiving site does not ask for its own
 two-step code, so allowing a site means trusting it with those accounts.
 
+**Courses and orders across sites (item 113).** A course, or a program with its courses, is sent the same way, under the
+same permission as pages; each site keeps its own copy, price, terms and students. Orders are only looked at, under a
+separate permission: the newest of every site together, or one site's page by page. Sending, cancelling and refunds are
+done on the site the order is on.
+
 **Content and accounts across sites.** Each is off until the receiving site's owner allows it for that connection.
 - Pages and posts are sent from their list. A new copy arrives as a draft, with the pictures and files it uses; sending again
   replaces the copy's words and pictures and keeps its address and whether it shows. Files are only fetched from the sender's

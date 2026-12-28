@@ -1708,5 +1708,20 @@
     "Who signs it": "Quién lo firma",
     "Their title": "Su cargo",
     "What every certificate says. Leave a box empty to use the words shown in it. Turn certificates on in each course or program.": "Lo que dice cada certificado. Deje una casilla vacía para usar las palabras que muestra. Active los certificados en cada curso o programa.",
-    "Picture of the signature": "Imagen de la firma"
+    "Picture of the signature": "Imagen de la firma",
+    "That site may send pages, posts, products, courses and programs here. They can also replace the copies it sent before.": "Ese sitio puede enviar aquí páginas, entradas, productos, cursos y programas. También puede reemplazar las copias que envió antes.",
+    "That site may see the orders here, with the names of who placed them.": "Ese sitio puede ver los pedidos de aquí, con los nombres de quienes los hicieron.",
+    "All sites": "Todos los sitios",
+    "Some sites are not shown": "Algunos sitios no se muestran",
+    ":names did not answer, or does not allow this site to see its orders.": ":names no respondió o no permite que este sitio vea sus pedidos.",
+    "Orders on all sites": "Pedidos de todos los sitios",
+    "Could not get the orders": "No se pudieron obtener los pedidos",
+    "Orders on :name": "Pedidos de :name",
+    "Site": "Sitio",
+    "Bought": "Comprado",
+    "Only this site": "Solo este sitio",
+    "A new copy arrives as a draft for that site to publish. Sending again brings its words, lessons and files up to date, and leaves its price and students alone.": "Una copia nueva llega como borrador para que ese sitio la publique. Volver a enviarla actualiza sus textos, lecciones y archivos, y no cambia su precio ni sus estudiantes.",
+    "a file or picture did not arrive; send it again": "no llegó un archivo o una imagen; envíelo de nuevo",
+    "No price was set": "No se puso precio",
+    ":names uses other money. Set the price there before publishing.": ":names usa otra moneda. Ponga el precio allí antes de publicar."
 }
