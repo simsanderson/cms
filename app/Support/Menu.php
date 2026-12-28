@@ -35,6 +35,7 @@ class Menu
             ]],
             [__('Learning'), [
                 $item('mark', __('Marking'), '/admin/marking', 'check'),
+                $item('content', __('Applications'), '/admin/applications', 'inbox'),
                 $item('content', __('Enrollments'), '/admin/enrollments', 'badge'),
                 $item('content', __('Courses'), '/admin/courses', 'graduation'),
                 $item('content', __('Programs'), '/admin/programs', 'layers'),

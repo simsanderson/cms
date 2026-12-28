@@ -3,14 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Course;
-use App\Models\Order;
 use App\Models\Program;
+use App\Services\Admissions;
 use App\Services\Enrollment;
-use App\Support\Money;
+use App\Support\Audience;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 /** Enrolling from a course's or program's own page. Paying is done on the order it makes. */
 class EnrollController extends Controller
@@ -23,6 +21,36 @@ class EnrollController extends Controller
     public function program(Request $request, string $slug, Enrollment $enrollment)
     {
         return $this->enroll($request, Program::where('slug', $slug)->firstOrFail(), '/programs/', $enrollment);
+    }
+
+    public function applyCourse(Request $request, string $slug, Admissions $admissions, Enrollment $enrollment)
+    {
+        return $this->apply($request, Course::where('slug', $slug)->firstOrFail(), '/courses/', $admissions, $enrollment);
+    }
+
+    public function applyProgram(Request $request, string $slug, Admissions $admissions, Enrollment $enrollment)
+    {
+        return $this->apply($request, Program::where('slug', $slug)->firstOrFail(), '/programs/', $admissions, $enrollment);
+    }
+
+    private function apply(Request $request, Course|Program $what, string $path, Admissions $admissions, Enrollment $enrollment)
+    {
+        $back = redirect($path.$what->slug);
+        $user = $request->user();
+
+        // Signing in brings them here by a plain visit; only a press applies.
+        if (! $request->isMethod('post')) {
+            return $back;
+        }
+
+        abort_unless($what->approval && $what->price !== null && $what->published && (new Audience($user))->allows($what->audience), 404);
+        $note = $request->validate(['note' => ['nullable', 'string', 'max:5000']])['note'] ?? null;
+
+        if (! $enrollment->of($what, $user)) {
+            Cache::lock("enroll:{$user->id}", 30)->block(10, fn () => $admissions->apply($what, $user, $note));
+        }
+
+        return $back;
     }
 
     private function enroll(Request $request, Course|Program $what, string $path, Enrollment $enrollment)
@@ -47,29 +75,7 @@ class EnrollController extends Controller
                 return $back;
             }
 
-            $column = $what instanceof Course ? 'course_id' : 'program_id';
-            $earlier = Order::where('user_id', $user->id)->whereIn('status', ['waiting', 'held'])
-                ->whereHas('items', fn ($query) => $query->where($column, $what->id))->latest('id')->first();
-
-            // One already on its way is gone back to, so nothing is paid for twice.
-            if ($earlier && ($earlier->status === 'held' || $earlier->stock_taken)) {
-                return redirect('/order/'.$earlier->token);
-            }
-
-            $order = DB::transaction(function () use ($earlier, $what, $user, $column) {
-                $order = $earlier ?? new Order(['token' => Str::random(40)]);
-                $order->fill([
-                    'user_id' => $user->id, 'name' => $user->name, 'email' => $user->email, 'language' => app()->getLocale(), 'status' => 'waiting',
-                    'currency' => Money::currency(), 'subtotal' => $what->price, 'shipping' => 0, 'discount' => 0, 'code' => null, 'total' => $what->price, 'paypal_order' => null,
-                ])->save();
-                $order->items()->delete();
-                $order->items()->create([
-                    $column => $what->id, 'months' => $what->months, 'title' => $what->shown('title'),
-                    'kind' => $what instanceof Course ? 'course' : 'program', 'price' => $what->price, 'quantity' => 1, 'taxable' => false,
-                ]);
-
-                return $order;
-            });
+            $order = $enrollment->order($what, $user, app()->getLocale());
 
             return redirect('/order/'.$order->token);
         });

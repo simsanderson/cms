@@ -62,6 +62,8 @@ Route::get('/programs', [ProgramController::class, 'index']);
 Route::get('/programs/{slug}', [ProgramController::class, 'show']);
 Route::get('/courses', [CourseController::class, 'index']);
 Route::get('/courses/{slug}', [CourseController::class, 'show']);
+Route::match(['get', 'post'], '/courses/{slug}/apply', [EnrollController::class, 'applyCourse'])->middleware(['auth', 'throttle:10,1']);
+Route::match(['get', 'post'], '/programs/{slug}/apply', [EnrollController::class, 'applyProgram'])->middleware(['auth', 'throttle:10,1']);
 Route::match(['get', 'post'], '/courses/{slug}/enroll', [EnrollController::class, 'course'])->middleware(['auth', 'throttle:20,1']);
 Route::match(['get', 'post'], '/programs/{slug}/enroll', [EnrollController::class, 'program'])->middleware(['auth', 'throttle:20,1']);
 Route::get('/courses/{slug}/work/{work}', [WorkController::class, 'show'])->whereNumber('work');
@@ -91,6 +93,8 @@ Route::post('/cart/update', [CartController::class, 'update'])->middleware('thro
 Route::get('/checkout', [CheckoutController::class, 'show']);
 Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:checkout');
 Route::get('/order/{token}', [CheckoutController::class, 'order'])->middleware('throttle:60,1');
+// The link sent with an approval: signing in first, so they can pay.
+Route::get('/order/{token}/open', fn (string $token) => redirect('/order/'.rawurlencode($token)))->middleware('auth');
 Route::post('/order/{token}/code', [CheckoutController::class, 'code'])->middleware(['auth', 'throttle:10,1']);
 Route::post('/order/{token}/pay', [CheckoutController::class, 'pay'])->middleware('throttle:checkout');
 Route::get('/order/{token}/paid', [CheckoutController::class, 'paid'])->middleware('throttle:20,1');

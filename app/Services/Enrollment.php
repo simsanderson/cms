@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Application;
 use App\Models\Course;
 use App\Models\Enrollment as Enrolled;
 use App\Models\Order;
@@ -9,6 +10,9 @@ use App\Models\Program;
 use App\Models\ProgramStudent;
 use App\Models\User;
 use App\Support\Audience;
+use App\Support\Money;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /** Who is in what: enrolling, and what a person may start. */
 class Enrollment
@@ -91,7 +95,41 @@ class Enrollment
     {
         return $what->published && $what->price !== null && (new Audience($user))->allows($what->audience)
             && ! $this->of($what, $user) && ! ($what instanceof Program && $this->needs($what, $user))
-            && ! $this->has($what, $user);
+            && ! $this->has($what, $user)
+            && (! $what->approval || $this->application($what, $user)?->status === 'approved');
+    }
+
+    /** What this person last asked about it, and the answer. */
+    public function application(Course|Program $what, User $user): ?Application
+    {
+        return Application::where('user_id', $user->id)->where($this->column($what), $what->id)->latest('id')->first();
+    }
+
+    /** The order they pay: the unpaid one brought up to date, or a new one. One already being paid is left as it is. */
+    public function order(Course|Program $what, User $user, string $language): Order
+    {
+        $column = $this->column($what);
+        $earlier = Order::where('user_id', $user->id)->whereIn('status', ['waiting', 'held'])
+            ->whereHas('items', fn ($query) => $query->where($column, $what->id))->latest('id')->first();
+
+        if ($earlier && ($earlier->status === 'held' || $earlier->stock_taken)) {
+            return $earlier;
+        }
+
+        return DB::transaction(function () use ($earlier, $what, $user, $column, $language) {
+            $order = $earlier ?? new Order(['token' => Str::random(40)]);
+            $order->fill([
+                'user_id' => $user->id, 'name' => $user->name, 'email' => $user->email, 'language' => $language, 'status' => 'waiting',
+                'currency' => Money::currency(), 'subtotal' => $what->price, 'shipping' => 0, 'discount' => 0, 'code' => null, 'total' => $what->price, 'paypal_order' => null,
+            ])->save();
+            $order->items()->delete();
+            $order->items()->create([
+                $column => $what->id, 'months' => $what->months, 'title' => $what->shown('title'),
+                'kind' => $what instanceof Course ? 'course' : 'program', 'price' => $what->price, 'quantity' => 1, 'taxable' => false,
+            ]);
+
+            return $order;
+        });
     }
 
     /** Already in the course by another way, such as a program that holds it. */

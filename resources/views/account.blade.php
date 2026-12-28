@@ -28,6 +28,17 @@
             @endif
             <p><a href="{{ url('/courses') }}">{{ __('All courses') }}</a></p>
         @endif
+        @if ($applications->isNotEmpty())
+            <h2>{{ __('My applications') }}</h2>
+            <ul class="cart">
+                @foreach ($applications as $one)
+                    <li>
+                        <span class="cart-what"><a href="{{ url(($one->course ? '/courses/' : '/programs/').$one->what()->slug) }}">{{ $one->what()->shown('title') }}</a></span>
+                        <span>{{ $one->statusLabel() }}</span>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
         @if ($work->isNotEmpty())
             <h2>{{ __('My assignments and tests') }}</h2>
             <ul class="cart">

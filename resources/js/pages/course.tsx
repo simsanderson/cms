@@ -12,7 +12,7 @@ import { __ } from '@/lib/words';
 type Lesson = { id: number; title: string; published: boolean };
 type Props = {
     title: string; id: number | null; view: string | null; machine: boolean; currency: string;
-    record: Words & { slug: string; image_id: number | null; audience: string; published: boolean; price: string; months: number | string; translations: Record<string, Words>; markers: number[] };
+    record: Words & { slug: string; image_id: number | null; audience: string; published: boolean; price: string; months: number | string; approval: boolean; translations: Record<string, Words>; markers: number[] };
     works: { id: number; title: string; kind: string; published: boolean }[]; staff: { id: number; name: string }[];
     image: Pick<Media, 'id' | 'thumb_url' | 'title'> | null; lessons: Lesson[];
     audiences: { value: string; label: string }[]; languages: Record<string, string>;
@@ -82,6 +82,9 @@ export default function CourseEditor({ title, id, currency, view, machine, recor
                             <Input id="months" type="number" min={1} max={600} value={form.data.months} onChange={(e) => form.setData('months', e.target.value)} />
                         </Row>
                     </div>
+                    <Toggle label={__('Staff approve each person first')} help={__('They apply on its page. Approving sends them the link to pay, and paying enrolls them. Needs a price, or 0.')}
+                        checked={form.data.approval} onChange={(value) => form.setData('approval', value)} />
+                    {errors.approval && <p role="alert" className="text-destructive text-sm">{errors.approval}</p>}
                     <Row label={__('Who can take it')} htmlFor="audience" help={__('Anyone else does not see it in the list or in search. To sell to people who have no account yet, choose Everyone.')} error={errors.audience}>
                         <select id="audience" className={boxed} value={form.data.audience} onChange={(e) => form.setData('audience', e.target.value)}>
                             {audiences.map((choice) => <option key={choice.value} value={choice.value}>{choice.label}</option>)}

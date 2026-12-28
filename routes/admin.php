@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\PostsController;
 use App\Http\Controllers\Admin\CoursesController;
 use App\Http\Controllers\Admin\LessonsController;
 use App\Http\Controllers\Admin\MarkingController;
+use App\Http\Controllers\Admin\ApplicationsController;
 use App\Http\Controllers\Admin\EnrollmentsController;
 use App\Http\Controllers\Admin\ProductsController;
 use App\Http\Controllers\Admin\ProgramsController;
@@ -97,6 +98,9 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
     });
 
     Route::middleware('can:content')->group(function () {
+        Route::get('/applications', [ApplicationsController::class, 'index']);
+        Route::post('/applications/{id}/approve', [ApplicationsController::class, 'approve'])->whereNumber('id');
+        Route::post('/applications/{id}/decline', [ApplicationsController::class, 'decline'])->whereNumber('id');
         Route::resource('enrollments', EnrollmentsController::class)->only(['index', 'store', 'destroy'])->parameters(['enrollments' => 'id']);
         Route::get('/courses/{course}/work/create', [WorksController::class, 'create'])->whereNumber('course');
         Route::post('/courses/{course}/work', [WorksController::class, 'store'])->whereNumber('course');

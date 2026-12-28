@@ -6,15 +6,38 @@
 @elseif ($what->price !== null && $what->published && ! (auth()->user() && $enrollment->has($what, auth()->user())))
     <div class="enroll form">
         <p class="price">{{ $what->price === 0 ? __('Free') : \App\Support\Money::show($what->price) }} · {{ $what->months ? __('Open for :months months', ['months' => $what->months]) : __('Open for good') }}</p>
-        @guest
-            <p><a class="due" href="{{ url($path.'/enroll') }}">{{ __('Sign in to enroll') }}</a></p>
-        @else
-            @if ($enrollment->offered($what, auth()->user()))
+        @if ($what->approval)
+            @php($asked = auth()->user() ? $enrollment->application($what, auth()->user()) : null)
+            @guest
+                <p><a class="due" href="{{ url($path.'/apply') }}">{{ __('Sign in to apply') }}</a></p>
+            @elseif ($asked?->status === 'waiting')
+                <p class="sent">{{ __('You have applied. We will write to you with the answer.') }}</p>
+            @elseif ($asked?->status !== 'approved')
+                @if ($asked)<p class="note">{{ __('Your last application was not approved.') }}</p>@endif
+                <form method="post" action="{{ url($path.'/apply') }}">
+                    @csrf
+                    <label for="note">{{ __('Anything you would like us to know (optional)') }}</label>
+                    <textarea id="note" name="note" rows="5" maxlength="5000">{{ old('note') }}</textarea>
+                    <button type="submit">{{ __('Apply') }}</button>
+                </form>
+            @elseif ($enrollment->offered($what, auth()->user()))
+                <p class="sent">{{ __('You are approved.') }}</p>
                 <form method="post" action="{{ url($path.'/enroll') }}">
                     @csrf
                     <button type="submit">{{ __('Enroll') }}</button>
                 </form>
             @endif
-        @endguest
+        @else
+            @guest
+                <p><a class="due" href="{{ url($path.'/enroll') }}">{{ __('Sign in to enroll') }}</a></p>
+            @else
+                @if ($enrollment->offered($what, auth()->user()))
+                    <form method="post" action="{{ url($path.'/enroll') }}">
+                        @csrf
+                        <button type="submit">{{ __('Enroll') }}</button>
+                    </form>
+                @endif
+            @endguest
+        @endif
     </div>
 @endif

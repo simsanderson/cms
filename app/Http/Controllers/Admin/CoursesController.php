@@ -112,6 +112,7 @@ class CoursesController extends ListController
             'published' => ['boolean'],
             'price' => ['nullable', 'numeric', 'min:0', 'max:1000000000', 'decimal:0,'.PayPal::decimals(Money::currency())],
             'months' => ['nullable', 'integer', 'min:1', 'max:600'],
+            'approval' => ['boolean', Rule::when($request->boolean('approval') && ! filled($request->input('price')), 'declined')],
             'markers' => ['array'],
             'markers.*' => ['integer'],
             'translations' => ['nullable', 'array'],
@@ -163,7 +164,7 @@ class CoursesController extends ListController
             'record' => [
                 'title' => $course->title ?? '', 'slug' => $course->slug ?? '', 'excerpt' => $course->excerpt ?? '', 'body' => $course->body ?? '',
                 'image_id' => $course->image_id, 'audience' => $course->audience, 'published' => (bool) $course->published,
-                'price' => Money::typed($course->price), 'months' => $course->months ?? '',
+                'price' => Money::typed($course->price), 'months' => $course->months ?? '', 'approval' => (bool) $course->approval,
                 'translations' => self::words($course->translations),
                 'markers' => $course->markers ?? [],
             ],

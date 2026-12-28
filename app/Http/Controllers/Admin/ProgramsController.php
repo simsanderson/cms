@@ -159,6 +159,7 @@ class ProgramsController extends ListController
             'published' => ['boolean'],
             'price' => ['nullable', 'numeric', 'min:0', 'max:1000000000', 'decimal:0,'.PayPal::decimals(Money::currency())],
             'months' => ['nullable', 'integer', 'min:1', 'max:600'],
+            'approval' => ['boolean', Rule::when($request->boolean('approval') && ! filled($request->input('price')), 'declined')],
             'requires_id' => ['nullable', 'integer', Rule::exists('programs', 'id')],
             'courses' => ['array', 'max:100'],
             'courses.*' => ['integer', 'distinct', Rule::exists('courses', 'id')],
@@ -202,7 +203,7 @@ class ProgramsController extends ListController
             'record' => [
                 'title' => $program->title ?? '', 'slug' => $program->slug ?? '', 'excerpt' => $program->excerpt ?? '', 'body' => $program->body ?? '',
                 'image_id' => $program->image_id, 'audience' => $program->audience, 'published' => (bool) $program->published,
-                'price' => Money::typed($program->price), 'months' => $program->months ?? '',
+                'price' => Money::typed($program->price), 'months' => $program->months ?? '', 'approval' => (bool) $program->approval,
                 'requires_id' => $program->requires_id, 'courses' => $program->exists ? $program->courses()->pluck('courses.id') : [],
                 'translations' => CoursesController::words($program->translations),
             ],

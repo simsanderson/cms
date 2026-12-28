@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Application;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Order;
@@ -10,6 +11,7 @@ use App\Models\Program;
 use App\Models\ProgramStudent;
 use App\Models\Submission;
 use App\Support\Audience;
+use App\Services\Enrollment as Enrolling;
 use App\Services\Progress;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -58,6 +60,10 @@ class AccountController extends Controller
         // The latest of each thing they have handed in.
         $work = Submission::where('user_id', $user->id)->with('work.course')->orderByDesc('id')->get()->unique('work_id')->take(20);
 
-        return response()->view('account', compact('user', 'downloads', 'orders', 'courses', 'anyCourses', 'programs', 'work'))->header('Cache-Control', 'private, no-store');
+        // What they have asked for and are not yet in.
+        $applications = Application::where('user_id', $user->id)->with(['course', 'program'])->latest('id')->get()
+            ->reject(fn (Application $one) => app(Enrolling::class)->of($one->what(), $user))->values();
+
+        return response()->view('account', compact('applications', 'user', 'downloads', 'orders', 'courses', 'anyCourses', 'programs', 'work'))->header('Cache-Control', 'private, no-store');
     }
 }

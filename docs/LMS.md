@@ -45,3 +45,7 @@ Owner, 2026-12-27. The first use is a counseling school, but any site can set up
 - Progress (item 107): a student marks each lesson finished. A course is complete when every lesson is finished and every
   assignment and test passed, and a program finishes itself when all its courses are complete. All of it belongs to the
   person, not the enrollment, so it is still there when they enroll again; a test not yet passed gets its tries afresh.
+- Approval (item 108): a course or program with a price (or 0) may require approval. A signed-in person applies on its
+  page, editors are told, and Learning, Applications approves or declines. Approving a priced one makes their order and
+  sends the link by email and push; paying enrolls them. A free one enrolls them at once. Approval stands, so enrolling
+  again later needs only payment, until staff decline it.
