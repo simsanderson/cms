@@ -70,6 +70,7 @@ class SettingsController extends Controller
             ] : null,
             'appearance' => $user->can('owner') ? $this->look() : null,
             'store' => $user->can('users') ? $this->store() : null,
+            'certificate' => $user->can('users') ? $this->certificate() : null,
             'mail' => $user->can('owner') ? $this->mailValues() : null,
             'templates' => $user->can('users') ? $this->templates() : null,
             'stickyHeader' => (bool) (Design::draft('template:header')['sticky'] ?? Setting::group('header')['sticky'] ?? false),
@@ -362,6 +363,32 @@ class SettingsController extends Controller
     }
 
     /** @return array<string, mixed> */
+    private function certificate(): array
+    {
+        $saved = Setting::group('certificate');
+        $picture = fn (string $key) => Media::find($saved[$key] ?? 0)?->only(['id', 'thumb_url']);
+
+        return [
+            'organization' => $saved['organization'] ?? '', 'heading' => $saved['heading'] ?? '', 'statement' => $saved['statement'] ?? '',
+            'signer' => $saved['signer'] ?? '', 'signer_title' => $saved['signer_title'] ?? '', 'logo' => $picture('logo'), 'signature' => $picture('signature'),
+            'defaults' => ['organization' => config('app.name'), 'heading' => __('Certificate of completion'), 'statement' => __('has successfully completed')],
+        ];
+    }
+
+    public function saveCertificate(Request $request)
+    {
+        // Anyone holding the address sees the certificate, so its pictures must be ones all may see.
+        $picture = ['nullable', 'integer', Rule::exists('media', 'id')->where(fn ($query) => $query->where('type', 'like', 'image/%')->where('disk', '!=', 'local'))];
+        $data = $request->validate([
+            'organization' => ['nullable', 'string', 'max:150'], 'heading' => ['nullable', 'string', 'max:150'], 'statement' => ['nullable', 'string', 'max:300'],
+            'signer' => ['nullable', 'string', 'max:150'], 'signer_title' => ['nullable', 'string', 'max:150'], 'logo' => $picture, 'signature' => $picture,
+        ]);
+        Setting::saveGroup('certificate', $data);
+        Notice::success(__('Saved'));
+
+        return back();
+    }
+
     private function accountValues(): array
     {
         $settings = Setting::group('accounts');

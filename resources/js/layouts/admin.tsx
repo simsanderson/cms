@@ -1,5 +1,5 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { ArrowRightLeft, BadgeCheck, Building2, CircleDot, ClipboardCheck, ClipboardList, File, Globe, GraduationCap, Home, Image, Inbox, Languages, Layers, Lock, Megaphone, Menu as MenuIcon, Newspaper, Settings, User, Users, Package, Receipt, Percent } from 'lucide-react';
+import { ArrowRightLeft, Award, BadgeCheck, Building2, CircleDot, ClipboardCheck, ClipboardList, File, Globe, GraduationCap, Home, Image, Inbox, Languages, Layers, Lock, Megaphone, Menu as MenuIcon, Newspaper, Settings, User, Users, Package, Receipt, Percent } from 'lucide-react';
 import { useState } from 'react';
 import { Notices } from '@/components/notice';
 import { Button } from '@/components/ui/button';
@@ -10,7 +10,7 @@ import { ThemeButton } from '@/layouts/theme';
 import { __, setWords } from '@/lib/words';
 import type { Shared } from '@/types';
 
-const icons = { check: ClipboardCheck, layers: Layers, graduation: GraduationCap, megaphone: Megaphone, inbox: Inbox, home: Home, menu: MenuIcon, file: File, newspaper: Newspaper, image: Image, languages: Languages, users: Users, building: Building2, badge: BadgeCheck, globe: Globe, circles: CircleDot, package: Package, receipt: Receipt, percent: Percent, clipboard: ClipboardList, lock: Lock, settings: Settings };
+const icons = { check: ClipboardCheck, layers: Layers, graduation: GraduationCap, megaphone: Megaphone, inbox: Inbox, home: Home, menu: MenuIcon, file: File, newspaper: Newspaper, image: Image, languages: Languages, users: Users, building: Building2, badge: BadgeCheck, award: Award, globe: Globe, circles: CircleDot, package: Package, receipt: Receipt, percent: Percent, clipboard: ClipboardList, lock: Lock, settings: Settings };
 
 function Nav({ onGo }: { onGo?: () => void }) {
     const { menu } = usePage<Shared>().props;

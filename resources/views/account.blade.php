@@ -28,6 +28,17 @@
             @endif
             <p><a href="{{ url('/courses') }}">{{ __('All courses') }}</a></p>
         @endif
+        @if ($certificates->isNotEmpty())
+            <h2>{{ __('My certificates') }}</h2>
+            <ul class="cart">
+                @foreach ($certificates as $one)
+                    <li>
+                        <span class="cart-what"><a href="{{ $one->url() }}">{{ $one->shownTitle() }}</a></span>
+                        <span>{{ $one->issued_at->translatedFormat('j F Y') }}</span>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
         @if ($plans->isNotEmpty())
             <h2>{{ __('My payments') }}</h2>
             <ul class="cart">

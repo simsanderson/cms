@@ -10,6 +10,7 @@ use App\Http\Controllers\EmailChangeController;
 use App\Http\Controllers\AppManifestController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\FormController;
 use App\Http\Controllers\InviteController;
@@ -60,6 +61,7 @@ Route::get('/account', [AccountController::class, 'show'])->middleware('auth');
 
 Route::get('/programs', [ProgramController::class, 'index']);
 Route::get('/programs/{slug}', [ProgramController::class, 'show']);
+Route::get('/certificate/{code}', [CertificateController::class, 'show'])->where('code', '[A-Za-z0-9]+')->middleware('throttle:60,1');
 Route::get('/courses', [CourseController::class, 'index']);
 Route::get('/courses/{slug}', [CourseController::class, 'show']);
 Route::match(['get', 'post'], '/courses/{slug}/apply', [EnrollController::class, 'applyCourse'])->middleware(['auth', 'throttle:10,1']);

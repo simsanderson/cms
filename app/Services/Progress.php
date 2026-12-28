@@ -121,6 +121,10 @@ class Progress
      */
     public function finish(Course $course, int $user): void
     {
+        if ($course->certificate && $this->course($course, $user)->complete) {
+            app(Certificates::class)->award($course, $user);
+        }
+
         foreach ($course->programs()->where('published', true)->get() as $program) {
             $record = ProgramStudent::where('program_id', $program->id)->where('user_id', $user)->first();
 
@@ -132,6 +136,10 @@ class Progress
 
             if ($all->of > 0 && $all->done === $all->of) {
                 ProgramStudent::updateOrCreate(['program_id' => $program->id, 'user_id' => $user], ['finished_at' => now()]);
+
+                if ($program->certificate) {
+                    app(Certificates::class)->award($program, $user);
+                }
             }
         }
     }

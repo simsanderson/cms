@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Application;
+use App\Models\Certificate;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Order;
@@ -68,6 +69,8 @@ class AccountController extends Controller
         // What they are paying for in parts.
         $plans = PaymentPlan::where('user_id', $user->id)->where('paid', '>', 0)->with('order.items')->latest('id')->get();
 
-        return response()->view('account', compact('plans', 'applications', 'user', 'downloads', 'orders', 'courses', 'anyCourses', 'programs', 'work'))->header('Cache-Control', 'private, no-store');
+        $certificates = Certificate::where('user_id', $user->id)->whereNull('withdrawn_at')->with(['course', 'program'])->latest('id')->get();
+
+        return response()->view('account', compact('certificates', 'plans', 'applications', 'user', 'downloads', 'orders', 'courses', 'anyCourses', 'programs', 'work'))->header('Cache-Control', 'private, no-store');
     }
 }

@@ -1,6 +1,8 @@
 {{-- What a course or program costs, and the way in. $what is one of them; $path its address. --}}
 @php($enrollment = app(\App\Services\Enrollment::class))
 @php($mine = $enrollment->of($what, auth()->user()))
+@php($earned = auth()->user() ? \App\Models\Certificate::where('user_id', auth()->id())->where($what instanceof \App\Models\Course ? 'course_id' : 'program_id', $what->id)->whereNull('withdrawn_at')->first() : null)
+@if ($earned)<p class="sent"><a href="{{ $earned->url() }}">{{ __('See your certificate') }}</a></p>@endif
 @if ($mine)
     <p class="note">{{ $mine->ends_at ? __('You are enrolled until :date.', ['date' => $mine->ends_at->translatedFormat('j F Y')]) : __('You are enrolled.') }}</p>
 @elseif ($what->price !== null && $what->published && ! (auth()->user() && $enrollment->has($what, auth()->user())))

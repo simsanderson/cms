@@ -60,3 +60,9 @@ Owner, 2026-12-27. The first use is a counseling school, but any site can set up
   student once, by email and push, and locks nothing; staff decide, under Learning, Payment plans and Enrollments. Ending
   the enrollment or cancelling the order stops the charges. A discount code lowers each payment alike. After three failed
   charges in a row PayPal pauses the subscription. Refunds of single payments are made in PayPal and not tracked here.
+- Certificates (item 112): each course and program has a "Gives a certificate" switch. A student gets one on completing
+  it (by the same rules as progress, or staff marking a program finished), and is told by email and push. It has its own
+  address, which anyone given it can use to see it is real, and prints or saves as PDF from the browser. It keeps the name
+  and title it was given under. Settings, Certificates sets the wording, signer, logo and signature. Staff see them under
+  Learning, Certificates, and can correct a name, withdraw, restore or give one by hand. Turning it on later gives them
+  to those already finished, without writing to them.

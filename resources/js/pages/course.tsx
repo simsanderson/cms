@@ -13,7 +13,7 @@ import { __ } from '@/lib/words';
 type Lesson = { id: number; title: string; published: boolean };
 type Props = {
     title: string; id: number | null; view: string | null; machine: boolean; currency: string;
-    record: Words & { slug: string; image_id: number | null; audience: string; published: boolean; price: string; months: number | string; approval: boolean; in_order: boolean; translations: Record<string, Words>; markers: number[] };
+    record: Words & { slug: string; image_id: number | null; audience: string; published: boolean; price: string; months: number | string; approval: boolean; in_order: boolean; certificate: boolean; translations: Record<string, Words>; markers: number[] };
     works: { id: number; title: string; kind: string; published: boolean }[]; staff: { id: number; name: string }[];
     image: Pick<Media, 'id' | 'thumb_url' | 'title'> | null; lessons: Lesson[];
     audiences: { value: string; label: string }[]; languages: Record<string, string>;
@@ -103,6 +103,7 @@ export default function CourseEditor({ title, id, currency, view, machine, recor
                         ))}
                     </fieldset>
                     <Toggle label={__('Lessons are taken in order')} help={__('Each opens when the one before is finished. Off: any order.')} checked={form.data.in_order} onChange={(value) => form.setData('in_order', value)} />
+                    <Toggle label={__('Gives a certificate')} help={__('A student gets it on completing it. Set what it says under Settings, Certificates.')} checked={form.data.certificate} onChange={(value) => form.setData('certificate', value)} />
                     <Toggle label={__('Published')} help={__('Off keeps it from everyone but editors.')} checked={form.data.published} onChange={(value) => form.setData('published', value)} />
                 </div>
             </form>

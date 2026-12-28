@@ -15,7 +15,15 @@ import { Sortable } from '@/components/sortable';
 import { __ } from '@/lib/words';
 
 type Mail = Record<'host' | 'port' | 'username' | 'password' | 'from_address' | 'from_name', string | number>;
+type Picture = { id: number; thumb_url: string | null } | null;
+
+type CertificateWords = {
+    organization: string; heading: string; statement: string; signer: string; signer_title: string; logo: Picture; signature: Picture;
+    defaults: { organization: string; heading: string; statement: string };
+};
+
 type Props = {
+    certificate: CertificateWords | null;
     tab: string;
     templates: { key: string; label: string; changed: boolean; drafted: boolean; history: Version[]; at: string | null }[] | null;
     stickyHeader: boolean;
@@ -497,6 +505,47 @@ function LanguagesTab({ choices, translator, github }: { choices: NonNullable<Pr
 
 type Icon = { preview: string; chosen: boolean; color: string; smallest: number; media: number | null };
 
+function CertificatesTab({ certificate }: { certificate: CertificateWords }) {
+    const form = useForm({
+        organization: certificate.organization, heading: certificate.heading, statement: certificate.statement, signer: certificate.signer,
+        signer_title: certificate.signer_title, logo: certificate.logo?.id ?? null, signature: certificate.signature?.id ?? null,
+    });
+    const [pictures, setPictures] = useState({ logo: certificate.logo?.thumb_url ?? null, signature: certificate.signature?.thumb_url ?? null });
+    const [picking, setPicking] = useState<'logo' | 'signature' | null>(null);
+    const errors = form.errors as Record<string, string>;
+    const words = [
+        ['organization', __('Name of your organization'), certificate.defaults.organization],
+        ['heading', __('Heading'), certificate.defaults.heading],
+        ['statement', __('Words between the name and the course'), certificate.defaults.statement],
+        ['signer', __('Who signs it'), ''],
+        ['signer_title', __('Their title'), ''],
+    ] as const;
+
+    return (
+        <Card>
+            <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/certificate', { preserveScroll: true }); }}>
+                <p className="text-muted-foreground text-sm">{__('What every certificate says. Leave a box empty to use the words shown in it. Turn certificates on in each course or program.')}</p>
+                {words.map(([key, label, usual]) => (
+                    <Row key={key} label={label} htmlFor={`certificate-${key}`} error={errors[key]}>
+                        <Input id={`certificate-${key}`} placeholder={usual} value={form.data[key]} onChange={(e) => form.setData(key, e.target.value)} />
+                    </Row>
+                ))}
+                {([['logo', __('Logo')], ['signature', __('Picture of the signature')]] as const).map(([key, label]) => (
+                    <Row key={key} label={label} error={errors[key]}>
+                        <div className="flex items-center gap-3">
+                            {pictures[key] && <img src={pictures[key]} alt="" className="size-20 rounded-md border object-contain" />}
+                            <Button type="button" variant="outline" onClick={() => setPicking(key)}>{__('Choose image')}</Button>
+                            {form.data[key] && <Button type="button" variant="ghost" onClick={() => { form.setData(key, null); setPictures({ ...pictures, [key]: null }); }}>{__('Remove')}</Button>}
+                        </div>
+                    </Row>
+                ))}
+                <div><Button type="submit" disabled={form.processing}>{__('Save')}</Button></div>
+            </form>
+            {picking && <MediaPicker onClose={() => setPicking(null)} onPick={(file) => { form.setData(picking, file.id); setPictures({ ...pictures, [picking]: file.thumb_url }); setPicking(null); }} />}
+        </Card>
+    );
+}
+
 function IconTab({ icon }: { icon: Icon }) {
     const form = useForm<{ media: number | null; color: string }>({ media: icon.media, color: icon.color });
     const [picked, setPicked] = useState<Media | null>(null);
@@ -552,12 +601,13 @@ function UpdatesTab({ updates }: { updates: NonNullable<Props['updates']> }) {
     );
 }
 
-export default function Settings({ store, stickyHeader, templates, appearance, icon, github, exposed, tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
+export default function Settings({ certificate, store, stickyHeader, templates, appearance, icon, github, exposed, tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
     const tabs = [
         ['notifications', __('Notifications'), true],
         ['appearance', __('Appearance'), appearance !== null],
         ['templates', __('Templates'), templates !== null],
         ['store', __('Store'), store !== null],
+        ['certificates', __('Certificates'), certificate !== null],
         ['icon', __('App icon'), icon !== null],
         ['mail', __('Mail'), mail !== null],
         ['accounts', __('Accounts'), accounts !== null],
@@ -592,6 +642,7 @@ export default function Settings({ store, stickyHeader, templates, appearance, i
             {current === 'appearance' && appearance && <AppearanceTab appearance={appearance} />}
             {current === 'templates' && templates && <TemplatesTab templates={templates} stickyHeader={stickyHeader} />}
             {current === 'store' && store && <StoreTab store={store} />}
+            {current === 'certificates' && certificate && <CertificatesTab certificate={certificate} />}
             {current === 'icon' && icon && <IconTab icon={icon} />}
             {current === 'mail' && mail && <MailTab mail={mail} />}
             {current === 'accounts' && accounts && <AccountsTab accounts={accounts} />}

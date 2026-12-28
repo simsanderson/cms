@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Models\Certificate;
 use App\Models\Course;
 use App\Models\Media;
 use App\Models\Program;
 use App\Models\ProgramStudent;
 use App\Models\User;
+use App\Services\Certificates;
 use App\Services\Languages;
 use App\Services\MachineTranslator;
 use App\Services\PayPal;
@@ -135,6 +137,18 @@ class ProgramsController extends ListController
         }
 
         $student->fill(array_intersect_key($data, ['skip' => 1]))->save();
+
+        // The certificate goes with being marked finished, and back if that is undone.
+        if (array_key_exists('finished', $data)) {
+            $program = Program::findOrFail($student->program_id);
+
+            if ($data['finished'] && $program->certificate) {
+                app(Certificates::class)->award($program, $student->user_id)?->update(['withdrawn_at' => null]);
+            } elseif (! $data['finished']) {
+                Certificate::where('program_id', $program->id)->where('user_id', $student->user_id)->update(['withdrawn_at' => now()]);
+            }
+        }
+
         Notice::success(__('Saved'));
 
         return back();
@@ -159,6 +173,7 @@ class ProgramsController extends ListController
             'published' => ['boolean'],
             'price' => ['nullable', 'numeric', 'min:0', 'max:1000000000', 'decimal:0,'.PayPal::decimals(Money::currency())],
             'months' => ['nullable', 'integer', 'min:1', 'max:600'],
+            'certificate' => ['boolean'],
             'payments' => ['nullable', 'integer', 'min:2', 'max:60', 'required_with:payment_amount', Rule::when(filled($request->input('payments')) && ! ((float) $request->input('price') > 0), 'prohibited')],
             'payment_amount' => ['nullable', 'numeric', 'gt:0', 'max:1000000000', 'required_with:payments', 'decimal:0,'.PayPal::decimals(Money::currency())],
             'approval' => ['boolean', Rule::when($request->boolean('approval') && ! filled($request->input('price')), 'declined')],
@@ -190,6 +205,7 @@ class ProgramsController extends ListController
             $program->save();
             $program->courses()->sync(collect(array_values($data['courses'] ?? []))->mapWithKeys(fn ($id, int $position) => [(int) $id => ['position' => $position]])->all());
         });
+        app(Certificates::class)->catchUp($program);
         Notice::success(__('Saved'));
 
         return $program;
@@ -207,7 +223,7 @@ class ProgramsController extends ListController
                 'title' => $program->title ?? '', 'slug' => $program->slug ?? '', 'excerpt' => $program->excerpt ?? '', 'body' => $program->body ?? '',
                 'image_id' => $program->image_id, 'audience' => $program->audience, 'published' => (bool) $program->published,
                 'price' => Money::typed($program->price), 'months' => $program->months ?? '', 'approval' => (bool) $program->approval,
-                'payments' => $program->payments ?? '', 'payment_amount' => Money::typed($program->payment_amount),
+                'certificate' => (bool) $program->certificate, 'payments' => $program->payments ?? '', 'payment_amount' => Money::typed($program->payment_amount),
                 'requires_id' => $program->requires_id, 'courses' => $program->exists ? $program->courses()->pluck('courses.id') : [],
                 'translations' => CoursesController::words($program->translations),
             ],

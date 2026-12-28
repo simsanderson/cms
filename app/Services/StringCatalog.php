@@ -10,6 +10,7 @@ use App\Models\Page;
 use App\Models\Post;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Models\Setting;
 use App\Support\Shipping;
 use App\Support\Tax;
 use App\Models\Template;
@@ -85,6 +86,9 @@ class StringCatalog
         array_push($texts, ...Product::whereNotNull('category')->distinct()->pluck('category')->all(), ...ProductVariant::distinct()->pluck('name')->all());
 
         array_push($texts, Tax::name(), ...array_column(Shipping::methods(), 'name'));
+
+        $certificate = Setting::group('certificate');
+        array_push($texts, $certificate['organization'] ?? null, $certificate['heading'] ?? null, $certificate['statement'] ?? null, $certificate['signer_title'] ?? null);
 
         foreach (MenuItem::pluck('label') as $label) {
             $texts[] = $label;

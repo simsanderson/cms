@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\ActivityController;
 use App\Http\Controllers\Admin\AnnouncementsController;
+use App\Http\Controllers\Admin\CertificatesController;
 use App\Http\Controllers\Admin\CirclesController;
 use App\Http\Controllers\Admin\ConnectedSitesController;
 use App\Http\Controllers\Admin\DiscountsController;
@@ -52,6 +53,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::put('/templates/{type}/blocks', [TemplatesController::class, 'save']);
         Route::delete('/templates/{type}', [TemplatesController::class, 'reset']);
         Route::post('/settings/accounts', [SettingsController::class, 'saveAccounts']);
+        Route::post('/settings/certificate', [SettingsController::class, 'saveCertificate']);
         Route::post('/settings/store', [SettingsController::class, 'saveStore']);
         Route::post('/settings/languages', [SettingsController::class, 'addLanguage']);
         Route::put('/settings/languages/site', [SettingsController::class, 'siteLanguage']);
@@ -102,6 +104,11 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::get('/payment-plans', [PaymentPlansController::class, 'index']);
         Route::post('/payment-plans/{id}/check', [PaymentPlansController::class, 'check'])->whereNumber('id');
         Route::delete('/payment-plans/{id}', [PaymentPlansController::class, 'destroy'])->whereNumber('id');
+        Route::get('/certificates', [CertificatesController::class, 'index']);
+        Route::post('/certificates', [CertificatesController::class, 'store']);
+        Route::post('/certificates/{id}/name', [CertificatesController::class, 'name'])->whereNumber('id');
+        Route::post('/certificates/{id}/restore', [CertificatesController::class, 'restore'])->whereNumber('id');
+        Route::delete('/certificates/{id}', [CertificatesController::class, 'destroy'])->whereNumber('id');
         Route::get('/applications', [ApplicationsController::class, 'index']);
         Route::post('/applications/{id}/approve', [ApplicationsController::class, 'approve'])->whereNumber('id');
         Route::post('/applications/{id}/decline', [ApplicationsController::class, 'decline'])->whereNumber('id');
