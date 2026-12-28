@@ -1,0 +1,137 @@
+{
+    "name": "Nonprofit",
+    "color": {
+        "background": [
+            "#ffffff",
+            "#101214"
+        ],
+        "text": [
+            "#141a1f",
+            "#eceff2"
+        ],
+        "muted": [
+            "#4d5761",
+            "#aeb7c0"
+        ],
+        "line": [
+            "#47556933",
+            "#cbd5e133"
+        ],
+        "surface": [
+            "#ffffff",
+            "#1a1e22"
+        ],
+        "tint": [
+            "#f3f4f6",
+            "#171a1e"
+        ],
+        "field": [
+            "#ffffff",
+            "#242a30"
+        ],
+        "field-line": [
+            "#6b728099",
+            "#6b728099"
+        ],
+        "link": [
+            "#9a3412",
+            "#fdba74"
+        ],
+        "accent": [
+            "#c2410c",
+            "#b93c0b"
+        ],
+        "on-accent": [
+            "#ffffff",
+            "#ffffff"
+        ],
+        "success": [
+            "#15803d",
+            "#22c55e"
+        ],
+        "danger": [
+            "#b91c1c",
+            "#f87171"
+        ],
+        "notice": [
+            "#fde68a",
+            "#fde68a"
+        ],
+        "on-notice": [
+            "#111111",
+            "#111111"
+        ],
+        "backdrop": [
+            "#00000088",
+            "#000000aa"
+        ]
+    },
+    "font": {
+        "body": "system-ui, sans-serif",
+        "heading": "system-ui, sans-serif"
+    },
+    "text": {
+        "size": "1.075rem",
+        "small": "0.95rem",
+        "tiny": "0.9rem",
+        "h1": "2.75rem",
+        "h2": "1.85rem",
+        "h3": "1.25rem",
+        "line": "1.65",
+        "heading-line": "1.15",
+        "heading-weight": "800"
+    },
+    "space": {
+        "1": "0.25rem",
+        "2": "0.5rem",
+        "3": "0.75rem",
+        "4": "1rem",
+        "5": "1.25rem",
+        "6": "2.5rem"
+    },
+    "width": {
+        "content": "46rem",
+        "wide": "72rem"
+    },
+    "corner": {
+        "small": "2px",
+        "large": "4px"
+    },
+    "shadow": {
+        "raised": "0 12px 32px #0f172a26"
+    },
+    "button": {
+        "corner": "2px",
+        "space": "0.75rem 1.9rem",
+        "weight": "700",
+        "line": "2px"
+    },
+    "styles": {
+        "teal": {
+            "name": "Teal",
+            "color": {
+                "accent": [
+                    "#0f6b6e",
+                    "#127a7e"
+                ],
+                "link": [
+                    "#0f5f62",
+                    "#7ed8da"
+                ]
+            }
+        },
+        "berry": {
+            "name": "Berry",
+            "color": {
+                "accent": [
+                    "#9d174d",
+                    "#a61b54"
+                ],
+                "link": [
+                    "#9d174d",
+                    "#f9a8d4"
+                ]
+            }
+        }
+    }
+}

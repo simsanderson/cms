@@ -37,6 +37,7 @@ class ThemeLayouts
         return match ($theme) {
             'church' => self::church(),
             'recovery' => self::recovery(),
+            'nonprofit' => self::nonprofit(),
             default => [],
         };
     }
@@ -119,6 +120,46 @@ class ThemeLayouts
                     ['question' => __('What does it cost?'), 'answer' => __('Nothing.')],
                 ]]),
                 $help,
+            ]],
+        ];
+    }
+
+    private static function nonprofit(): array
+    {
+        $numbers = self::block('numbers', ['items' => [['number' => '1,200', 'label' => __('meals shared')], ['number' => '45', 'label' => __('volunteers')], ['number' => '10', 'label' => __('years')]]], ['background' => 'accent', 'width' => 'full', 'space' => 'large']);
+        $stories = self::block('stories', ['title' => __('Stories'), 'items' => [['quote' => __('What someone says about how they were helped.'), 'name' => __('A name')]]], ['space' => 'large']);
+        $give = self::block('give', ['title' => __('Give'), 'text' => __('Every gift goes to the work.'), 'amounts' => '25, 50, 100, 250'], ['background' => 'tint', 'width' => 'full', 'space' => 'large']);
+
+        return [
+            [__('Nonprofit home page'), __('A full-width banner, three ways in over its edge, numbers, stories and giving.'), [
+                self::banner(__('Together we can do this'), __('Say in a sentence what you do and who it helps.'), __('Get involved'), ['width' => 'full', 'space' => 'none']),
+                self::block('cards', ['items' => [
+                    ['title' => __('Give'), 'text' => __('Your gift keeps the work going.')],
+                    ['title' => __('Volunteer'), 'text' => __('Lend your hands and your time.')],
+                    ['title' => __('Get help'), 'text' => __('If you need us, start here.')],
+                ]], ['width' => 'wide']),
+                self::block('heading', ['text' => __('What we have done together')], ['align' => 'center', 'space' => 'medium']),
+                $numbers,
+                $stories,
+                $give,
+            ]],
+            [__('Get involved'), __('Ways to help, common questions and a place to write.'), [
+                self::block('heading', ['text' => __('Get involved')]),
+                self::block('steps', ['title' => __('How to start'), 'items' => [
+                    ['title' => __('Tell us about you'), 'text' => __('What you like to do and when you are free.')],
+                    ['title' => __('Come and see'), 'text' => __('Visit and meet the team.')],
+                    ['title' => __('Join in'), 'text' => __('Take your first turn.')],
+                ]]),
+                self::block('form'),
+                self::block('questions', ['title' => __('Questions people ask'), 'items' => [['question' => __('Do I need experience?'), 'answer' => __('No. We will show you.')]]]),
+            ]],
+            [__('Our impact'), __('Numbers, stories, your people and giving.'), [
+                self::block('heading', ['text' => __('Our impact')]),
+                self::text(__('Tell your story: how it began, and what you hope for.')),
+                $numbers,
+                $stories,
+                self::block('team', ['title' => __('Our people'), 'items' => [['name' => __('A name'), 'role' => __('What they do')]]], ['width' => 'wide', 'space' => 'large']),
+                $give,
             ]],
         ];
     }

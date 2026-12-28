@@ -30,7 +30,7 @@
     .blk .card { margin: 0; padding: var(--space-4); border: 1px solid var(--color-line); border-radius: var(--corner-large); background: var(--color-surface); color: var(--color-text); }
     .blk .card img { display: block; width: 100%; border-radius: var(--corner-small); }
     .blk .card.person img { aspect-ratio: 1; object-fit: cover; }
-    .blk blockquote footer { font-weight: var(--button-weight); }
+    .blk blockquote footer { font-weight: var(--button-weight); border: 0; margin: 0; padding: 0; max-width: none; }
     .steps { list-style: none; padding: 0; counter-reset: step; }
     .steps li { counter-increment: step; position: relative; padding-inline-start: 3rem; margin-block: var(--space-4); text-align: start; }
     .steps li::before { content: counter(step); position: absolute; inset-inline-start: 0; top: 0; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--color-accent); color: var(--color-on-accent); font-weight: 700; }

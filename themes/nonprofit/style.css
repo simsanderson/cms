@@ -1,0 +1,30 @@
+/* Nonprofit: a full-width banner, one call, and three ways in laid over its edge. */
+header, footer { max-width: var(--width-wide); }
+header .name { font-size: 1.35rem; }
+.blk h2 { text-align: center; }
+main.blocks:has(> .blk-hero:first-child) { padding-top: 0; }
+main.blocks > .blk-hero:first-child { padding-block: 0; }
+.blk-hero .hero.pictured > img { border-radius: 0; max-height: 40rem; min-height: 30rem; }
+.blk-hero .hero.pictured > div { border-radius: 0; background: linear-gradient(90deg, #000c, #0005); }
+.hero:not(.pictured) { background: linear-gradient(115deg, #111827 30%, var(--color-accent)); color: #fff; }
+.hero > div { padding: 6rem max(var(--space-5), calc((100% - var(--width-wide)) / 2 + var(--space-5))) 8rem !important; justify-items: start; text-align: start; }
+.hero:not(.pictured) > div { display: grid; }
+.hero h2 { font-size: calc(var(--text-h1) * 1.25); max-width: 18ch; text-align: start; }
+.hero .lines { font-size: 1.25rem; max-width: 34rem; margin: var(--space-4) 0 0; }
+main.blocks > .blk-hero + .blk-cards { position: relative; margin-top: -4.5rem; }
+.blk-cards .card { box-shadow: var(--shadow-raised); border-bottom: 4px solid var(--color-accent); text-align: center; }
+.blk-cards .card h3 { margin-top: 0; }
+.blk-numbers dt { font-size: calc(var(--text-h1) * 1.2); line-height: 1.1; }
+.blk-numbers .numbers { gap: var(--space-6) 5rem; }
+.blk-stories blockquote { text-align: center; font-size: 1.35rem; margin-inline: 0; }
+.blk-give { text-align: center; }
+.blk-give .buttons { justify-content: center; }
+footer { padding-block: var(--space-6); }
+@media (max-width: 40rem) {
+    header .cta { flex-basis: auto; margin-inline-start: auto; }
+    .blk-hero .hero.pictured > img { min-height: 26rem; }
+    .hero > div { padding: 3.5rem var(--space-5) 6rem !important; }
+    .hero h2 { font-size: var(--text-h1); }
+    main.blocks > .blk-hero + .blk-cards { margin-top: -3.5rem; }
+    .blk-give .buttons .button { flex: 1 1 40%; text-align: center; }
+}
