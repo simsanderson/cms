@@ -96,7 +96,7 @@ class MediaController extends Controller
         }
 
         if ($sermon = \App\Models\Sermon::using($media->id)) {
-            Notice::error(__('Not deleted'), __('The sermon “:name” uses this file. Take it out of the sermon first.', ['name' => $sermon]));
+            Notice::error(__('Not deleted'), __('“:name” in :section uses this file. Take it out there first.', ['name' => $sermon, 'section' => \App\Support\SermonSection::name()]));
 
             return back();
         }

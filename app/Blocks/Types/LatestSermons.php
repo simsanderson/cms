@@ -4,6 +4,7 @@ namespace App\Blocks\Types;
 
 use App\Blocks\Block;
 use App\Models\Sermon;
+use App\Support\SermonSection;
 
 class LatestSermons extends Block
 {
@@ -14,7 +15,7 @@ class LatestSermons extends Block
 
     public function label(): string
     {
-        return __('Latest sermons');
+        return SermonSection::name() === __('Sermons') ? __('Latest sermons') : __('Latest: :name', ['name' => SermonSection::name()]);
     }
 
     public function group(): string

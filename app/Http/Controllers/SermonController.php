@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Sermon;
 use App\Support\Bible;
 use App\Support\Search;
+use App\Support\SermonSection;
 use App\Support\VideoLink;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -17,8 +18,20 @@ class SermonController extends Controller
 
     public function index(Request $request)
     {
+        // A renamed section keeps old links working.
+        if ($request->segment(1) !== SermonSection::path()) {
+            return redirect()->to(SermonSection::url().($request->getQueryString() ? '?'.$request->getQueryString() : ''));
+        }
+
         $chosen = collect(['search', 'book', 'year', ...self::NAMED])
             ->mapWithKeys(fn (string $name) => [$name => is_string($value = $request->query($name)) ? trim($value) : ''])->all();
+
+        // A field the site does without filters nothing.
+        foreach (['service' => 'service', 'passage' => 'book'] as $field => $filter) {
+            if (! SermonSection::shows($field)) {
+                $chosen[$filter] = '';
+            }
+        }
 
         $sermons = $this->shown()->with('image')
             ->when($chosen['search'] !== '', fn ($query) => $query->where(fn ($query) => Search::orContains($query, 'search_text', Str::lower(Str::ascii($chosen['search'])))))
@@ -36,14 +49,26 @@ class SermonController extends Controller
 
         return view('sermons.index', [
             'sermons' => $sermons, 'chosen' => $chosen,
-            'books' => array_intersect_key(Bible::books(), $known('book')->flip()->all()),
+            'books' => SermonSection::shows('passage') ? array_intersect_key(Bible::books(), $known('book')->flip()->all()) : [],
             'years' => $known('preached_on')->map(fn ($date) => (int) substr((string) $date, 0, 4))->unique()->sortDesc()->values(),
-            'named' => collect(self::NAMED)->mapWithKeys(fn (string $name) => [$name => $known($name)]),
+            'named' => collect(self::NAMED)->mapWithKeys(fn (string $name) => [$name => $name === 'service' && ! SermonSection::shows('service') ? collect() : $known($name)]),
         ]);
     }
 
-    public function show(string $slug)
+    /** The same page at the address the site chose. */
+    public function under(Request $request, string $section, string $slug)
     {
+        abort_unless($section === SermonSection::path(), 404);
+
+        return $this->show($request, $slug);
+    }
+
+    public function show(Request $request, string $slug)
+    {
+        if ($request->segment(1) !== SermonSection::path()) {
+            return redirect()->to(SermonSection::url('/'.rawurlencode($slug)));
+        }
+
         $sermon = $this->shown()->with(['image', 'audio', 'video', 'pdf'])->where('slug', $slug)->firstOrFail();
 
         return view('sermons.show', ['sermon' => $sermon, 'embed' => VideoLink::embed($sermon->video_url)]);

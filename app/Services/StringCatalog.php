@@ -14,6 +14,7 @@ use App\Models\MemberLevel;
 use App\Models\Setting;
 use App\Models\Sermon;
 use App\Models\Video;
+use App\Support\SermonSection;
 use App\Models\Work;
 use App\Support\Shipping;
 use App\Support\Tax;
@@ -118,6 +119,9 @@ class StringCatalog
         }
 
         array_push($texts, Setting::group('library')['intro'] ?? null, ...Video::whereNotNull('topic')->distinct()->pluck('topic')->all());
+
+        // What the site calls its sermons and their fields, where it has its own words.
+        array_push($texts, ...array_values(array_intersect_key(Setting::group('sermons'), array_flip(SermonSection::LABELS))));
 
         foreach (['series', 'service'] as $column) {
             array_push($texts, ...Sermon::whereNotNull($column)->distinct()->pluck($column)->all());

@@ -23,7 +23,7 @@ class Menu
                 $item('content', __('Pages'), '/admin/pages', 'file'),
                 $item('content', __('Posts'), '/admin/posts', 'newspaper'),
                 $item('content', __('Events'), '/admin/events', 'calendar'),
-                $item('content', __('Sermons'), '/admin/sermons', 'mic'),
+                $item('content', SermonSection::name(), '/admin/sermons', 'mic'),
                 $item('content', __('Media'), '/admin/media', 'image'),
                 $item('content', __('Menus'), '/admin/menus', 'menu'),
                 $item('content', __('Forms'), '/admin/forms', 'inbox'),

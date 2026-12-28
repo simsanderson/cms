@@ -60,6 +60,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::post('/settings/accounts', [SettingsController::class, 'saveAccounts']);
         Route::post('/settings/certificate', [SettingsController::class, 'saveCertificate']);
         Route::post('/settings/library', [SettingsController::class, 'saveLibrary']);
+        Route::post('/settings/sermons', [SettingsController::class, 'saveSermons']);
         Route::post('/settings/store', [SettingsController::class, 'saveStore']);
         Route::post('/settings/languages', [SettingsController::class, 'addLanguage']);
         Route::put('/settings/languages/site', [SettingsController::class, 'siteLanguage']);

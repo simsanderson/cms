@@ -1,8 +1,8 @@
 <x-templated type="page" :title="$sermon->shown('title')">
     <div class="lesson sermon">
-        <p><a href="{{ url('/sermons') }}">{{ __('All sermons') }}</a></p>
+        <p><a href="{{ \App\Support\SermonSection::url() }}">← {{ \App\Support\SermonSection::name() }}</a></p>
         <p>@include('sermons.about')</p>
-        @if ($sermon->series)<p><a href="{{ url('/sermons?series='.urlencode($sermon->series)) }}">{{ __('More in this series') }}</a></p>@endif
+        @if ($sermon->series)<p><a href="{{ \App\Support\SermonSection::url('?series='.urlencode($sermon->series)) }}">{{ __('More in :series', ['series' => \App\Support\Own::t($sermon->series)]) }}</a></p>@endif
         @if ($embed)<iframe src="{{ $embed }}" title="{{ $sermon->shown('title') }}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>@endif
         @if ($sermon->video)<video controls preload="metadata" src="{{ $sermon->video->url }}" aria-label="{{ $sermon->shown('title') }}"></video>@endif
         @if (! $embed && ! $sermon->video && $sermon->image)<img src="{{ $sermon->image->url }}" alt="{{ $sermon->image->alt }}">@endif

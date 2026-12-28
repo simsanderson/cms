@@ -1,1 +1,1 @@
-<span class="date">{{ implode(' · ', array_filter([$sermon->preached_on->translatedFormat('j F Y'), $sermon->speaker, $sermon->passage, \App\Support\Own::t($sermon->series), \App\Support\Own::t($sermon->service)])) }}</span>
+<span class="date">{{ implode(' · ', array_filter([$sermon->preached_on->translatedFormat('j F Y'), $sermon->speaker, \App\Support\SermonSection::shows('passage') ? $sermon->passage : null, \App\Support\Own::t($sermon->series), \App\Support\SermonSection::shows('service') ? \App\Support\Own::t($sermon->service) : null])) }}</span>

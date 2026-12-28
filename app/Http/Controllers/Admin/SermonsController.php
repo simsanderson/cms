@@ -8,6 +8,7 @@ use App\Services\MachineTranslator;
 use App\Support\Act;
 use App\Support\Bible;
 use App\Support\Notice;
+use App\Support\SermonSection;
 use App\Support\VideoLink;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -30,7 +31,7 @@ class SermonsController extends ListController
 
     protected function title(): string
     {
-        return __('Sermons');
+        return SermonSection::name();
     }
 
     protected function query(Request $request): Builder
@@ -40,7 +41,11 @@ class SermonsController extends ListController
 
     protected function columns(): array
     {
-        return ['preached_on' => __('Date'), 'title' => __('Title'), 'speaker' => __('Speaker'), 'passage' => __('Passage'), 'series' => __('Series'), 'published' => __('Published')];
+        return array_filter([
+            'preached_on' => __('Date'), 'title' => __('Title'), 'speaker' => SermonSection::label('speaker'),
+            'passage' => SermonSection::shows('passage') ? SermonSection::label('passage') : null,
+            'series' => SermonSection::label('series'), 'published' => __('Published'),
+        ]);
     }
 
     protected function cells(Model $sermon): array
@@ -53,14 +58,14 @@ class SermonsController extends ListController
 
     protected function headerActions(): array
     {
-        return [Act::go(__('New sermon'), '/admin/sermons/create')];
+        return [Act::go(__('Add new'), '/admin/sermons/create')];
     }
 
     protected function actions(Model $sermon): array
     {
         return [
             Act::go(__('Edit'), "/admin/sermons/{$sermon->id}/edit"),
-            Act::go(__('View'), url("sermons/{$sermon->slug}"), true),
+            Act::go(__('View'), SermonSection::url('/'.$sermon->slug), true),
             Act::delete("/admin/sermons/{$sermon->id}", __('Delete :name?', ['name' => $sermon->title])),
         ];
     }
@@ -157,7 +162,7 @@ class SermonsController extends ListController
         $file = fn ($media) => $media?->only(['id', 'title', 'ext']);
 
         return Inertia::render('sermon', [
-            'title' => $sermon->exists ? $sermon->title : __('New sermon'),
+            'title' => $sermon->exists ? $sermon->title : __('Add new'),
             'id' => $sermon->id,
             'record' => [
                 ...collect(['title', 'slug', 'speaker', 'passage', 'series', 'service', 'excerpt', 'body', 'video_url', 'audio_url'])
@@ -172,7 +177,10 @@ class SermonsController extends ListController
             'book' => $sermon->book ? Bible::books()[$sermon->book] : null,
             'languages' => (object) Languages::others(),
             'machine' => MachineTranslator::ready(),
-            'view' => $sermon->exists ? url("sermons/{$sermon->slug}") : null,
+            'view' => $sermon->exists ? SermonSection::url('/'.$sermon->slug) : null,
+            'labels' => collect(SermonSection::LABELS)->mapWithKeys(fn (string $key) => [$key => SermonSection::label($key)]),
+            'shows' => collect(SermonSection::OPTIONAL)->mapWithKeys(fn (string $key) => [$key => SermonSection::shows($key)]),
+            'usualService' => SermonSection::label('service') === __('Service'),
         ]);
     }
 }

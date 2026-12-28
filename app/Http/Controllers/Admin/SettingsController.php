@@ -36,6 +36,11 @@ use App\Support\MemberNumber;
 use App\Support\Questions;
 use App\Support\Notice;
 use App\Support\Registration;
+use App\Support\SermonSection;
+use App\Models\Page;
+use Closure;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 use App\Support\SignupMessages;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -72,6 +77,7 @@ class SettingsController extends Controller
             'store' => $user->can('users') ? $this->store() : null,
             'certificate' => $user->can('users') ? $this->certificate() : null,
             'library' => $user->can('users') ? $this->library() : null,
+            'sermons' => $user->can('users') ? $this->sermons() : null,
             'mail' => $user->can('owner') ? $this->mailValues() : null,
             'templates' => $user->can('users') ? $this->templates() : null,
             'stickyHeader' => (bool) (Design::draft('template:header')['sticky'] ?? Setting::group('header')['sticky'] ?? false),
@@ -383,6 +389,42 @@ class SettingsController extends Controller
             'yearly' => filled($data['yearly'] ?? null) ? Money::keep($data['yearly']) : null,
             'intro' => $data['intro'] ?? null,
         ]);
+        Notice::success(__('Saved'));
+
+        return back();
+    }
+
+    /** @return array<string, mixed> */
+    private function sermons(): array
+    {
+        $saved = Setting::group('sermons');
+
+        return [
+            ...collect(SermonSection::LABELS)->mapWithKeys(fn (string $key) => [$key => $saved[$key] ?? ''])->all(),
+            'path' => SermonSection::path(), 'passage_on' => SermonSection::shows('passage'), 'service_on' => SermonSection::shows('service'),
+            'defaults' => SermonSection::defaults(), 'address' => url('/'),
+        ];
+    }
+
+    public function saveSermons(Request $request)
+    {
+        $label = ['nullable', 'string', 'max:60'];
+        $request->merge(['path' => Str::lower(trim((string) $request->input('path'), " /")) ?: 'sermons']);
+        $data = $request->validate([
+            ...array_fill_keys(SermonSection::LABELS, $label),
+            'passage_on' => ['boolean'],
+            'service_on' => ['boolean'],
+            'path' => ['required', 'string', 'max:60', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/', function (string $name, mixed $value, Closure $fail) {
+                // Whatever the site already answers at, and any page's own address, is taken.
+                $taken = collect(Route::getRoutes()->getRoutes())->map(fn ($route) => explode('/', $route->uri())[0])->contains($value)
+                    || in_array($value, Page::RESERVED, true) || Page::where('slug', $value)->exists();
+
+                if ($value !== 'sermons' && $taken) {
+                    $fail(__('That address is already used by something else on this site.'));
+                }
+            }],
+        ]);
+        Setting::saveGroup('sermons', $data);
         Notice::success(__('Saved'));
 
         return back();

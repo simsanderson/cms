@@ -25,6 +25,7 @@ type CertificateWords = {
 type Props = {
     certificate: CertificateWords | null;
     library: LibraryValues | null;
+    sermons: SermonValues | null;
     tab: string;
     templates: { key: string; label: string; changed: boolean; drafted: boolean; history: Version[]; at: string | null }[] | null;
     stickyHeader: boolean;
@@ -532,6 +533,44 @@ function LibraryTab({ library }: { library: LibraryValues }) {
     );
 }
 
+type SermonValues = {
+    name: string; speaker: string; passage: string; series: string; service: string; path: string; passage_on: boolean; service_on: boolean;
+    defaults: Record<'name' | 'speaker' | 'passage' | 'series' | 'service', string>; address: string;
+};
+
+function SermonsTab({ sermons }: { sermons: SermonValues }) {
+    const form = useForm({
+        name: sermons.name, speaker: sermons.speaker, passage: sermons.passage, series: sermons.series, service: sermons.service,
+        path: sermons.path, passage_on: sermons.passage_on, service_on: sermons.service_on,
+    });
+    const errors = form.errors as Record<string, string>;
+
+    const word = (name: 'name' | 'speaker' | 'passage' | 'series' | 'service', label: string, help?: string) => (
+        <Row label={label} htmlFor={name} help={help} error={errors[name]}>
+            <Input id={name} maxLength={60} placeholder={sermons.defaults[name]} value={form.data[name]} onChange={(e) => form.setData(name, e.target.value)} />
+        </Row>
+    );
+
+    return (
+        <Card>
+            <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/sermons', { preserveScroll: true }); }}>
+                <p className="text-muted-foreground text-sm">{__('Call this section what your site calls it, such as episodes or talks. Leave a name empty to keep the usual one.')}</p>
+                {word('name', __('Name of the section'))}
+                <Row label={__('Web address')} htmlFor="path" help={sermons.address + '/' + (form.data.path || 'sermons')} error={errors.path}>
+                    <Input id="path" maxLength={60} value={form.data.path} onChange={(e) => form.setData('path', e.target.value)} />
+                </Row>
+                {word('speaker', __('Name of the speaker field'), __('Such as Host or Presenter.'))}
+                {word('series', __('Name of the series field'))}
+                <Toggle label={__('Use a Bible passage')} help={__('Off hides the passage and the filter by Bible book.')} checked={form.data.passage_on} onChange={(on) => form.setData('passage_on', on)} />
+                {form.data.passage_on && word('passage', __('Name of the passage field'))}
+                <Toggle label={__('Use a service')} help={__('Off hides the service and its filter.')} checked={form.data.service_on} onChange={(on) => form.setData('service_on', on)} />
+                {form.data.service_on && word('service', __('Name of the service field'))}
+                <div><Button type="submit" disabled={form.processing}>{__('Save')}</Button></div>
+            </form>
+        </Card>
+    );
+}
+
 function CertificatesTab({ certificate }: { certificate: CertificateWords }) {
     const form = useForm({
         organization: certificate.organization, heading: certificate.heading, statement: certificate.statement, signer: certificate.signer,
@@ -628,7 +667,7 @@ function UpdatesTab({ updates }: { updates: NonNullable<Props['updates']> }) {
     );
 }
 
-export default function Settings({ library, certificate, store, stickyHeader, templates, appearance, icon, github, exposed, tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
+export default function Settings({ sermons, library, certificate, store, stickyHeader, templates, appearance, icon, github, exposed, tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
     const tabs = [
         ['notifications', __('Notifications'), true],
         ['appearance', __('Appearance'), appearance !== null],
@@ -636,6 +675,7 @@ export default function Settings({ library, certificate, store, stickyHeader, te
         ['store', __('Store'), store !== null],
         ['certificates', __('Certificates'), certificate !== null],
         ['library', __('Video library'), library !== null],
+        ['sermons', sermons?.name || sermons?.defaults.name || '', sermons !== null],
         ['icon', __('App icon'), icon !== null],
         ['mail', __('Mail'), mail !== null],
         ['accounts', __('Accounts'), accounts !== null],
@@ -672,6 +712,7 @@ export default function Settings({ library, certificate, store, stickyHeader, te
             {current === 'store' && store && <StoreTab store={store} />}
             {current === 'certificates' && certificate && <CertificatesTab certificate={certificate} />}
             {current === 'library' && library && <LibraryTab library={library} />}
+            {current === 'sermons' && sermons && <SermonsTab sermons={sermons} />}
             {current === 'icon' && icon && <IconTab icon={icon} />}
             {current === 'mail' && mail && <MailTab mail={mail} />}
             {current === 'accounts' && accounts && <AccountsTab accounts={accounts} />}

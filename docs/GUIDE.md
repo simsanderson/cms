@@ -142,6 +142,10 @@ Visitors find them at `/sermons` (add it to a menu) and can search or filter by 
 and year. The book comes from the passage, so start it with the book's name. The page builder has a **Latest sermons**
 section. Sermons are open to everyone.
 
+**Not a church?** Under **Settings, Sermons** call the section whatever you like (Episodes, Talks), give it its own web
+address, rename the speaker, passage, series and service fields, and switch off the passage (with its Bible book filter)
+or the service. Old `/sermons` links go on to the new address. The menu, headings and settings tab follow the new name.
+
 ## Events
 
 **Content, Events.** Give an event a title, when it starts, its time zone and, if it has them, a place, an address (a

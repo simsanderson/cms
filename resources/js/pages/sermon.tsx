@@ -12,6 +12,7 @@ type FileName = 'audio_id' | 'video_id' | 'pdf_id';
 type File = Pick<Media, 'id' | 'title' | 'ext'> | null;
 type Props = {
     title: string; id: number | null; view: string | null; machine: boolean; book: string | null; languages: Record<string, string>;
+    labels: Record<'name' | 'speaker' | 'passage' | 'series' | 'service', string>; shows: Record<'passage' | 'service', boolean>; usualService: boolean;
     known: Record<'speaker' | 'series' | 'service', string[]>; files: Record<FileName, File>; image: Pick<Media, 'id' | 'title' | 'thumb_url'> | null;
     record: Words & {
         slug: string; preached_on: string; speaker: string; passage: string; series: string; service: string; video_url: string; audio_url: string;
@@ -19,7 +20,7 @@ type Props = {
     };
 };
 
-export default function SermonEditor({ title, id, view, machine, book, known, files, image, record, languages }: Props) {
+export default function SermonEditor({ labels, shows, usualService, title, id, view, machine, book, known, files, image, record, languages }: Props) {
     const form = useForm(record);
     const [chosen, setChosen] = useState(files);
     const [still, setStill] = useState(image);
@@ -74,11 +75,11 @@ export default function SermonEditor({ title, id, view, machine, book, known, fi
             <div className={words ? 'hidden' : 'contents'}>
                 {input('title', __('Title'))}
                 <div className="grid gap-4 sm:grid-cols-2">
-                    {input('preached_on', __('Preached on'), 'date')}
-                    {suggested('speaker', __('Speaker'))}
-                    {input('passage', __('Passage'), 'text', book ? __('Filed under :book.', { book }) : __('Start with the book’s name, such as John 3:16, so people can filter by book.'))}
-                    {suggested('series', __('Series'))}
-                    {suggested('service', __('Service'), __('Such as Sunday morning.'))}
+                    {input('preached_on', __('Date'), 'date')}
+                    {suggested('speaker', labels.speaker)}
+                    {shows.passage && input('passage', labels.passage, 'text', book ? __('Filed under :book.', { book }) : __('Start with the book’s name, such as John 3:16, so people can filter by book.'))}
+                    {suggested('series', labels.series)}
+                    {shows.service && suggested('service', labels.service, usualService ? __('Such as Sunday morning.') : undefined)}
                 </div>
                 <Row label={__('Summary')} htmlFor="excerpt" error={errors.excerpt}>
                     <textarea id="excerpt" className={boxed} rows={2} maxLength={500} value={form.data.excerpt} onChange={(e) => form.setData('excerpt', e.target.value)} />

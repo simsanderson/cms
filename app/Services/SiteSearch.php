@@ -11,6 +11,7 @@ use App\Models\Sermon;
 use App\Models\Product;
 use App\Models\User;
 use App\Support\Audience;
+use App\Support\SermonSection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -62,7 +63,7 @@ class SiteSearch
                         $record instanceof Course => url('courses/'.$record->slug),
                         $record instanceof Program => url('programs/'.$record->slug),
                         $record instanceof Event => url('events/'.$record->slug),
-                        $record instanceof Sermon => url('sermons/'.$record->slug),
+                        $record instanceof Sermon => SermonSection::url('/'.$record->slug),
                         default => url('blog/'.$record->slug),
                     },
                     'excerpt' => Str::excerpt($rest, $words[0], ['radius' => 90]) ?? Str::limit($rest, 180),

@@ -3,7 +3,7 @@
     @forelse ($sermons as $sermon)
         <div class="card">
             @if ($sermon->image)<img src="{{ $sermon->image->url }}" alt="" loading="lazy">@endif
-            <h3><a href="{{ url('sermons/'.$sermon->slug) }}">{{ $sermon->shown('title') }}</a></h3>
+            <h3><a href="{{ \App\Support\SermonSection::url('/'.$sermon->slug) }}">{{ $sermon->shown('title') }}</a></h3>
             @include('sermons.about')
             @if ($sermon->shown('excerpt'))<p>{{ $sermon->shown('excerpt') }}</p>@endif
         </div>

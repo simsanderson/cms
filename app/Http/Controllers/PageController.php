@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\ReadsContent;
 use App\Models\Page;
+use App\Support\SermonSection;
 
 class PageController extends Controller
 {
@@ -27,6 +28,10 @@ class PageController extends Controller
 
     public function show(string $slug)
     {
+        if ($slug === SermonSection::path()) {
+            return app()->call([app(SermonController::class), 'index']);
+        }
+
         $page = Page::where('slug', $slug)->firstOrFail();
 
         return $this->mayRead($page) ? view('page', ['page' => $page]) : $this->refuse($page);

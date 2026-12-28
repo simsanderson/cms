@@ -2,6 +2,7 @@
 
 use App\Enums\Role;
 use App\Models\Media;
+use App\Models\Page;
 use App\Models\Sermon;
 use App\Support\Bible;
 
@@ -55,4 +56,28 @@ test('a sermon plays, shows its PDF, and keeps its files from being deleted', fu
     $this->get('/admin/sermons')->assertInertia(fn ($list) => $list->where('rows.0.cells.title', 'Hope'));
     $this->delete('/admin/sermons/'.Sermon::sole()->id);
     expect(Sermon::count())->toBe(0);
+});
+
+test('a site names the section and its fields, moves its address, and can do without the Bible', function () {
+    sermon(['speaker' => 'Pat', 'passage' => 'John 3:16', 'service' => 'Sunday morning', 'series' => 'Love']);
+    Page::create(['title' => 'About', 'slug' => 'about', 'published' => true]);
+    $this->actingAs(person(Role::Owner, twoStep: true));
+    $save = fn (array $more) => $this->post('/admin/settings/sermons', $more + ['name' => 'Episodes', 'speaker' => 'Host', 'passage_on' => false, 'service_on' => false, 'path' => 'episodes']);
+
+    foreach (['shop', 'events', 'admin', 'about', 'a b'] as $taken) {
+        $save(['path' => $taken])->assertSessionHasErrors('path');
+    }
+
+    $save([])->assertSessionHasNoErrors();
+    $this->get('/episodes')->assertOk()->assertSee('Episodes')->assertSee('Host')->assertSee('Grace')->assertDontSee('John 3:16')->assertDontSee('All books')->assertDontSee('Sunday morning');
+    $this->get('/episodes/grace')->assertOk()->assertSee('More in Love')->assertDontSee('John 3:16');
+    $this->get('/sermons?speaker=Pat')->assertRedirect('/episodes?speaker=Pat');
+    $this->get('/sermons/grace')->assertRedirect('/episodes/grace');
+    $this->get('/other/grace')->assertNotFound();
+    $this->get('/about')->assertOk();
+    $this->get('/admin/sermons')->assertInertia(fn ($list) => $list->where('title', 'Episodes')->where('columns.2.label', 'Host'));
+    $this->get('/admin/settings?tab=sermons')->assertOk();
+
+    $save(['name' => '', 'speaker' => '', 'passage_on' => true, 'path' => ''])->assertSessionHasNoErrors();
+    $this->get('/sermons')->assertOk()->assertSee('Sermons')->assertSee('John 3:16');
 });
