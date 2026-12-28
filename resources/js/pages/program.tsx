@@ -9,13 +9,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { arrayMove } from '@dnd-kit/sortable';
 import { Sortable } from '@/components/sortable';
+import { LibraryFields } from '@/components/library-fields';
 import { __ } from '@/lib/words';
 
 type Named = { id: number; title: string };
 type Student = { id: number; name: string; email: string; finished: boolean; skip: boolean };
 type Props = {
     title: string; id: number | null; view: string | null; machine: boolean; currency: string;
-    record: Words & { slug: string; image_id: number | null; audience: string; published: boolean; price: string; months: number | string; payments: number | string; payment_amount: string; approval: boolean; certificate: boolean; requires_id: number | null; courses: number[]; translations: Record<string, Words> };
+    record: Words & { slug: string; image_id: number | null; audience: string; published: boolean; price: string; months: number | string; payments: number | string; payment_amount: string; approval: boolean; certificate: boolean; library: boolean; library_months: number | string; requires_id: number | null; courses: number[]; translations: Record<string, Words> };
     image: Pick<Media, 'id' | 'thumb_url' | 'title'> | null; courses: Named[]; others: Named[]; students: Student[];
     audiences: { value: string; label: string }[]; languages: Record<string, string>;
 };
@@ -130,6 +131,8 @@ export default function ProgramEditor({ title, id, currency, view, machine, reco
                         </Row>
                     </div>
                     <Toggle label={__('Gives a certificate')} help={__('A student gets it on completing it. Set what it says under Settings, Certificates.')} checked={form.data.certificate} onChange={(value) => form.setData('certificate', value)} />
+                    <LibraryFields on={form.data.library} months={form.data.library_months} label={__('Months it stays open after they finish')} errors={form.errors as Record<string, string>}
+                        onChange={(change) => form.setData((data) => ({ ...data, ...change }))} />
                     <Toggle label={__('Staff approve each person first')} help={__('They apply on its page. Approving sends them the link to pay, and paying enrolls them. Needs a price, or 0.')}
                         checked={form.data.approval} onChange={(value) => form.setData('approval', value)} />
                     {errors.approval && <p role="alert" className="text-destructive text-sm">{errors.approval}</p>}

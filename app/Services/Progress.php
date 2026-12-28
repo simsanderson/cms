@@ -121,8 +121,13 @@ class Progress
      */
     public function finish(Course $course, int $user): void
     {
-        if ($course->certificate && $this->course($course, $user)->complete) {
-            app(Certificates::class)->award($course, $user);
+        if ($this->course($course, $user)->complete) {
+            // Kept from the first time, whatever is added to the course later.
+            DB::table('course_finishes')->insertOrIgnore(['user_id' => $user, 'course_id' => $course->id, 'finished_at' => now()]);
+
+            if ($course->certificate) {
+                app(Certificates::class)->award($course, $user);
+            }
         }
 
         foreach ($course->programs()->where('published', true)->get() as $program) {

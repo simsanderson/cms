@@ -56,6 +56,8 @@ class MemberLevelsController extends SimpleController
             Field::make('price', __('Price to join (:currency)', ['currency' => Money::currency()]), help: __('Leave empty if only staff give this level. 0 lets anyone signed in join free. People join at /membership.')),
             Field::make('months', __('How many months it lasts'), 'number', help: __('Leave empty for good.')),
             Field::make('about', __('What members get'), 'textarea'),
+            Field::make('library', __('Includes the video library'), 'toggle'),
+            Field::make('library_months', __('Months the library stays open after the membership ends'), 'number', help: __('Empty means for good.')),
         ];
     }
 
@@ -64,6 +66,7 @@ class MemberLevelsController extends SimpleController
         return [
             'name' => $level?->name ?? '', 'rank' => $level?->rank ?? 0, 'price' => Money::typed($level?->price),
             'months' => $level?->months ?? '', 'about' => $level?->about ?? '',
+            'library' => (bool) $level?->library, 'library_months' => $level ? $level->library_months ?? '' : 0,
         ];
     }
 
@@ -75,6 +78,8 @@ class MemberLevelsController extends SimpleController
             'price' => ['nullable', 'numeric', 'min:0', 'max:1000000000', 'decimal:0,'.PayPal::decimals(Money::currency())],
             'months' => ['nullable', 'integer', 'min:1', 'max:600'],
             'about' => ['nullable', 'string', 'max:1000'],
+            'library' => ['boolean'],
+            'library_months' => ['nullable', 'integer', 'min:0', 'max:600'],
         ];
     }
 

@@ -64,6 +64,16 @@
         img, video, iframe { max-width: 100%; height: auto; }
         .date { color: var(--color-muted); font-size: var(--text-tiny); margin-top: -.5rem; }
         .shop { list-style: none; padding: 0; display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }
+        .videos { list-style: none; padding: 0; display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+        .videos a { display: grid; gap: var(--space-1); color: inherit; text-decoration: none; }
+        .video-still { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; background: #000; color: #fff; font-size: 2rem; border-radius: var(--corner-small); overflow: hidden; }
+        .video-still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .75; }
+        .video-still span { position: relative; }
+        .video-watch { color: var(--color-link); font-weight: var(--button-weight); }
+        .library-find, .library-prices { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: end; margin-block: var(--space-4); }
+        .library-find label { display: grid; gap: var(--space-1); }
+        .library-find button, .library-prices button { margin-top: 0 !important; }
+        .library-find label { margin-top: 0 !important; }
         .shop img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
         .shop-name { display: block; font-weight: 600; margin-top: var(--space-2); }
         .shop p { margin: var(--space-2) 0 0; }

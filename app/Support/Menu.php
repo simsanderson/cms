@@ -38,9 +38,11 @@ class Menu
                 $item('content', __('Applications'), '/admin/applications', 'inbox'),
                 $item('content', __('Enrollments'), '/admin/enrollments', 'badge'),
                 $item('content', __('Payment plans'), '/admin/payment-plans', 'badge'),
+                $item('content', __('Library subscriptions'), '/admin/subscriptions', 'badge'),
                 $item('content', __('Certificates'), '/admin/certificates', 'award'),
                 $item('content', __('Courses'), '/admin/courses', 'graduation'),
                 $item('content', __('Programs'), '/admin/programs', 'layers'),
+                $item('content', __('Videos'), '/admin/videos', 'video'),
             ]],
             [__('People'), [
                 $item('users', __('Users'), '/admin/users', 'users'),

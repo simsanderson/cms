@@ -7,6 +7,7 @@ use App\Models\Course;
 use App\Models\Enrollment as Enrolled;
 use App\Models\MemberLevel;
 use App\Models\Order;
+use App\Models\Product;
 use App\Models\Program;
 use App\Models\ProgramStudent;
 use App\Models\User;
@@ -159,6 +160,10 @@ class Enrollment
             ? Enrolled::running()->where('user_id', $user)->where('member_level_id', $what->id)->orderByDesc('ends_at')->first()?->ends_at
             : null;
 
+        if ($what->library) {
+            app(Subscriptions::class)->covered($user);
+        }
+
         return Enrolled::create([
             'user_id' => $user, $this->column($what) => $what->id, 'order_id' => $order,
             'ends_at' => $months ? ($from?->copy() ?? now())->addMonthsNoOverflow($months) : null,
@@ -176,6 +181,11 @@ class Enrollment
 
         if ($order->status !== 'paid' || ! $order->user_id) {
             return;
+        }
+
+        // A product that includes the library for good ends the need to pay for it.
+        if (Product::whereIn('id', $order->items()->pluck('product_id'))->where('library', true)->whereNull('library_months')->exists()) {
+            app(Subscriptions::class)->covered($order->user_id);
         }
 
         foreach ($order->items()->get() as $item) {

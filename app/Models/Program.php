@@ -12,9 +12,9 @@ class Program extends Model
 {
     use HasMainImage, HasTranslations, Searchable;
 
-    protected $fillable = ['certificate', 'payments', 'payment_amount', 'approval', 'price', 'months', 'title', 'slug', 'excerpt', 'body', 'image_id', 'audience', 'published', 'requires_id'];
+    protected $fillable = ['library', 'library_months', 'certificate', 'payments', 'payment_amount', 'approval', 'price', 'months', 'title', 'slug', 'excerpt', 'body', 'image_id', 'audience', 'published', 'requires_id'];
 
-    protected $casts = ['certificate' => 'boolean', 'approval' => 'boolean', 'price' => 'integer', 'months' => 'integer', 'payments' => 'integer', 'payment_amount' => 'integer', 'published' => 'boolean', 'requires_id' => 'integer'];
+    protected $casts = ['library' => 'boolean', 'library_months' => 'integer', 'certificate' => 'boolean', 'approval' => 'boolean', 'price' => 'integer', 'months' => 'integer', 'payments' => 'integer', 'payment_amount' => 'integer', 'published' => 'boolean', 'requires_id' => 'integer'];
 
     public ?array $blocks = null;
 

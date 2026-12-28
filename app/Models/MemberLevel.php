@@ -8,9 +8,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class MemberLevel extends Model
 {
-    protected $fillable = ['name', 'rank', 'price', 'months', 'about'];
+    protected $fillable = ['library', 'library_months', 'name', 'rank', 'price', 'months', 'about'];
 
-    protected $casts = ['rank' => 'integer', 'price' => 'integer', 'months' => 'integer'];
+    protected $casts = ['library' => 'boolean', 'library_months' => 'integer', 'rank' => 'integer', 'price' => 'integer', 'months' => 'integer'];
 
     /** Those a person can join for themselves: with a price, which may be nothing. */
     public function scopeSold(Builder $query): void

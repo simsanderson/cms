@@ -133,6 +133,18 @@ sees its title and a button to join, and `/membership` lists every level on offe
 there or from My account, and early renewal adds on to the time left. Money is taken once each time, not charged again
 by itself. Staff can also give or end a membership under **Enrollments**.
 
+## Video library
+
+**Learning, Videos** holds the library: each video has a title, a topic, a speaker, and a YouTube or Vimeo link or an
+uploaded file. Visitors find them at `/library` (add it to a menu) by topic, speaker and search.
+
+Under **Settings, Video library** set the price a month and a year; PayPal keys are needed. A subscription is charged
+until the person stops it from My account, or staff stop it under **Learning, Library subscriptions**.
+
+A course, program, member level or product can include the library: tick **Includes the video library** on it and say
+how many months it stays open afterwards (empty means for good, 0 closes it). Someone who buys one that includes it is
+no longer charged for a subscription.
+
 ## Connected sites
 
 On one site get a one-time code; on the other enter that site's address and the code. Sites can be grouped into circles.

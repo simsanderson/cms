@@ -89,6 +89,12 @@ class MediaController extends Controller
             return back();
         }
 
+        if ($video = \App\Models\Video::where('video_id', $media->id)->value('title')) {
+            Notice::error(__('Not deleted'), __('The library video “:name” uses this file. Take it out of the video first.', ['name' => $video]));
+
+            return back();
+        }
+
         $library->remove($media);
         Notice::success(__('Deleted'));
 

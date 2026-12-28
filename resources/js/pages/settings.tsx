@@ -24,6 +24,7 @@ type CertificateWords = {
 
 type Props = {
     certificate: CertificateWords | null;
+    library: LibraryValues | null;
     tab: string;
     templates: { key: string; label: string; changed: boolean; drafted: boolean; history: Version[]; at: string | null }[] | null;
     stickyHeader: boolean;
@@ -505,6 +506,32 @@ function LanguagesTab({ choices, translator, github }: { choices: NonNullable<Pr
 
 type Icon = { preview: string; chosen: boolean; color: string; smallest: number; media: number | null };
 
+type LibraryValues = { monthly: string; yearly: string; intro: string; currency: string; paypal: boolean };
+
+function LibraryTab({ library }: { library: LibraryValues }) {
+    const form = useForm({ monthly: library.monthly, yearly: library.yearly, intro: library.intro });
+    const errors = form.errors as Record<string, string>;
+
+    return (
+        <Card>
+            <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/library', { preserveScroll: true }); }}>
+                <p className="text-muted-foreground text-sm">{__('What a subscription to the video library costs. It is charged again each month or year until it is stopped. Leave a price empty not to offer it.')}</p>
+                {!library.paypal && <p className="border-destructive text-destructive rounded-md border p-3 text-sm">{__('Nobody can subscribe until the PayPal keys are under Payments.')}</p>}
+                <Row label={__('Price a month (:currency)', { currency: library.currency })} htmlFor="monthly" error={errors.monthly}>
+                    <Input id="monthly" inputMode="decimal" value={form.data.monthly} onChange={(e) => form.setData('monthly', e.target.value.trim())} />
+                </Row>
+                <Row label={__('Price a year (:currency)', { currency: library.currency })} htmlFor="yearly" error={errors.yearly}>
+                    <Input id="yearly" inputMode="decimal" value={form.data.yearly} onChange={(e) => form.setData('yearly', e.target.value.trim())} />
+                </Row>
+                <Row label={__('Words shown with the prices')} htmlFor="intro" error={errors.intro}>
+                    <textarea id="intro" className={boxed} rows={3} maxLength={1000} value={form.data.intro} onChange={(e) => form.setData('intro', e.target.value)} />
+                </Row>
+                <div><Button type="submit" disabled={form.processing}>{__('Save')}</Button></div>
+            </form>
+        </Card>
+    );
+}
+
 function CertificatesTab({ certificate }: { certificate: CertificateWords }) {
     const form = useForm({
         organization: certificate.organization, heading: certificate.heading, statement: certificate.statement, signer: certificate.signer,
@@ -601,13 +628,14 @@ function UpdatesTab({ updates }: { updates: NonNullable<Props['updates']> }) {
     );
 }
 
-export default function Settings({ certificate, store, stickyHeader, templates, appearance, icon, github, exposed, tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
+export default function Settings({ library, certificate, store, stickyHeader, templates, appearance, icon, github, exposed, tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
     const tabs = [
         ['notifications', __('Notifications'), true],
         ['appearance', __('Appearance'), appearance !== null],
         ['templates', __('Templates'), templates !== null],
         ['store', __('Store'), store !== null],
         ['certificates', __('Certificates'), certificate !== null],
+        ['library', __('Video library'), library !== null],
         ['icon', __('App icon'), icon !== null],
         ['mail', __('Mail'), mail !== null],
         ['accounts', __('Accounts'), accounts !== null],
@@ -643,6 +671,7 @@ export default function Settings({ certificate, store, stickyHeader, templates, 
             {current === 'templates' && templates && <TemplatesTab templates={templates} stickyHeader={stickyHeader} />}
             {current === 'store' && store && <StoreTab store={store} />}
             {current === 'certificates' && certificate && <CertificatesTab certificate={certificate} />}
+            {current === 'library' && library && <LibraryTab library={library} />}
             {current === 'icon' && icon && <IconTab icon={icon} />}
             {current === 'mail' && mail && <MailTab mail={mail} />}
             {current === 'accounts' && accounts && <AccountsTab accounts={accounts} />}

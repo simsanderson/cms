@@ -81,6 +81,10 @@ done on the site the order is on.
 an enrollment, so it is paid, cancelled, ended and run out the same way as a course. A page or post kept to a level that
 can be joined offers it to whoever does not have it. Each payment is one-time.
 
+**Video library (item 115).** Its own list and pages, grouped by topic, never a kind of course. Subscriptions are
+charged by PayPal until stopped; the library stays open for what was paid. Each thing sold says whether it includes the
+library and for how many months afterwards. Videos are not shared between connected sites.
+
 **Content and accounts across sites.** Each is off until the receiving site's owner allows it for that connection.
 - Pages and posts are sent from their list. A new copy arrives as a draft, with the pictures and files it uses; sending again
   replaces the copy's words and pictures and keeps its address and whether it shows. Files are only fetched from the sender's

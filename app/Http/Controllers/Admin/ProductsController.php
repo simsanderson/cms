@@ -216,6 +216,8 @@ class ProductsController extends ListController
             'file_id' => ['nullable', 'required_if:kind,download', 'exists:media,id'],
             'published' => ['boolean'],
             'taxable' => ['boolean'],
+            'library' => ['boolean'],
+            'library_months' => ['nullable', 'integer', 'min:1', 'max:600'],
             'weight' => ['nullable', 'numeric', 'min:0', 'max:1120'],
             'media_mail' => ['boolean'],
             'variants.*.weight' => ['nullable', 'numeric', 'min:0', 'max:1120'],
@@ -297,7 +299,7 @@ class ProductsController extends ListController
                 'excerpt' => $product->excerpt ?? '', 'body' => $product->body ?? '', 'kind' => $product->kind ?? 'physical',
                 'price' => $product->exists ? Money::typed($product->price) : '', 'was_price' => Money::typed($product->was_price),
                 'sku' => $product->sku ?? '', 'stock' => $product->stock ?? '', 'image_id' => $product->image_id,
-                'pictures' => $product->pictures ?? [], 'file_id' => $product->file_id, 'published' => (bool) $product->published, 'taxable' => $product->taxable ?? true, 'weight' => $product->weight ?? '', 'media_mail' => (bool) $product->media_mail, 'audience' => $product->audience ?? 'all',
+                'pictures' => $product->pictures ?? [], 'file_id' => $product->file_id, 'published' => (bool) $product->published, 'taxable' => $product->taxable ?? true, 'weight' => $product->weight ?? '', 'media_mail' => (bool) $product->media_mail, 'library' => (bool) $product->library, 'library_months' => $product->library_months ?? '', 'audience' => $product->audience ?? 'all',
                 'variants' => $product->variants->map(fn ($one) => ['id' => $one->id, 'name' => $one->name, 'price' => Money::typed($one->price), 'sku' => $one->sku ?? '', 'stock' => $one->stock ?? '', 'weight' => $one->weight ?? ''])->all(),
                 'translations' => (object) collect(Languages::others())->map(fn ($name, $code) => [
                     'title' => $product->translations[$code]['title'] ?? '', 'excerpt' => $product->translations[$code]['excerpt'] ?? '',

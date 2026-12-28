@@ -5,6 +5,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\EnrollController;
 use App\Http\Controllers\MembershipController;
+use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\ProgramController;
 use App\Http\Controllers\WorkController;
 use App\Http\Controllers\EmailChangeController;
@@ -60,6 +61,13 @@ Route::get('/language/{code}', function (string $code) {
 // A member's own things; they have no admin.
 Route::get('/account', [AccountController::class, 'show'])->middleware('auth');
 
+Route::get('/library', [LibraryController::class, 'index']);
+Route::match(['get', 'post'], '/library/subscribe', [LibraryController::class, 'subscribe'])->middleware(['auth', 'throttle:10,1']);
+Route::get('/library/subscribed', [LibraryController::class, 'subscribed'])->middleware(['auth', 'throttle:10,1']);
+Route::get('/library/cancel', [LibraryController::class, 'confirm'])->middleware('auth');
+Route::post('/library/cancel', [LibraryController::class, 'cancel'])->middleware(['auth', 'throttle:10,1']);
+Route::get('/library/{slug}', [LibraryController::class, 'show']);
+Route::get('/library/{slug}/file', [LibraryController::class, 'file']);
 Route::get('/membership', [MembershipController::class, 'index']);
 Route::match(['get', 'post'], '/membership/{id}/join', [MembershipController::class, 'join'])->whereNumber('id')->middleware(['auth', 'throttle:20,1']);
 Route::get('/programs', [ProgramController::class, 'index']);

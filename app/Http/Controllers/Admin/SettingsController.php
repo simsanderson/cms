@@ -71,6 +71,7 @@ class SettingsController extends Controller
             'appearance' => $user->can('owner') ? $this->look() : null,
             'store' => $user->can('users') ? $this->store() : null,
             'certificate' => $user->can('users') ? $this->certificate() : null,
+            'library' => $user->can('users') ? $this->library() : null,
             'mail' => $user->can('owner') ? $this->mailValues() : null,
             'templates' => $user->can('users') ? $this->templates() : null,
             'stickyHeader' => (bool) (Design::draft('template:header')['sticky'] ?? Setting::group('header')['sticky'] ?? false),
@@ -358,6 +359,31 @@ class SettingsController extends Controller
         } catch (Throwable $e) {
             Notice::error(__('The test email was not sent'), $e->getMessage());
         }
+
+        return back();
+    }
+
+    /** @return array<string, mixed> */
+    private function library(): array
+    {
+        $saved = Setting::group('library');
+
+        return [
+            'monthly' => Money::typed(($saved['monthly'] ?? 0) ?: null), 'yearly' => Money::typed(($saved['yearly'] ?? 0) ?: null),
+            'intro' => $saved['intro'] ?? '', 'currency' => Money::currency(), 'paypal' => app(PayPal::class)->configured(),
+        ];
+    }
+
+    public function saveLibrary(Request $request)
+    {
+        $price = ['nullable', 'numeric', 'min:0', 'max:1000000', 'decimal:0,'.PayPal::decimals(Money::currency())];
+        $data = $request->validate(['monthly' => $price, 'yearly' => $price, 'intro' => ['nullable', 'string', 'max:1000']]);
+        Setting::saveGroup('library', [
+            'monthly' => filled($data['monthly'] ?? null) ? Money::keep($data['monthly']) : null,
+            'yearly' => filled($data['yearly'] ?? null) ? Money::keep($data['yearly']) : null,
+            'intro' => $data['intro'] ?? null,
+        ]);
+        Notice::success(__('Saved'));
 
         return back();
     }

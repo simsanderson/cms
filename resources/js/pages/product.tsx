@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { api } from '@/lib/api';
 import { arrayMove } from '@dnd-kit/sortable';
 import { Sortable } from '@/components/sortable';
+import { LibraryFields } from '@/components/library-fields';
 import { __ } from '@/lib/words';
 
 type Words = { title: string; excerpt: string; body: string };
@@ -18,7 +19,7 @@ type Shown = Pick<Media, 'id' | 'thumb_url' | 'title'> & { open: boolean };
 
 type Props = {
     title: string; id: number | null; source: { name: string; price: string | null; typed: string; was: string; variants: Record<string, string> } | null; currency: string; view: string | null; machine: boolean;
-    record: Words & { slug: string; category: string; kind: string; price: string; was_price: string; sku: string; stock: number | string; image_id: number | null; pictures: number[]; file_id: number | null; published: boolean; taxable: boolean; weight: number | string; media_mail: boolean; audience: string; variants: Variant[]; translations: Record<string, Words> };
+    record: Words & { slug: string; category: string; kind: string; price: string; was_price: string; sku: string; stock: number | string; image_id: number | null; pictures: number[]; file_id: number | null; published: boolean; taxable: boolean; weight: number | string; media_mail: boolean; library: boolean; library_months: number | string; audience: string; variants: Variant[]; translations: Record<string, Words> };
     image: Shown | null; gallery: Shown[]; file: Shown | null; categories: string[]; audiences: { value: string; label: string }[]; languages: Record<string, string>;
 };
 
@@ -217,6 +218,8 @@ export default function ProductEditor({ title, id, currency, view, source, machi
                     </select>
                 </Row>
                 <Toggle label={__('Taxable')} help={__('Off for things you do not charge sales tax on.')} checked={form.data.taxable} onChange={(value) => form.setData('taxable', value)} />
+                <LibraryFields on={form.data.library} months={form.data.library_months} label={__('Months it stays open after they buy')} errors={errors}
+                    onChange={(change) => form.setData((data) => ({ ...data, ...change }))} />
                 <Toggle label={__('Published')} help={__('Off keeps it out of the shop.')} checked={form.data.published} onChange={(value) => form.setData('published', value)} />
             </div>
             <Confirm open={replacing} title={__('Translate from the original')} question={__('This replaces what is written for this language. Nothing is kept until you save.')}

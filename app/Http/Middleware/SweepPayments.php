@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Services\PaymentPlans;
 use App\Services\Payments;
+use App\Services\Subscriptions;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -21,6 +22,7 @@ class SweepPayments
                 defer(function () {
                     app(Payments::class)->sweep();
                     app(PaymentPlans::class)->sweep();
+                    app(Subscriptions::class)->sweep();
                 });
             }
         } catch (Throwable $e) {

@@ -12,6 +12,16 @@
             </ul>
             @if ($canJoin)<p><a href="{{ url('/membership') }}">{{ $memberships->isEmpty() ? __('See memberships') : __('Renew or change') }}</a></p>@endif
         @endif
+        @if ($hasVideos || $subscriptions->isNotEmpty())
+            <h2>{{ __('Video library') }}</h2>
+            @if (session('stopped'))<p class="sent" role="status">{{ __('Your subscription has stopped. You will not be charged again.') }}</p>@endif
+            @error('library')<p class="errors" role="alert">{{ $message }}</p>@enderror
+            @foreach ($subscriptions as $one)
+                <p>{{ $one->terms() }} · {{ $one->statusLabel() }}@if ($one->charging() && $one->next_at) · {{ __('Next on :date', ['date' => $one->next_at->translatedFormat('j F Y')]) }}@endif
+                    @if ($one->charging()) <a href="{{ url('/library/cancel') }}">{{ __('Stop my subscription') }}</a>@endif</p>
+            @endforeach
+            <p><a href="{{ url('/library') }}">{{ $library->open ? __('Watch the video library') : __('See the video library') }}</a></p>
+        @endif
         @if ($programs->isNotEmpty())
             <h2>{{ __('My programs') }}</h2>
             <ul class="cart">

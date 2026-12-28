@@ -122,6 +122,8 @@ class CoursesController extends ListController
             'published' => ['boolean'],
             'in_order' => ['boolean'],
             'certificate' => ['boolean'],
+            'library' => ['boolean'],
+            'library_months' => ['nullable', 'integer', 'min:0', 'max:600'],
             'price' => ['nullable', 'numeric', 'min:0', 'max:1000000000', 'decimal:0,'.PayPal::decimals(Money::currency())],
             'months' => ['nullable', 'integer', 'min:1', 'max:600'],
             'approval' => ['boolean', Rule::when($request->boolean('approval') && ! filled($request->input('price')), 'declined')],
@@ -175,7 +177,7 @@ class CoursesController extends ListController
             'id' => $course->id,
             'record' => [
                 'title' => $course->title ?? '', 'slug' => $course->slug ?? '', 'excerpt' => $course->excerpt ?? '', 'body' => $course->body ?? '',
-                'image_id' => $course->image_id, 'audience' => $course->audience, 'published' => (bool) $course->published, 'in_order' => (bool) $course->in_order, 'certificate' => (bool) $course->certificate,
+                'image_id' => $course->image_id, 'audience' => $course->audience, 'published' => (bool) $course->published, 'in_order' => (bool) $course->in_order, 'certificate' => (bool) $course->certificate, 'library' => (bool) $course->library, 'library_months' => $course->exists ? $course->library_months ?? '' : 0,
                 'price' => Money::typed($course->price), 'months' => $course->months ?? '', 'approval' => (bool) $course->approval,
                 'translations' => self::words($course->translations),
                 'markers' => $course->markers ?? [],

@@ -21,6 +21,12 @@ Owner, 2026-12-27. The first use is a counseling school, but any site can set up
 - Assignments are read and marked by staff; tests can mark themselves where the answers are fixed.
 
 ## Built
+
+- Video library (item 115): videos are kept apart from courses, with their own page at `/library`. Open to staff,
+  subscribers (monthly or yearly), and anyone holding something that includes it: a course or program while studying and
+  for the set months after finishing, a member level while held and after, a product after buying. An enrollment called
+  off takes what it included with it. Buying a course, program or level that includes it, or a product that includes it
+  for good, stops the subscription charges.
 - Courses and lessons (item 103): Learning, Courses in the admin. A course has a picture, a description, who may take it and
   its lessons in order. `/courses` lists what the visitor may take; a lesson page has the player, the written text, the
   documents, previous and next, and the list of lessons. Uploaded files are handed out only through the course.

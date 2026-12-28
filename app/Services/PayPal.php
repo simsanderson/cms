@@ -108,17 +108,17 @@ class PayPal
     }
 
     /**
-     * A set number of monthly payments, the first taken when the buyer agrees.
+     * A set number of payments, or with a count of 0 payments until cancelled, the first taken when the buyer agrees.
      *
      * @return array{id: string, url: string} the subscription, and where the buyer agrees to it
      */
-    public function createSubscription(string $product, string $name, string $amount, string $currency, int $count, string $return, string $cancel, string $once): array
+    public function createSubscription(string $product, string $name, string $amount, string $currency, int $count, string $return, string $cancel, string $once, string $every = 'MONTH'): array
     {
         $plan = $this->client()->withHeaders(['PayPal-Request-Id' => $once.'-plan'])->post($this->base().'/v1/billing/plans', [
             'product_id' => $product,
             'name' => mb_substr($name, 0, 127),
             'billing_cycles' => [[
-                'frequency' => ['interval_unit' => 'MONTH', 'interval_count' => 1],
+                'frequency' => ['interval_unit' => $every, 'interval_count' => 1],
                 'tenure_type' => 'REGULAR', 'sequence' => 1, 'total_cycles' => $count,
                 'pricing_scheme' => ['fixed_price' => ['value' => $amount, 'currency_code' => $currency]],
             ]],

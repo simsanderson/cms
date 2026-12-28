@@ -7,6 +7,9 @@ use App\Models\Certificate;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\MemberLevel;
+use App\Models\LibrarySubscription;
+use App\Models\Video;
+use App\Services\Library;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\PaymentPlan;
@@ -77,6 +80,10 @@ class AccountController extends Controller
             ->sortByDesc(fn (Enrollment $one) => $one->ends_at?->timestamp ?? PHP_INT_MAX)->unique('member_level_id')->values();
         $canJoin = MemberLevel::sold()->exists();
 
-        return response()->view('account', compact('memberships', 'canJoin', 'certificates', 'plans', 'applications', 'user', 'downloads', 'orders', 'courses', 'anyCourses', 'programs', 'work'))->header('Cache-Control', 'private, no-store');
+        $library = app(Library::class)->access($user);
+        $subscriptions = LibrarySubscription::where('user_id', $user->id)->where(fn (Builder $query) => $query->where('status', 'active')->orWhere('paid_until', '>', now()))->latest('id')->get();
+        $hasVideos = Video::where('published', true)->exists();
+
+        return response()->view('account', compact('library', 'subscriptions', 'hasVideos', 'memberships', 'canJoin', 'certificates', 'plans', 'applications', 'user', 'downloads', 'orders', 'courses', 'anyCourses', 'programs', 'work'))->header('Cache-Control', 'private, no-store');
     }
 }

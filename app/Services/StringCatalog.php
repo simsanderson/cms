@@ -12,6 +12,7 @@ use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\MemberLevel;
 use App\Models\Setting;
+use App\Models\Video;
 use App\Models\Work;
 use App\Support\Shipping;
 use App\Support\Tax;
@@ -114,6 +115,8 @@ class StringCatalog
         foreach (MemberLevel::all() as $level) {
             array_push($texts, $level->name, $level->about);
         }
+
+        array_push($texts, Setting::group('library')['intro'] ?? null, ...Video::whereNotNull('topic')->distinct()->pluck('topic')->all());
 
         // What tests ask, and the answers to choose from.
         foreach (Work::whereNotNull('questions')->get() as $work) {
