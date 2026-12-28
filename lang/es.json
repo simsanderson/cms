@@ -1391,5 +1391,10 @@
     "“:words” on “:behind” is hard to read (:mode).": "«:words» sobre «:behind» se lee con dificultad (:mode).",
     "My account": "Mi cuenta",
     "My account and member number": "Mi cuenta y número de miembro",
-    "Open the link in your invitation to make your account.": "Abra el enlace de su invitación para crear su cuenta."
+    "Open the link in your invitation to make your account.": "Abra el enlace de su invitación para crear su cuenta.",
+    "Likely duplicates": "Posibles duplicados",
+    "Staff are warned when a new account matches one already here on any of these.": "Se avisa al personal cuando una cuenta nueva coincide con una que ya existe en cualquiera de estos datos.",
+    "Email address": "Dirección de correo",
+    "Words to ignore in names": "Palabras que se ignoran en los nombres",
+    "Such as Jr, Pastor or Dr, with spaces between.": "Como Jr, Pastor o Dr, separadas por espacios."
 }

@@ -53,3 +53,28 @@ test('telephone answers and names in other scripts are matched', function () {
     expect((new Duplicates)->of($again)->pluck('id')->all())->toBe([$first->id])
         ->and((new Duplicates)->of($called)->pluck('id')->all())->toBe([$first->id]);
 });
+
+test('a site chooses what is compared and which words in names are ignored', function () {
+    Setting::saveGroup('accounts', ['questions' => [['key' => 'city', 'label' => 'City', 'type' => 'text', 'required' => false, 'options' => []]],
+        'duplicates' => ['compare' => ['name', 'city'], 'ignore' => 'Pastor Jr']]);
+    $first = User::factory()->create(['name' => 'John Smith', 'email' => 'john@example.test']);
+    $again = User::factory()->create(['name' => 'Pastor John Smith Jr', 'email' => 'other@example.test']);
+    $mail = User::factory()->create(['name' => 'Someone Else', 'email' => 'john+new@example.test']);
+    $city = User::factory()->create(['name' => 'Third Person', 'email' => 'third@example.test']);
+    $city->forceFill(['answers' => [['key' => 'city', 'label' => 'City', 'value' => 'Waco']]])->save();
+    $there = User::factory()->create(['name' => 'Fourth Person', 'email' => 'fourth@example.test']);
+    $there->forceFill(['answers' => [['key' => 'city', 'label' => 'City', 'value' => ' waco ']]])->save();
+
+    expect((new Duplicates)->of($again)->pluck('id')->all())->toBe([$first->id])
+        ->and((new Duplicates)->of($mail))->toBeEmpty()
+        ->and((new Duplicates)->of($there)->pluck('id')->all())->toBe([$city->id]);
+});
+
+test('staff adding someone who is likely already here are told', function () {
+    User::factory()->create(['name' => 'John Smith', 'email' => 'john@example.test']);
+
+    $this->actingAs(person(Role::Admin))->post('/admin/users', ['name' => 'Smith, John', 'email' => 'js@example.test', 'role' => 'member', 'password' => 'a-long-password-1'])
+        ->assertSessionHasNoErrors();
+
+    expect(session('notice')['body'])->toContain('john@example.test');
+});

@@ -6,14 +6,28 @@ use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
-/** Accounts that are likely the same person again: same name, mailbox or telephone number. */
+/**
+ * Accounts that are likely the same person again. Each site chooses what is compared: the name,
+ * the mailbox and any sign-up answer, and words in names that say nothing ("Jr", "Pastor").
+ */
 class Duplicates
 {
     /** @var array<string, array<int, object>>|null who has each mark */
     private ?array $marks = null;
 
-    /** @var array<int, string>|null the sign-up questions that ask for a telephone number */
-    private ?array $phones = null;
+    /** @var array{compare: array<int, string>, ignore: array<int, string>, phones: array<int, string>}|null */
+    private ?array $chosen = null;
+
+    /** @return array{compare: array<int, string>, ignore: string} as saved, or name, email and telephone numbers */
+    public static function settings(): array
+    {
+        $saved = Registration::settings()['duplicates'] ?? [];
+
+        return [
+            'compare' => $saved['compare'] ?? ['name', 'email', ...collect(Registration::questions())->where('type', 'tel')->pluck('key')->all()],
+            'ignore' => $saved['ignore'] ?? '',
+        ];
+    }
 
     /** @return Collection<int, object> each with id, name and email */
     public function of(User $user): Collection
@@ -46,33 +60,68 @@ class Duplicates
         ]);
     }
 
+    private static function plain(string $word): string
+    {
+        return trim(Str::ascii($word)) ?: $word;
+    }
+
+    /** @return array<int, string> */
+    private static function words(string $text): array
+    {
+        return array_map(self::plain(...), preg_split('/[^\p{L}\p{M}\p{N}]+/u', mb_strtolower($text), -1, PREG_SPLIT_NO_EMPTY));
+    }
+
     /** @return array<int, string> */
     private function marksOf(User $user): array
     {
-        // The same words in any order, without accents or punctuation.
-        // A word with no plain-letter spelling, as in Chinese or Korean, is kept as written.
-        $words = array_map(fn (string $word) => trim(Str::ascii($word)) ?: $word,
-            preg_split('/[^\p{L}\p{M}\p{N}]+/u', mb_strtolower($user->name), -1, PREG_SPLIT_NO_EMPTY));
-        sort($words);
-        $marks = count($words) > 1 ? ['name:'.implode(' ', $words)] : [];
+        $this->chosen ??= [
+            'compare' => self::settings()['compare'],
+            'ignore' => self::words(self::settings()['ignore']),
+            'phones' => collect(Registration::questions())->where('type', 'tel')->pluck('key')->all(),
+        ];
+        ['compare' => $compare, 'ignore' => $ignore, 'phones' => $phones] = $this->chosen;
+        $marks = [];
 
-        [$box, $domain] = explode('@', Str::lower($user->email), 2) + [1 => ''];
-        $box = Str::before($box, '+');
+        if (in_array('name', $compare, true)) {
+            // The same words in any order, without accents or punctuation.
+            // A word with no plain-letter spelling, as in Chinese or Korean, is kept as written.
+            $words = array_values(array_diff(self::words($user->name), $ignore));
+            sort($words);
 
-        // Gmail reads these as one mailbox.
-        if (in_array($domain, ['gmail.com', 'googlemail.com'], true)) {
-            [$box, $domain] = [str_replace('.', '', $box), 'gmail.com'];
+            if (count($words) > 1) {
+                $marks[] = 'name:'.implode(' ', $words);
+            }
         }
 
-        $marks[] = "mail:{$box}@{$domain}";
+        if (in_array('email', $compare, true)) {
+            [$box, $domain] = explode('@', Str::lower($user->email), 2) + [1 => ''];
+            $box = Str::before($box, '+');
 
-        $this->phones ??= collect(Registration::questions())->where('type', 'tel')->pluck('key')->all();
+            // Gmail reads these as one mailbox.
+            if (in_array($domain, ['gmail.com', 'googlemail.com'], true)) {
+                [$box, $domain] = [str_replace('.', '', $box), 'gmail.com'];
+            }
+
+            $marks[] = "mail:{$box}@{$domain}";
+        }
 
         foreach ((array) $user->answers as $answer) {
-            $digits = preg_replace('/\D/', '', (string) ($answer['value'] ?? ''));
+            $key = $answer['key'] ?? null;
 
-            if (in_array($answer['key'] ?? null, $this->phones, true) && strlen($digits) >= 7) {
-                $marks[] = 'phone:'.substr($digits, -10);
+            if (! in_array($key, $compare, true)) {
+                continue;
+            }
+
+            $value = (string) ($answer['value'] ?? '');
+
+            if (in_array($key, $phones, true)) {
+                $digits = preg_replace('/\D/', '', $value);
+
+                if (strlen($digits) >= 7) {
+                    $marks[] = 'phone:'.substr($digits, -10);
+                }
+            } elseif (($words = self::words($value)) !== []) {
+                $marks[] = $key.':'.implode(' ', $words);
             }
         }
 

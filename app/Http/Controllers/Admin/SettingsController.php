@@ -31,6 +31,7 @@ use App\Support\Woo;
 use App\Support\Countries;
 use App\Services\Design;
 use App\Support\Addresses;
+use App\Support\Duplicates;
 use App\Support\MemberNumber;
 use App\Support\Questions;
 use App\Support\Notice;
@@ -352,6 +353,7 @@ class SettingsController extends Controller
             'messages' => collect(SignupMessages::KEYS)->mapWithKeys(fn (string $key) => [$key => Registration::settings()['messages'][$key] ?? ''])->all(),
             'defaults' => collect(SignupMessages::KEYS)->mapWithKeys(fn (string $key) => [$key => SignupMessages::default($key)])->all(),
             'numbers' => MemberNumber::settings(),
+            'duplicates' => Duplicates::settings(),
             'people' => User::whereIn('role', Registration::STAFF)->orderBy('name')->get(['id', 'name']),
         ];
     }
@@ -371,6 +373,9 @@ class SettingsController extends Controller
             'numbers.pattern' => ['required_if_accepted:numbers.on', 'nullable', 'string', 'max:100'],
             'numbers.start' => ['nullable', 'integer', 'min:1', 'max:100000000'],
             'numbers.when' => ['nullable', 'in:signup,approval'],
+            'duplicates.compare' => ['array', 'max:40'],
+            'duplicates.compare.*' => ['string', 'max:100'],
+            'duplicates.ignore' => ['nullable', 'string', 'max:500'],
         ]);
 
         $questions = Questions::clean($data['questions'] ?? [], 'questions');
@@ -387,7 +392,11 @@ class SettingsController extends Controller
             'questions' => $questions,
             'messages' => array_filter(array_intersect_key(($data['messages'] ?? []) + (Registration::settings()['messages'] ?? []), array_flip(SignupMessages::KEYS)), filled(...)),
             'numbers' => ['on' => ! empty($numbers['on']), 'pattern' => (string) $numbers['pattern'], 'start' => (int) ($numbers['start'] ?: 1), 'when' => $numbers['when']],
-        ]);
+        ] + (isset($data['duplicates']) ? ['duplicates' => [
+            // Nothing ticked sends no list at all, and means nothing is compared.
+            'compare' => array_values(array_intersect($data['duplicates']['compare'] ?? [], ['name', 'email', ...array_column($questions, 'key')])),
+            'ignore' => trim((string) ($data['duplicates']['ignore'] ?? '')),
+        ]] : ['duplicates' => Setting::group('accounts')['duplicates'] ?? null]));
         Notice::success(__('Saved'));
 
         if ($data['registration'] !== 'closed' && ! MailConfig::ready()) {

@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 66. Translate page and post content, and your own menu links, header buttons, announcements, forms and sign-up questions
+**Next:** 78. Page builder
 
 ## Built
 
@@ -92,11 +92,11 @@ Read this before starting work.
 ## To build, in order
 
 ### Languages, app and accounts
-- [ ] 66. Translate page and post content, and your own menu links, header buttons, announcements, forms and sign-up questions. Unfinished: text over 5,000 characters cannot be translated on the Translations screen (found 2026-12-28)
+- [x] 66. Translate page and post content, and your own menu links, header buttons, announcements, forms and sign-up questions
 - [x] 67. Each site's own app icon, from the media library
 - [x] 68. Each person chooses which notices they get, and in which language
 - [x] 69. Add a form sender to a group
-- [ ] 70. Warn about likely duplicate sign-ups; decline a sign-up; let each site word its sign-up messages. Unfinished: no warning when staff add a person; a site cannot choose what is compared or which words to ignore (found 2026-12-28)
+- [x] 70. Warn about likely duplicate sign-ups; decline a sign-up; let each site word its sign-up messages
 - [x] 71. Menus by member level
 - [x] 72. Pages, posts and files for signed-in people or a member level only
 

@@ -33,7 +33,7 @@ type Props = {
     languageChoices: { added: Record<string, string>; site: string; available: Record<string, string> } | null;
     github: { saved: boolean; repository: string } | null;
     translator: { model: string } | null;
-    accounts: { registration: string; notify: number[]; emails: string; people: { id: number; name: string }[]; questions: FieldRow[]; numbers: Numbers; messages: Record<string, string>; defaults: Record<string, string> } | null;
+    accounts: { registration: string; notify: number[]; emails: string; people: { id: number; name: string }[]; questions: FieldRow[]; numbers: Numbers; messages: Record<string, string>; defaults: Record<string, string>; duplicates: { compare: string[]; ignore: string } } | null;
     paypal: { client_id: string; mode: string; saved: boolean } | null;
     updates: { installed: string; latest: string | null; available: boolean; problem: string | null } | null;
 };
@@ -289,7 +289,7 @@ function AppearanceTab({ appearance }: { appearance: Appearance }) {
 type Numbers = { on: boolean; pattern: string; start: number; when: string };
 
 function AccountsTab({ accounts }: { accounts: NonNullable<Props['accounts']> }) {
-    const form = useForm({ registration: accounts.registration, notify: accounts.notify, emails: accounts.emails, questions: accounts.questions, numbers: accounts.numbers, messages: accounts.messages });
+    const form = useForm({ registration: accounts.registration, notify: accounts.notify, emails: accounts.emails, questions: accounts.questions, numbers: accounts.numbers, messages: accounts.messages, duplicates: accounts.duplicates });
     const numbers = form.data.numbers;
     const setNumbers = (change: Partial<Numbers>) => form.setData('numbers', { ...numbers, ...change });
     const errors = form.errors as Record<string, string>;
@@ -340,6 +340,16 @@ function AccountsTab({ accounts }: { accounts: NonNullable<Props['accounts']> })
                 <p className="text-muted-foreground text-sm">{__('Name, email and password are always asked.')}</p>
                 {(errors.questions || errors['questions.0.label']) && <p className="text-destructive text-sm">{errors.questions || errors['questions.0.label']}</p>}
                 <QuestionList fields={form.data.questions} most={30} onChange={(questions) => form.setData('questions', questions)} />
+                <h2 className="font-bold">{__('Likely duplicates')}</h2>
+                <p className="text-muted-foreground text-sm">{__('Staff are warned when a new account matches one already here on any of these.')}</p>
+                {[{ key: 'name', label: __('Name') }, { key: 'email', label: __('Email address') },
+                    ...form.data.questions.filter((one) => one.key && !['checkbox', 'select'].includes(one.type)).map((one) => ({ key: one.key as string, label: one.label }))].map((one) => (
+                    <Toggle key={one.key} label={one.label} checked={form.data.duplicates.compare.includes(one.key)}
+                        onChange={(on) => form.setData('duplicates', { ...form.data.duplicates, compare: on ? [...form.data.duplicates.compare, one.key] : form.data.duplicates.compare.filter((other) => other !== one.key) })} />
+                ))}
+                <Row label={__('Words to ignore in names')} htmlFor="ignore" help={__('Such as Jr, Pastor or Dr, with spaces between.')}>
+                    <Input id="ignore" maxLength={500} value={form.data.duplicates.ignore} onChange={(e) => form.setData('duplicates', { ...form.data.duplicates, ignore: e.target.value })} />
+                </Row>
                 <h2 className="font-bold">{__('Member numbers')}</h2>
                 <Toggle label={__('Give members a number')} checked={numbers.on} onChange={(on) => setNumbers({ on })} />
                 {numbers.on && (

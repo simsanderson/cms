@@ -18,6 +18,9 @@ use Throwable;
 class TranslationsController extends Controller
 {
     /** Most strings one click sends away, to stay inside a web request. */
+    /** As long as the longest block of text a page can hold. */
+    private const LONGEST = 100000;
+
     private const PER_CLICK = 160;
 
     public function __construct(private StringCatalog $catalog) {}
@@ -81,7 +84,7 @@ class TranslationsController extends Controller
     /** A new string added by hand. */
     public function store(Request $request)
     {
-        $english = trim($request->validate(['english' => ['required', 'string', 'max:5000']])['english']);
+        $english = trim($request->validate(['english' => ['required', 'string', 'max:'.self::LONGEST]])['english']);
         Translation::put('en', $english, $english);
         Notice::success(__('Saved'));
 
@@ -91,7 +94,7 @@ class TranslationsController extends Controller
     public function update(Request $request, string $id)
     {
         $key = collect(array_keys($this->catalog->all()))->first(fn (string $key) => sha1($key) === $id) ?? abort(404);
-        $data = $request->validate(['en' => ['required', 'string', 'max:5000'], 'wording' => ['array'], 'wording.*' => ['nullable', 'string', 'max:5000']]);
+        $data = $request->validate(['en' => ['required', 'string', 'max:'.self::LONGEST], 'wording' => ['array'], 'wording.*' => ['nullable', 'string', 'max:'.self::LONGEST]]);
         $english = trim($data['en']);
 
         if ($english !== ($this->catalog->all()[$key]['english'] ?? null)) {
@@ -118,7 +121,7 @@ class TranslationsController extends Controller
     /** Fills the edit modal from the English, without saving. */
     public function preview(Request $request, MachineTranslator $translator)
     {
-        $english = $request->validate(['english' => ['required', 'string', 'max:5000']])['english'];
+        $english = $request->validate(['english' => ['required', 'string', 'max:'.self::LONGEST]])['english'];
         set_time_limit(180);
 
         try {

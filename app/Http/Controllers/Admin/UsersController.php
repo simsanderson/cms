@@ -113,8 +113,14 @@ class UsersController extends ListController
 
     public function store(Request $request)
     {
-        User::create($this->validated($request));
-        Notice::success(__('Saved'));
+        $user = User::create($this->validated($request));
+
+        // Saved all the same: two people can share a name. Staff are told, and can delete it.
+        if ($line = (new Duplicates)->line($user)) {
+            Notice::stay(__('Saved'), $line);
+        } else {
+            Notice::success(__('Saved'));
+        }
 
         return back();
     }
