@@ -50,6 +50,9 @@ Route::get('/language/{code}', function (string $code) {
     return back()->withCookie(cookie()->forever('locale', $code));
 });
 
+// A member's own things; they have no admin.
+Route::get('/account', fn (Request $request) => response()->view('account', ['user' => $request->user()])->header('Cache-Control', 'private, no-store'))->middleware('auth');
+
 // A file for sale, fetched by a connected site it was sent to.
 Route::get('/shared-file/{media}', SharedFileController::class)->middleware(['signed:relative', 'throttle:60,1'])->name('shared.file');
 

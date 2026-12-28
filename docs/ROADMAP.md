@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 43. This device shows on or off, with a way to turn it off
+**Next:** 51. Header buttons with your own wording, link and colour (owner, 2026-12-26)
 
 ## Built
 
@@ -61,7 +61,7 @@ Read this before starting work.
 - [x] 40. Push notifications to installed apps
 - [x] 41. Notices go out by push and email from one place
 - [x] 42. Settings are one page with tabs, at the foot of the menu
-- [ ] 43. This device shows on or off, with a way to turn it off. Unfinished: members are asked to turn notices on but have no screen to turn them off (found 2026-12-28)
+- [x] 43. This device shows on or off, with a way to turn it off
 - [x] 44. Styled email and notifications
 
 ### Content
@@ -136,50 +136,51 @@ Read this before starting work.
 - [ ] 99. Shared catalogue: manage products on one site and send them to connected sites (owner, 2026-12-26). Unfinished: unpublishing does not stop copies selling; category changes and choice names are not carried over; a failed file fetch still says sent (found 2026-12-28)
 - [ ] 100. Each site's own price and discount codes for a shared product. Unfinished: "Use that price" does not restore the prices of choices (found 2026-12-28)
 - [x] 101. Pirate Ship connected directly: it takes paid orders and returns tracking numbers by itself, our site answering as WooCommerce does; the spreadsheet stays (owner, 2026-12-28)
+- [ ] 102. My account: a signed-in person finds what they bought, their downloads and their courses in one place, one press from any page, easy and plain to get around (owner, 2026-12-28)
 
 ### Courses (LMS) ([design](LMS.md))
-- [ ] 102. Courses and lesson player: a lesson can be text, documents and resources, audio, video or a YouTube or Vimeo link, alone or together (owner, 2026-12-28)
-- [ ] 103. Programs (certificate, master's, doctorate): each holds courses, and a course can be in more than one; a program can require another first, and staff can let a student skip it
-- [ ] 104. Assignments that staff mark, and tests
-- [ ] 105. Enrollment, on the courses' own pages, not in the shop; paying enrols the student (owner, 2026-12-27)
-- [ ] 106. Progress that survives re-enrollment
-- [ ] 107. Approval that sends the payment link and enrolls
-- [ ] 108. Pay for a program in full or in set payments over time; a missed payment tells staff and the student by email and push, and staff decide
-- [ ] 109. Certificates
-- [ ] 110. Orders and courses across sites
+- [ ] 103. Courses and lesson player: a lesson can be text, documents and resources, audio, video or a YouTube or Vimeo link, alone or together (owner, 2026-12-28)
+- [ ] 104. Programs (certificate, master's, doctorate): each holds courses, and a course can be in more than one; a program can require another first, and staff can let a student skip it
+- [ ] 105. Assignments that staff mark, and tests
+- [ ] 106. Enrollment, on the courses' own pages, not in the shop; paying enrols the student (owner, 2026-12-27)
+- [ ] 107. Progress that survives re-enrollment
+- [ ] 108. Approval that sends the payment link and enrolls
+- [ ] 109. Pay for a program in full or in set payments over time; a missed payment tells staff and the student by email and push, and staff decide
+- [ ] 110. Certificates
+- [ ] 111. Orders and courses across sites
 
 ### Memberships
-- [ ] 111. Paid and free access to content and video
-- [ ] 112. Video library, separate from courses in look and sorting: paid monthly or yearly, and a switch on each program or other thing sold says whether it includes the library, and for how long after finishing
+- [ ] 112. Paid and free access to content and video
+- [ ] 113. Video library, separate from courses in look and sorting: paid monthly or yearly, and a switch on each program or other thing sold says whether it includes the library, and for how long after finishing
 
 ### Ministry pieces
-- [ ] 113. Events
-- [ ] 114. Sermons: speaker, passage, series and service; sound, video or a PDF; a list people can filter, and a section showing the latest
-- [ ] 115. Prayer letters and several blogs: each missionary or evangelist has their own page and address, writes only their own, a letter typed on the page or an uploaded PDF shown on it (readable on phones too, with a link to download it), and people can follow the ones they choose by email
+- [ ] 114. Events
+- [ ] 115. Sermons: speaker, passage, series and service; sound, video or a PDF; a list people can filter, and a section showing the latest
+- [ ] 116. Prayer letters and several blogs: each missionary or evangelist has their own page and address, writes only their own, a letter typed on the page or an uploaded PDF shown on it (readable on phones too, with a link to download it), and people can follow the ones they choose by email
 
 ### Finished themes and starter sites
-- [ ] 116. Finished theme, good-looking and checked on phone and desktop: church
-- [ ] 117. Finished theme: recovery ministry
-- [ ] 118. Finished theme: nonprofit
-- [ ] 119. Finished theme: store
-- [ ] 120. Finished theme: school and courses
-- [ ] 121. Starter sites
-- [ ] 122. Theme import, export and sharing across a circle
+- [ ] 117. Finished theme, good-looking and checked on phone and desktop: church
+- [ ] 118. Finished theme: recovery ministry
+- [ ] 119. Finished theme: nonprofit
+- [ ] 120. Finished theme: store
+- [ ] 121. Finished theme: school and courses
+- [ ] 122. Starter sites
+- [ ] 123. Theme import, export and sharing across a circle
 
 ### AI and MCP
-- [ ] 123. Log of every AI change, with undo
-- [ ] 124. AI companion through OpenRouter, able to change anything, code included
-- [ ] 125. AI works across the circle in use
-- [ ] 126. AI makes pictures through OpenRouter, the app icon first: describe it, see choices, keep one in Media
-- [ ] 127. MCP, within a user's permissions
+- [ ] 124. Log of every AI change, with undo
+- [ ] 125. AI companion through OpenRouter, able to change anything, code included
+- [ ] 126. AI works across the circle in use
+- [ ] 127. AI makes pictures through OpenRouter, the app icon first: describe it, see choices, keep one in Media
+- [ ] 128. MCP, within a user's permissions
 
 ### Testing by the owner (after building)
-- [ ] 128. Owner runs the setup wizard on a fresh test site
-- [ ] 129. Owner tries a real sign-up, a form notice and a PayPal test payment with real mail and keys
-- [ ] 130. Check the site and the installed app on a real phone
-- [ ] 131. Owner connects a real Pirate Ship account and an order makes the round trip (101)
-- [ ] 132. Owner tries USPS rates with real keys (97)
-- [ ] 133. Owner sends a product from one live site to another (99)
+- [ ] 129. Owner runs the setup wizard on a fresh test site
+- [ ] 130. Owner tries a real sign-up, a form notice and a PayPal test payment with real mail and keys
+- [ ] 131. Check the site and the installed app on a real phone
+- [ ] 132. Owner connects a real Pirate Ship account and an order makes the round trip (101)
+- [ ] 133. Owner tries USPS rates with real keys (97)
+- [ ] 134. Owner sends a product from one live site to another (99)
 
 ### Migration (owner: after the system is built)
-- [ ] 134. Rebuild an existing WordPress site in full here, with its pages, posts, media, members and the numbers they already have, forms, events and store (owner, 2026-12-26)
+- [ ] 135. Rebuild an existing WordPress site in full here, with its pages, posts, media, members and the numbers they already have, forms, events and store (owner, 2026-12-26)

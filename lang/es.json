@@ -1388,5 +1388,7 @@
     "{number:3} is the count, {year} the year, and {Question} the answer to the question with that name. Put [ ] around a part to leave it out when its answer is empty.": "{number:3} es el conteo, {year} el año y {Question} la respuesta a la pregunta con ese nombre. Pon [ ] alrededor de una parte para omitirla cuando su respuesta esté vacía.",
     "{number} cannot be inside [square brackets].": "{number} no puede ir entre [corchetes].",
     "“:name” asks to see the orders to be sent, with names, addresses, emails and phone numbers, and to mark them as sent.": "«:name» pide ver los pedidos por enviar, con nombres, direcciones, correos y teléfonos, y marcarlos como enviados.",
-    "“:words” on “:behind” is hard to read (:mode).": "«:words» sobre «:behind» se lee con dificultad (:mode)."
+    "“:words” on “:behind” is hard to read (:mode).": "«:words» sobre «:behind» se lee con dificultad (:mode).",
+    "My account": "Mi cuenta",
+    "My account and member number": "Mi cuenta y número de miembro"
 }

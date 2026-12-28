@@ -13,7 +13,7 @@ class MemberNumber extends SiteBlock
 
     public function label(): string
     {
-        return __('Member number');
+        return __('My account and member number');
     }
 
     public function where(): array
