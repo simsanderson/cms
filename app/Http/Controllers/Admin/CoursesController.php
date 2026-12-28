@@ -7,8 +7,10 @@ use App\Models\Media;
 use App\Models\User;
 use App\Services\Languages;
 use App\Services\MachineTranslator;
+use App\Services\PayPal;
 use App\Support\Act;
 use App\Support\Audience;
+use App\Support\Money;
 use App\Support\Notice;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -108,6 +110,8 @@ class CoursesController extends ListController
             'image_id' => ['nullable', 'integer', Rule::exists('media', 'id')->where(fn ($query) => $query->where('type', 'like', 'image/%'))],
             'audience' => ['required', Rule::in(array_keys(Audience::options()))],
             'published' => ['boolean'],
+            'price' => ['nullable', 'numeric', 'min:0', 'max:1000000000', 'decimal:0,'.PayPal::decimals(Money::currency())],
+            'months' => ['nullable', 'integer', 'min:1', 'max:600'],
             'markers' => ['array'],
             'markers.*' => ['integer'],
             'translations' => ['nullable', 'array'],
@@ -117,6 +121,7 @@ class CoursesController extends ListController
         ]);
 
         $course->fill(array_diff_key($data, ['translations' => 1]));
+        $course->price = filled($data['price'] ?? null) ? Money::keep($data['price']) : null;
         $course->translations = self::translations($data, Course::TRANSLATED);
         $course->save();
         Notice::success(__('Saved'));
@@ -158,6 +163,7 @@ class CoursesController extends ListController
             'record' => [
                 'title' => $course->title ?? '', 'slug' => $course->slug ?? '', 'excerpt' => $course->excerpt ?? '', 'body' => $course->body ?? '',
                 'image_id' => $course->image_id, 'audience' => $course->audience, 'published' => (bool) $course->published,
+                'price' => Money::typed($course->price), 'months' => $course->months ?? '',
                 'translations' => self::words($course->translations),
                 'markers' => $course->markers ?? [],
             ],
@@ -166,6 +172,7 @@ class CoursesController extends ListController
             'works' => $course->exists ? $course->works->map->only(['id', 'title', 'kind', 'published'])->values() : [],
             'staff' => User::where('role', '!=', 'member')->orderBy('name')->get()->filter(fn (User $user) => Gate::forUser($user)->allows('mark'))->map->only(['id', 'name'])->values(),
             'audiences' => collect(Audience::options())->map(fn (string $label, string $value) => compact('value', 'label'))->values(),
+            'currency' => Money::currency(),
             'languages' => (object) Languages::others(),
             'machine' => MachineTranslator::ready(),
             'view' => $course->exists ? url("courses/{$course->slug}") : null,

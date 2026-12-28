@@ -22,6 +22,16 @@ class Order extends Model
         'live' => 'boolean', 'stock_taken' => 'boolean', 'paid_at' => 'datetime', 'sent_at' => 'datetime',
     ];
 
+    protected static function booted(): void
+    {
+        // However it came to be paid or cancelled, what it enrolled them in follows.
+        static::updated(function (Order $order) {
+            if ($order->wasChanged('status')) {
+                app(\App\Services\Enrollment::class)->follow($order);
+            }
+        });
+    }
+
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
@@ -45,6 +55,12 @@ class Order extends Model
         $goods = (int) $this->items->where('taxable', true)->sum(fn (OrderItem $item) => $item->price * $item->quantity - $item->discount);
 
         return \App\Support\Tax::on($goods + (\App\Support\Tax::onShipping() ? $shipping : 0), $rate);
+    }
+
+    /** A course or program, not goods. */
+    public function enrolls(): bool
+    {
+        return $this->items->contains(fn (OrderItem $item) => in_array($item->kind, ['course', 'program'], true));
     }
 
     public function shipped(): bool

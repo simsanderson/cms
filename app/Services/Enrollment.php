@@ -3,12 +3,14 @@
 namespace App\Services;
 
 use App\Models\Course;
+use App\Models\Enrollment as Enrolled;
+use App\Models\Order;
 use App\Models\Program;
 use App\Models\ProgramStudent;
 use App\Models\User;
 use App\Support\Audience;
 
-/** What a person may start: a program's requirement, and the courses that are part of one. */
+/** Who is in what: enrolling, and what a person may start. */
 class Enrollment
 {
     /** The program still to be finished before this one, if there is one. */
@@ -27,33 +29,118 @@ class Enrollment
         return $done ? null : $first;
     }
 
+    /** The running enrollment in a course or program, the longest lasting if there are several. */
+    public function of(Course|Program $what, ?User $user): ?Enrolled
+    {
+        return $user ? Enrolled::running()->where('user_id', $user->id)->where($this->column($what), $what->id)
+            ->orderByRaw('ends_at is null desc')->orderByDesc('ends_at')->first() : null;
+    }
+
     /**
-     * Whether a course that is part of programs is open through any of them. One that is in no
-     * published program stands on its own.
+     * Whether a course's lessons are open. An enrollment in it, or in a program holding it, opens
+     * it. Without one, a course with a price is shut, and one in programs is open only through a
+     * program that costs nothing. One with no price in no published program stands on its own.
      *
-     * @return array{open: bool, first: ?Program} and, when shut, what finishing would open it
+     * @return array{open: bool, first: ?Program, buy: bool} when shut: what to finish first, and
+     *                                                       whether enrolling would open it
      */
     public function course(Course $course, ?User $user): array
     {
-        $programs = $course->programs()->where('published', true)->get();
+        $open = ['open' => true, 'first' => null, 'buy' => false];
 
-        if ($programs->isEmpty() || $user?->role->editsContent()) {
-            return ['open' => true, 'first' => null];
+        if ($user?->role->editsContent() || $this->of($course, $user)) {
+            return $open;
+        }
+
+        $programs = $course->programs()->where('published', true)->get();
+        $priced = $course->price !== null;
+
+        if ($programs->isEmpty()) {
+            return $priced ? ['open' => false, 'first' => null, 'buy' => true] : $open;
         }
 
         $audience = new Audience($user);
         $first = null;
+        $buy = $priced;
 
         foreach ($programs->filter(fn (Program $program) => $audience->allows($program->audience)) as $program) {
+            if ($program->price !== null) {
+                if ($this->of($program, $user)) {
+                    return $open;
+                }
+
+                $buy = true;
+
+                continue;
+            }
+
             $needed = $this->needs($program, $user);
 
-            if (! $needed) {
-                return ['open' => true, 'first' => null];
+            if (! $needed && ! $priced) {
+                return $open;
             }
 
             $first ??= $needed;
         }
 
-        return ['open' => false, 'first' => $first];
+        return ['open' => false, 'first' => $first, 'buy' => $buy];
+    }
+
+    /** Whether this person may enroll now, at the price on it. */
+    public function offered(Course|Program $what, User $user): bool
+    {
+        return $what->published && $what->price !== null && (new Audience($user))->allows($what->audience)
+            && ! $this->of($what, $user) && ! ($what instanceof Program && $this->needs($what, $user))
+            && ! $this->has($what, $user);
+    }
+
+    /** Already in the course by another way, such as a program that holds it. */
+    public function has(Course|Program $what, User $user): bool
+    {
+        return $what instanceof Course && ! $user->role->editsContent() && $this->course($what, $user)['open'];
+    }
+
+    public function enroll(Course|Program $what, int $user, ?int $months, ?int $order = null): Enrolled
+    {
+        // Staff see them on the program's list of students, where finishing is marked.
+        if ($what instanceof Program) {
+            ProgramStudent::firstOrCreate(['program_id' => $what->id, 'user_id' => $user]);
+        }
+
+        return Enrolled::create([
+            'user_id' => $user, $this->column($what) => $what->id, 'order_id' => $order,
+            'ends_at' => $months ? now()->addMonthsNoOverflow($months) : null,
+        ]);
+    }
+
+    /** Follows what became of an order: paid lets them in, cancelled puts them out. */
+    public function follow(Order $order): void
+    {
+        if ($order->status === 'cancelled') {
+            Enrolled::where('order_id', $order->id)->whereNull('ended_at')->update(['ended_at' => now()]);
+
+            return;
+        }
+
+        if ($order->status !== 'paid' || ! $order->user_id) {
+            return;
+        }
+
+        foreach ($order->items()->get() as $item) {
+            $what = match (true) {
+                $item->course_id !== null => Course::find($item->course_id),
+                $item->program_id !== null => Program::find($item->program_id),
+                default => null,
+            };
+
+            if ($what && ! Enrolled::where('order_id', $order->id)->where($this->column($what), $what->id)->exists()) {
+                $this->enroll($what, $order->user_id, $item->months, $order->id);
+            }
+        }
+    }
+
+    private function column(Course|Program $what): string
+    {
+        return $what instanceof Course ? 'course_id' : 'program_id';
     }
 }

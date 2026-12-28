@@ -5,6 +5,7 @@
             <p role="status">{{ __('Finish this program first:') }} <a href="{{ url('/programs/'.$first->slug) }}">{{ $first->shown('title') }}</a></p>
         @endif
         {!! \App\Support\Html::clean($program->shown('body')) !!}
+        @include('courses.enroll', ['what' => $program, 'path' => '/programs/'.$program->slug])
         @if ($courses->isEmpty())
             <p>{{ __('There are no courses in this program yet.') }}</p>
         @else

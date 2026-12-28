@@ -45,7 +45,7 @@ class CheckoutController extends Controller
 
         if ($earlier && Payments::unconfirmed($earlier) && in_array($found = app(Payments::class)->check($earlier), ['paid', 'held', 'unknown'], true)) {
             if ($found !== 'unknown') {
-                Cart::clear();
+                $this->emptyCart($earlier);
             }
 
             return redirect('/order/'.$earlier->token)->withErrors($found === 'unknown' ? ['order' => __('We are still checking your last payment. Please do not pay again.')] : []);
@@ -156,13 +156,17 @@ class CheckoutController extends Controller
 
         if (Payments::unconfirmed($order)) {
             return match (app(Payments::class)->check($order)) {
-                'paid', 'held' => tap(redirect('/order/'.$order->token), fn () => Cart::clear()),
+                'paid', 'held' => tap(redirect('/order/'.$order->token), fn () => $this->emptyCart($order)),
                 'released' => $back(__('No money was taken. You can pay now.')),
                 default => $back(__('We are still checking your last payment. Please do not pay again.')),
             };
         }
 
         if (! $orders->stillOffered($order, $request->user())) {
+            if ($order->enrolls()) {
+                return $back($request->user() ? __('This is no longer offered as it was. Please go to its page and enroll again.') : __('Sign in to the account you enrolled with to pay.'));
+            }
+
             return redirect('/cart')->withErrors(['cart' => __('Something has changed since you made this order. Please check your cart and order again.')]);
         }
 
@@ -192,7 +196,7 @@ class CheckoutController extends Controller
             }
 
             $order->update(['status' => 'paid', 'paid_at' => now()]);
-            Cart::clear();
+            $this->emptyCart($order);
             $orders->paid($order);
 
             return redirect('/order/'.$order->token);
@@ -265,7 +269,7 @@ class CheckoutController extends Controller
                 return $page->withErrors(['order' => __('The payment did not go through. Please try again.')]);
             }
 
-            Cart::clear();
+            $this->emptyCart($order);
             $orders->paid($order);
 
             return $page;
@@ -282,6 +286,14 @@ class CheckoutController extends Controller
         abort_unless($file && Storage::disk($file->disk)->exists($file->path), 404);
 
         return Storage::disk($file->disk)->download($file->path, $file->name.'.'.$file->ext, ['X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-store']);
+    }
+
+    /** Paying for a course leaves the shopping cart as it was. */
+    private function emptyCart(Order $order): void
+    {
+        if (! $order->enrolls()) {
+            Cart::clear();
+        }
     }
 
     private function find(string $token): Order

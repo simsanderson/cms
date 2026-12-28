@@ -3,10 +3,12 @@
 namespace App\Services;
 
 use App\Mail\SiteNotice;
+use App\Models\Course;
 use App\Models\DiscountCode;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Models\Program;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\Audience;
@@ -25,6 +27,16 @@ class Orders
         $audience = new Audience($user);
 
         foreach ($order->items as $item) {
+            if (in_array($item->kind, ['course', 'program'], true)) {
+                $what = $item->kind === 'course' ? Course::find($item->course_id) : Program::find($item->program_id);
+
+                if (! $what || ! $user || $user->id !== $order->user_id || ! app(Enrollment::class)->offered($what, $user) || $what->price !== $item->price || $order->currency !== Money::currency()) {
+                    return false;
+                }
+
+                continue;
+            }
+
             $product = $item->product_id ? Product::with('variants')->find($item->product_id) : null;
 
             if (! $product || ! $product->published || ! $audience->allows($product->audience) || $order->currency !== Money::currency()) {

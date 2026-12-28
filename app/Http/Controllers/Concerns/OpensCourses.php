@@ -16,10 +16,12 @@ trait OpensCourses
             return $this->refuse($course);
         }
 
-        ['open' => $open, 'first' => $first] = app(Enrollment::class)->course($course, auth()->user());
+        ['open' => $open, 'first' => $first, 'buy' => $buy] = app(Enrollment::class)->course($course, auth()->user());
 
         return match (true) {
             $open => null,
+            // Its own page is where one enrolls.
+            $buy => redirect('/courses/'.$course->slug),
             auth()->guest() => redirect()->guest(route('login')),
             $first === null => abort(403, __('This is for other members.')),
             default => response()->view('courses.shut', ['course' => $course, 'first' => $first], 403),

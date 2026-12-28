@@ -9,8 +9,10 @@ use App\Models\ProgramStudent;
 use App\Models\User;
 use App\Services\Languages;
 use App\Services\MachineTranslator;
+use App\Services\PayPal;
 use App\Support\Act;
 use App\Support\Audience;
+use App\Support\Money;
 use App\Support\Notice;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -155,6 +157,8 @@ class ProgramsController extends ListController
             'image_id' => ['nullable', 'integer', Rule::exists('media', 'id')->where(fn ($query) => $query->where('type', 'like', 'image/%'))],
             'audience' => ['required', Rule::in(array_keys(Audience::options()))],
             'published' => ['boolean'],
+            'price' => ['nullable', 'numeric', 'min:0', 'max:1000000000', 'decimal:0,'.PayPal::decimals(Money::currency())],
+            'months' => ['nullable', 'integer', 'min:1', 'max:600'],
             'requires_id' => ['nullable', 'integer', Rule::exists('programs', 'id')],
             'courses' => ['array', 'max:100'],
             'courses.*' => ['integer', 'distinct', Rule::exists('courses', 'id')],
@@ -177,6 +181,7 @@ class ProgramsController extends ListController
 
         DB::transaction(function () use ($program, $data) {
             $program->fill(array_diff_key($data, ['translations' => 1, 'courses' => 1]));
+            $program->price = filled($data['price'] ?? null) ? Money::keep($data['price']) : null;
             $program->translations = CoursesController::translations($data, Program::TRANSLATED);
             $program->save();
             $program->courses()->sync(collect(array_values($data['courses'] ?? []))->mapWithKeys(fn ($id, int $position) => [(int) $id => ['position' => $position]])->all());
@@ -197,6 +202,7 @@ class ProgramsController extends ListController
             'record' => [
                 'title' => $program->title ?? '', 'slug' => $program->slug ?? '', 'excerpt' => $program->excerpt ?? '', 'body' => $program->body ?? '',
                 'image_id' => $program->image_id, 'audience' => $program->audience, 'published' => (bool) $program->published,
+                'price' => Money::typed($program->price), 'months' => $program->months ?? '',
                 'requires_id' => $program->requires_id, 'courses' => $program->exists ? $program->courses()->pluck('courses.id') : [],
                 'translations' => CoursesController::words($program->translations),
             ],
@@ -208,6 +214,7 @@ class ProgramsController extends ListController
                 'finished' => $one->finished_at !== null, 'skip' => $one->skip,
             ]) : [],
             'audiences' => collect(Audience::options())->map(fn (string $label, string $value) => compact('value', 'label'))->values(),
+            'currency' => Money::currency(),
             'languages' => (object) Languages::others(),
             'machine' => MachineTranslator::ready(),
             'view' => $program->exists ? url("programs/{$program->slug}") : null,

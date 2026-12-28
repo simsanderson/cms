@@ -36,3 +36,8 @@ Owner, 2026-12-27. The first use is a counseling school, but any site can set up
   was right. Staff named on the course (or everyone who can mark, including Instructors) are told of work to mark, and the
   student is told the result, by email and push. Files handed in are kept out of the public folder. Question wording is
   translated on the Translations screen.
+- Enrollment (item 106): a course or program may have a price (0 is free) and a number of months it stays open. People
+  enroll on its own page, not in the shop; a price makes an order paid with PayPal, and payment lets them in. A held
+  payment lets nobody in; a cancelled or fully refunded order ends the enrollment. An enrollment in a program opens its
+  courses. Staff see them under Learning, Enrollments, and can enroll someone without payment or end one. No tax is
+  charged on enrollments, and discount codes do not apply to them. A course with no price works as before.

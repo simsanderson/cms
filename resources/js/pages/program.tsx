@@ -12,8 +12,8 @@ import { __ } from '@/lib/words';
 type Named = { id: number; title: string };
 type Student = { id: number; name: string; email: string; finished: boolean; skip: boolean };
 type Props = {
-    title: string; id: number | null; view: string | null; machine: boolean;
-    record: Words & { slug: string; image_id: number | null; audience: string; published: boolean; requires_id: number | null; courses: number[]; translations: Record<string, Words> };
+    title: string; id: number | null; view: string | null; machine: boolean; currency: string;
+    record: Words & { slug: string; image_id: number | null; audience: string; published: boolean; price: string; months: number | string; requires_id: number | null; courses: number[]; translations: Record<string, Words> };
     image: Pick<Media, 'id' | 'thumb_url' | 'title'> | null; courses: Named[]; others: Named[]; students: Student[];
     audiences: { value: string; label: string }[]; languages: Record<string, string>;
 };
@@ -21,7 +21,7 @@ type Props = {
 const slugify = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const stay = { preserveScroll: true, preserveState: true };
 
-export default function ProgramEditor({ title, id, view, machine, record, image, courses, others, students, audiences, languages }: Props) {
+export default function ProgramEditor({ title, id, currency, view, machine, record, image, courses, others, students, audiences, languages }: Props) {
     const form = useForm(record);
     const adding = useForm({ email: '' });
     const [picture, setPicture] = useState(image);
@@ -111,7 +111,15 @@ export default function ProgramEditor({ title, id, view, machine, record, image,
                             {picture && <Button type="button" variant="ghost" onClick={() => { setPicture(null); form.setData('image_id', null); }}>{__('Remove')}</Button>}
                         </div>
                     </Row>
-                    <Row label={__('Who can take it')} htmlFor="audience" help={__('Anyone else does not see it in the list or in search.')} error={errors.audience}>
+                    <div className="grid items-start gap-4 sm:grid-cols-2">
+                        <Row label={__('Price to enroll (:currency)').replace(':currency', currency)} htmlFor="price" help={__('Empty: nobody has to enroll. 0: they enroll free.')} error={errors.price}>
+                            <Input id="price" inputMode="decimal" value={form.data.price} onChange={(e) => form.setData('price', e.target.value.trim())} />
+                        </Row>
+                        <Row label={__('Months it stays open')} htmlFor="months" help={__('Empty means for good.')} error={errors.months}>
+                            <Input id="months" type="number" min={1} max={600} value={form.data.months} onChange={(e) => form.setData('months', e.target.value)} />
+                        </Row>
+                    </div>
+                    <Row label={__('Who can take it')} htmlFor="audience" help={__('Anyone else does not see it in the list or in search. To sell to people who have no account yet, choose Everyone.')} error={errors.audience}>
                         <select id="audience" className={boxed} value={form.data.audience} onChange={(e) => form.setData('audience', e.target.value)}>
                             {audiences.map((choice) => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
                             {!audiences.some((choice) => choice.value === form.data.audience) && <option value={form.data.audience}>{__('a level that was removed')}</option>}

@@ -6,6 +6,8 @@
             @foreach ($order->items as $item)
                 <li>
                     <span class="cart-what">{{ $item->quantity }} × {{ $item->label() }}
+                        @if ($order->open() && $item->course_id && ($course = \App\Models\Course::find($item->course_id))) <a href="{{ url('/courses/'.$course->slug) }}">{{ __('Go to the course') }}</a>@endif
+                        @if ($order->open() && $item->program_id && ($program = \App\Models\Program::find($item->program_id))) <a href="{{ url('/programs/'.$program->slug) }}">{{ __('Go to the program') }}</a>@endif
                         @if ($order->open() && $item->file) <a href="{{ url('/order/'.$order->token.'/file/'.$item->id) }}">{{ __('Download') }}</a>@endif
                     </span>
                     <span>{{ $order->money($item->price * $item->quantity) }}</span>
@@ -46,7 +48,7 @@
                 <p class="note">{{ __('You will pay on PayPal and then come back here.') }}</p>
                 <button type="submit">{{ __('Pay with PayPal') }}</button>
             </form>
-            <p><a href="{{ url('/cart') }}">{{ __('Back to the cart') }}</a></p>
+            @unless ($order->enrolls())<p><a href="{{ url('/cart') }}">{{ __('Back to the cart') }}</a></p>@endunless
         @else
             <p class="price">{{ __('Total: :total', ['total' => $order->money($order->total)]) }}</p>
         @endif

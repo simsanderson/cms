@@ -1,0 +1,116 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Models\Course;
+use App\Models\Enrollment;
+use App\Models\Program;
+use App\Models\User;
+use App\Services\Enrollment as Enrolling;
+use App\Support\Act;
+use App\Support\Field;
+use App\Support\Notice;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+
+class EnrollmentsController extends ListController
+{
+    protected array $sortable = ['id', 'ends_at'];
+
+    protected string $defaultSort = 'id';
+
+    protected string $defaultDirection = 'desc';
+
+    protected array $searchable = ['id'];
+
+    protected function title(): string
+    {
+        return __('Enrollments');
+    }
+
+    protected function query(Request $request): Builder
+    {
+        return Enrollment::query()->with(['user', 'course', 'program', 'order']);
+    }
+
+    protected function searchMore(Builder $query, string $search): void
+    {
+        $like = '%'.addcslashes($search, '%_\\').'%';
+        $query->orWhereHas('user', fn ($user) => $user->where('name', 'like', $like)->orWhere('email', 'like', $like))
+            ->orWhereHas('course', fn ($course) => $course->where('title', 'like', $like))
+            ->orWhereHas('program', fn ($program) => $program->where('title', 'like', $like));
+    }
+
+    protected function columns(): array
+    {
+        return ['student' => __('Student'), 'what' => __('Enrolled in'), 'id' => __('Since'), 'ends_at' => __('Until'), 'how' => __('How'), 'status' => __('Status')];
+    }
+
+    protected function cells(Model $one): array
+    {
+        return [
+            'student' => $one->user->name.' ('.$one->user->email.')',
+            'what' => $one->course?->title ?? $one->program?->title,
+            'id' => $one->created_at->translatedFormat('j F Y'),
+            'ends_at' => $one->ends_at?->translatedFormat('j F Y') ?? __('No end'),
+            'how' => $one->order ? __('Order :number', ['number' => $one->order->number()]) : __('Without payment'),
+            'status' => match (true) {
+                $one->ended_at !== null => __('Ended'),
+                (bool) $one->ends_at?->isPast() => __('Run out'),
+                default => __('Running'),
+            },
+        ];
+    }
+
+    protected function headerActions(): array
+    {
+        $choices = Course::orderBy('title')->get()->mapWithKeys(fn (Course $one) => ["course:{$one->id}" => __('Course: :name', ['name' => $one->title])])->all()
+            + Program::orderBy('title')->get()->mapWithKeys(fn (Program $one) => ["program:{$one->id}" => __('Program: :name', ['name' => $one->title])])->all();
+
+        return [$choices ? Act::form(__('Enroll someone'), '/admin/enrollments', [
+            Field::make('email', __('Email of their account'), 'email'),
+            Field::make('what', __('Enroll in'), 'select', $choices),
+        ], ['email' => '', 'what' => array_key_first($choices)], submit: __('Enroll')) : null];
+    }
+
+    protected function actions(Model $one): array
+    {
+        $running = $one->ended_at === null && ! $one->ends_at?->isPast();
+
+        return [
+            $one->order && auth()->user()->can('users') ? Act::go(__('Order'), "/admin/orders/{$one->order_id}") : null,
+            $running ? Act::send(__('End now'), "/admin/enrollments/{$one->id}", 'delete', __('End this enrollment now? Any payment is not given back.'), true) : null,
+        ];
+    }
+
+    public function store(Request $request, Enrolling $enrolling)
+    {
+        $data = $request->validate(['email' => ['required', 'email', 'max:255'], 'what' => ['required', 'regex:/^(course|program):\d+$/']]);
+        $user = User::where('email', mb_strtolower(trim($data['email'])))->first();
+
+        if (! $user) {
+            throw ValidationException::withMessages(['email' => __('No account has that email address.')]);
+        }
+
+        [$kind, $id] = explode(':', $data['what']);
+        $what = $kind === 'course' ? Course::findOrFail($id) : Program::findOrFail($id);
+
+        if (! $enrolling->of($what, $user)) {
+            $enrolling->enroll($what, $user->id, $what->months);
+        }
+
+        Notice::success(__('Enrolled'));
+
+        return back();
+    }
+
+    public function destroy(int $id)
+    {
+        Enrollment::whereKey($id)->whereNull('ended_at')->update(['ended_at' => now()]);
+        Notice::success(__('Ended'));
+
+        return back();
+    }
+}

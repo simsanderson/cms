@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Course;
+use App\Models\Enrollment;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Program;
@@ -29,14 +30,17 @@ class AccountController extends Controller
         $orders = Order::where($theirs)->where(fn (Builder $query) => $query->where('status', '!=', 'cancelled')->orWhereNotNull('paid_at'))
             ->latest('id')->simplePaginate(20);
 
-        // The courses they have opened, newest first, each with the lesson they were on.
+        // The courses they are enrolled in or have opened, each with the lesson they were on.
         $audience = new Audience($user);
-        $courses = DB::table('course_visits')->where('user_id', $user->id)->latest('updated_at')->latest('id')->get()
-            ->map(function (object $visit) use ($user, $audience) {
-                $course = Course::find($visit->course_id);
+        $enrolled = Enrollment::running()->where('user_id', $user->id)->latest('id')->get();
+        $visits = DB::table('course_visits')->where('user_id', $user->id)->latest('updated_at')->latest('id')->get()->keyBy('course_id');
+        $courses = $visits->keys()->merge($enrolled->pluck('course_id')->filter())->unique()
+            ->map(function (int $id) use ($user, $audience, $enrolled, $visits) {
+                $course = Course::find($id);
+                $mine = $enrolled->firstWhere('course_id', $id);
 
-                return $course && ($user->role->editsContent() || ($course->published && $audience->allows($course->audience)))
-                    ? (object) ['course' => $course, 'lesson' => $course->lessons()->where('published', true)->find($visit->lesson_id)]
+                return $course && ($mine || $user->role->editsContent() || ($course->published && $audience->allows($course->audience)))
+                    ? (object) ['course' => $course, 'ends' => $mine?->ends_at, 'lesson' => $course->lessons()->where('published', true)->find($visits->get($id)?->lesson_id)]
                     : null;
             })->filter()->values();
         $anyCourses = Course::where('published', true)->get()->contains(fn (Course $course) => $audience->allows($course->audience));
@@ -44,9 +48,10 @@ class AccountController extends Controller
         // Programs staff have them down for, and those holding a course they have opened.
         $records = ProgramStudent::where('user_id', $user->id)->get()->keyBy('program_id');
         $programs = Program::where('published', true)->where(fn (Builder $query) => $query->whereIn('id', $records->keys())
+            ->orWhereIn('id', $enrolled->pluck('program_id')->filter())
             ->orWhereHas('courses', fn (Builder $query) => $query->whereIn('courses.id', $courses->pluck('course.id'))))
             ->orderBy('title')->get()->filter(fn (Program $program) => $user->role->editsContent() || $audience->allows($program->audience))
-            ->map(fn (Program $program) => (object) ['program' => $program, 'finished' => (bool) $records->get($program->id)?->finished_at])->values();
+            ->map(fn (Program $program) => (object) ['program' => $program, 'ends' => $enrolled->firstWhere('program_id', $program->id)?->ends_at, 'finished' => (bool) $records->get($program->id)?->finished_at])->values();
 
         // The latest of each thing they have handed in.
         $work = Submission::where('user_id', $user->id)->with('work.course')->orderByDesc('id')->get()->unique('work_id')->take(20);

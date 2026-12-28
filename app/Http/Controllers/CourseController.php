@@ -6,6 +6,7 @@ use App\Http\Controllers\Concerns\OpensCourses;
 use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Media;
+use App\Services\Enrollment;
 use App\Support\Audience;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -25,15 +26,25 @@ class CourseController extends Controller
             ->with('image')->orderBy('title')->simplePaginate(24)]);
     }
 
-    public function show(string $slug)
+    public function show(string $slug, Enrollment $enrollment)
     {
         $course = Course::where('slug', $slug)->firstOrFail();
 
-        if ($shut = $this->shut($course)) {
-            return $shut;
+        if (! $this->mayRead($course)) {
+            return $this->refuse($course);
         }
 
-        return view('courses.show', ['course' => $course, 'lessons' => $this->lessons($course), 'works' => $this->works($course)]);
+        ['open' => $open, 'buy' => $buy] = $enrollment->course($course, auth()->user());
+
+        // Shut and not for sale: nothing here for them.
+        if (! $open && ! $buy) {
+            return $this->shut($course);
+        }
+
+        return response()->view('courses.show', [
+            'course' => $course, 'open' => $open, 'lessons' => $this->lessons($course), 'works' => $open ? $this->works($course) : collect(),
+            'programs' => $open ? collect() : $course->programs()->where('published', true)->whereNotNull('price')->get(),
+        ])->header('Cache-Control', 'private, no-store');
     }
 
     public function lesson(Request $request, string $slug, int $lesson)

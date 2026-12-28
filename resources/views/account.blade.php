@@ -7,6 +7,7 @@
                     <li>
                         <span class="cart-what"><a href="{{ url('/programs/'.$one->program->slug) }}">{{ $one->program->shown('title') }}</a></span>
                         @if ($one->finished)<span>{{ __('Finished') }}</span>@endif
+                        @if ($one->ends)<span>{{ __('Open until :date', ['date' => $one->ends->translatedFormat('j F Y')]) }}</span>@endif
                     </li>
                 @endforeach
             </ul>
@@ -18,6 +19,7 @@
                     @foreach ($courses as $one)
                         <li>
                             <span class="cart-what"><a href="{{ url('/courses/'.$one->course->slug) }}">{{ $one->course->shown('title') }}</a></span>
+                            @if ($one->ends)<span>{{ __('Open until :date', ['date' => $one->ends->translatedFormat('j F Y')]) }}</span>@endif
                             @if ($one->lesson)<a href="{{ url('/courses/'.$one->course->slug.'/'.$one->lesson->id) }}">{{ __('Continue') }}: {{ $one->lesson->shown('title') }}</a>@endif
                         </li>
                     @endforeach
