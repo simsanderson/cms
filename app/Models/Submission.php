@@ -12,6 +12,16 @@ class Submission extends Model
 
     protected $casts = ['answers' => 'array', 'score' => 'integer', 'marked_at' => 'datetime'];
 
+    protected static function booted(): void
+    {
+        // Marked by itself or by staff, a pass may be the last thing a program was waiting for.
+        static::saved(function (Submission $one) {
+            if ($one->status === 'passed') {
+                app(\App\Services\Progress::class)->finish($one->work->course, $one->user_id);
+            }
+        });
+    }
+
     public function work(): BelongsTo
     {
         return $this->belongsTo(Work::class);

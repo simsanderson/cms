@@ -7,6 +7,7 @@ use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Media;
 use App\Services\Enrollment;
+use App\Services\Progress;
 use App\Support\Audience;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -26,7 +27,7 @@ class CourseController extends Controller
             ->with('image')->orderBy('title')->simplePaginate(24)]);
     }
 
-    public function show(string $slug, Enrollment $enrollment)
+    public function show(string $slug, Enrollment $enrollment, Progress $progress)
     {
         $course = Course::where('slug', $slug)->firstOrFail();
 
@@ -41,13 +42,19 @@ class CourseController extends Controller
             return $this->shut($course);
         }
 
+        $user = auth()->id();
+        $done = $user ? $progress->lessons($course, $user) : collect();
+        $lessons = $this->lessons($course);
+
         return response()->view('courses.show', [
-            'course' => $course, 'open' => $open, 'lessons' => $this->lessons($course), 'works' => $open ? $this->works($course) : collect(),
+            'progress' => $user ? $progress->course($course, $user) : null, 'done' => $done,
+            'next' => $lessons->first(fn (Lesson $one) => ! $done->contains($one->id)),
+            'course' => $course, 'open' => $open, 'lessons' => $lessons, 'works' => $open ? $this->works($course) : collect(),
             'programs' => $open ? collect() : $course->programs()->where('published', true)->whereNotNull('price')->get(),
         ])->header('Cache-Control', 'private, no-store');
     }
 
-    public function lesson(Request $request, string $slug, int $lesson)
+    public function lesson(Request $request, string $slug, int $lesson, Progress $progress)
     {
         $course = Course::where('slug', $slug)->firstOrFail();
 
@@ -70,7 +77,33 @@ class CourseController extends Controller
         return response()->view('courses.lesson', [
             'course' => $course, 'lessons' => $lessons, 'lesson' => $lessons[$at], 'works' => $this->works($course)->where('lesson_id', $lesson),
             'before' => $at > 0 ? $lessons[$at - 1] : null, 'after' => $lessons[$at + 1] ?? null,
+            'done' => $user ? $progress->lessons($course, $user->id) : collect(),
         ])->header('Cache-Control', 'private, no-store');
+    }
+
+    /** The student says they have finished a lesson, or takes it back. */
+    public function finished(Request $request, string $slug, int $lesson, Progress $progress)
+    {
+        $course = Course::where('slug', $slug)->firstOrFail();
+
+        if ($shut = $this->shut($course)) {
+            return $shut;
+        }
+
+        $lessons = $this->lessons($course);
+        $at = $lessons->search(fn (Lesson $one) => $one->id === $lesson);
+        abort_if($at === false, 404);
+        $done = $request->boolean('done');
+        $progress->mark($lesson, $request->user()->id, $done);
+
+        if (! $done) {
+            return redirect("/courses/{$course->slug}/{$lesson}");
+        }
+
+        $progress->finish($course, $request->user()->id);
+        $after = $lessons[$at + 1] ?? null;
+
+        return redirect('/courses/'.$course->slug.($after ? '/'.$after->id : ''));
     }
 
     /** A lesson's file, only through the course, so it is for those the course is for. */

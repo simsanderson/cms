@@ -7,6 +7,7 @@ use App\Models\Enrollment;
 use App\Models\Program;
 use App\Models\User;
 use App\Services\Enrollment as Enrolling;
+use App\Services\Progress;
 use App\Support\Act;
 use App\Support\Field;
 use App\Support\Notice;
@@ -45,7 +46,7 @@ class EnrollmentsController extends ListController
 
     protected function columns(): array
     {
-        return ['student' => __('Student'), 'what' => __('Enrolled in'), 'id' => __('Since'), 'ends_at' => __('Until'), 'how' => __('How'), 'status' => __('Status')];
+        return ['student' => __('Student'), 'what' => __('Enrolled in'), 'progress' => __('Progress'), 'id' => __('Since'), 'ends_at' => __('Until'), 'how' => __('How'), 'status' => __('Status')];
     }
 
     protected function cells(Model $one): array
@@ -53,6 +54,7 @@ class EnrollmentsController extends ListController
         return [
             'student' => $one->user->name.' ('.$one->user->email.')',
             'what' => $one->course?->title ?? $one->program?->title,
+            'progress' => $this->progress($one),
             'id' => $one->created_at->translatedFormat('j F Y'),
             'ends_at' => $one->ends_at?->translatedFormat('j F Y') ?? __('No end'),
             'how' => $one->order ? __('Order :number', ['number' => $one->order->number()]) : __('Without payment'),
@@ -62,6 +64,21 @@ class EnrollmentsController extends ListController
                 default => __('Running'),
             },
         ];
+    }
+
+    private function progress(Model $one): string
+    {
+        $progress = app(Progress::class);
+
+        if ($one->course) {
+            $at = $progress->course($one->course, $one->user_id);
+
+            return __(':done of :total lessons', ['done' => $at->done, 'total' => $at->of]);
+        }
+
+        $at = $progress->program($one->program, $one->user_id);
+
+        return __(':done of :total courses', ['done' => $at->done, 'total' => $at->of]);
     }
 
     protected function headerActions(): array

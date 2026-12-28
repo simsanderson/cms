@@ -1592,5 +1592,18 @@
     "Finish, nothing to pay": "Terminar, no hay nada que pagar",
     "With nothing chosen here or below, the code is good on everything.": "Si no elige nada aquí ni abajo, el código sirve para todo.",
     "Only these courses": "Solo estos cursos",
-    "Only these programs": "Solo estos programas"
+    "Only these programs": "Solo estos programas",
+    "You have finished this lesson.": "Ha terminado esta lección.",
+    "Mark as not finished": "Marcar como no terminada",
+    "Mark as finished": "Marcar como terminada",
+    "You have completed this course.": "Ha completado este curso.",
+    "You have finished :done of :total lessons.": "Ha terminado :done de :total lecciones.",
+    "Your progress is kept for when you enroll again.": "Su avance se guarda para cuando vuelva a inscribirse.",
+    "Go on to the next lesson": "Seguir con la siguiente lección",
+    "You have finished this program.": "Ha terminado este programa.",
+    "You have completed :done of :total courses.": "Ha completado :done de :total cursos.",
+    "Completed": "Completado",
+    ":done of :total lessons": ":done de :total lecciones",
+    ":done of :total courses": ":done de :total cursos",
+    "Progress": "Avance"
 }

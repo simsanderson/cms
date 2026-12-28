@@ -19,6 +19,7 @@
                     @foreach ($courses as $one)
                         <li>
                             <span class="cart-what"><a href="{{ url('/courses/'.$one->course->slug) }}">{{ $one->course->shown('title') }}</a></span>
+                            @if ($one->progress->started)<span>{{ $one->progress->complete ? __('Completed') : __(':done of :total lessons', ['done' => $one->progress->done, 'total' => $one->progress->of]) }}</span>@endif
                             @if ($one->ends)<span>{{ __('Open until :date', ['date' => $one->ends->translatedFormat('j F Y')]) }}</span>@endif
                             @if ($one->lesson)<a href="{{ url('/courses/'.$one->course->slug.'/'.$one->lesson->id) }}">{{ __('Continue') }}: {{ $one->lesson->shown('title') }}</a>@endif
                         </li>

@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 107. Progress that survives re-enrollment
+**Next:** 108. Approval that sends the payment link and enrolls
 
 ## Built
 
@@ -143,7 +143,7 @@ Read this before starting work.
 - [x] 104. Programs (certificate, master's, doctorate): each holds courses, and a course can be in more than one; a program can require another first, and staff can let a student skip it
 - [x] 105. Assignments that staff mark, and tests
 - [x] 106. Enrollment, on the courses' own pages, not in the shop; paying enrols the student (owner, 2026-12-27). Discount codes work on courses and programs too (owner, 2026-12-28)
-- [ ] 107. Progress that survives re-enrollment
+- [x] 107. Progress that survives re-enrollment
 - [ ] 108. Approval that sends the payment link and enrolls
 - [ ] 109. Pay for a program in full or in set payments over time; a missed payment tells staff and the student by email and push, and staff decide
 - [ ] 110. Certificates

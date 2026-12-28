@@ -10,6 +10,7 @@ use App\Models\Program;
 use App\Models\ProgramStudent;
 use App\Models\Submission;
 use App\Support\Audience;
+use App\Services\Progress;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -30,17 +31,18 @@ class AccountController extends Controller
         $orders = Order::where($theirs)->where(fn (Builder $query) => $query->where('status', '!=', 'cancelled')->orWhereNotNull('paid_at'))
             ->latest('id')->simplePaginate(20);
 
-        // The courses they are enrolled in or have opened, each with the lesson they were on.
+        // The courses they are enrolled in, have opened or have worked in, each with the lesson they were on.
         $audience = new Audience($user);
         $enrolled = Enrollment::running()->where('user_id', $user->id)->latest('id')->get();
         $visits = DB::table('course_visits')->where('user_id', $user->id)->latest('updated_at')->latest('id')->get()->keyBy('course_id');
-        $courses = $visits->keys()->merge($enrolled->pluck('course_id')->filter())->unique()
+        $worked = DB::table('lesson_progress')->join('lessons', 'lessons.id', '=', 'lesson_progress.lesson_id')->where('user_id', $user->id)->pluck('lessons.course_id');
+        $courses = $visits->keys()->merge($enrolled->pluck('course_id')->filter())->merge($worked)->map(fn ($id) => (int) $id)->unique()
             ->map(function (int $id) use ($user, $audience, $enrolled, $visits) {
                 $course = Course::find($id);
                 $mine = $enrolled->firstWhere('course_id', $id);
 
                 return $course && ($mine || $user->role->editsContent() || ($course->published && $audience->allows($course->audience)))
-                    ? (object) ['course' => $course, 'ends' => $mine?->ends_at, 'lesson' => $course->lessons()->where('published', true)->find($visits->get($id)?->lesson_id)]
+                    ? (object) ['course' => $course, 'progress' => app(Progress::class)->course($course, $user->id), 'ends' => $mine?->ends_at, 'lesson' => $course->lessons()->where('published', true)->find($visits->get($id)?->lesson_id)]
                     : null;
             })->filter()->values();
         $anyCourses = Course::where('published', true)->get()->contains(fn (Course $course) => $audience->allows($course->audience));

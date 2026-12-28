@@ -6,14 +6,18 @@
         @if ($programs->isNotEmpty())
             <p>{{ __('It is also part of:') }} @foreach ($programs as $program)<a href="{{ url('/programs/'.$program->slug) }}">{{ $program->shown('title') }}</a>@if (! $loop->last), @endif @endforeach</p>
         @endif
+        @if ($progress?->started)
+            {{-- Said even when the course is shut again, so they know it is still there. --}}
+            <p class="sent">{{ $progress->complete ? __('You have completed this course.') : __('You have finished :done of :total lessons.', ['done' => $progress->done, 'total' => $progress->of]) }}@unless ($open) {{ __('Your progress is kept for when you enroll again.') }}@endunless</p>
+        @endif
         @if ($lessons->isEmpty())
             <p>{{ __('There are no lessons yet.') }}</p>
         @else
-            @if ($open)<p><a href="{{ url('/courses/'.$course->slug.'/'.$lessons->first()->id) }}">{{ __('Start the first lesson') }}</a></p>@endif
+            @if ($open && $next)<p><a href="{{ url('/courses/'.$course->slug.'/'.$next->id) }}">{{ $done->isEmpty() ? __('Start the first lesson') : __('Go on to the next lesson') }}</a></p>@endif
             <h2>{{ __('Lessons') }}</h2>
             <ol>
                 @foreach ($lessons as $one)
-                    <li>@if ($open)<a href="{{ url('/courses/'.$course->slug.'/'.$one->id) }}">{{ $one->shown('title') }}</a>@else{{ $one->shown('title') }}@endif</li>
+                    <li>@if ($open)<a href="{{ url('/courses/'.$course->slug.'/'.$one->id) }}">{{ $one->shown('title') }}</a>@else{{ $one->shown('title') }}@endif @if ($done->contains($one->id))<span aria-label="{{ __('Finished') }}">✓</span>@endif</li>
                 @endforeach
             </ol>
         @endif

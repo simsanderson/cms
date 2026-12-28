@@ -23,6 +23,19 @@
         @foreach ($works as $one)
             <p><a class="due" href="{{ url('/courses/'.$course->slug.'/work/'.$one->id) }}">{{ $one->kind === 'test' ? __('Test') : __('Assignment') }}: {{ $one->shown('title') }}</a></p>
         @endforeach
+        @auth
+            <form method="post" action="{{ url('/courses/'.$course->slug.'/'.$lesson->id.'/finished') }}" class="form">
+                @csrf
+                @if ($done->contains($lesson->id))
+                    <p class="sent">✓ {{ __('You have finished this lesson.') }}</p>
+                    <input type="hidden" name="done" value="0">
+                    <button type="submit">{{ __('Mark as not finished') }}</button>
+                @else
+                    <input type="hidden" name="done" value="1">
+                    <button type="submit">{{ __('Mark as finished') }}</button>
+                @endif
+            </form>
+        @endauth
         <nav class="turn" aria-label="{{ __('Lessons') }}">
             @if ($before)<a rel="prev" href="{{ url('/courses/'.$course->slug.'/'.$before->id) }}">← {{ $before->shown('title') }}</a>@endif
             @if ($after)<a rel="next" href="{{ url('/courses/'.$course->slug.'/'.$after->id) }}">{{ $after->shown('title') }} →</a>@endif
@@ -31,7 +44,7 @@
             <summary>{{ __('All lessons in this course') }}</summary>
             <ol>
                 @foreach ($lessons as $one)
-                    <li><a href="{{ url('/courses/'.$course->slug.'/'.$one->id) }}" @if ($one->id === $lesson->id) aria-current="page" @endif>{{ $one->shown('title') }}</a></li>
+                    <li><a href="{{ url('/courses/'.$course->slug.'/'.$one->id) }}" @if ($one->id === $lesson->id) aria-current="page" @endif>{{ $one->shown('title') }}</a>@if ($done->contains($one->id)) <span aria-label="{{ __('Finished') }}">✓</span>@endif</li>
                 @endforeach
             </ol>
         </details>

@@ -10,9 +10,14 @@
             <p>{{ __('There are no courses in this program yet.') }}</p>
         @else
             <h2>{{ __('Courses') }}</h2>
+            @if ($finished)
+                <p class="sent">{{ __('You have finished this program.') }}</p>
+            @elseif ($complete->isNotEmpty())
+                <p class="sent">{{ __('You have completed :done of :total courses.', ['done' => $complete->count(), 'total' => $courses->count()]) }}</p>
+            @endif
             <ol>
                 @foreach ($courses as $course)
-                    <li><a href="{{ url('/courses/'.$course->slug) }}">{{ $course->shown('title') }}</a></li>
+                    <li><a href="{{ url('/courses/'.$course->slug) }}">{{ $course->shown('title') }}</a>@if ($complete->contains($course->id)) <span aria-label="{{ __('Finished') }}">✓</span>@endif</li>
                 @endforeach
             </ol>
         @endif

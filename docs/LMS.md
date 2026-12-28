@@ -29,7 +29,7 @@ Owner, 2026-12-27. The first use is a counseling school, but any site can set up
 - Programs (item 104): Learning, Programs in the admin, and `/programs` on the site. A course can be in several. A program
   may require another first; its courses stay shut until the student has finished that one or staff let them skip it,
   unless another open program holds the same course. Staff add a student by the email of their account and mark
-  "finished" or "may skip" by hand, until progress is recorded (item 107).
+  "may skip" by hand, and can mark "finished" by hand too.
 - Assignments and tests (item 105): added to a course, optionally after a lesson. An assignment takes writing, a file or
   both, and staff mark it under Learning, Marking. A test marks itself (one choice, several, or a short answer) unless it
   has a written answer, which staff read; it has a pass mark and may limit the tries. Students are not shown which answer
@@ -42,3 +42,6 @@ Owner, 2026-12-27. The first use is a counseling school, but any site can set up
   courses. Staff see them under Learning, Enrollments, and can enroll someone without payment or end one. No tax is
   charged on enrollments. A discount code is typed on the order before paying, and may be limited to chosen courses
   or programs; one that names nothing is good on everything. A course with no price works as before.
+- Progress (item 107): a student marks each lesson finished. A course is complete when every lesson is finished and every
+  assignment and test passed, and a program finishes itself when all its courses are complete. All of it belongs to the
+  person, not the enrollment, so it is still there when they enroll again; a test not yet passed gets its tries afresh.
