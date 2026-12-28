@@ -13,6 +13,11 @@ class OrderItem extends Model
 
     protected $casts = ['price' => 'integer', 'quantity' => 'integer', 'variant_id' => 'integer', 'taxable' => 'boolean', 'weight' => 'float', 'media_mail' => 'boolean', 'discount' => 'integer'];
 
+    public function order(): BelongsTo
+    {
+        return $this->belongsTo(Order::class);
+    }
+
     public function file(): BelongsTo
     {
         return $this->belongsTo(Media::class, 'file_id');

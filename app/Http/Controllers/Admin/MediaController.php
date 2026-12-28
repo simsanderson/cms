@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Support\Search;
 use App\Http\Controllers\Controller;
 use App\Models\Media;
+use App\Models\OrderItem;
+use App\Models\Product;
 use App\Services\FileAccess;
 use App\Services\MediaLibrary;
 use App\Support\Audience;
@@ -70,6 +72,16 @@ class MediaController extends Controller
 
     public function destroy(Media $media, MediaLibrary $library)
     {
+        // A file that is for sale, or that someone has bought, stays: without it there is nothing to download.
+        $sold = Product::where('file_id', $media->id)->value('title')
+            ?? OrderItem::where('file_id', $media->id)->whereHas('order', fn ($query) => $query->whereIn('status', ['held', 'paid', 'sent']))->value('title');
+
+        if ($sold !== null) {
+            Notice::error(__('Not deleted'), __('This file is what buyers of “:name” download. Give the product another file first; a file someone has already bought cannot be deleted.', ['name' => $sold]));
+
+            return back();
+        }
+
         $library->remove($media);
         Notice::success(__('Deleted'));
 

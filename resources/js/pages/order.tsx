@@ -57,13 +57,13 @@ export default function OrderScreen({ title, order }: { title: string; order: Or
                     {order.address.map((line, i) => <p key={i}>{line}</p>)}
                 </div>
             </Card>
-            {order.status === 'paid' && order.physical && (
+            {(order.status === 'paid' || order.status === 'sent') && order.physical && (
                 <Card>
                     <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); router.post(`${at}/send`, { tracking }, { preserveScroll: true }); }}>
-                        <Row label={__('Tracking number')} htmlFor="tracking" help={__('Optional. It is sent to the buyer.')}>
+                        <Row label={__('Tracking number')} htmlFor="tracking" help={order.status === 'sent' ? __('A new or corrected number is sent to the buyer.') : __('Optional. It is sent to the buyer.')}>
                             <Input id="tracking" value={tracking} onChange={(e) => setTracking(e.target.value)} />
                         </Row>
-                        <div><Button type="submit">{__('Mark as sent')}</Button></div>
+                        <div><Button type="submit">{order.status === 'sent' ? __('Save') : __('Mark as sent')}</Button></div>
                     </form>
                 </Card>
             )}
@@ -75,7 +75,7 @@ export default function OrderScreen({ title, order }: { title: string; order: Or
                 {(order.status === 'waiting' || order.status === 'cancelled') && <Button variant="destructive" onClick={() => setAsking('delete')}>{__('Delete')}</Button>}
             </div>
             <Confirm open={asking === 'cancel'} title={__('Cancel order')}
-                question={paid ? __('This does not give the money back. Refund it in PayPal. The stock is returned to the shop.') : __('The buyer can no longer pay for it.')}
+                question={order.status === 'sent' ? __('This does not give the money back. Refund it in PayPal. What was sent is not put back in stock. The buyer is told.') : paid ? __('This does not give the money back. Refund it in PayPal. The stock is returned to the shop, and the buyer is told.') : __('The buyer can no longer pay for it.')}
                 onClose={() => setAsking(null)} onYes={() => router.post(`${at}/cancel`, {}, { preserveScroll: true })} />
             <Confirm open={asking === 'delete'} title={__('Delete')} question={__('Delete this order for good?')} danger
                 onClose={() => setAsking(null)} onYes={() => router.delete(at)} />

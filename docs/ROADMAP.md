@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 90. Products
+**Next:** 93. Payments
 
 ## Built
 
@@ -124,9 +124,9 @@ Read this before starting work.
 
 ### Store
 - [x] 89. Check existing Laravel store packages ([findings](STORE.md))
-- [ ] 90. Products. Unfinished: a file that a product sells can be deleted, leaving buyers with nothing to download (found 2026-12-28)
+- [x] 90. Products
 - [x] 91. Products for everyone or for registered users only
-- [ ] 92. Orders. Unfinished: the tracking number is not shown after sending; a sent order can be cancelled into stock; cancelling tells no one; no search by order number; buyers get no push (found 2026-12-28)
+- [x] 92. Orders
 - [ ] 93. Payments. Unfinished: a buyer can pay twice after a lost answer; unconfirmed, held and refunded payments are never rechecked (found 2026-12-28)
 - [x] 94. Shipping
 - [x] 95. Cart and checkout

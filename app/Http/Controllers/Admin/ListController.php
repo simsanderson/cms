@@ -51,6 +51,9 @@ abstract class ListController extends Controller
 
     protected string $defaultDirection = 'asc';
 
+    /** What else the search box finds, beyond the columns. */
+    protected function searchMore(Builder $query, string $search): void {}
+
     public function index(Request $request): Response
     {
         $search = trim((string) $request->query('search'));
@@ -62,6 +65,7 @@ abstract class ListController extends Controller
                 foreach ($this->searchable as $column) {
                     Search::orContains($query, $column, $search);
                 }
+                $this->searchMore($query, $search);
             }))
             ->orderBy($sort, $direction)
             ->paginate(25)

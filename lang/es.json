@@ -945,7 +945,6 @@
     "They are emailed that the account was not approved, and it is removed.": "Se les avisa por correo de que la cuenta no se aprobó, y se elimina.",
     "This action is unauthorized.": "Esta acción no está autorizada.",
     "This browser cannot receive notifications.": "Este navegador no puede recibir notificaciones.",
-    "This does not give the money back. Refund it in PayPal. The stock is returned to the shop.": "Esto no devuelve el dinero. Haga el reembolso en PayPal. Las existencias vuelven a la tienda.",
     "This host lets anyone read the files in the site folder. Ask your host to point the site at the public folder.": "Este alojamiento permite que cualquiera lea los archivos de la carpeta del sitio. Pide a tu proveedor que apunte el sitio a la carpeta public.",
     "This host lets anyone read the files in the site folder. Point the site at the \"public\" folder inside it, then try again.": "Este alojamiento permite que cualquiera lea los archivos de la carpeta del sitio. Apunta el sitio a la carpeta \"public\" que está dentro y vuelve a intentarlo.",
     "This is for other members.": "Esto es para otros miembros.",
@@ -1401,5 +1400,14 @@
     "Sign-up pages": "Páginas de registro",
     "What the page shows goes here.": "Aquí va lo que muestra la página.",
     "Keep this design as a draft": "Guardar este diseño como borrador",
-    "Saving then leaves the public page as it looks now. Turn this off and save to publish it.": "Así, al guardar, la página pública queda como se ve ahora. Desactive esto y guarde para publicarlo."
+    "Saving then leaves the public page as it looks now. Turn this off and save to publish it.": "Así, al guardar, la página pública queda como se ve ahora. Desactive esto y guarde para publicarlo.",
+    "Not deleted": "No se eliminó",
+    "This file is what buyers of “:name” download. Give the product another file first; a file someone has already bought cannot be deleted.": "Este archivo es lo que descargan los compradores de «:name». Ponga antes otro archivo en el producto; un archivo que alguien ya compró no se puede eliminar.",
+    "Tracking number for your order :number": "Número de seguimiento de su pedido :number",
+    "Your order :number was cancelled": "Se canceló su pedido :number",
+    "If you paid and have not had your money back, please write to us.": "Si pagó y no ha recibido su dinero, escríbanos.",
+    "Order :number was cancelled": "Se canceló el pedido :number",
+    "A new or corrected number is sent to the buyer.": "Se envía al comprador el número nuevo o corregido.",
+    "This does not give the money back. Refund it in PayPal. What was sent is not put back in stock. The buyer is told.": "Esto no devuelve el dinero. Reembólselo en PayPal. Lo enviado no vuelve a las existencias. Se avisa al comprador.",
+    "This does not give the money back. Refund it in PayPal. The stock is returned to the shop, and the buyer is told.": "Esto no devuelve el dinero. Reembólselo en PayPal. Las existencias vuelven a la tienda y se avisa al comprador."
 }

@@ -33,6 +33,16 @@ class OrdersController extends ListController
         return __('Orders');
     }
 
+    /** By the number buyers and staff know it by. */
+    protected function searchMore(Builder $query, string $search): void
+    {
+        $number = ltrim($search, '# ');
+
+        if (ctype_digit($number) && $number > 1000) {
+            $query->orWhere('id', (int) $number - 1000);
+        }
+    }
+
     protected function query(Request $request): Builder
     {
         return Order::query();
@@ -137,7 +147,22 @@ class OrdersController extends ListController
     {
         $order = Order::with('items')->findOrFail($id);
         $data = $request->validate(['tracking' => ['nullable', 'string', 'max:200']]);
-        abort_unless($order->status === 'paid', 409);
+        abort_unless(in_array($order->status, ['paid', 'sent'], true), 409);
+
+        // Already on its way: only the number is being put right.
+        if ($order->status === 'sent') {
+            $order->fill(['tracking' => $data['tracking'] ?? null]);
+            $changed = $order->isDirty('tracking');
+            $order->save();
+
+            if ($changed && filled($order->tracking)) {
+                $orders->tracked($order);
+            }
+
+            Notice::success(__('Saved'));
+
+            return back();
+        }
 
         $order->update(['status' => 'sent', 'tracking' => $data['tracking'] ?? null, 'sent_at' => now()]);
         $orders->sent($order);
@@ -160,8 +185,18 @@ class OrdersController extends ListController
 
         try {
             $order->refresh();
-            $orders->giveStockBack($order);
+            $was = $order->status;
+
+            // Goods already sent are not back on the shelf.
+            if ($was !== 'sent') {
+                $orders->giveStockBack($order);
+            }
+
             $order->update(['status' => 'cancelled']);
+
+            if (in_array($was, ['held', 'paid', 'sent'], true)) {
+                $orders->cancelled($order);
+            }
         } finally {
             $lock->release();
         }

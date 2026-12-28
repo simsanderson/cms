@@ -85,7 +85,8 @@ test('a visitor buys something: paid, taken from stock, buyer and staff told, th
     Mail::assertSent(SiteNotice::class, fn ($mail) => str_contains($mail->body, 'TRACK9'));
 
     $this->post("/admin/orders/{$order->id}/cancel");
-    expect($order->fresh()->status)->toBe('cancelled')->and($product->fresh()->stock)->toBe(3);
+    // It has gone out, so it is not back on the shelf.
+    expect($order->fresh()->status)->toBe('cancelled')->and($product->fresh()->stock)->toBe(1);
 });
 
 test('money that does not match leaves the order unpaid and the stock in place', function () {
@@ -300,4 +301,33 @@ test('a discount code takes money off what it covers, once only when it says so'
         ->and(\App\Models\DiscountCode::sole()->uses)->toBe(1);
     $this->post('/cart', ['product' => $book->id]);
     $this->post('/cart/update', ['code' => 'spring'])->assertSessionHasErrors('code');
+});
+
+test('a sent order shows and takes a corrected tracking number, is found by number, and cancelling tells the buyer without restocking', function () {
+    shopPayPal();
+    $admin = person(Role::Admin);
+    $product = shopMug();
+    $order = shopOrdered($this, $product);
+    $this->post("/order/{$order->token}/pay");
+    $this->get("/order/{$order->token}/paid?token=PP1");
+    $this->actingAs($admin)->post("/admin/orders/{$order->id}/send", ['tracking' => 'ABC1'])->assertSessionHasNoErrors();
+    $this->post("/admin/orders/{$order->id}/send", ['tracking' => 'ABC2'])->assertSessionHasNoErrors();
+    $this->get("/admin/orders/{$order->id}")->assertInertia(fn ($screen) => $screen->where('order.tracking', 'ABC2'));
+    $this->get('/admin/orders?search=%23'.$order->number())->assertInertia(fn ($screen) => $screen->where('rows.0.id', $order->id));
+    Mail::assertSent(SiteNotice::class, fn ($mail) => $mail->hasTo('pat@example.com') && str_contains($mail->body, 'ABC2'));
+
+    $this->post("/admin/orders/{$order->id}/cancel");
+    expect($order->fresh()->status)->toBe('cancelled')->and($product->fresh()->stock)->toBe(1);
+    Mail::assertSent(SiteNotice::class, fn ($mail) => $mail->hasTo('pat@example.com') && str_contains($mail->heading, 'cancelled'));
+});
+
+test('a file that is for sale cannot be deleted', function () {
+    Storage::fake('uploads');
+    $this->actingAs(person(Role::Admin))->post('/admin/media', ['files' => [UploadedFile::fake()->create('book.pdf', 10, 'application/pdf')]]);
+    $file = Media::latest('id')->first() ?? Media::create(['disk' => 'uploads', 'name' => 'book', 'path' => 'book.pdf', 'type' => 'application/pdf', 'ext' => 'pdf', 'size' => 10, 'title' => 'Book']);
+    shopMug(['slug' => 'book', 'kind' => 'download', 'file_id' => $file->id]);
+
+    $this->delete("/admin/media/{$file->id}");
+
+    expect(Media::find($file->id))->not->toBeNull()->and(session('notice')['type'])->toBe('error');
 });

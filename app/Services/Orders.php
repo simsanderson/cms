@@ -140,6 +140,23 @@ class Orders
             fn () => ($order->tracking ? __('Tracking: :tracking', ['tracking' => $order->tracking])."\n\n" : '').$this->lines($order)));
     }
 
+    /** A new number, or a corrected one, for an order already on its way. */
+    public function tracked(Order $order): void
+    {
+        $this->afterwards(fn () => $this->tellBuyer($order, fn () => __('Tracking number for your order :number', ['number' => $order->number()]),
+            fn () => __('Tracking: :tracking', ['tracking' => $order->tracking])));
+    }
+
+    /** Only where money had moved, or might have: an order never paid is just tidied away. */
+    public function cancelled(Order $order): void
+    {
+        $this->afterwards(function () use ($order) {
+            $this->tellBuyer($order, fn () => __('Your order :number was cancelled', ['number' => $order->number()]),
+                fn () => __('If you paid and have not had your money back, please write to us.')."\n\n".$this->lines($order));
+            $this->tellStaff($order, fn () => __('Order :number was cancelled', ['number' => $order->number()]));
+        });
+    }
+
     /** After the answer has gone, so a slow mail server keeps no one waiting. */
     private function afterwards(\Closure $tell): void
     {
@@ -165,7 +182,7 @@ class Orders
         }
 
         if ($order->shipping_name) {
-            $lines->push($order->shipping_name.' — '.$order->money($order->shipping));
+            $lines->push(Own::t($order->shipping_name).' — '.$order->money($order->shipping));
         }
 
         if ($order->tax) {
@@ -177,10 +194,24 @@ class Orders
 
     private function tellBuyer(Order $order, \Closure $title, \Closure $body): void
     {
-        Languages::in($order->language, fn () => Mail::to($order->email, $order->name)->send(new SiteNotice($title(), $body(), url("/order/{$order->token}"))));
+        $url = url("/order/{$order->token}");
+        $account = $order->user_id ? User::find($order->user_id) : null;
+
+        // Someone signed in when they bought is told on their devices too.
+        if ($account && $account->email === mb_strtolower($order->email)) {
+            app(Notifier::class)->send([$account], $title, $body, $url);
+
+            return;
+        }
+
+        Languages::in($order->language, fn () => Mail::to($order->email, $order->name)->send(new SiteNotice($title(), $body(), $url)));
+
+        if ($account) {
+            Languages::in($account->preferredLocale(), fn () => app(Push::class)->send([$account->id], $title(), $body(), $url));
+        }
     }
 
-    private function tellStaff(Order $order): void
+    private function tellStaff(Order $order, ?\Closure $title = null): void
     {
         $store = Setting::group('store');
         $chosen = User::whereIn('id', $store['notify'] ?? [])->get()->filter(fn (User $user) => Gate::forUser($user)->allows('users'));
@@ -192,7 +223,7 @@ class Orders
         }
 
         app()->setLocale(Languages::site());
-        app(Notifier::class)->send($chosen, fn () => __('New order :number', ['number' => $order->number()]),
+        app(Notifier::class)->send($chosen, $title ?? fn () => __('New order :number', ['number' => $order->number()]),
             fn () => $order->name."\n".$this->lines($order), url("/admin/orders/{$order->id}"), $addresses, 'order');
     }
 }

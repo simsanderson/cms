@@ -9,6 +9,7 @@ use App\Services\Usps;
 use App\Support\Cart;
 use App\Support\Countries;
 use App\Support\Money;
+use App\Support\Own;
 use App\Support\Regions;
 use App\Support\Shipping;
 use App\Support\Tax;
@@ -104,7 +105,7 @@ class CheckoutController extends Controller
             foreach ($lines as $i => $line) {
                 $order->items()->create([
                     'product_id' => $line->product->id, 'variant_id' => $line->choice?->id, 'title' => $line->product->shown('title'),
-                    'choice' => $line->choice?->name, 'sku' => $line->choice?->sku ?: $line->product->sku, 'kind' => $line->product->kind,
+                    'choice' => $line->choice ? Own::t($line->choice->name) : null, 'sku' => $line->choice?->sku ?: $line->product->sku, 'kind' => $line->product->kind,
                     'file_id' => $line->product->file_id, 'price' => $line->price, 'quantity' => $line->quantity, 'discount' => $off[$i], 'taxable' => $line->product->taxable,
                     'weight' => $line->choice?->weight ?? $line->product->weight, 'media_mail' => $line->product->media_mail,
                 ]);
