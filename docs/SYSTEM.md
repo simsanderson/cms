@@ -45,7 +45,7 @@ Some sites give each member, or each church or chapter, a number. One site's sch
 - **Messages:** the site words the received, approved and declined messages and picks who gets a copy. No password is ever emailed or stored readably; people choose their own.
 - A site that wants none leaves it off.
 
-Built so far: everything above except likely duplicates and site-worded messages. Bringing members in is part of migration, which comes later ([roadmap](ROADMAP.md)).
+Built: everything above. Bringing members in is part of migration, which comes later ([roadmap](ROADMAP.md)).
 
 ## Who is told (owner, 2026-12-26)
 

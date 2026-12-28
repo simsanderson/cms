@@ -56,8 +56,14 @@ If a package is preferred: **Lunar core** is the one to take. It runs on our PHP
 - Cart (`/cart`, a page), checkout and the order page (items 92 to 95). A guest may buy. The buyer gets a private link to
   the order by email, with download links once paid. Payment is PayPal, with the keys under Settings, Payments.
 - Shipping: flat prices by way of sending and country, with a charge per further item and free above an amount.
-- Staff see Store, Orders: mark as sent with a tracking number, cancel (stock goes back; refunds are made in PayPal),
-  and check a held payment with PayPal.
+- Staff see Store, Orders: mark as sent with a tracking number (which can be corrected, and the buyer is told),
+  cancel (stock not yet sent goes back; the buyer and staff are told; refunds are made in PayPal), search by order
+  number, and ask PayPal where the money is.
+- A payment whose answer was lost is looked into before the buyer can pay again. Lost, held and refunded payments
+  are also checked every few minutes as people visit, so no scheduled task is needed on the host.
+- A file that is for sale, or has been bought, cannot be deleted.
+- USPS cannot be set up in a way that leaves a buyer with no way to send: it needs US dollars, and with no way of
+  sending of your own, every physical product on sale needs a weight.
 - Sales tax (item 96): rates written under Settings, Store by country, state and start of postal code; the closest fits.
   Products can be marked not taxable, and shipping may be taxed. Filing and deciding where to collect are the owner's.
 - USPS (item 97): domestic prices from the developer portal's Domestic Prices API, for the services chosen, by the weight
@@ -68,8 +74,8 @@ If a package is preferred: **Lunar core** is the one to take. It runs on our PHP
   as "order, tracking" or as a spreadsheet with those headings. Not yet tried in Pirate Ship itself.
 - Shared catalogue (item 99): Store, Products sends one product or all published ones to connected sites that allow
   this one to send. A copy arrives unpublished, with pictures, choices and the downloadable file. Sending again updates
-  it; its stock, publishing and any price changed there stay. Each site takes its own orders and ships them. Deleting
-  here does not delete copies. Sending is by hand.
+  it; its stock, publishing and any price changed there stay. Each site takes its own orders and ships them. Taking a
+  product off sale here, or deleting it, takes the copies off sale. Sending is by hand.
 - Own prices and discount codes (item 100): a price changed on a copy stays, with one press to take the main site's
   again. Store, Discount codes: percent or amount off, some or all products, smallest order, number of uses, last day.
   A code is given in the cart, comes off goods (not sending or tax), and is counted when the order is paid. Not yet tried between two live sites.
@@ -78,5 +84,4 @@ If a package is preferred: **Lunar core** is the one to take. It runs on our PHP
   pirateship.com are given keys, and keys can be made by hand and removed in Settings, Store. Recent requests are listed
   there, because Pirate Ship does not publish what it asks for. **Not yet connected to a real Pirate Ship account.**
   A firewall or bot blocker must let "Pirate Ship WooCommerce Integration" through.
-- Not built: refunds from here, a list of past orders for signed-in buyers, and editable layouts for the cart,
-  checkout and order pages.
+- Not built: refunds from here, and a list of past orders for signed-in buyers (item 102).

@@ -78,3 +78,14 @@ test('staff adding someone who is likely already here are told', function () {
 
     expect(session('notice')['body'])->toContain('john@example.test');
 });
+
+test('whoever the site chose gets a copy of the approval message', function () {
+    Illuminate\Support\Facades\Mail::fake();
+    Setting::saveGroup('accounts', ['copies' => ['office@example.test']]);
+    $waiting = User::factory()->create(['name' => 'Ann', 'pending' => 'approval']);
+    $waiting->forceFill(['pending' => 'approval'])->save();
+
+    $this->actingAs(person(Role::Admin))->post("/admin/users/{$waiting->id}/approve")->assertSessionHasNoErrors();
+
+    Illuminate\Support\Facades\Mail::assertSent(App\Mail\SiteNotice::class, fn ($mail) => $mail->hasTo('office@example.test') && str_contains($mail->heading, 'Ann'));
+});

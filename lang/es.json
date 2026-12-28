@@ -1426,5 +1426,9 @@
     "USPS needs a weight to work out the cost of sending.": "USPS necesita un peso para calcular el costo del envío.",
     "a picture or the file for “:name” did not arrive; send it again": "no llegó una imagen o el archivo de «:name»; envíelo de nuevo",
     "Still on sale elsewhere": "Sigue a la venta en otro sitio",
-    "These sites could not be told to stop selling “:name”. Take it off sale there: :sites": "No se pudo avisar a estos sitios para que dejen de vender «:name». Retírelo de la venta allí: :sites"
+    "These sites could not be told to stop selling “:name”. Take it off sale there: :sites": "No se pudo avisar a estos sitios para que dejen de vender «:name». Retírelo de la venta allí: :sites",
+    ":name was approved": "Se aprobó a :name",
+    ":name was declined": "Se rechazó a :name",
+    "Send a copy of the approved and declined messages to": "Enviar una copia de los mensajes de aprobación y rechazo a",
+    "One email address on each line.": "Una dirección de correo en cada línea."
 }

@@ -33,7 +33,7 @@ type Props = {
     languageChoices: { added: Record<string, string>; site: string; available: Record<string, string> } | null;
     github: { saved: boolean; repository: string } | null;
     translator: { model: string } | null;
-    accounts: { registration: string; notify: number[]; emails: string; people: { id: number; name: string }[]; questions: FieldRow[]; numbers: Numbers; messages: Record<string, string>; defaults: Record<string, string>; duplicates: { compare: string[]; ignore: string } } | null;
+    accounts: { registration: string; notify: number[]; emails: string; copies: string; people: { id: number; name: string }[]; questions: FieldRow[]; numbers: Numbers; messages: Record<string, string>; defaults: Record<string, string>; duplicates: { compare: string[]; ignore: string } } | null;
     paypal: { client_id: string; mode: string; saved: boolean } | null;
     updates: { installed: string; latest: string | null; available: boolean; problem: string | null } | null;
 };
@@ -292,7 +292,7 @@ function AppearanceTab({ appearance }: { appearance: Appearance }) {
 type Numbers = { on: boolean; pattern: string; start: number; when: string };
 
 function AccountsTab({ accounts }: { accounts: NonNullable<Props['accounts']> }) {
-    const form = useForm({ registration: accounts.registration, notify: accounts.notify, emails: accounts.emails, questions: accounts.questions, numbers: accounts.numbers, messages: accounts.messages, duplicates: accounts.duplicates });
+    const form = useForm({ registration: accounts.registration, notify: accounts.notify, emails: accounts.emails, copies: accounts.copies, questions: accounts.questions, numbers: accounts.numbers, messages: accounts.messages, duplicates: accounts.duplicates });
     const numbers = form.data.numbers;
     const setNumbers = (change: Partial<Numbers>) => form.setData('numbers', { ...numbers, ...change });
     const errors = form.errors as Record<string, string>;
@@ -337,6 +337,11 @@ function AccountsTab({ accounts }: { accounts: NonNullable<Props['accounts']> })
                                     value={form.data.messages[key]} onChange={(e) => form.setData('messages', { ...form.data.messages, [key]: e.target.value })} />
                             </Row>
                         ))}
+                        {form.data.registration === 'approval' && (
+                            <Row label={__('Send a copy of the approved and declined messages to')} htmlFor="copies" help={__('One email address on each line.')} error={errors.copies}>
+                                <textarea id="copies" className={boxed} rows={2} maxLength={2000} value={form.data.copies} onChange={(e) => form.setData('copies', e.target.value)} />
+                            </Row>
+                        )}
                     </>
                 )}
                 <h2 className="font-bold">{__('Questions at sign-up')}</h2>

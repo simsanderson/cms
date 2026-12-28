@@ -212,6 +212,7 @@ class UsersController extends ListController
                 // The number is said once, by the site's wording if it has a place for it.
                 return $user->number && ! str_contains(SignupMessages::wording('approved'), ':number') ? $text."\n".__('Your number is :number.', ['number' => $user->number]) : $text;
             }, route('login'));
+        $this->sendCopy(fn () => __(':name was approved', ['name' => $user->name]), fn () => SignupMessages::get('approved', ['name' => $user->name, 'number' => $user->number]));
 
         $failed
             ? Notice::error(__('Approved, but the email to them was not sent'), implode(', ', $failed))
@@ -221,6 +222,14 @@ class UsersController extends ListController
     }
 
     /** Turns a sign-up down: they are told, and the account goes, so the address is free again. */
+    /** To whoever the site chose, what the person was told. */
+    private function sendCopy(\Closure $title, \Closure $body): void
+    {
+        if ($addresses = Registration::settings()['copies'] ?? []) {
+            app(Notifier::class)->send([], $title, $body, null, $addresses);
+        }
+    }
+
     public function decline(Request $request, User $user)
     {
         abort_unless($user->pending === 'approval', 404);
@@ -228,6 +237,7 @@ class UsersController extends ListController
 
         $failed = app(Notifier::class)->send([$user], fn () => __('Your account was not approved'),
             fn () => trim(SignupMessages::get('declined', ['name' => $user->name])."\n".$reason));
+        $this->sendCopy(fn () => __(':name was declined', ['name' => $user->name]), fn () => trim(SignupMessages::get('declined', ['name' => $user->name])."\n".$reason));
         $user->delete();
 
         $failed
