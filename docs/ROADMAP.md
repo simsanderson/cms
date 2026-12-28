@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 104. Programs
+**Next:** 105. Assignments that staff mark, and tests
 
 ## Built
 
@@ -140,7 +140,7 @@ Read this before starting work.
 
 ### Courses (LMS) ([design](LMS.md))
 - [x] 103. Courses and lesson player: a lesson can be text, documents and resources, audio, video or a YouTube or Vimeo link, alone or together (owner, 2026-12-28); a student's courses are reached from My account
-- [ ] 104. Programs (certificate, master's, doctorate): each holds courses, and a course can be in more than one; a program can require another first, and staff can let a student skip it
+- [x] 104. Programs (certificate, master's, doctorate): each holds courses, and a course can be in more than one; a program can require another first, and staff can let a student skip it
 - [ ] 105. Assignments that staff mark, and tests
 - [ ] 106. Enrollment, on the courses' own pages, not in the shop; paying enrols the student (owner, 2026-12-27)
 - [ ] 107. Progress that survives re-enrollment

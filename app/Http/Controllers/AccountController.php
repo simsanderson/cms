@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Course;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Program;
+use App\Models\ProgramStudent;
 use App\Support\Audience;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -38,6 +40,13 @@ class AccountController extends Controller
             })->filter()->values();
         $anyCourses = Course::where('published', true)->get()->contains(fn (Course $course) => $audience->allows($course->audience));
 
-        return response()->view('account', compact('user', 'downloads', 'orders', 'courses', 'anyCourses'))->header('Cache-Control', 'private, no-store');
+        // Programs staff have them down for, and those holding a course they have opened.
+        $records = ProgramStudent::where('user_id', $user->id)->get()->keyBy('program_id');
+        $programs = Program::where('published', true)->where(fn (Builder $query) => $query->whereIn('id', $records->keys())
+            ->orWhereHas('courses', fn (Builder $query) => $query->whereIn('courses.id', $courses->pluck('course.id'))))
+            ->orderBy('title')->get()->filter(fn (Program $program) => $user->role->editsContent() || $audience->allows($program->audience))
+            ->map(fn (Program $program) => (object) ['program' => $program, 'finished' => (bool) $records->get($program->id)?->finished_at])->values();
+
+        return response()->view('account', compact('user', 'downloads', 'orders', 'courses', 'anyCourses', 'programs'))->header('Cache-Control', 'private, no-store');
     }
 }

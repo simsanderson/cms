@@ -11,6 +11,7 @@ use App\Models\MenuItem;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\Product;
+use App\Models\Program;
 use App\Models\Revision;
 use App\Models\SavedBlock;
 use App\Models\DesignVersion;
@@ -105,7 +106,7 @@ class FileAccess
             });
         }
 
-        foreach ([Product::class, Course::class, Lesson::class] as $model) {
+        foreach ([Product::class, Course::class, Lesson::class, Program::class] as $model) {
             foreach ($model::query()->lazyById(100) as $record) {
                 $record->body = $swap($record->body);
                 $translations = $record->translations;

@@ -35,6 +35,7 @@ class Menu
             ]],
             [__('Learning'), [
                 $item('content', __('Courses'), '/admin/courses', 'graduation'),
+                $item('content', __('Programs'), '/admin/programs', 'layers'),
             ]],
             [__('People'), [
                 $item('users', __('Users'), '/admin/users', 'users'),

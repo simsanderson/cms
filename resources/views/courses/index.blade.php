@@ -16,4 +16,5 @@
         </ul>
         {{ $courses->links() }}
     @endif
+    @if (\App\Models\Program::where('published', true)->exists())<p><a href="{{ url('/programs') }}">{{ __('All programs') }}</a></p>@endif
 </x-templated>

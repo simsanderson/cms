@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Course;
 use App\Models\Page;
 use App\Models\Post;
+use App\Models\Program;
 use App\Models\Product;
 use App\Models\User;
 use App\Support\Audience;
@@ -29,7 +30,7 @@ class SiteSearch
         $allowed = array_values(array_filter(array_keys(Audience::options()), $audience->allows(...)));
         $found = collect();
 
-        foreach ([Page::class, Post::class, Product::class, Course::class] as $model) {
+        foreach ([Page::class, Post::class, Product::class, Course::class, Program::class] as $model) {
             $records = $model::where('published', true)
                 ->when(! $user?->role->editsContent(), fn ($query) => $query->whereIn('audience', $allowed))
                 ->where(function ($query) use ($words) {
@@ -56,6 +57,7 @@ class SiteSearch
                         $record instanceof Page => url($record->is_home ? '/' : $record->slug),
                         $record instanceof Product => url('shop/'.$record->slug),
                         $record instanceof Course => url('courses/'.$record->slug),
+                        $record instanceof Program => url('programs/'.$record->slug),
                         default => url('blog/'.$record->slug),
                     },
                     'excerpt' => Str::excerpt($rest, $words[0], ['radius' => 90]) ?? Str::limit($rest, 180),

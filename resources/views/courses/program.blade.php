@@ -1,0 +1,20 @@
+<x-templated type="course" :title="$program->shown('title')">
+    <div class="lesson">
+        @if (! $program->published)<p class="note">{{ __('Draft: only editors can see this page.') }}</p>@endif
+        @if ($first)
+            <p role="status">{{ __('Finish this program first:') }} <a href="{{ url('/programs/'.$first->slug) }}">{{ $first->shown('title') }}</a></p>
+        @endif
+        {!! \App\Support\Html::clean($program->shown('body')) !!}
+        @if ($courses->isEmpty())
+            <p>{{ __('There are no courses in this program yet.') }}</p>
+        @else
+            <h2>{{ __('Courses') }}</h2>
+            <ol>
+                @foreach ($courses as $course)
+                    <li><a href="{{ url('/courses/'.$course->slug) }}">{{ $course->shown('title') }}</a></li>
+                @endforeach
+            </ol>
+        @endif
+        <p><a href="{{ url('/programs') }}">{{ __('All programs') }}</a></p>
+    </div>
+</x-templated>

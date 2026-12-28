@@ -1,0 +1,153 @@
+import { Head, Link, router, useForm } from '@inertiajs/react';
+import { useState } from 'react';
+import { boxed, Row, Toggle } from '@/components/field';
+import { MediaPicker, type Media } from '@/components/media-picker';
+import { Confirm } from '@/components/modal';
+import { RichText } from '@/components/rich-text';
+import { LanguageTabs, Translated, type Words } from '@/components/translated';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { __ } from '@/lib/words';
+
+type Named = { id: number; title: string };
+type Student = { id: number; name: string; email: string; finished: boolean; skip: boolean };
+type Props = {
+    title: string; id: number | null; view: string | null; machine: boolean;
+    record: Words & { slug: string; image_id: number | null; audience: string; published: boolean; requires_id: number | null; courses: number[]; translations: Record<string, Words> };
+    image: Pick<Media, 'id' | 'thumb_url' | 'title'> | null; courses: Named[]; others: Named[]; students: Student[];
+    audiences: { value: string; label: string }[]; languages: Record<string, string>;
+};
+
+const slugify = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const stay = { preserveScroll: true, preserveState: true };
+
+export default function ProgramEditor({ title, id, view, machine, record, image, courses, others, students, audiences, languages }: Props) {
+    const form = useForm(record);
+    const adding = useForm({ email: '' });
+    const [picture, setPicture] = useState(image);
+    const [picking, setPicking] = useState(false);
+    const [language, setLanguage] = useState('en');
+    const [removing, setRemoving] = useState<Student | null>(null);
+    const words = form.data.translations[language];
+    const errors = form.errors as Record<string, string>;
+    const chosen = form.data.courses;
+
+    const save = (event: React.FormEvent) => {
+        event.preventDefault();
+        const options = { preserveScroll: true, onError: (found: object) => { if (Object.keys(found).some((key) => !key.startsWith('translations.'))) setLanguage('en'); } };
+        if (id) form.put(`/admin/programs/${id}`, options);
+        else form.post('/admin/programs', options);
+    };
+
+    const move = (at: number, by: number) => {
+        const next = [...chosen];
+        [next[at], next[at + by]] = [next[at + by], next[at]];
+        form.setData('courses', next);
+    };
+
+    const add = (event: React.FormEvent) => {
+        event.preventDefault();
+        adding.post(`/admin/programs/${id}/students`, { ...stay, onSuccess: () => adding.reset() });
+    };
+
+    return (
+        <div className="grid max-w-3xl gap-6">
+            <form onSubmit={save} className="grid gap-4">
+                <Head title={title} />
+                <div className="flex flex-wrap items-center gap-2">
+                    <h1 className="me-auto text-2xl font-bold">{title}</h1>
+                    <Button asChild variant="ghost"><Link href="/admin/programs">{__('Back')}</Link></Button>
+                    {view && <Button asChild variant="outline"><a href={view} target="_blank" rel="noreferrer">{__('View')}</a></Button>}
+                    <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
+                </div>
+                <LanguageTabs languages={languages} value={language} onChange={setLanguage} />
+                {words && <Translated key={language} language={language} words={words} original={form.data} summary machine={machine} errors={errors}
+                    onChange={(change) => form.setData((data) => ({ ...data, translations: { ...data.translations, [language]: { ...data.translations[language], ...change } } }))} />}
+                <div className={words ? 'hidden' : 'contents'}>
+                    <Row label={__('Title')} htmlFor="title" error={errors.title}>
+                        <Input id="title" required={!words} value={form.data.title} onChange={(e) => form.setData('title', e.target.value)}
+                            onBlur={() => !form.data.slug && form.setData('slug', slugify(form.data.title))} />
+                    </Row>
+                    <Row label={__('Address')} htmlFor="slug" help={__('Small letters, numbers and dashes.')} error={errors.slug}>
+                        <div className="flex items-center gap-1">
+                            <span className="text-muted-foreground text-sm">/programs/</span>
+                            <Input id="slug" required={!words} value={form.data.slug} onChange={(e) => form.setData('slug', e.target.value)} />
+                        </div>
+                    </Row>
+                    <Row label={__('Summary')} htmlFor="excerpt" help={__('A line or two for the list of programs.')} error={errors.excerpt}>
+                        <textarea id="excerpt" className={boxed} rows={2} maxLength={500} value={form.data.excerpt} onChange={(e) => form.setData('excerpt', e.target.value)} />
+                    </Row>
+                    <Row label={__('Description')} error={errors.body}>
+                        <RichText value={form.data.body} onChange={(body) => form.setData('body', body)} />
+                    </Row>
+                    <fieldset className="grid gap-2">
+                        <legend className="mb-1 text-sm font-medium">{__('Courses')}</legend>
+                        <p className="text-muted-foreground text-sm">{__('In the order they are taken. A course can be in more than one program.')}</p>
+                        <ol className="grid gap-2">
+                            {chosen.map((course, i) => (
+                                <li key={course} className="flex flex-wrap items-center gap-2 rounded-md border p-2">
+                                    <span className="min-w-40 flex-1">{i + 1}. {courses.find((one) => one.id === course)?.title}</span>
+                                    <Button type="button" variant="ghost" size="sm" disabled={i === 0} onClick={() => move(i, -1)}>{__('Up')}</Button>
+                                    <Button type="button" variant="ghost" size="sm" disabled={i === chosen.length - 1} onClick={() => move(i, 1)}>{__('Down')}</Button>
+                                    <Button type="button" variant="ghost" size="sm" onClick={() => form.setData('courses', chosen.filter((other) => other !== course))}>{__('Remove')}</Button>
+                                </li>
+                            ))}
+                        </ol>
+                        <select className={boxed} aria-label={__('Add a course')} value="" onChange={(e) => e.target.value && form.setData('courses', [...chosen, Number(e.target.value)])}>
+                            <option value="">{__('Add a course')}</option>
+                            {courses.filter((one) => !chosen.includes(one.id)).map((one) => <option key={one.id} value={one.id}>{one.title}</option>)}
+                        </select>
+                    </fieldset>
+                    <Row label={__('Finish first')} htmlFor="requires" help={__('Another program a student has to finish before starting this one. You can let a student skip it.')} error={errors.requires_id}>
+                        <select id="requires" className={boxed} value={form.data.requires_id ?? ''} onChange={(e) => form.setData('requires_id', e.target.value ? Number(e.target.value) : null)}>
+                            <option value="">{__('Nothing')}</option>
+                            {others.map((one) => <option key={one.id} value={one.id}>{one.title}</option>)}
+                        </select>
+                    </Row>
+                    <Row label={__('Main image')} error={errors.image_id}>
+                        <div className="flex items-center gap-3">
+                            {picture?.thumb_url && <img src={picture.thumb_url} alt={picture.title ?? ''} className="size-20 rounded-md object-cover" />}
+                            <Button type="button" variant="outline" onClick={() => setPicking(true)}>{__('Choose image')}</Button>
+                            {picture && <Button type="button" variant="ghost" onClick={() => { setPicture(null); form.setData('image_id', null); }}>{__('Remove')}</Button>}
+                        </div>
+                    </Row>
+                    <Row label={__('Who can take it')} htmlFor="audience" help={__('Anyone else does not see it in the list or in search.')} error={errors.audience}>
+                        <select id="audience" className={boxed} value={form.data.audience} onChange={(e) => form.setData('audience', e.target.value)}>
+                            {audiences.map((choice) => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
+                            {!audiences.some((choice) => choice.value === form.data.audience) && <option value={form.data.audience}>{__('a level that was removed')}</option>}
+                        </select>
+                    </Row>
+                    <Toggle label={__('Published')} help={__('Off keeps it from everyone but editors.')} checked={form.data.published} onChange={(value) => form.setData('published', value)} />
+                </div>
+            </form>
+            {id && (
+                <section className="grid gap-2">
+                    <h2 className="text-lg font-bold">{__('Students')}</h2>
+                    <p className="text-muted-foreground text-sm">{__('Add someone here to mark them as finished, or to let them skip what has to be finished first.')}</p>
+                    <form onSubmit={add} className="flex flex-wrap items-start gap-2">
+                        <div className="grid min-w-60 flex-1 gap-1">
+                            <Input type="email" required aria-label={__('Email of their account')} placeholder={__('Email of their account')} value={adding.data.email} onChange={(e) => adding.setData('email', e.target.value)} />
+                            {adding.errors.email && <p role="alert" className="text-destructive text-sm">{adding.errors.email}</p>}
+                        </div>
+                        <Button type="submit" variant="outline" disabled={adding.processing}>{__('Add')}</Button>
+                    </form>
+                    <ul className="grid gap-2">
+                        {students.map((one) => (
+                            <li key={one.id} className="grid gap-2 rounded-md border p-2">
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <span className="min-w-40 flex-1">{one.name} <span className="text-muted-foreground text-sm">{one.email}</span></span>
+                                    <Button type="button" variant="ghost" size="sm" onClick={() => setRemoving(one)}>{__('Remove')}</Button>
+                                </div>
+                                <Toggle label={__('Finished')} checked={one.finished} onChange={(finished) => router.put(`/admin/program-students/${one.id}`, { finished }, stay)} />
+                                {record.requires_id !== null && <Toggle label={__('May skip what is required first')} checked={one.skip} onChange={(skip) => router.put(`/admin/program-students/${one.id}`, { skip }, stay)} />}
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
+            <Confirm open={removing !== null} title={__('Remove')} question={__('Take :name off this program? What was recorded about them here is lost.').replace(':name', removing?.name ?? '')}
+                onClose={() => setRemoving(null)} onYes={() => router.delete(`/admin/program-students/${removing?.id}`, stay)} />
+            {picking && <MediaPicker onClose={() => setPicking(false)} onPick={(file) => { setPicture(file); form.setData('image_id', file.id); setPicking(false); }} />}
+        </div>
+    );
+}

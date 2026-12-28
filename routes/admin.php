@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\PostsController;
 use App\Http\Controllers\Admin\CoursesController;
 use App\Http\Controllers\Admin\LessonsController;
 use App\Http\Controllers\Admin\ProductsController;
+use App\Http\Controllers\Admin\ProgramsController;
 use App\Http\Controllers\Admin\SavedBlocksController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\SettingsController;
@@ -87,6 +88,10 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
     });
 
     Route::middleware('can:content')->group(function () {
+        Route::resource('programs', ProgramsController::class)->except('show')->parameters(['programs' => 'id']);
+        Route::post('/programs/{id}/students', [ProgramsController::class, 'addStudent'])->whereNumber('id');
+        Route::put('/program-students/{id}', [ProgramsController::class, 'student'])->whereNumber('id');
+        Route::delete('/program-students/{id}', [ProgramsController::class, 'removeStudent'])->whereNumber('id');
         Route::resource('courses', CoursesController::class)->except('show')->parameters(['courses' => 'id']);
         Route::get('/courses/{course}/lessons/create', [LessonsController::class, 'create'])->whereNumber('course');
         Route::post('/courses/{course}/lessons', [LessonsController::class, 'store'])->whereNumber('course');

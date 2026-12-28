@@ -1,5 +1,16 @@
 <x-templated type="account" :title="__('My account')">
     <div class="form">
+        @if ($programs->isNotEmpty())
+            <h2>{{ __('My programs') }}</h2>
+            <ul class="cart">
+                @foreach ($programs as $one)
+                    <li>
+                        <span class="cart-what"><a href="{{ url('/programs/'.$one->program->slug) }}">{{ $one->program->shown('title') }}</a></span>
+                        @if ($one->finished)<span>{{ __('Finished') }}</span>@endif
+                    </li>
+                @endforeach
+            </ul>
+        @endif
         @if ($courses->isNotEmpty() || $anyCourses)
             <h2>{{ __('My courses') }}</h2>
             @if ($courses->isNotEmpty())

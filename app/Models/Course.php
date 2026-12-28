@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /** A course: lessons taken in order. */
@@ -16,6 +17,11 @@ class Course extends Model
 
     /** Courses are written in the writing box, not built from blocks. */
     public ?array $blocks = null;
+
+    public function programs(): BelongsToMany
+    {
+        return $this->belongsToMany(Program::class);
+    }
 
     public function lessons(): HasMany
     {

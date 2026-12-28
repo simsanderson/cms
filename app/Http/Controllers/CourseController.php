@@ -6,6 +6,7 @@ use App\Http\Controllers\Concerns\ReadsContent;
 use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Media;
+use App\Services\Enrollment;
 use App\Support\Audience;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -33,6 +34,10 @@ class CourseController extends Controller
             return $this->refuse($course);
         }
 
+        if ($shut = $this->shut($course)) {
+            return $shut;
+        }
+
         return view('courses.show', ['course' => $course, 'lessons' => $this->lessons($course)]);
     }
 
@@ -42,6 +47,10 @@ class CourseController extends Controller
 
         if (! $this->mayRead($course)) {
             return $this->refuse($course);
+        }
+
+        if ($shut = $this->shut($course)) {
+            return $shut;
         }
 
         $lessons = $this->lessons($course);
@@ -71,6 +80,10 @@ class CourseController extends Controller
             return $this->refuse($course);
         }
 
+        if ($shut = $this->shut($course)) {
+            return $shut;
+        }
+
         $found = $this->lessons($course)->firstWhere('id', $lesson);
         $disk = Storage::disk($media->disk);
         abort_unless($found?->uses($media->id) && $disk->exists($media->path), 404);
@@ -86,6 +99,19 @@ class CourseController extends Controller
         $response->setPrivate();
 
         return $response;
+    }
+
+    /** What to answer when the programs it is part of do not let this person in yet. */
+    private function shut(Course $course)
+    {
+        ['open' => $open, 'first' => $first] = app(Enrollment::class)->course($course, auth()->user());
+
+        return match (true) {
+            $open => null,
+            auth()->guest() => redirect()->guest(route('login')),
+            $first === null => abort(403, __('This is for other members.')),
+            default => response()->view('courses.shut', ['course' => $course, 'first' => $first], 403),
+        };
     }
 
     private function lessons(Course $course)
