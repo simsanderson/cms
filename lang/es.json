@@ -1418,5 +1418,10 @@
     "The order is cancelled.": "El pedido está cancelado.",
     "PayPal gave part of the money back": "PayPal devolvió parte del dinero",
     "PayPal gave no clear answer": "PayPal no dio una respuesta clara",
-    "Part of order :number was refunded in PayPal": "Se reembolsó en PayPal parte del pedido :number"
+    "Part of order :number was refunded in PayPal": "Se reembolsó en PayPal parte del pedido :number",
+    "Enter your postal code.": "Escriba su código postal.",
+    "USPS prices are in US dollars, so the shop has to sell in US dollars to use them.": "Los precios de USPS están en dólares estadounidenses, así que la tienda debe vender en esa moneda para usarlos.",
+    "Media Mail carries only books and the like. Choose another USPS service too, or add a way of sending of your own.": "Media Mail solo lleva libros y similares. Elija además otro servicio de USPS o añada una forma de envío propia.",
+    "These products need a weight first, or add a way of sending of your own: :products": "Estos productos necesitan primero un peso, o añada una forma de envío propia: :products",
+    "USPS needs a weight to work out the cost of sending.": "USPS necesita un peso para calcular el costo del envío."
 }

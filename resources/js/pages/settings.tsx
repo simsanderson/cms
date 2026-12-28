@@ -111,6 +111,7 @@ function StoreTab({ store }: { store: NonNullable<Props['store']> }) {
                             onChange={(on) => setUsps({ services: on ? [...usps.services, code] : usps.services.filter((other) => other !== code) })} />
                     ))}
                     <div className="grid items-start gap-4 sm:grid-cols-2">
+                        {errors['usps.services'] && <p role="alert" className="text-destructive text-sm">{errors['usps.services']}</p>}
                         <Row label={__('ZIP code you send from')} htmlFor="usps-origin" error={errors['usps.origin']}>
                             <Input id="usps-origin" inputMode="numeric" maxLength={5} value={usps.origin} onChange={(e) => setUsps({ origin: e.target.value })} />
                         </Row>
@@ -125,7 +126,7 @@ function StoreTab({ store }: { store: NonNullable<Props['store']> }) {
                     <textarea id="tax-rates" className={`${boxed} font-mono`} rows={5} placeholder={'US, TX, , 6.25\nUS, TX, 750, 8.25'} value={form.data.tax_rates} onChange={(e) => form.setData('tax_rates', e.target.value)} />
                 </Row>
                 <Row label={__('What the tax is called')} htmlFor="tax-name" error={errors.tax_name}>
-                    <Input id="tax-name" placeholder="Sales tax" value={form.data.tax_name} onChange={(e) => form.setData('tax_name', e.target.value)} />
+                    <Input id="tax-name" placeholder={__('Sales tax')} value={form.data.tax_name} onChange={(e) => form.setData('tax_name', e.target.value)} />
                 </Row>
                 <Toggle label={__('Charge tax on shipping too')} checked={form.data.tax_shipping} onChange={(value) => form.setData('tax_shipping', value)} />
                 <fieldset className="grid gap-2">

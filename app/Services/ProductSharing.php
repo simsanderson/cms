@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\ConnectedSite;
 use App\Models\Media;
 use App\Models\Product;
+use App\Services\Usps;
 use App\Support\Money;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -132,6 +133,11 @@ class ProductSharing
             }
 
             $product->variants()->whereNotIn('id', $kept)->delete();
+
+            // Where only USPS sends, something with no weight could not be paid for.
+            if ($product->published && Usps::needsWeight() && Usps::weightless($product->load('variants'))) {
+                $product->forceFill(['published' => false])->save();
+            }
         });
 
         return $product;

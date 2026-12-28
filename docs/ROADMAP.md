@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 96. Sales tax
+**Next:** 99. Shared catalogue
 
 ## Built
 
@@ -130,8 +130,8 @@ Read this before starting work.
 - [x] 93. Payments
 - [x] 94. Shipping
 - [x] 95. Cart and checkout
-- [ ] 96. Sales tax: rates you set by country, state and postal code, charged at checkout and shown on the order (owner, 2026-12-27). Unfinished: leaving the postal code blank can avoid tax set by postal code; one field hint is not translatable (found 2026-12-28)
-- [ ] 97. USPS rates at checkout, from each product's weight, beside your own flat ways of sending (owner, 2026-12-27). Unfinished: an item with no weight can leave checkout with no way to send or pay; large parcels are priced as ordinary ones (found 2026-12-28)
+- [x] 96. Sales tax: rates you set by country, state and postal code, charged at checkout and shown on the order (owner, 2026-12-27)
+- [x] 97. USPS rates at checkout, from each product's weight, beside your own flat ways of sending (owner, 2026-12-27)
 - [x] 98. Pirate Ship: send paid orders to it as a spreadsheet and bring tracking numbers back; it has no connection a site like ours can use directly (owner, 2026-12-27)
 - [ ] 99. Shared catalogue: manage products on one site and send them to connected sites (owner, 2026-12-26). Unfinished: unpublishing does not stop copies selling; category changes and choice names are not carried over; a failed file fetch still says sent (found 2026-12-28)
 - [ ] 100. Each site's own price and discount codes for a shared product. Unfinished: "Use that price" does not restore the prices of choices (found 2026-12-28)

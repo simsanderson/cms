@@ -371,3 +371,16 @@ test('a payment whose answer was lost is never taken twice, and a refund made in
     expect(app(App\Services\Payments::class)->check($order->fresh()))->toBe('returned')
         ->and($order->fresh()->status)->toBe('cancelled')->and($product->fresh()->stock)->toBe(3);
 });
+
+test('a blank postal code cannot dodge tax by postal code, and USPS alone cannot be set up with weightless goods', function () {
+    Setting::saveGroup('store', ['currency' => 'USD', 'tax_rates' => [['country' => 'US', 'region' => '', 'postcode' => '787', 'rate' => 8.0]]]);
+    $mug = shopMug();
+    $this->post('/cart', ['product' => $mug->id]);
+    $this->post('/checkout', shopBuyer())->assertSessionHasErrors('address.postcode');
+
+    $store = ['currency' => 'USD', 'usps' => ['origin' => '78664', 'services' => ['PRIORITY_MAIL']]];
+    $this->actingAs(person(Role::Admin))->post('/admin/settings/store', $store)->assertSessionHasErrors('usps.services');
+    $mug->update(['weight' => 12]);
+    $this->post('/admin/settings/store', $store)->assertSessionHasNoErrors();
+    $this->post('/admin/settings/store', ['usps' => ['origin' => '78664', 'services' => ['MEDIA_MAIL']]] + $store)->assertSessionHasErrors('usps.services');
+});

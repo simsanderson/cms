@@ -2,7 +2,9 @@
 
 namespace App\Services;
 
+use App\Models\Product;
 use App\Models\Setting;
+use App\Support\Shipping;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
@@ -32,6 +34,20 @@ class Usps
     public static function options(): array
     {
         return (Setting::group('store')['usps'] ?? []) + ['origin' => '', 'services' => []] + self::BOX;
+    }
+
+    /** With no way of sending of the site's own, USPS's price is the only one, and it needs a weight. */
+    public static function needsWeight(): bool
+    {
+        return self::options()['services'] !== [] && Shipping::methods() === [];
+    }
+
+    /** Something to be sent that has a choice, or itself, with no weight. */
+    public static function weightless(Product $product): bool
+    {
+        return $product->kind === 'physical' && ($product->variants->isEmpty()
+            ? ! (float) $product->weight
+            : $product->variants->contains(fn ($one) => ! (float) ($one->weight ?? $product->weight)));
     }
 
     public function configured(): bool
@@ -69,6 +85,15 @@ class Usps
         return $reply->json('access_token');
     }
 
+    /** What USPS's machines take: no more than 25 lb, 22 by 18 by 15 inches, and no smaller than 6 by 3 by a quarter. */
+    private static function machinable(float $pounds, array $box): bool
+    {
+        $sides = [(float) $box['length'], (float) $box['width'], (float) $box['height']];
+        rsort($sides);
+
+        return $pounds <= 25 && $sides[0] <= 22 && $sides[1] <= 18 && $sides[2] <= 15 && $sides[0] >= 6 && $sides[1] >= 3 && $sides[2] >= 0.25;
+    }
+
     /** One parcel's price in dollars. Kept for half a day, as USPS allows few questions an hour. */
     public function price(string $service, string $from, string $to, float $ounces): float
     {
@@ -88,7 +113,7 @@ class Usps
             'width' => $box['width'],
             'height' => $box['height'],
             'mailClass' => $service,
-            'processingCategory' => 'MACHINABLE',
+            'processingCategory' => self::machinable($pounds, $box) ? 'MACHINABLE' : 'NONSTANDARD',
             'destinationEntryFacilityType' => 'NONE',
             'rateIndicator' => 'SP',
             'priceType' => $service === 'MEDIA_MAIL' ? 'RETAIL' : 'COMMERCIAL',

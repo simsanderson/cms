@@ -185,6 +185,25 @@ class SettingsController extends Controller
             throw ValidationException::withMessages(['tax_rates' => __('These lines could not be read: :lines', ['lines' => implode(', ', array_slice($unread, 0, 10))])]);
         }
 
+        // Settings that would leave a buyer with no way to send, and so no way to pay, are refused.
+        if ($services = array_values($data['usps']['services'] ?? [])) {
+            if ($currency !== 'USD') {
+                throw ValidationException::withMessages(['usps.services' => __('USPS prices are in US dollars, so the shop has to sell in US dollars to use them.')]);
+            }
+
+            if ($shipping === []) {
+                if (array_diff($services, ['MEDIA_MAIL']) === []) {
+                    throw ValidationException::withMessages(['usps.services' => __('Media Mail carries only books and the like. Choose another USPS service too, or add a way of sending of your own.')]);
+                }
+
+                $without = Product::with('variants')->where('published', true)->where('kind', 'physical')->get()->filter(Usps::weightless(...));
+
+                if ($without->isNotEmpty()) {
+                    throw ValidationException::withMessages(['usps.services' => __('These products need a weight first, or add a way of sending of your own: :products', ['products' => $without->take(5)->pluck('title')->implode(', ')])]);
+                }
+            }
+        }
+
         Setting::saveGroup('store', [
             'usps' => ['origin' => (string) ($data['usps']['origin'] ?? ''), 'services' => array_values($data['usps']['services'] ?? [])]
                 + array_map(floatval(...), array_filter(array_intersect_key($data['usps'] ?? [], Usps::BOX), filled(...))) + Usps::BOX,

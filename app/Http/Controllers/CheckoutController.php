@@ -87,6 +87,11 @@ class CheckoutController extends Controller
             return back()->withInput()->withErrors(['address.region' => __('Enter your state or province, such as TX.')]);
         }
 
+        // And where tax goes by postal code, a blank one would charge too little.
+        if (blank($data['address']['postcode'] ?? null) && collect(Tax::rates())->contains(fn (array $one) => $one['country'] === $country && $one['postcode'] !== '')) {
+            return back()->withInput()->withErrors(['address.postcode' => __('Enter your postal code.')]);
+        }
+
         $subtotal = $lines->sum(fn ($line) => $line->price * $line->quantity);
 
         $byUsps = $country === 'US' && $usps->on();

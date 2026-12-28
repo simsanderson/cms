@@ -12,6 +12,8 @@ use App\Support\Act;
 use App\Support\Audience;
 use App\Support\Field;
 use App\Support\Money;
+use Illuminate\Validation\ValidationException;
+use App\Services\Usps;
 use App\Support\Notice;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -207,6 +209,16 @@ class ProductsController extends ListController
             'translations.*.excerpt' => ['nullable', 'string', 'max:500'],
             'translations.*.body' => ['nullable', 'string', 'max:100000'],
         ], ['file_id.required_if' => __('Choose the file people get.')]);
+
+        // Where only USPS sends, something on sale with no weight could not be paid for.
+        if ($data['kind'] === 'physical' && ! empty($data['published']) && Usps::needsWeight()) {
+            $choices = array_values($data['variants'] ?? []);
+            $weights = $choices ? array_map(fn (array $one) => $one['weight'] ?? $data['weight'] ?? null, $choices) : [$data['weight'] ?? null];
+
+            if (array_filter($weights, fn ($weight) => ! (float) $weight) !== []) {
+                throw ValidationException::withMessages(['weight' => __('USPS needs a weight to work out the cost of sending.')]);
+            }
+        }
 
         DB::transaction(function () use ($product, $data) {
             $product->fill(array_diff_key($data, ['variants' => 1, 'translations' => 1, 'price' => 1, 'was_price' => 1]));
