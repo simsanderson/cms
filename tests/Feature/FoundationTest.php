@@ -173,5 +173,5 @@ test('the menu says why connected sites are hidden until two-step sign-in is on'
 test('the menu runs from daily work down to settings', function () {
     $this->actingAs(person(Role::Owner, twoStep: true));
 
-    expect(menuLabels($this))->toBe(['Dashboard', 'Content', 'Pages', 'Posts', 'Events', 'Media', 'Menus', 'Forms', 'Announcements', 'Translations', 'Store', 'Orders', 'Products', 'Discount codes', 'Learning', 'Marking', 'Applications', 'Enrollments', 'Payment plans', 'Library subscriptions', 'Certificates', 'Courses', 'Programs', 'Videos', 'People', 'Users', 'Groups', 'Member Levels', 'Connected sites', 'Connected Sites', 'Circles', 'Activity', 'Settings']);
+    expect(menuLabels($this))->toBe(['Dashboard', 'Content', 'Pages', 'Posts', 'Events', 'Sermons', 'Media', 'Menus', 'Forms', 'Announcements', 'Translations', 'Store', 'Orders', 'Products', 'Discount codes', 'Learning', 'Marking', 'Applications', 'Enrollments', 'Payment plans', 'Library subscriptions', 'Certificates', 'Courses', 'Programs', 'Videos', 'People', 'Users', 'Groups', 'Member Levels', 'Connected sites', 'Connected Sites', 'Circles', 'Activity', 'Settings']);
 });

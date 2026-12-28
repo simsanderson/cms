@@ -5,6 +5,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\EnrollController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\SermonController;
 use App\Http\Controllers\MembershipController;
 use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\ProgramController;
@@ -69,6 +70,8 @@ Route::get('/library/cancel', [LibraryController::class, 'confirm'])->middleware
 Route::post('/library/cancel', [LibraryController::class, 'cancel'])->middleware(['auth', 'throttle:10,1']);
 Route::get('/library/{slug}', [LibraryController::class, 'show']);
 Route::get('/library/{slug}/file', [LibraryController::class, 'file']);
+Route::get('/sermons', [SermonController::class, 'index']);
+Route::get('/sermons/{slug}', [SermonController::class, 'show']);
 Route::get('/events', [EventController::class, 'index']);
 Route::get('/events/signup/{token}', [EventController::class, 'leaving'])->middleware('throttle:30,1');
 Route::post('/events/signup/{token}', [EventController::class, 'leave'])->middleware('throttle:10,1');

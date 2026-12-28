@@ -34,6 +34,7 @@ function everyBlock(): array
         block('form', ['form' => 'contact']),
         block('posts', ['count' => '3']),
         block('events', ['count' => '3']),
+        block('sermons', ['count' => '3']),
     ];
 }
 

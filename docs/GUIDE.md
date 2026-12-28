@@ -133,6 +133,15 @@ sees its title and a button to join, and `/membership` lists every level on offe
 there or from My account, and early renewal adds on to the time left. Money is taken once each time, not charged again
 by itself. Staff can also give or end a membership under **Enrollments**.
 
+## Sermons
+
+**Content, Sermons.** Give each a title and the date it was preached, and as much as you like of: speaker, passage,
+series, service, a summary and notes. Add the message as sound (an MP3 up to 20 MB, or a link to one kept elsewhere),
+video (a YouTube or Vimeo link, or a small file) or a PDF, which is shown on the page with a link to download it.
+Visitors find them at `/sermons` (add it to a menu) and can search or filter by speaker, series, service, Bible book
+and year. The book comes from the passage, so start it with the book's name. The page builder has a **Latest sermons**
+section. Sermons are open to everyone.
+
 ## Events
 
 **Content, Events.** Give an event a title, when it starts, its time zone and, if it has them, a place, an address (a

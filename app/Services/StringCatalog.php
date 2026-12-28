@@ -12,6 +12,7 @@ use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\MemberLevel;
 use App\Models\Setting;
+use App\Models\Sermon;
 use App\Models\Video;
 use App\Models\Work;
 use App\Support\Shipping;
@@ -117,6 +118,10 @@ class StringCatalog
         }
 
         array_push($texts, Setting::group('library')['intro'] ?? null, ...Video::whereNotNull('topic')->distinct()->pluck('topic')->all());
+
+        foreach (['series', 'service'] as $column) {
+            array_push($texts, ...Sermon::whereNotNull($column)->distinct()->pluck($column)->all());
+        }
 
         // What tests ask, and the answers to choose from.
         foreach (Work::whereNotNull('questions')->get() as $work) {

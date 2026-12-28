@@ -74,6 +74,12 @@
         .library-find label { display: grid; gap: var(--space-1); }
         .library-find button, .library-prices button { margin-top: 0 !important; }
         .library-find label { margin-top: 0 !important; }
+        .sermons { list-style: none; padding: 0; display: grid; gap: var(--space-4); }
+        .sermons li { display: grid; border-bottom: 1px solid var(--color-line); padding-bottom: var(--space-4); }
+        .sermons .date, .sermon .date { margin: 0; }
+        .sermon audio { width: 100%; }
+        .sermon iframe.sermon-pdf { width: 100%; height: 80vh; aspect-ratio: auto; background: #fff; border: 1px solid var(--color-line); }
+        @media (max-width: 40rem) { .sermon iframe.sermon-pdf { display: none; } }
         .events { list-style: none; padding: 0; display: grid; gap: var(--space-4); }
         .events li { display: flex; gap: var(--space-4); align-items: flex-start; }
         .events li > span:last-child { display: grid; }
