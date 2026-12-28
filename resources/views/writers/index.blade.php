@@ -1,4 +1,4 @@
-<x-templated type="page" :title="__('Blogs')">
+<x-templated type="writer" :title="__('Blogs')">
     @if ($blogs->isEmpty())
         <p>{{ __('Nothing has been posted yet.') }}</p>
     @endif
@@ -8,7 +8,7 @@
                 @if ($blog->image)<img src="{{ $blog->image->url }}" alt="" loading="lazy">@endif
                 <h3><a href="{{ url('/blogs/'.$blog->slug) }}">{{ \App\Support\Own::t($blog->name) }}</a></h3>
                 @if ($blog->latest)<p class="date">{{ \Carbon\Carbon::parse($blog->latest)->translatedFormat('j F Y') }}</p>@endif
-                @if ($blog->about)<p>{{ \Illuminate\Support\Str::limit($blog->about, 160) }}</p>@endif
+                @if ($blog->about)<p>{{ \Illuminate\Support\Str::limit(\App\Support\Own::t($blog->about), 160) }}</p>@endif
             </div>
         @endforeach
     </div>

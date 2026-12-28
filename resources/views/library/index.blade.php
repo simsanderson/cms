@@ -1,4 +1,4 @@
-<x-templated type="course" :title="__('Video library')">
+<x-templated type="library" :title="__('Video library')">
     @if (session('subscribed'))<p class="sent" role="status">{{ $access->open ? __('You are subscribed.') : __('PayPal has not sent the first payment yet. The library opens as soon as it does.') }}</p>@endif
     @include('library.subscribe')
     <form method="get" action="{{ url('/library') }}" class="library-find form" role="search">

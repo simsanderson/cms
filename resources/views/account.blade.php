@@ -138,6 +138,7 @@
         @if ($user->number)
             <p>{{ __('Your member number') }}: <strong>{{ $user->number }}</strong></p>
         @endif
+        <p><a href="{{ url('/admin/profile') }}">{{ __('Password, two-step sign-in and notices') }}</a></p>
         <h2>{{ __('Notifications') }}</h2>
         {{-- Whether this device gets them is something only the browser knows, so the script says which line to show. --}}
         <p data-push="on" hidden>{{ __('Notifications are on for this device.') }}</p>

@@ -12,6 +12,7 @@ use App\Services\Certificates;
 use App\Services\Languages;
 use App\Services\MachineTranslator;
 use App\Services\PayPal;
+use App\Services\Progress;
 use App\Support\Act;
 use App\Support\Audience;
 use App\Support\Money;
@@ -133,6 +134,7 @@ class ProgramsController extends ListController
         }
 
         ProgramStudent::firstOrCreate(['program_id' => $program->id, 'user_id' => $user->id]);
+        app(Progress::class)->settle($program, $user->id);
 
         return back();
     }

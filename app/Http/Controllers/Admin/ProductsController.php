@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Models\Media;
 use App\Models\Product;
+use App\Services\FileAccess;
 use App\Services\Languages;
 use App\Services\MachineTranslator;
 use App\Services\PayPal;
@@ -242,6 +243,22 @@ class ProductsController extends ListController
             if (array_filter($weights, fn ($weight) => ! (float) $weight) !== []) {
                 throw ValidationException::withMessages(['weight' => __('USPS needs a weight to work out the cost of sending.')]);
             }
+        }
+
+        // A copy priced in another money arrives with no price, and must not be given away.
+        if ($product->source_site_id && $product->source_price === null && ! empty($data['published']) && Money::keep($data['price']) === 0) {
+            throw ValidationException::withMessages(['price' => __('Set a price in this site’s money before putting it on sale.')]);
+        }
+
+        // Only buyers may have the file for sale.
+        $file = $data['kind'] === 'download' ? Media::find($data['file_id']) : null;
+
+        if ($file && $file->disk !== 'local') {
+            if ($used = FileAccess::publicUse($file->id)) {
+                throw ValidationException::withMessages(['file_id' => __('“:name” shows this file to everyone. Upload another copy to sell.', ['name' => $used])]);
+            }
+
+            app(FileAccess::class)->set($file, 'staff');
         }
 
         DB::transaction(function () use ($product, $data) {

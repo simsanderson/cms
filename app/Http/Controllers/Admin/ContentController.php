@@ -440,7 +440,7 @@ abstract class ContentController extends ListController
             'slug' => array_filter([
                 'required', 'string', 'max:200', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/',
                 Rule::unique((new $this->model)->getTable())->ignore($record),
-                $this->model === Page::class ? Rule::notIn([...Page::RESERVED, \App\Support\SermonSection::path()]) : null,
+                $this->model === Page::class ? Rule::notIn(Page::reserved()) : null,
             ]),
             'body' => ['nullable', 'string'],
             'blocks' => ['sometimes', 'nullable', 'array', 'max:'.Blocks::MAX],

@@ -211,3 +211,6 @@ and search go by, and a lesson can say how many minutes it takes.
 A starter site, chosen in the setup wizard or under Settings, Appearance, adds a theme with its pages, menus, a contact
 form and a few entries marked "Sample". On a site that already has content it only changes the theme and adds drafts. A
 giving button is added where payments are already set up.
+
+Members have a profile too, linked from My account: name, email, password, two-step sign-in, language and which notices
+they get.

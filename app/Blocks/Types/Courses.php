@@ -28,7 +28,7 @@ class Courses extends Block
         return [
             $this->field('title', 'text', __('Title')),
             $this->choice('show', __('Which courses'), ['popular' => __('Most taken'), 'newest' => __('Newest'), 'category' => __('One category')]),
-            $this->field('category', 'text', __('Category')),
+            $this->field('category', 'name', __('Category')),
             $this->choice('count', __('How many'), ['3' => '3', '6' => '6', '9' => '9']),
         ];
     }

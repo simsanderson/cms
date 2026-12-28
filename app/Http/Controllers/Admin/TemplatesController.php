@@ -5,12 +5,14 @@ namespace App\Http\Controllers\Admin;
 use App\Blocks\Blocks;
 use App\Blocks\Templates;
 use App\Http\Controllers\Controller;
+use App\Models\Event;
 use App\Models\Form;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\Product;
 use App\Services\Design;
 use App\Support\Notice;
+use App\Support\SermonSection;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -114,6 +116,12 @@ class TemplatesController extends Controller
             'checkout' => '/checkout',
             'account' => '/account',
             'course' => '/courses',
+            'library' => '/library',
+            'writer' => '/blogs',
+            'event' => ($event = $slug(Event::class)) ? "/events/$event" : '/events',
+            'sermon' => '/'.SermonSection::path(),
+            // Only students may open one.
+            'lesson' => null,
             // An order is the buyer's alone, and sign-up is closed to anyone signed in.
             'order', 'register' => null,
             'missing' => '/no-such-page',

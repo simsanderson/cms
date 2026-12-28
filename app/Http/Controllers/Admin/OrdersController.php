@@ -76,7 +76,7 @@ class OrdersController extends ListController
     /** Paid orders still to be sent, for Pirate Ship to make labels from. */
     public function spreadsheet()
     {
-        $orders = Order::with('items')->where('status', 'paid')->orderBy('id')->get()->filter->shipped();
+        $orders = Order::real()->with('items')->where('status', 'paid')->orderBy('id')->get()->filter->shipped();
 
         return response()->streamDownload(fn () => print (PirateShip::sheet($orders)), 'orders-'.now()->format('Y-m-d').'.csv',
             ['Content-Type' => 'text/csv; charset=UTF-8', 'Cache-Control' => 'private, no-store']);

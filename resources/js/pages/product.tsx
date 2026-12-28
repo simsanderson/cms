@@ -190,7 +190,6 @@ export default function ProductEditor({ title, id, currency, view, source, machi
                             {download && <span className="text-sm">{download.title}</span>}
                             <Button type="button" variant="outline" onClick={() => setPicking('file')}>{__('Choose a file')}</Button>
                         </div>
-                        {download?.open && <p className="text-sm text-amber-700 dark:text-amber-400">{__('Anyone with the address of this file can download it. Keep it to members or staff under Media.')}</p>}
                     </Row>
                 )}
                 <Row label={__('Main image')} error={errors.image_id}>

@@ -131,20 +131,26 @@ class Progress
         }
 
         foreach ($course->programs()->where('published', true)->get() as $program) {
-            $record = ProgramStudent::where('program_id', $program->id)->where('user_id', $user)->first();
+            $this->settle($program, $user);
+        }
+    }
 
-            if ($record?->finished_at || (! $record && $program->price !== null)) {
-                continue;
-            }
+    /** Finishes a program whose courses are all complete, whether that happened before or after joining it. */
+    public function settle(Program $program, int $user): void
+    {
+        $record = ProgramStudent::where('program_id', $program->id)->where('user_id', $user)->first();
 
-            $all = $this->program($program, $user);
+        if (! $program->published || $record?->finished_at || (! $record && $program->price !== null)) {
+            return;
+        }
 
-            if ($all->of > 0 && $all->done === $all->of) {
-                ProgramStudent::updateOrCreate(['program_id' => $program->id, 'user_id' => $user], ['finished_at' => now()]);
+        $all = $this->program($program, $user);
 
-                if ($program->certificate) {
-                    app(Certificates::class)->award($program, $user);
-                }
+        if ($all->of > 0 && $all->done === $all->of) {
+            ProgramStudent::updateOrCreate(['program_id' => $program->id, 'user_id' => $user], ['finished_at' => now()]);
+
+            if ($program->certificate) {
+                app(Certificates::class)->award($program, $user);
             }
         }
     }

@@ -10,6 +10,7 @@ use App\Models\Template;
 use App\Services\Design;
 use App\Services\Theme;
 use App\Support\Own;
+use App\Support\SermonSection;
 use Illuminate\Pagination\Paginator;
 
 /**
@@ -18,10 +19,13 @@ use Illuminate\Pagination\Paginator;
  */
 class Templates
 {
-    public const TYPES = ['home', 'page', 'post', 'blog', 'shop', 'product', 'cart', 'checkout', 'order', 'register', 'account', 'course', 'search', 'form', 'missing', 'header', 'footer'];
+    public const TYPES = ['home', 'page', 'post', 'blog', 'shop', 'product', 'cart', 'checkout', 'order', 'register', 'account', 'course', 'search', 'form', 'missing', 'header', 'footer', 'event', 'sermon', 'writer', 'lesson', 'library'];
+
+    /** A kind that is laid out as another is, until it is given its own. */
+    private const LIKE = ['home' => 'page', 'event' => 'page', 'sermon' => 'page', 'writer' => 'page', 'lesson' => 'course', 'library' => 'course'];
 
     /** The block a type cannot do without, or the page would have nothing to say. */
-    private const NEEDS = ['home' => 'page-content', 'page' => 'page-content', 'post' => 'page-content', 'form' => 'page-content', 'blog' => 'post-list', 'shop' => 'product-list', 'product' => 'page-content', 'cart' => 'page-content', 'checkout' => 'page-content', 'order' => 'page-content', 'register' => 'page-content', 'account' => 'page-content', 'course' => 'page-content', 'search' => 'search-results'];
+    private const NEEDS = ['home' => 'page-content', 'page' => 'page-content', 'post' => 'page-content', 'form' => 'page-content', 'blog' => 'post-list', 'shop' => 'product-list', 'product' => 'page-content', 'cart' => 'page-content', 'checkout' => 'page-content', 'order' => 'page-content', 'register' => 'page-content', 'account' => 'page-content', 'course' => 'page-content', 'search' => 'search-results', 'event' => 'page-content', 'sermon' => 'page-content', 'writer' => 'page-content', 'lesson' => 'page-content', 'library' => 'page-content'];
 
     /** @return array<string, string> */
     public static function labels(): array
@@ -30,6 +34,7 @@ class Templates
             'home' => __('Home page'), 'page' => __('Pages'), 'post' => __('Posts'), 'blog' => __('Blog'), 'shop' => __('Shop'), 'product' => __('Product pages'),
             'cart' => __('Cart'), 'checkout' => __('Check out'), 'order' => __('Order pages'), 'register' => __('Sign-up pages'), 'account' => __('My account'), 'course' => __('Course pages'),
             'search' => __('Search'), 'form' => __('Form pages'), 'missing' => __('Page not found'),
+            'event' => __('Event pages'), 'sermon' => __(':name pages', ['name' => SermonSection::name()]), 'writer' => __('Blog and letter pages'), 'lesson' => __('Lesson pages'), 'library' => __('Video library pages'),
             'header' => __('Header'), 'footer' => __('Footer'),
         ];
     }
@@ -52,8 +57,7 @@ class Templates
             }
         }
 
-        // The home page is laid out as other pages are, until it is given its own.
-        $own = $saved[$type] ?? ($type === 'home' ? ($saved['page'] ?? null) : null);
+        $own = $saved[$type] ?? (isset(self::LIKE[$type]) ? ($saved[self::LIKE[$type]] ?? null) : null);
 
         return $own !== null ? Blocks::clean(is_string($own) ? json_decode($own, true) : $own) : self::default($type);
     }
@@ -65,6 +69,10 @@ class Templates
 
         if ($own = ThemeLayouts::template(Theme::name(), $type)) {
             return Blocks::clean($own);
+        }
+
+        if (isset(self::LIKE[$type]) && $type !== 'home') {
+            return self::default(self::LIKE[$type]);
         }
 
         if (in_array($type, ['header', 'footer'], true)) {
@@ -132,14 +140,14 @@ class Templates
         $words = ['title' => __('Page title'), 'body' => '<p>'.e(__('What is written on the page shows here.')).'</p>'];
 
         return match ($type) {
-            'home', 'page' => ['record' => new Page($words)],
+            'home', 'page', 'event', 'sermon', 'writer' => ['record' => new Page($words)],
             'post' => ['record' => (new Post($words))->forceFill(['published_at' => now()])],
             'form' => ['form' => Form::where('open', true)->first()],
             'blog' => ['posts' => Post::where('published', true)->where('audience', 'all')->latest('published_at')->simplePaginate(3)],
             'shop' => ['products' => Product::where('published', true)->with(['image', 'variants'])->latest('id')->simplePaginate(3)],
             'product' => ['record' => Product::where('published', true)->latest('id')->first() ?? new Product($words + ['price' => 1000, 'kind' => 'physical'])],
             'search' => ['words' => __('Page title'), 'results' => new Paginator([['title' => __('Page title'), 'url' => '#', 'excerpt' => __('What is written on the page shows here.'), 'date' => null]], 10)],
-            'cart', 'checkout', 'order', 'register', 'account', 'course' => ['part' => ['title' => self::labels()[$type], 'html' => '<p>'.e(__('What the page shows goes here.')).'</p>']],
+            'cart', 'checkout', 'order', 'register', 'account', 'course', 'lesson', 'library' => ['part' => ['title' => self::labels()[$type], 'html' => '<p>'.e(__('What the page shows goes here.')).'</p>']],
             default => [],
         };
     }

@@ -2,6 +2,9 @@
 
 namespace App\Support;
 
+use App\Models\User;
+use App\Services\Notifier;
+
 /** What a sign-up is told. The site may word each message itself; an empty one keeps ours. */
 class SignupMessages
 {
@@ -44,5 +47,25 @@ class SignupMessages
         }
 
         return strtr($text, $fill);
+    }
+
+    /**
+     * Tells someone their account is approved, in the site's wording, with a copy to whoever it chose.
+     *
+     * @return array<string> what did not go out
+     */
+    public static function approved(User $user): array
+    {
+        $said = fn () => self::get('approved', ['name' => $user->name, 'number' => $user->number]);
+        $failed = app(Notifier::class)->send([$user], fn () => __('Your account is approved'),
+            // The number is said once, by the site's wording if it has a place for it.
+            fn () => $user->number && ! str_contains(self::wording('approved'), ':number') ? $said()."\n".__('Your number is :number.', ['number' => $user->number]) : $said(),
+            route('login'));
+
+        if ($copies = Registration::settings()['copies'] ?? []) {
+            app(Notifier::class)->send([], fn () => __(':name was approved', ['name' => $user->name]), $said, null, $copies);
+        }
+
+        return $failed;
     }
 }

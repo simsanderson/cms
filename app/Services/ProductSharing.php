@@ -141,14 +141,15 @@ class ProductSharing
         }
 
         $product->forceFill([
-            'title' => $data['title'], 'category' => $data['category'] ?? null, 'excerpt' => $data['excerpt'] ?? null, 'body' => $data['body'] ?? null,
+            'title' => $data['title'], 'category' => $data['category'] ?? null, 'excerpt' => $data['excerpt'] ?? null, 'body' => isset($data['body']) ? $this->content->bringFiles($from, $data['body']) : null,
             'kind' => $data['kind'], 'sku' => $data['sku'] ?? null, 'weight' => $data['weight'] ?? null,
             'media_mail' => (bool) ($data['media_mail'] ?? false), 'taxable' => (bool) ($data['taxable'] ?? true),
             'source_price' => $same ? $data['price'] : null, 'source_was_price' => $same ? $data['was_price'] ?? null : null,
         ]);
 
         $theirs = array_intersect_key($data['translations'] ?? [], Languages::AVAILABLE);
-        $product->translations = collect($theirs)->map(fn (array $one) => array_filter(array_intersect_key($one, array_flip(Product::TRANSLATED)), 'is_string'))->filter()->all() ?: null;
+        $product->translations = collect($theirs)->map(fn (array $one) => array_filter(array_intersect_key($one, array_flip(Product::TRANSLATED)), 'is_string'))
+            ->map(fn (array $one) => isset($one['body']) ? ['body' => $this->content->bringFiles($from, $one['body'])] + $one : $one)->filter()->all() ?: null;
 
         // Only ever tightened: what this site chose for its copy is not loosened.
         if (! empty($data['members']) && ($product->audience ?? 'all') === 'all') {

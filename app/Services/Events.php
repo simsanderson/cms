@@ -77,10 +77,10 @@ class Events
     }
 
     /** To their account and devices if they have one; otherwise an email, in the language they signed up in. */
-    public function tell(EventSignup $signup, Closure $title, Closure $body, string $url): void
+    public function tell(EventSignup $signup, Closure $title, Closure $body, string $url, ?string $kind = null): void
     {
         if ($signup->user && mb_strtolower($signup->user->email) === $signup->email) {
-            $this->notifier->send([$signup->user], $title, $body, $url);
+            $this->notifier->send([$signup->user], $title, $body, $url, [], $kind);
 
             return;
         }
@@ -117,7 +117,7 @@ class Events
 
         $this->notifier->send($chosen, fn () => __('Someone signed up for an event'),
             fn () => $event->title."\n".$event->when($this->date($signup))."\n".$signup->name.' <'.$signup->email.'> ('.$signup->people.')'.($signup->note ? "\n".$signup->note : ''),
-            url("/admin/events/{$event->id}/signups"), $addresses);
+            url("/admin/events/{$event->id}/signups"), $addresses, 'event-signup');
     }
 
     /** The date a sign-up is for, as the event's dates are written. */
@@ -145,7 +145,7 @@ class Events
 
             $event = $signup->event;
             $this->tell($signup, fn () => __('Reminder: “:what”', ['what' => $event->shown('title')]),
-                fn () => implode("\n", array_filter([$event->when($this->date($signup)), $event->place, $event->address])), url('/events/'.$event->slug));
+                fn () => implode("\n", array_filter([$event->when($this->date($signup)), $event->place, $event->address])), url('/events/'.$event->slug), 'reminder');
         }
     }
 }

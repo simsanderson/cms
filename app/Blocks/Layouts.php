@@ -12,7 +12,6 @@ class Layouts
     {
         $help = self::block('help', ['title' => __('Need help now?'), 'text' => __('Call us. Someone will answer.'), 'button' => __('Contact us')]);
         $banner = fn (string $title, string $text, string $button = '') => self::block('hero', compact('title', 'text', 'button'));
-        $heading = fn (string $text) => self::block('heading', ['text' => $text]);
         $words = fn (string $text) => self::block('text', ['html' => '<p>'.e($text).'</p>']);
         $questions = self::block('questions', ['title' => __('Questions people ask'), 'items' => [
             ['question' => __('Do I need to sign up first?'), 'answer' => __('No. Come as you are.')],
@@ -31,7 +30,6 @@ class Layouts
                 $help,
             ]],
             [__('About us'), __('Who you are, your people and a few numbers.'), [
-                $heading(__('About us')),
                 $words(__('Tell your story: how it began, and what you hope for.')),
                 self::block('team', ['title' => __('Our people'), 'items' => [['name' => __('A name'), 'role' => __('What they do')]]]),
                 self::block('numbers', ['items' => [['number' => '10', 'label' => __('years')], ['number' => '100', 'label' => __('people helped')]]]),
@@ -47,7 +45,6 @@ class Layouts
                 $help,
             ]],
             [__('Meetings and contact'), __('When and where you meet, questions, and how to reach you.'), [
-                $heading(__('Meetings')),
                 self::block('times', ['items' => [['name' => __('Weekly meeting'), 'when' => __('Friday, 7pm')]], 'address' => __('Your address')]),
                 $questions,
                 $help,

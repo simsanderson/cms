@@ -41,11 +41,14 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 // Sign-in, password reset and two-step addresses (also under /admin) come from Fortify.
-Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
-    Route::get('/', fn () => Inertia::render('dashboard'))->name('dashboard');
+// Anyone signed in has a password, two-step sign-in and notices of their own, members too.
+Route::prefix('admin')->middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'show']);
     Route::put('/profile/notices', [ProfileController::class, 'notices']);
+});
 
+Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
+    Route::get('/', fn () => Inertia::render('dashboard'))->name('dashboard');
     Route::get('/settings', [SettingsController::class, 'index']);
     Route::post('/settings/test-notification', [SettingsController::class, 'testNotification']);
     Route::middleware('can:users')->group(function () {
@@ -59,7 +62,6 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::get('/templates/{type}/builder', [TemplatesController::class, 'builder']);
         Route::put('/templates/{type}/blocks', [TemplatesController::class, 'save']);
         Route::delete('/templates/{type}', [TemplatesController::class, 'reset']);
-        Route::post('/settings/starter', [DesignController::class, 'starter']);
         Route::post('/settings/accounts', [SettingsController::class, 'saveAccounts']);
         Route::post('/settings/certificate', [SettingsController::class, 'saveCertificate']);
         Route::post('/settings/library', [SettingsController::class, 'saveLibrary']);
@@ -70,6 +72,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::delete('/settings/languages/{code}', [SettingsController::class, 'removeLanguage']);
     });
     Route::middleware('can:owner')->group(function () {
+        Route::post('/settings/starter', [DesignController::class, 'starter']);
         Route::post('/settings/look', [DesignController::class, 'save']);
         Route::delete('/settings/look/draft', [DesignController::class, 'discard']);
         Route::post('/settings/icon', [SettingsController::class, 'saveIcon']);

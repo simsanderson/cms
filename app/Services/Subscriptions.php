@@ -212,7 +212,7 @@ class Subscriptions
             User::where('role', '!=', 'member')->get()->filter(fn (User $staff) => Gate::forUser($staff)->allows('content')),
             $title,
             fn () => ($one->user?->name ?? __('Someone whose account is gone')).' — '.$one->terms(),
-            url('/admin/subscriptions'),
+            url('/admin/subscriptions'), kind: 'payments'
         );
     }
 }

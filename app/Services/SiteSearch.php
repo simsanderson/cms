@@ -9,6 +9,7 @@ use App\Models\Page;
 use App\Models\Post;
 use App\Models\Program;
 use App\Models\Sermon;
+use App\Models\Video;
 use App\Models\Product;
 use App\Models\User;
 use App\Support\Audience;
@@ -34,10 +35,10 @@ class SiteSearch
         $allowed = array_values(array_filter(array_keys(Audience::options()), $audience->allows(...)));
         $found = collect();
 
-        foreach ([Page::class, Post::class, Product::class, Course::class, Program::class, Event::class, Sermon::class, BlogEntry::class] as $model) {
+        foreach ([Page::class, Post::class, Product::class, Course::class, Program::class, Event::class, Sermon::class, BlogEntry::class, Video::class] as $model) {
             $records = $model::where('published', true)
                 // Sermons are open to all and have no such column.
-                ->when(! $user?->role->editsContent() && ! in_array($model, [Sermon::class, BlogEntry::class], true), fn ($query) => $query->whereIn('audience', $allowed))
+                ->when(! $user?->role->editsContent() && ! in_array($model, [Sermon::class, BlogEntry::class, Video::class], true), fn ($query) => $query->whereIn('audience', $allowed))
                 ->when($model === BlogEntry::class, fn ($query) => $query->with('blog')->whereHas('blog', fn ($query) => $query->where('published', true)))
                 ->where(function ($query) use ($words) {
                     foreach ($words as $word) {
@@ -65,6 +66,7 @@ class SiteSearch
                         $record instanceof Course => url('courses/'.$record->slug),
                         $record instanceof Program => url('programs/'.$record->slug),
                         $record instanceof Event => url('events/'.$record->slug),
+                        $record instanceof Video => url('library/'.$record->slug),
                         $record instanceof BlogEntry => url($record->path()),
                         $record instanceof Sermon => SermonSection::url('/'.$record->slug),
                         default => url('blog/'.$record->slug),

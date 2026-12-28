@@ -119,7 +119,11 @@ class VideosController extends ListController
                     $fail(__('Use the address of a YouTube or Vimeo video.'));
                 }
             }],
-            'video_id' => ['nullable', 'integer', Rule::exists('media', 'id')->where(fn ($query) => $query->where('type', 'like', 'video/%'))],
+            'video_id' => ['nullable', 'integer', Rule::exists('media', 'id')->where(fn ($query) => $query->where('type', 'like', 'video/%')), function (string $name, mixed $value, Closure $fail) {
+                if ($used = FileAccess::publicUse((int) $value)) {
+                    $fail(__('“:name” shows this file to everyone. Upload another copy for the library.', ['name' => $used]));
+                }
+            }],
             'image_id' => ['nullable', 'integer', Rule::exists('media', 'id')->where(fn ($query) => $query->where('type', 'like', 'image/%')->where('disk', '!=', 'local'))],
             'published' => ['boolean'],
             'translations' => ['nullable', 'array'],

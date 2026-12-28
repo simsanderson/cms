@@ -143,6 +143,7 @@ class PaymentPlans
 
         // Ended before anything was paid: it can simply be started again.
         if ($ended && $money === 0) {
+            $this->orders->giveStockBack($order);
             $plan->update(['status' => 'pending', 'subscription' => null, 'missed_at' => null]);
 
             return 'none';
@@ -240,7 +241,7 @@ class PaymentPlans
             User::where('role', '!=', 'member')->get()->filter(fn (User $one) => Gate::forUser($one)->allows('content')),
             $title,
             fn () => $order->name.' — '.$order->items->first()->title."\n".$plan->progress(),
-            url('/admin/payment-plans'),
+            url('/admin/payment-plans'), kind: 'payments'
         );
     }
 }

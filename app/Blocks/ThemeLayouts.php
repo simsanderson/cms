@@ -63,14 +63,13 @@ class ThemeLayouts
                 ]),
                 self::block('sermons', ['title' => __('Latest sermons'), 'count' => '3'], ['width' => 'wide', 'space' => 'large']),
                 self::block('cards', ['title' => __('Where to begin'), 'items' => [
-                    ['title' => __('Visit'), 'text' => __('What a Sunday is like, where to park and where the children go.')],
-                    ['title' => __('Belong'), 'text' => __('Small groups that meet through the week.')],
-                    ['title' => __('Serve'), 'text' => __('Find a place to use what you have been given.')],
+                    ['title' => __('Visit'), 'text' => __('What a Sunday is like, where to park and where the children go.'), 'button' => __('Plan a visit'), 'url' => '#start'],
+                    ['title' => __('Belong'), 'text' => __('Small groups that meet through the week.'), 'button' => __('Contact us'), 'url' => '#contact'],
+                    ['title' => __('Serve'), 'text' => __('Find a place to use what you have been given.'), 'button' => __('Contact us'), 'url' => '#contact'],
                 ]], ['width' => 'wide', 'space' => 'large']),
                 self::block('give', ['title' => __('Give'), 'text' => __('Thank you for supporting the work.'), 'amounts' => '10, 25, 50, 100'], ['background' => 'tint', 'width' => 'full', 'space' => 'large']),
             ]],
             [__('Plan a visit'), __('Service times, the address, common questions and a place to write.'), [
-                self::block('heading', ['text' => __('Plan a visit')]),
                 self::block('times', ['title' => __('When we meet'), 'items' => [['name' => __('Worship'), 'when' => __('Sunday, 11am')]], 'address' => __('Your address')]),
                 self::block('questions', ['title' => __('Questions people ask'), 'items' => [
                     ['question' => __('What should I wear?'), 'answer' => __('Whatever you are comfortable in.')],
@@ -113,13 +112,11 @@ class ThemeLayouts
                 $help,
             ]],
             [__('Get a call back'), __('A short form so someone can ring them, with the help line under it.'), [
-                self::block('heading', ['text' => __('Get a call back')]),
                 self::text(__('Leave your name and number and someone will call you.')),
                 self::block('form'),
                 $help,
             ]],
             [__('Meetings and questions'), __('When you meet, common questions and a help line.'), [
-                self::block('heading', ['text' => __('Meetings')]),
                 $meetings,
                 self::block('questions', ['title' => __('Questions people ask'), 'items' => [
                     ['question' => __('Do I need to sign up first?'), 'answer' => __('No. Come as you are.')],
@@ -140,9 +137,9 @@ class ThemeLayouts
             [__('Nonprofit home page'), __('A full-width banner, three ways in over its edge, numbers, stories and giving.'), [
                 self::banner(__('Together we can do this'), __('Say in a sentence what you do and who it helps.'), __('Get involved'), ['width' => 'full', 'space' => 'none']),
                 self::block('cards', ['items' => [
-                    ['title' => __('Give'), 'text' => __('Your gift keeps the work going.')],
-                    ['title' => __('Volunteer'), 'text' => __('Lend your hands and your time.')],
-                    ['title' => __('Get help'), 'text' => __('If you need us, start here.')],
+                    ['title' => __('Give'), 'text' => __('Your gift keeps the work going.'), 'button' => __('Give'), 'url' => '#give'],
+                    ['title' => __('Volunteer'), 'text' => __('Lend your hands and your time.'), 'button' => __('Get involved'), 'url' => '#start'],
+                    ['title' => __('Get help'), 'text' => __('If you need us, start here.'), 'button' => __('Contact us'), 'url' => '#contact'],
                 ]], ['width' => 'wide']),
                 self::block('heading', ['text' => __('What we have done together')], ['align' => 'center', 'space' => 'medium']),
                 $numbers,
@@ -150,7 +147,6 @@ class ThemeLayouts
                 $give,
             ]],
             [__('Get involved'), __('Ways to help, common questions and a place to write.'), [
-                self::block('heading', ['text' => __('Get involved')]),
                 self::block('steps', ['title' => __('How to start'), 'items' => [
                     ['title' => __('Tell us about you'), 'text' => __('What you like to do and when you are free.')],
                     ['title' => __('Come and see'), 'text' => __('Visit and meet the team.')],
@@ -160,7 +156,6 @@ class ThemeLayouts
                 self::block('questions', ['title' => __('Questions people ask'), 'items' => [['question' => __('Do I need experience?'), 'answer' => __('No. We will show you.')]]]),
             ]],
             [__('Our impact'), __('Numbers, stories, your people and giving.'), [
-                self::block('heading', ['text' => __('Our impact')]),
                 self::text(__('Tell your story: how it began, and what you hope for.')),
                 $numbers,
                 $stories,
@@ -205,7 +200,6 @@ class ThemeLayouts
                 $row(__('On sale'), 'sale'),
             ]],
             [__('Shipping and returns'), __('A trust strip and common questions about orders.'), [
-                self::block('heading', ['text' => __('Shipping and returns')]),
                 $trust,
                 self::block('questions', ['title' => __('Questions people ask'), 'items' => [
                     ['question' => __('When will my order arrive?'), 'answer' => __('Say how long shipping takes.')],
@@ -235,7 +229,6 @@ class ThemeLayouts
                 $teach,
             ]],
             [__('Teach with us'), __('What it means to teach, common questions and a place to write.'), [
-                self::block('heading', ['text' => __('Teach with us')]),
                 self::text(__('Say who you are looking for and what teaching involves.')),
                 self::block('questions', ['title' => __('Questions people ask'), 'items' => [['question' => __('Do I need experience?'), 'answer' => __('Say what you look for in a teacher.')]]]),
                 self::block('form'),

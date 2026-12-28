@@ -30,7 +30,7 @@ class Products extends Block
         return [
             $this->field('title', 'text', __('Title')),
             $this->choice('show', __('Which products'), ['newest' => __('Newest'), 'sale' => __('On sale'), 'category' => __('One category'), 'related' => __('Like the one being looked at')]),
-            $this->field('category', 'text', __('Category')),
+            $this->field('category', 'name', __('Category')),
             $this->choice('count', __('How many'), ['4' => '4', '8' => '8', '12' => '12']),
         ];
     }

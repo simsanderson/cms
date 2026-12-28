@@ -2205,5 +2205,22 @@
     "Your site has content, so a starter site only changes the theme and adds its pages as drafts. Nothing you have is changed or removed.": "Su sitio ya tiene contenido, así que un sitio inicial solo cambia el tema y añade sus páginas como borradores. Nada de lo suyo se cambia ni se elimina.",
     "Add the “:name” starter site? Its pages, menus and sample entries are published.": "¿Añadir el sitio inicial «:name»? Sus páginas, menús y entradas de ejemplo se publican.",
     "Add the “:name” starter site? The theme changes at once and its pages arrive as drafts.": "¿Añadir el sitio inicial «:name»? El tema cambia de inmediato y sus páginas llegan como borradores.",
-    "Add starter site": "Añadir sitio inicial"
+    "Add starter site": "Añadir sitio inicial",
+    "“:name” shows this file to everyone. Upload another copy for the library.": "«:name» muestra este archivo a todos. Suba otra copia para la biblioteca.",
+    "Set a price in this site’s money before putting it on sale.": "Ponga un precio en la moneda de este sitio antes de ponerlo a la venta.",
+    "“:name” shows this file to everyone. Upload another copy to sell.": "«:name» muestra este archivo a todos. Suba otra copia para venderla.",
+    "That code has been used up.": "Ese código ya se agotó.",
+    "Event pages": "Páginas de eventos",
+    ":name pages": "Páginas de :name",
+    "Blog and letter pages": "Páginas de blogs y cartas",
+    "Lesson pages": "Páginas de lecciones",
+    "Video library pages": "Páginas de la videoteca",
+    "Someone signs up for an event": "Alguien se inscribe en un evento",
+    "Someone applies": "Alguien presenta una solicitud",
+    "Work is handed in to mark": "Se entrega un trabajo para calificar",
+    "A payment plan or subscription needs a look": "Un plan de pagos o una suscripción necesita revisión",
+    "My work is marked": "Califican mi trabajo",
+    "I earn a certificate": "Obtengo un certificado",
+    "An event I signed up for is coming": "Se acerca un evento en el que me inscribí",
+    "Password, two-step sign-in and notices": "Contraseña, inicio de sesión en dos pasos y avisos"
 }

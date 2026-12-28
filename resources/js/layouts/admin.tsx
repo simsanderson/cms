@@ -77,6 +77,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                             <DropdownMenuItem disabled>{user?.name}</DropdownMenuItem>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem asChild><Link href="/admin/profile">{__('Profile')}</Link></DropdownMenuItem>
+                            <DropdownMenuItem asChild><a href="/account">{__('My account')}</a></DropdownMenuItem>
                             <DropdownMenuItem onSelect={() => router.post('/admin/logout')}>{__('Sign out')}</DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>

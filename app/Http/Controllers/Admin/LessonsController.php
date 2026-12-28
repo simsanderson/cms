@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Media;
+use App\Services\FileAccess;
 use App\Services\Languages;
 use App\Services\MachineTranslator;
 use App\Support\Notice;
@@ -108,6 +109,7 @@ class LessonsController extends Controller
         $lesson->files = array_map(intval(...), array_values($data['files'] ?? [])) ?: null;
         $lesson->translations = CoursesController::translations($data, ['title', 'body']);
         $lesson->save();
+        $lesson->keepFiles(app(FileAccess::class));
         Notice::success(__('Saved'));
     }
 

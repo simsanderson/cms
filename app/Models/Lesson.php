@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\FileAccess;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Collection;
@@ -39,6 +40,17 @@ class Lesson extends Model
         $found = Media::whereIn('id', $ids)->get()->keyBy('id');
 
         return collect($ids)->map(fn (int $id) => $found->get($id))->filter()->values();
+    }
+
+    /** Takes its files out of the public folder: students are handed them through the course. */
+    public function keepFiles(FileAccess $files): void
+    {
+        foreach (Media::whereIn('id', array_filter([$this->video_id, $this->audio_id, ...($this->files ?? [])]))->where('disk', '!=', 'local')->get() as $media) {
+            // One that the public is also shown stays where it is, or it would break there.
+            if (! FileAccess::publicUse($media->id)) {
+                $files->set($media, 'staff');
+            }
+        }
     }
 
     public function uses(int $media): bool

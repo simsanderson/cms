@@ -1,4 +1,4 @@
-<x-templated type="page" :title="__('Events')">
+<x-templated type="event" :title="__('Events')">
     @if ($rows->isEmpty())
         <p>{{ __('Nothing is coming up just now.') }}</p>
     @endif

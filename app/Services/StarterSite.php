@@ -107,7 +107,6 @@ class StarterSite
         // The About layout every site is offered.
         $plan['about'] = [__('About us'), collect(Layouts::all())->firstWhere('name', __('About us'))['blocks']];
         $plan['contact'] = [__('Contact us'), [
-            ['type' => 'heading', 'props' => ['text' => __('Contact us')]],
             ['type' => 'form', 'props' => ['form' => $contact->slug]],
         ]];
 
@@ -121,7 +120,7 @@ class StarterSite
             $address = $part === 'home' ? 'home' : $slug($title);
 
             // A page already at that address is theirs, and stays the only one there.
-            if (in_array($address, Page::RESERVED, true) || Page::where('slug', $address)->exists()) {
+            if (in_array($address, Page::reserved(), true) || Page::where('slug', $address)->exists()) {
                 continue;
             }
 
@@ -150,6 +149,16 @@ class StarterSite
 
             if (in_array($block['type'], ['hero', 'help'], true) && in_array($props['url'] ?? '', ['#', ''], true) && filled($props['button'] ?? null)) {
                 $props['url'] = $block['type'] === 'help' ? $help : $start;
+            }
+
+            if ($block['type'] === 'cards') {
+                $to = ['#start' => $start, '#contact' => $help, '#give' => $give ? '/form/'.$give->slug : $help];
+
+                foreach ($props['items'] ?? [] as $i => $item) {
+                    if (isset($to[$item['url'] ?? ''])) {
+                        $props['items'][$i]['url'] = $to[$item['url']];
+                    }
+                }
             }
 
             $block['props'] = $props;

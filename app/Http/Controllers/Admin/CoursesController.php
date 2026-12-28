@@ -12,6 +12,7 @@ use App\Support\Act;
 use App\Support\Audience;
 use App\Support\Money;
 use App\Support\Notice;
+use App\Services\Certificates;
 use App\Services\CourseSharing;
 use App\Support\SendsCourses;
 use Illuminate\Database\Eloquent\Builder;
@@ -140,6 +141,7 @@ class CoursesController extends ListController
         $course->price = filled($data['price'] ?? null) ? Money::keep($data['price']) : null;
         $course->translations = self::translations($data, Course::TRANSLATED);
         $course->save();
+        app(Certificates::class)->catchUp($course);
         Notice::success(__('Saved'));
 
         return $course;

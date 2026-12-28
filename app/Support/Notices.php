@@ -20,6 +20,13 @@ class Notices
             'form' => Gate::forUser($user)->allows('content') ? __('Someone sends a form') : null,
             'order' => Gate::forUser($user)->allows('users') ? __('Someone buys something') : null,
             'signup' => in_array($user->role, Registration::STAFF, true) ? __('Someone makes an account') : null,
+            'event-signup' => Gate::forUser($user)->allows('content') ? __('Someone signs up for an event') : null,
+            'application' => Gate::forUser($user)->allows('content') ? __('Someone applies') : null,
+            'marking' => Gate::forUser($user)->allows('mark') ? __('Work is handed in to mark') : null,
+            'payments' => Gate::forUser($user)->allows('content') ? __('A payment plan or subscription needs a look') : null,
+            'marked' => __('My work is marked'),
+            'certificate' => __('I earn a certificate'),
+            'reminder' => __('An event I signed up for is coming'),
         ]);
     }
 

@@ -4,6 +4,10 @@ namespace App\Services;
 
 use App\Blocks\Blocks;
 use App\Models\Announcement;
+use App\Models\BlogEntry;
+use App\Models\Event;
+use App\Models\Sermon;
+use App\Models\Video;
 use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Media;
@@ -70,6 +74,13 @@ class FileAccess
         }
     }
 
+    /** The title of the sermon or blog letter that shows this file to the public, if one does. */
+    public static function publicUse(int $media): ?string
+    {
+        return Sermon::where(fn ($query) => $query->where('audio_id', $media)->orWhere('video_id', $media)->orWhere('pdf_id', $media))->value('title')
+            ?? BlogEntry::where('pdf_id', $media)->value('title');
+    }
+
     /** @param array<string, string> $addresses old => new */
     private function relink(array $addresses): void
     {
@@ -107,7 +118,7 @@ class FileAccess
             });
         }
 
-        foreach ([Product::class, Course::class, Lesson::class, Program::class, Work::class] as $model) {
+        foreach ([Product::class, Course::class, Lesson::class, Program::class, Work::class, Event::class, Sermon::class, BlogEntry::class, Video::class] as $model) {
             foreach ($model::query()->lazyById(100) as $record) {
                 $record->body = $swap($record->body);
                 $translations = $record->translations;
@@ -118,7 +129,10 @@ class FileAccess
                     }
                 }
 
-                $record->translations = $translations;
+                if ($translations !== null) {
+                    $record->translations = $translations;
+                }
+
                 $record->save();
             }
         }

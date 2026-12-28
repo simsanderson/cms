@@ -32,7 +32,7 @@ class CourseSharing
     public function __construct(private SiteConnector $connector, private ContentSharing $content, private ProductSharing $files) {}
 
     /** @return int what that site answered; 0 if it did not */
-    public function send(ConnectedSite $site, Course|Program $what): int
+    public function send(ConnectedSite $site, Course|Program $what, array $sent = []): int
     {
         try {
             if ($what instanceof Course) {
@@ -40,6 +40,16 @@ class CourseSharing
             }
 
             $worst = 200;
+            $sent[] = $what->id;
+
+            // The program this one requires goes first, or the rule would be lost there.
+            if ($what->requires_id && ! in_array($what->requires_id, $sent, true) && ($first = Program::find($what->requires_id))) {
+                $worst = $this->send($site, $first, $sent);
+
+                if ($worst < 200 || $worst >= 300) {
+                    return $worst;
+                }
+            }
 
             // Its courses first, so it has something to hold there.
             foreach ($what->courses()->get() as $course) {
@@ -241,6 +251,7 @@ class CourseSharing
                     'audio_id' => empty($one['audio']) ? null : $one['audio_here'] ?? $lesson->audio_id,
                     'files' => count($one['files_here']) < count($one['documents'] ?? []) ? array_values(array_unique([...$one['files_here'], ...($lesson->files ?? [])])) : $one['files_here'],
                 ])->save();
+                $lesson->keepFiles(app(FileAccess::class));
                 $ids[$one['id']] = $lesson->id;
             }
 
@@ -261,8 +272,11 @@ class CourseSharing
             $course->works()->whereNotNull('source_id')->whereNotIn('source_id', $kept)->update(['published' => false]);
         });
 
+        // Only the words of the questions that came with it: a sender may not reword the rest of this site.
+        $asked = collect($data['works'] ?? [])->flatMap(fn (array $one) => collect($one['questions'] ?? [])->flatMap(fn (array $q) => [$q['q'] ?? '', ...($q['options'] ?? [])]))->flip();
+
         foreach (array_intersect_key($data['wording'] ?? [], Languages::AVAILABLE) as $code => $words) {
-            foreach ($words as $english => $value) {
+            foreach (array_intersect_key($words, $asked->all()) as $english => $value) {
                 // Wording this site already has for the same string stays.
                 if (is_string($value) && ! Translation::where(['locale' => $code, 'key_hash' => sha1((string) $english)])->exists()) {
                     Translation::put($code, (string) $english, $value, (string) $english);

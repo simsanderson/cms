@@ -38,7 +38,7 @@ class WooController extends Controller
         $per = min(100, max(1, (int) ($request->query('per_page') ?: 10)));
         $page = max(1, (int) ($request->query('page') ?: 1));
 
-        $query = Order::with('items')->whereIn('status', $ours)->whereHas('items', fn ($items) => $items->where('kind', 'physical'));
+        $query = Order::real()->with('items')->whereIn('status', $ours)->whereHas('items', fn ($items) => $items->where('kind', 'physical'));
 
         foreach (['after' => '>', 'before' => '<', 'modified_after' => '>', 'modified_before' => '<'] as $name => $is) {
             if (($at = strtotime((string) $request->query($name))) !== false) {
@@ -123,7 +123,7 @@ class WooController extends Controller
 
     private function find(int $id): ?Order
     {
-        return Order::with('items')->whereIn('status', array_keys(Woo::STATUSES))->find($id);
+        return Order::real()->with('items')->whereIn('status', array_keys(Woo::STATUSES))->find($id);
     }
 
     private function missing()

@@ -1,7 +1,7 @@
-<x-templated type="page" :title="\App\Support\Own::t($blog->name)">
+<x-templated type="writer" :title="\App\Support\Own::t($blog->name)">
     <p><a href="{{ url('/blogs') }}">← {{ __('Blogs') }}</a></p>
     @if ($blog->image)<p><img class="writer" src="{{ $blog->image->url }}" alt="{{ $blog->image->alt }}"></p>@endif
-    @if ($blog->about)<p>{!! nl2br(e($blog->about)) !!}</p>@endif
+    @if ($blog->about)<p>{!! nl2br(e(\App\Support\Own::t($blog->about))) !!}</p>@endif
     @if ($entries->isEmpty())
         <p>{{ __('Nothing has been posted yet.') }}</p>
     @endif

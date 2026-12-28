@@ -1,4 +1,4 @@
-<x-templated type="course" :title="$video->shown('title')">
+<x-templated type="library" :title="$video->shown('title')">
     <div class="lesson">
         <p><a href="{{ url('/library') }}">{{ __('Video library') }}</a>@if ($video->topic) · <a href="{{ url('/library?topic='.urlencode($video->topic)) }}">{{ \App\Support\Own::t($video->topic) }}</a>@endif @if ($video->speaker) · <a href="{{ url('/library?speaker='.urlencode($video->speaker)) }}">{{ $video->speaker }}</a>@endif</p>
         @if ($access->open)

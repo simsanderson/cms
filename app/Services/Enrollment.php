@@ -153,6 +153,7 @@ class Enrollment
         // Staff see them on the program's list of students, where finishing is marked.
         if ($what instanceof Program) {
             ProgramStudent::firstOrCreate(['program_id' => $what->id, 'user_id' => $user]);
+            app(Progress::class)->settle($what, $user);
         }
 
         // Renewing a membership early loses nothing: the new time begins where the old ends.

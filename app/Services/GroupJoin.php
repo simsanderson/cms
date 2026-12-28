@@ -8,6 +8,7 @@ use App\Models\FormEntry;
 use App\Models\Group;
 use App\Models\User;
 use App\Support\MemberNumber;
+use App\Support\SignupMessages;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 
@@ -63,9 +64,10 @@ class GroupJoin
 
         $group->users()->syncWithoutDetaching([$user->id]);
 
-        return ['added', $this->notifier->send([$user], fn () => __('You were added to :group', ['group' => $group->name]),
-            fn () => __('You are now part of :group at :site.', ['group' => $group->name, 'site' => config('app.name')])
-                .($waiting ? "\n".__('You can now sign in at :site.', ['site' => config('app.name')]) : ''), route('login'))];
+        $failed = $waiting ? SignupMessages::approved($user) : [];
+
+        return ['added', [...$failed, ...$this->notifier->send([$user], fn () => __('You were added to :group', ['group' => $group->name]),
+            fn () => __('You are now part of :group at :site.', ['group' => $group->name, 'site' => config('app.name')]), route('login'))]];
     }
 
     /** @return array<string> what did not go out */

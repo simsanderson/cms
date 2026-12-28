@@ -45,6 +45,6 @@ it('adds only drafts to a site that already has something', function () {
         ->and(MenuItem::count() + Sermon::count() + Event::count() + Product::count() + Course::count())->toBe(0);
 });
 
-it('is for the owner', function () {
-    $this->actingAs(User::factory()->create(['role' => 'editor']))->post('/admin/settings/starter', ['starter' => 'church'])->assertForbidden();
-});
+it('is for the owner', function (string $role) {
+    $this->actingAs(User::factory()->create(['role' => $role]))->post('/admin/settings/starter', ['starter' => 'church'])->assertForbidden();
+})->with(['editor', 'admin']);

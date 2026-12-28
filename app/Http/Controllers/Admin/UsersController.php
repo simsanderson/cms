@@ -205,14 +205,7 @@ class UsersController extends ListController
         $user->forceFill(['pending' => null])->save();
         MemberNumber::issue($user);
 
-        $failed = app(Notifier::class)->send([$user], fn () => __('Your account is approved'),
-            function () use ($user) {
-                $text = SignupMessages::get('approved', ['name' => $user->name, 'number' => $user->number]);
-
-                // The number is said once, by the site's wording if it has a place for it.
-                return $user->number && ! str_contains(SignupMessages::wording('approved'), ':number') ? $text."\n".__('Your number is :number.', ['number' => $user->number]) : $text;
-            }, route('login'));
-        $this->sendCopy(fn () => __(':name was approved', ['name' => $user->name]), fn () => SignupMessages::get('approved', ['name' => $user->name, 'number' => $user->number]));
+        $failed = SignupMessages::approved($user);
 
         $failed
             ? Notice::error(__('Approved, but the email to them was not sent'), implode(', ', $failed))

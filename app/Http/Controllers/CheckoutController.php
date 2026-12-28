@@ -274,10 +274,16 @@ class CheckoutController extends Controller
                 return $back(__('Set payments are not offered for this.'));
             }
 
+            // Set aside now, as for a single payment, or one use of a code could start any number of them.
+            if (! $orders->takeStock($order)) {
+                return $back(__('That code has been used up.'));
+            }
+
             try {
                 $url = $plans->start($order, $offer);
             } catch (Throwable $e) {
                 report($e);
+                $orders->giveStockBack($order);
 
                 return $back(__('The payment could not be started. Please try again later.'));
             }

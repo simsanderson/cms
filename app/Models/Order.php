@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\Money;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -35,6 +36,12 @@ class Order extends Model
                 }
             }
         });
+    }
+
+    /** Leaves out PayPal test orders: nothing real may be sent for them. */
+    public function scopeReal(Builder $query): void
+    {
+        $query->where(fn (Builder $query) => $query->whereNull('paypal_order')->orWhere('live', true));
     }
 
     public function items(): HasMany

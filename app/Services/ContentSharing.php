@@ -114,7 +114,7 @@ class ContentSharing
     {
         $free = $slug;
 
-        for ($i = 2; $model::where('slug', $free)->exists() || ($model === Page::class && in_array($free, Page::RESERVED, true)); $i++) {
+        for ($i = 2; $model::where('slug', $free)->exists() || ($model === Page::class && in_array($free, Page::reserved(), true)); $i++) {
             $free = "$slug-$i";
         }
 

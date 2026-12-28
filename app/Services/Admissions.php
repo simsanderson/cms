@@ -29,7 +29,7 @@ class Admissions
             User::where('role', '!=', 'member')->get()->filter(fn (User $one) => Gate::forUser($one)->allows('content')),
             fn () => __('Someone applied'),
             fn () => __(':name asks to be let into “:what”.', ['name' => $user->name, 'what' => $what->title]).($note ? "\n\n".$note : ''),
-            url('/admin/applications'),
+            url('/admin/applications'), kind: 'application'
         );
     }
 

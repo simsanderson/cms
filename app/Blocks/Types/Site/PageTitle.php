@@ -19,7 +19,7 @@ class PageTitle extends SiteBlock
 
     public function where(): array
     {
-        return ['home', 'page', 'post', 'form', 'product', 'cart', 'checkout', 'order', 'register', 'account', 'course'];
+        return ['home', 'page', 'post', 'form', 'product', 'cart', 'checkout', 'order', 'register', 'account', 'course', 'event', 'sermon', 'writer', 'lesson', 'library'];
     }
 
     public function data(array $props): array

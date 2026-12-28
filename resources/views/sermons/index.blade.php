@@ -1,4 +1,4 @@
-<x-templated type="page" :title="\App\Support\SermonSection::name()">
+<x-templated type="sermon" :title="\App\Support\SermonSection::name()">
     <form method="get" action="{{ \App\Support\SermonSection::url() }}" class="library-find form" role="search">
         <label>{{ __('Search') }} <input type="search" name="search" value="{{ $chosen['search'] }}"></label>
         @foreach (['speaker', 'series', 'service'] as $name)

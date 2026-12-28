@@ -35,7 +35,7 @@ class Certificates
 
         if ($certificate->wasRecentlyCreated && $tell) {
             $this->notifier->send([$person], fn () => __('You have earned a certificate'),
-                fn () => __('For finishing “:what”. You can open it, print it or save it.', ['what' => $what->shown('title')]), $certificate->url());
+                fn () => __('For finishing “:what”. You can open it, print it or save it.', ['what' => $what->shown('title')]), $certificate->url(), kind: 'certificate');
         }
 
         return $certificate;

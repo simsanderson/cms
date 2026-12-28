@@ -19,7 +19,7 @@ class PageImage extends SiteBlock
 
     public function where(): array
     {
-        return ['home', 'page', 'post'];
+        return ['home', 'page', 'post', 'event', 'sermon', 'writer'];
     }
 
     public function data(array $props): array

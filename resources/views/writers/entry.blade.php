@@ -1,4 +1,4 @@
-<x-templated type="page" :title="$entry->shown('title')">
+<x-templated type="writer" :title="$entry->shown('title')">
     <p><a href="{{ url('/blogs/'.$blog->slug) }}">← {{ \App\Support\Own::t($blog->name) }}</a></p>
     <p class="date">{{ $entry->written_on->translatedFormat('j F Y') }}@unless ($entry->published) · {{ __('Draft') }}@endunless</p>
     @if ($entry->image)<p><img src="{{ $entry->image->url }}" alt="{{ $entry->image->alt }}"></p>@endif
