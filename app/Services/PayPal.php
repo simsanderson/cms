@@ -95,6 +95,12 @@ class PayPal
         return $this->client()->get($this->base().'/v2/checkout/orders/'.rawurlencode($order))->throw()->json();
     }
 
+    /** What has become of money that was taken. */
+    public function captured(string $capture): array
+    {
+        return $this->client()->get($this->base().'/v2/payments/captures/'.rawurlencode($capture))->throw()->json();
+    }
+
     private function client(): PendingRequest
     {
         return Http::withToken($this->token())->acceptJson()->timeout(30);

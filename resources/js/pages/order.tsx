@@ -12,7 +12,7 @@ type Order = {
     id: number; status: string; statusLabel: string; test: boolean; paypal: boolean; date: string;
     name: string; email: string; phone: string | null; address: string[];
     items: { id: number; label: string; sku: string | null; quantity: number; total: string }[];
-    shipping: { name: string; price: string } | null; tax: { name: string; price: string } | null; discount: { name: string; price: string } | null; total: string; physical: boolean; tracking: string; link: string;
+    moneyBack: string | null; shipping: { name: string; price: string } | null; tax: { name: string; price: string } | null; discount: { name: string; price: string } | null; total: string; physical: boolean; tracking: string; link: string;
 };
 
 export default function OrderScreen({ title, order }: { title: string; order: Order }) {
@@ -49,6 +49,7 @@ export default function OrderScreen({ title, order }: { title: string; order: Or
                     <li className="flex justify-between gap-4 py-2 font-bold"><span>{__('Total')}</span><span>{order.total}</span></li>
                 </ul>
             </Card>
+            {order.moneyBack && <p className="text-destructive text-sm font-medium">{order.moneyBack === 'all' ? __('PayPal gave the money back') : __('PayPal gave part of the money back')}</p>}
             <Card>
                 <div className="grid gap-1 text-sm">
                     <p className="font-medium">{order.name}</p>
@@ -68,7 +69,7 @@ export default function OrderScreen({ title, order }: { title: string; order: Or
                 </Card>
             )}
             <div className="flex flex-wrap gap-2">
-                {order.paypal && (order.status === 'waiting' || order.status === 'held') && (
+                {order.paypal && order.status !== 'cancelled' && (
                     <Button variant="outline" onClick={() => router.post(`${at}/check`, {}, { preserveScroll: true })}>{__('Check with PayPal')}</Button>
                 )}
                 {order.status !== 'cancelled' && <Button variant="outline" onClick={() => setAsking('cancel')}>{__('Cancel order')}</Button>}

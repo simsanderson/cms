@@ -331,3 +331,43 @@ test('a file that is for sale cannot be deleted', function () {
 
     expect(Media::find($file->id))->not->toBeNull()->and(session('notice')['type'])->toBe('error');
 });
+
+test('a payment whose answer was lost is never taken twice, and a refund made in PayPal closes the order', function () {
+    $down = true;
+    $captured = 'COMPLETED';
+    $made = 0;
+    Http::fake(function (Request $request) use (&$down, &$captured, &$made) {
+        if (str_contains($request->url(), 'oauth2')) {
+            return Http::response(['access_token' => 't', 'expires_in' => 3600]);
+        }
+
+        if (str_ends_with($request->url(), '/v2/checkout/orders')) {
+            $made++;
+
+            return Http::response(['id' => 'PP1', 'links' => [['rel' => 'payer-action', 'href' => 'https://paypal.example/approve']]]);
+        }
+
+        if (str_contains($request->url(), '/v2/payments/captures/')) {
+            return Http::response(['id' => 'C1', 'status' => $captured]);
+        }
+
+        return $down ? Http::response([], 500) : Http::response(['status' => 'COMPLETED', 'purchase_units' => [['payments' => ['captures' => [['id' => 'C1', 'status' => 'COMPLETED', 'amount' => ['currency_code' => 'USD', 'value' => '20.00']]]]]]]);
+    });
+    $product = shopMug();
+    $order = shopOrdered($this, $product);
+    $this->post("/order/{$order->token}/pay");
+    $this->get("/order/{$order->token}/paid?token=PP1")->assertSessionHasErrors('order');
+
+    $this->get("/order/{$order->token}")->assertSee('Check my payment')->assertDontSee('Pay with PayPal');
+    $this->post("/order/{$order->token}/pay")->assertSessionHasErrors('order');
+    $this->post('/checkout', shopBuyer())->assertRedirect("/order/{$order->token}");
+    expect($made)->toBe(1)->and(Order::count())->toBe(1);
+
+    $down = false;
+    app(App\Services\Payments::class)->check($order->fresh());
+    expect($order->fresh()->status)->toBe('paid')->and($product->fresh()->stock)->toBe(1);
+
+    $captured = 'REFUNDED';
+    expect(app(App\Services\Payments::class)->check($order->fresh()))->toBe('returned')
+        ->and($order->fresh()->status)->toBe('cancelled')->and($product->fresh()->stock)->toBe(3);
+});

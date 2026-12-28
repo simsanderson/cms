@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 93. Payments
+**Next:** 96. Sales tax
 
 ## Built
 
@@ -127,7 +127,7 @@ Read this before starting work.
 - [x] 90. Products
 - [x] 91. Products for everyone or for registered users only
 - [x] 92. Orders
-- [ ] 93. Payments. Unfinished: a buyer can pay twice after a lost answer; unconfirmed, held and refunded payments are never rechecked (found 2026-12-28)
+- [x] 93. Payments
 - [x] 94. Shipping
 - [x] 95. Cart and checkout
 - [ ] 96. Sales tax: rates you set by country, state and postal code, charged at checkout and shown on the order (owner, 2026-12-27). Unfinished: leaving the postal code blank can avoid tax set by postal code; one field hint is not translatable (found 2026-12-28)

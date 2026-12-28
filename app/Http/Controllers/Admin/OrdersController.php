@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Models\Order;
 use App\Services\Orders;
-use App\Services\PayPal;
+use App\Services\Payments;
 use App\Support\Act;
 use App\Support\Countries;
 use App\Support\Field;
@@ -123,7 +123,7 @@ class OrdersController extends ListController
             'title' => __('Order :number', ['number' => $order->number()]),
             'order' => [
                 'id' => $order->id, 'status' => $order->status, 'statusLabel' => $order->statusLabel(),
-                'test' => $order->paypal_order !== null && ! $order->live, 'paypal' => $order->paypal_order !== null,
+                'moneyBack' => $order->money_back, 'test' => $order->paypal_order !== null && ! $order->live, 'paypal' => $order->paypal_order !== null,
                 'date' => $order->created_at->translatedFormat('j M Y, H:i'),
                 'name' => $order->name, 'email' => $order->email, 'phone' => $order->phone,
                 'address' => $address ? array_values(array_filter([
@@ -206,29 +206,20 @@ class OrdersController extends ListController
         return back();
     }
 
-    /** Asks PayPal where the money is, for a payment that was held or whose answer was lost. */
-    public function check(int $id, Orders $orders, PayPal $paypal)
+    /** Asks PayPal where the money is: held, lost on the way, or given back. */
+    public function check(int $id, Payments $payments)
     {
-        $order = Order::with('items')->findOrFail($id);
-        abort_unless($order->paypal_order !== null && in_array($order->status, ['waiting', 'held'], true), 409);
+        $order = Order::findOrFail($id);
+        abort_unless($order->paypal_order !== null && $order->status !== 'cancelled', 409);
 
-        try {
-            $settled = $order->settle($paypal->order($order->paypal_order));
-        } catch (Throwable $e) {
-            report($e);
-            Notice::error(__('PayPal did not answer'));
-
-            return back();
-        }
-
-        if ($settled && $order->status === 'paid') {
-            // Staff hear of it now; the stock may already be set aside.
-            $orders->takeStock($order);
-            $orders->paid($order);
-            Notice::success(__('PayPal has the money. The order is paid.'));
-        } else {
-            Notice::success(__('PayPal does not have the money yet.'));
-        }
+        match ($payments->check($order)) {
+            'paid' => Notice::success(__('PayPal has the money. The order is paid.')),
+            'held' => Notice::success(__('PayPal is still holding the money.')),
+            'released' => Notice::stay(__('PayPal took no money'), __('The stock is returned to the shop.')),
+            'returned' => Notice::stay(__('PayPal gave the money back'), __('The order is cancelled.')),
+            'part' => Notice::stay(__('PayPal gave part of the money back')),
+            default => Notice::error(__('PayPal gave no clear answer')),
+        };
 
         return back();
     }

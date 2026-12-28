@@ -147,6 +147,12 @@ class Orders
             fn () => __('Tracking: :tracking', ['tracking' => $order->tracking])));
     }
 
+    /** Part of the money went back in PayPal: what to do about it is for staff. */
+    public function partReturned(Order $order): void
+    {
+        $this->afterwards(fn () => $this->tellStaff($order, fn () => __('Part of order :number was refunded in PayPal', ['number' => $order->number()])));
+    }
+
     /** Only where money had moved, or might have: an order never paid is just tidied away. */
     public function cancelled(Order $order): void
     {

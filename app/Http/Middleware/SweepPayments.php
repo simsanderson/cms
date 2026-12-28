@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use App\Services\Payments;
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Throwable;
+
+/** Every few minutes, a visit also has open payments looked into, after its own answer has gone. */
+class SweepPayments
+{
+    public function handle(Request $request, Closure $next): mixed
+    {
+        $response = $next($request);
+
+        try {
+            if ($request->isMethod('GET') && Cache::add('paypal-sweep', 1, now()->addMinutes(10))) {
+                defer(fn () => app(Payments::class)->sweep());
+            }
+        } catch (Throwable $e) {
+            report($e);
+        }
+
+        return $response;
+    }
+}

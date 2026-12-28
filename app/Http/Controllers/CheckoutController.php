@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use App\Services\Orders;
 use App\Services\PayPal;
+use App\Services\Payments;
 use App\Services\Usps;
 use App\Support\Cart;
 use App\Support\Countries;
@@ -39,6 +40,17 @@ class CheckoutController extends Controller
 
     public function store(Request $request, Usps $usps)
     {
+        // An earlier try whose payment is still not known must be settled first, or it could be paid twice.
+        $earlier = Order::where('token', (string) $request->session()->get('order'))->first();
+
+        if ($earlier && Payments::unconfirmed($earlier) && in_array($found = app(Payments::class)->check($earlier), ['paid', 'held', 'unknown'], true)) {
+            if ($found !== 'unknown') {
+                Cart::clear();
+            }
+
+            return redirect('/order/'.$earlier->token)->withErrors($found === 'unknown' ? ['order' => __('We are still checking your last payment. Please do not pay again.')] : []);
+        }
+
         $lines = Cart::lines($request->user());
 
         if ($lines->isEmpty()) {
@@ -135,6 +147,14 @@ class CheckoutController extends Controller
 
         if ($order->status !== 'waiting') {
             return redirect('/order/'.$order->token);
+        }
+
+        if (Payments::unconfirmed($order)) {
+            return match (app(Payments::class)->check($order)) {
+                'paid', 'held' => tap(redirect('/order/'.$order->token), fn () => Cart::clear()),
+                'released' => $back(__('No money was taken. You can pay now.')),
+                default => $back(__('We are still checking your last payment. Please do not pay again.')),
+            };
         }
 
         if (! $orders->stillOffered($order, $request->user())) {

@@ -14,7 +14,7 @@ class Order extends Model
 {
     protected $fillable = [
         'token', 'user_id', 'name', 'email', 'phone', 'address', 'language', 'status', 'currency', 'subtotal', 'shipping',
-        'shipping_name', 'total', 'paypal_order', 'capture', 'live', 'stock_taken', 'tracking', 'paid_at', 'sent_at', 'tax', 'tax_name', 'discount', 'code', 'untold_since',
+        'shipping_name', 'total', 'paypal_order', 'capture', 'live', 'stock_taken', 'tracking', 'paid_at', 'sent_at', 'tax', 'tax_name', 'discount', 'code', 'untold_since', 'checked_at', 'money_back',
     ];
 
     protected $casts = [

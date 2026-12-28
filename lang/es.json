@@ -626,8 +626,6 @@
     "PayPal accepts these keys.": "PayPal acepta estas claves.",
     "PayPal could not be asked": "No se pudo consultar a PayPal",
     "PayPal did not accept these keys": "PayPal no aceptó estas claves",
-    "PayPal did not answer": "PayPal no respondió",
-    "PayPal does not have the money yet.": "PayPal todavía no tiene el dinero.",
     "PayPal has the money. The order is paid.": "PayPal tiene el dinero. El pedido está pagado.",
     "PayPal is holding your payment. We will write again when it clears.": "PayPal está reteniendo su pago. Le escribiremos de nuevo cuando se libere.",
     "PayPal is not set up yet. The owner adds the keys under Settings, Payments.": "PayPal aún no está configurado. El propietario agrega las claves en Configuración, Pagos.",
@@ -1409,5 +1407,16 @@
     "Order :number was cancelled": "Se canceló el pedido :number",
     "A new or corrected number is sent to the buyer.": "Se envía al comprador el número nuevo o corregido.",
     "This does not give the money back. Refund it in PayPal. What was sent is not put back in stock. The buyer is told.": "Esto no devuelve el dinero. Reembólselo en PayPal. Lo enviado no vuelve a las existencias. Se avisa al comprador.",
-    "This does not give the money back. Refund it in PayPal. The stock is returned to the shop, and the buyer is told.": "Esto no devuelve el dinero. Reembólselo en PayPal. Las existencias vuelven a la tienda y se avisa al comprador."
+    "This does not give the money back. Refund it in PayPal. The stock is returned to the shop, and the buyer is told.": "Esto no devuelve el dinero. Reembólselo en PayPal. Las existencias vuelven a la tienda y se avisa al comprador.",
+    "We are still checking your last payment. Please do not pay again.": "Todavía estamos comprobando su último pago. Por favor, no pague de nuevo.",
+    "No money was taken. You can pay now.": "No se cobró nada. Ya puede pagar.",
+    "Check my payment": "Comprobar mi pago",
+    "PayPal is still holding the money.": "PayPal todavía retiene el dinero.",
+    "PayPal took no money": "PayPal no cobró nada",
+    "The stock is returned to the shop.": "Las existencias vuelven a la tienda.",
+    "PayPal gave the money back": "PayPal devolvió el dinero",
+    "The order is cancelled.": "El pedido está cancelado.",
+    "PayPal gave part of the money back": "PayPal devolvió parte del dinero",
+    "PayPal gave no clear answer": "PayPal no dio una respuesta clara",
+    "Part of order :number was refunded in PayPal": "Se reembolsó en PayPal parte del pedido :number"
 }

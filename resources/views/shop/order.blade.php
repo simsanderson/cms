@@ -21,7 +21,13 @@
                 <li><span class="cart-what">{{ \App\Support\Own::t($order->tax_name) }}</span> <span>{{ $order->money($order->tax) }}</span></li>
             @endif
         </ul>
-        @if ($order->status === 'waiting')
+        @if (\App\Services\Payments::unconfirmed($order))
+            <p class="note">{{ __('We are still checking your last payment. Please do not pay again.') }}</p>
+            <form method="post" action="{{ url('/order/'.$order->token.'/pay') }}">
+                @csrf
+                <button type="submit">{{ __('Check my payment') }}</button>
+            </form>
+        @elseif ($order->status === 'waiting')
             <form method="post" action="{{ url('/order/'.$order->token.'/pay') }}">
                 @csrf
                 @if ($methods)
