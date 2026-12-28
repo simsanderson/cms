@@ -8,7 +8,7 @@ use App\Models\Lesson;
 use App\Models\Media;
 use App\Services\Enrollment;
 use App\Services\Progress;
-use App\Support\Audience;
+use App\Support\Search;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -18,14 +18,22 @@ class CourseController extends Controller
 {
     use OpensCourses;
 
-    public function index()
+    public function index(Request $request)
     {
-        $user = auth()->user();
-        $audience = new Audience($user);
+        $words = is_string($request->query('q')) ? mb_substr(trim($request->query('q')), 0, 100) : '';
+        $category = is_string($request->query('category')) && $request->query('category') !== '' ? $request->query('category') : null;
 
-        return view('courses.index', ['courses' => Course::where('published', true)
-            ->when(! $user?->role->editsContent(), fn ($query) => $query->whereIn('audience', array_values(array_filter(array_keys(Audience::options()), $audience->allows(...)))))
-            ->with('image')->orderBy('title')->simplePaginate(24)]);
+        return view('courses.index', [
+            'words' => $words, 'category' => $category, 'categories' => Course::categories(auth()->user()),
+            'courses' => Course::offered(auth()->user())
+                ->when($category, fn ($query) => $query->where('category', $category))
+                ->when($words !== '', fn ($query) => $query->where(function ($query) use ($words) {
+                    foreach (['title', 'excerpt', 'body'] as $column) {
+                        Search::orContains($query, $column, $words);
+                    }
+                }))
+                ->with('image')->orderBy('title')->simplePaginate(24)->withQueryString(),
+        ]);
     }
 
     public function show(string $slug, Enrollment $enrollment, Progress $progress)

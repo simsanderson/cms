@@ -11,9 +11,9 @@ class Lesson extends Model
 {
     use HasTranslations;
 
-    protected $fillable = ['title', 'body', 'video_url', 'video_id', 'audio_id', 'files', 'published', 'position'];
+    protected $fillable = ['minutes', 'title', 'body', 'video_url', 'video_id', 'audio_id', 'files', 'published', 'position'];
 
-    protected $casts = ['files' => 'array', 'published' => 'boolean', 'position' => 'integer', 'video_id' => 'integer', 'audio_id' => 'integer'];
+    protected $casts = ['files' => 'array', 'published' => 'boolean', 'position' => 'integer', 'minutes' => 'integer', 'video_id' => 'integer', 'audio_id' => 'integer'];
 
     public ?array $blocks = null;
 

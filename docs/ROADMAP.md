@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 123. Finished theme: school and courses
+**Next:** 124. Starter sites
 
 ## Built
 
@@ -165,7 +165,7 @@ Read this before starting work.
 - [x] 120. Finished theme: recovery ministry
 - [x] 121. Finished theme: nonprofit
 - [x] 122. Finished theme: store
-- [ ] 123. Finished theme: school and courses
+- [x] 123. Finished theme: school and courses
 - [ ] 124. Starter sites
 - [ ] 125. Theme import, export and sharing across a circle
 

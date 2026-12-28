@@ -15,10 +15,11 @@
         @else
             @if ($open && $next)<p><a href="{{ url('/courses/'.$course->slug.'/'.$next->id) }}">{{ $done->isEmpty() ? __('Start the first lesson') : __('Go on to the next lesson') }}</a></p>@endif
             <h2>{{ __('Lessons') }}</h2>
+            <p class="note">{{ trans_choice(':count lesson|:count lessons', $lessons->count()) }}@if ($lessons->sum('minutes')) · {{ \App\Support\Minutes::show((int) $lessons->sum('minutes')) }}@endif</p>
             @if ($course->in_order)<p class="note">{{ __('These lessons are taken in order: each opens when the one before it is finished.') }}</p>@endif
-            <ol>
+            <ol class="outline">
                 @foreach ($lessons as $one)
-                    <li>@if ($open && $may->contains($one->id))<a href="{{ url('/courses/'.$course->slug.'/'.$one->id) }}">{{ $one->shown('title') }}</a>@else{{ $one->shown('title') }}@endif @if ($done->contains($one->id))<span aria-label="{{ __('Finished') }}">✓</span>@endif</li>
+                    <li>@if ($open && $may->contains($one->id))<a href="{{ url('/courses/'.$course->slug.'/'.$one->id) }}">{{ $one->shown('title') }}</a>@else{{ $one->shown('title') }}@endif @if ($one->minutes)<span class="length">{{ \App\Support\Minutes::show($one->minutes) }}</span>@endif @if ($done->contains($one->id))<span aria-label="{{ __('Finished') }}">✓</span>@endif</li>
                 @endforeach
             </ol>
         @endif

@@ -1,0 +1,29 @@
+/* School: clear and orderly, courses in front. */
+header, footer { max-width: var(--width-wide); }
+header { border-bottom: 1px solid var(--color-line); }
+header .name { font-size: 1.3rem; }
+.blk:not(.blk-page-content) h2 { text-align: center; }
+main.blocks:has(> .blk-course-search:first-child) { padding-top: 0; }
+.blk-course-search h2 { font-size: var(--text-h1); margin-bottom: var(--space-2); }
+.course-search .search { max-width: 36rem; margin: var(--space-5) auto 0; }
+.shop li { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--corner-large); overflow: hidden; padding: var(--space-4); box-shadow: var(--shadow-raised); text-align: start; }
+.shop li img { aspect-ratio: 16 / 9; border-radius: var(--corner-small); }
+.shop a { text-decoration: none; }
+.shop .shop-name { font-size: var(--text-h3); }
+.shop li .date { margin: var(--space-1) 0 0; }
+.blk-courses .in > p { text-align: center; }
+.blk-steps .steps { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.blk-steps .steps li { margin: 0; }
+.blk-hero .hero:not(.pictured) { text-align: center; background: var(--color-accent); color: var(--color-on-accent); border-radius: var(--corner-large); }
+.blk-hero .hero .buttons { justify-content: center; }
+.blk-hero .hero:not(.pictured) a.button { background: var(--color-on-accent); border-color: var(--color-on-accent); color: var(--color-accent); }
+.outline { list-style: none; padding: 0; counter-reset: lesson; border: 1px solid var(--color-line); border-radius: var(--corner-large); overflow: hidden; }
+.outline li { counter-increment: lesson; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); padding: var(--space-3) var(--space-4); background: var(--color-surface); }
+.outline li + li { border-top: 1px solid var(--color-line); }
+.outline li::before { content: counter(lesson) "."; color: var(--color-muted); min-width: 1.5rem; }
+.outline .length { margin-inline-start: auto; }
+footer { padding-block: var(--space-6); }
+@media (max-width: 40rem) {
+    header .cta { flex-basis: auto; margin-inline-start: auto; }
+    .blk-course-search h2 { font-size: var(--text-h2); }
+}

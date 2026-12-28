@@ -1,7 +1,7 @@
 /* Nonprofit: a full-width banner, one call, and three ways in laid over its edge. */
 header, footer { max-width: var(--width-wide); }
 header .name { font-size: 1.35rem; }
-.blk h2 { text-align: center; }
+.blk:not(.blk-page-content) h2 { text-align: center; }
 main.blocks:has(> .blk-hero:first-child) { padding-top: 0; }
 main.blocks > .blk-hero:first-child { padding-block: 0; }
 .blk-hero .hero.pictured > img { border-radius: 0; max-height: 40rem; min-height: 30rem; }

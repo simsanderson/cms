@@ -43,6 +43,7 @@ class ThemeLayouts
             'recovery' => self::recovery(),
             'nonprofit' => self::nonprofit(),
             'store' => self::store(),
+            'school' => self::school(),
             default => [],
         };
     }
@@ -210,6 +211,34 @@ class ThemeLayouts
                     ['question' => __('When will my order arrive?'), 'answer' => __('Say how long shipping takes.')],
                     ['question' => __('Can I return something?'), 'answer' => __('Say what your rule is.')],
                 ]]),
+            ]],
+        ];
+    }
+
+    private static function school(): array
+    {
+        $teach = self::block('hero', ['title' => __('Become an instructor'), 'text' => __('Share what you know. Tell us what you would like to teach.'), 'button' => __('Get in touch'), 'url' => '#'], ['width' => 'wide', 'space' => 'large']);
+        $row = fn (string $title, string $show) => self::block('courses', ['title' => $title, 'show' => $show, 'count' => '3'], ['width' => 'wide', 'space' => 'large']);
+        $search = self::block('course-search', ['title' => __('What would you like to learn?'), 'text' => __('Courses you can take at your own pace.')], ['background' => 'tint', 'width' => 'full', 'space' => 'huge', 'align' => 'center']);
+
+        return [
+            [__('School home page'), __('Course search, popular and new courses, categories, news and an invitation to teach.'), [
+                $search,
+                $row(__('Popular courses'), 'popular'),
+                self::block('steps', ['title' => __('How it works'), 'items' => [
+                    ['title' => __('Choose'), 'text' => __('Find a course that fits you.')],
+                    ['title' => __('Enroll'), 'text' => __('Sign up and begin the first lesson.')],
+                    ['title' => __('Finish'), 'text' => __('Work through it and receive your certificate.')],
+                ]], ['width' => 'wide', 'space' => 'large']),
+                $row(__('New courses'), 'newest'),
+                self::block('posts', ['title' => __('News'), 'count' => '3'], ['width' => 'wide', 'space' => 'large']),
+                $teach,
+            ]],
+            [__('Teach with us'), __('What it means to teach, common questions and a place to write.'), [
+                self::block('heading', ['text' => __('Teach with us')]),
+                self::text(__('Say who you are looking for and what teaching involves.')),
+                self::block('questions', ['title' => __('Questions people ask'), 'items' => [['question' => __('Do I need experience?'), 'answer' => __('Say what you look for in a teacher.')]]]),
+                self::block('form'),
             ]],
         ];
     }

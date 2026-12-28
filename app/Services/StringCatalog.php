@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Announcement;
+use App\Models\Course;
 use App\Models\Form;
 use App\Models\Media;
 use App\Models\MenuItem;
@@ -88,7 +89,7 @@ class StringCatalog
         }
 
         // What is said about a product in the shop besides its own words.
-        array_push($texts, ...Product::whereNotNull('category')->distinct()->pluck('category')->all(), ...ProductVariant::distinct()->pluck('name')->all());
+        array_push($texts, ...Course::whereNotNull('category')->distinct()->pluck('category')->all(), ...Product::whereNotNull('category')->distinct()->pluck('category')->all(), ...ProductVariant::distinct()->pluck('name')->all());
 
         array_push($texts, Tax::name(), ...array_column(Shipping::methods(), 'name'));
 

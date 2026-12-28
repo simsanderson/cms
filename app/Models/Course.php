@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Support\Audience;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -11,12 +13,32 @@ class Course extends Model
 {
     use HasMainImage, HasTranslations, Searchable;
 
-    protected $fillable = ['library', 'library_months', 'certificate', 'in_order', 'approval', 'price', 'months', 'title', 'slug', 'excerpt', 'body', 'image_id', 'audience', 'published', 'markers'];
+    protected $fillable = ['category', 'library', 'library_months', 'certificate', 'in_order', 'approval', 'price', 'months', 'title', 'slug', 'excerpt', 'body', 'image_id', 'audience', 'published', 'markers'];
 
     protected $casts = ['library' => 'boolean', 'library_months' => 'integer', 'certificate' => 'boolean', 'in_order' => 'boolean', 'approval' => 'boolean', 'price' => 'integer', 'months' => 'integer', 'published' => 'boolean', 'markers' => 'array'];
 
     /** Courses are written in the writing box, not built from blocks. */
     public ?array $blocks = null;
+
+    /** What this reader is shown in lists: published, and for them. Editors see every published one. */
+    public static function offered(?User $user): Builder
+    {
+        $audience = new Audience($user);
+
+        return self::where('published', true)
+            ->when(! $user?->role->editsContent(), fn ($query) => $query->whereIn('audience', array_values(array_filter(array_keys(Audience::options()), $audience->allows(...)))));
+    }
+
+    /** @return array<string, int> each category with how many courses it has for this reader */
+    public static function categories(?User $user): array
+    {
+        return self::offered($user)->whereNotNull('category')->orderBy('category')->pluck('category')->countBy()->all();
+    }
+
+    public function enrollments(): HasMany
+    {
+        return $this->hasMany(Enrollment::class);
+    }
 
     public function programs(): BelongsToMany
     {

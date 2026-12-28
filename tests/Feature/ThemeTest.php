@@ -4,11 +4,13 @@ use App\Blocks\Blocks;
 use App\Blocks\Context;
 use App\Blocks\Layouts;
 use App\Mail\SiteNotice;
+use App\Models\Course;
 use App\Models\Form;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\Theme;
+use App\Support\Minutes;
 use Illuminate\Support\Str;
 
 it('ships themes whose every choice passes the check', function () {
@@ -142,4 +144,21 @@ it('draws product rows for who is looking, and related ones on a product page', 
     User::factory()->create();
     $this->get('/shop/mug')->assertOk()->assertSee('Tote');
     $this->get('/cart')->assertOk()->assertSee('checkout-steps', false)->assertSee('class="cart-link"', false);
+});
+
+it('searches courses, shows them by category and says how long lessons take', function () {
+    $make = fn (string $title, array $more = []) => Course::create($more + ['title' => $title, 'slug' => Str::slug($title), 'audience' => 'all', 'published' => true]);
+    $make('Small groups', ['category' => 'Leadership'])->lessons()->create(['title' => 'One', 'minutes' => 75, 'published' => true]);
+    $make('Family care', ['category' => 'Care']);
+    $make('Hidden course', ['category' => 'Secret', 'audience' => 'members']);
+    $owner = User::factory()->create(['role' => 'owner']);
+
+    $this->get('/courses?q=groups')->assertSee('Small groups')->assertDontSee('Family care');
+    $this->get('/courses?category=Care')->assertSee('Family care')->assertDontSee('Small groups');
+    $this->get('/courses')->assertDontSee('Secret');
+    expect(Blocks::render([['type' => 'courses', 'props' => []]]))->toContain('Small groups')->not->toContain('Hidden course')
+        ->and(Blocks::render([['type' => 'course-search', 'props' => []]]))->toContain('Leadership')->not->toContain('Secret')
+        ->and(Minutes::show(75))->toBe('1 h 15 min');
+
+    $this->actingAs($owner)->get('/courses/small-groups')->assertSee('1 h 15 min');
 });

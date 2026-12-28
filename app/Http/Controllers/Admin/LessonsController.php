@@ -88,6 +88,7 @@ class LessonsController extends Controller
         $data = $request->validate([
             'title' => ['required', 'string', 'max:200'],
             'body' => ['nullable', 'string', 'max:200000'],
+            'minutes' => ['nullable', 'integer', 'min:1', 'max:6000'],
             'video_url' => ['nullable', 'string', 'max:500', function (string $name, mixed $value, Closure $fail) {
                 if (! VideoLink::embed($value)) {
                     $fail(__('Use the address of a YouTube or Vimeo video.'));
@@ -119,7 +120,7 @@ class LessonsController extends Controller
             'id' => $lesson->id,
             'course' => $course->only(['id', 'title']),
             'record' => [
-                'title' => $lesson->title ?? '', 'body' => $lesson->body ?? '', 'video_url' => $lesson->video_url ?? '',
+                'title' => $lesson->title ?? '', 'body' => $lesson->body ?? '', 'video_url' => $lesson->video_url ?? '', 'minutes' => $lesson->minutes ?? '',
                 'video_id' => $lesson->video_id, 'audio_id' => $lesson->audio_id, 'files' => $lesson->files ?? [],
                 'published' => (bool) $lesson->published, 'translations' => CoursesController::words($lesson->translations),
             ],

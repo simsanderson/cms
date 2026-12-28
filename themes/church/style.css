@@ -3,7 +3,7 @@ header, footer { max-width: var(--width-wide); }
 header { border-bottom: 1px solid var(--color-line); }
 header .name { font-size: 1.35rem; }
 h1, h2 { letter-spacing: .005em; }
-.blk h2 { text-align: center; }
+.blk:not(.blk-page-content) h2 { text-align: center; }
 .blk .lines, .blk-heading { text-wrap: balance; }
 .hero:not(.pictured) { text-align: center; background: linear-gradient(160deg, var(--color-accent), color-mix(in srgb, var(--color-accent) 55%, #000)); color: var(--color-on-accent); border-radius: var(--corner-large); }
 .hero:not(.pictured) > div { padding: 4.5rem var(--space-5); }

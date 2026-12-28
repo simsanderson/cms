@@ -14,7 +14,8 @@ import { __ } from '@/lib/words';
 type Lesson = { id: number; title: string; published: boolean };
 type Props = {
     title: string; id: number | null; view: string | null; machine: boolean; currency: string;
-    record: Words & { slug: string; image_id: number | null; audience: string; published: boolean; price: string; months: number | string; approval: boolean; in_order: boolean; certificate: boolean; library: boolean; library_months: number | string; translations: Record<string, Words>; markers: number[] };
+    record: Words & { slug: string; image_id: number | null; audience: string; published: boolean; price: string; months: number | string; approval: boolean; in_order: boolean; certificate: boolean; library: boolean; library_months: number | string; translations: Record<string, Words>; markers: number[]; category: string };
+    categories: string[];
     works: { id: number; title: string; kind: string; published: boolean }[]; staff: { id: number; name: string }[];
     image: Pick<Media, 'id' | 'thumb_url' | 'title'> | null; lessons: Lesson[];
     audiences: { value: string; label: string }[]; languages: Record<string, string>;
@@ -22,7 +23,7 @@ type Props = {
 
 const slugify = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
-export default function CourseEditor({ title, id, currency, view, machine, record, image, lessons, works, staff, audiences, languages }: Props) {
+export default function CourseEditor({ categories, title, id, currency, view, machine, record, image, lessons, works, staff, audiences, languages }: Props) {
     const form = useForm(record);
     const [picture, setPicture] = useState(image);
     const [picking, setPicking] = useState(false);
@@ -67,6 +68,10 @@ export default function CourseEditor({ title, id, currency, view, machine, recor
                     </Row>
                     <Row label={__('Summary')} htmlFor="excerpt" help={__('A line or two for the list of courses.')} error={errors.excerpt}>
                         <textarea id="excerpt" className={boxed} rows={2} maxLength={500} value={form.data.excerpt} onChange={(e) => form.setData('excerpt', e.target.value)} />
+                    </Row>
+                    <Row label={__('Category')} htmlFor="category" help={__('Courses with the same one are listed together.')} error={errors.category}>
+                        <Input id="category" list="categories" maxLength={100} value={form.data.category} onChange={(e) => form.setData('category', e.target.value)} />
+                        <datalist id="categories">{categories.map((one) => <option key={one} value={one} />)}</datalist>
                     </Row>
                     <Row label={__('Description')} error={errors.body}>
                         <RichText value={form.data.body} onChange={(body) => form.setData('body', body)} />

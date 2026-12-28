@@ -35,6 +35,8 @@ function everyBlock(): array
         block('posts', ['count' => '3']),
         block('events', ['count' => '3']),
         block('products', ['title' => 'New']),
+        block('courses', ['title' => 'Popular']),
+        block('course-search'),
         block('checkout-steps'),
         block('give', ['title' => 'Give', 'amounts' => '10, 25']),
         block('sermons', ['count' => '3']),

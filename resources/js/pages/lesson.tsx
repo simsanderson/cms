@@ -11,7 +11,7 @@ import { __ } from '@/lib/words';
 type File = Pick<Media, 'id' | 'title' | 'ext'>;
 type Props = {
     title: string; id: number | null; course: { id: number; title: string }; view: string | null; machine: boolean;
-    record: { title: string; body: string; video_url: string; video_id: number | null; audio_id: number | null; files: number[]; published: boolean; translations: Record<string, Words> };
+    record: { minutes: number | string; title: string; body: string; video_url: string; video_id: number | null; audio_id: number | null; files: number[]; published: boolean; translations: Record<string, Words> };
     video: File | null; audio: File | null; documents: File[]; languages: Record<string, string>;
 };
 
@@ -85,6 +85,9 @@ export default function LessonEditor({ title, id, course, view, machine, record,
                         ))}
                         <Button type="button" variant="outline" onClick={() => setPicking('document')}>{__('Add a file')}</Button>
                     </div>
+                </Row>
+                <Row label={__('Length in minutes')} htmlFor="minutes" help={__('Shown in the list of lessons. Leave empty not to show it.')} error={errors.minutes}>
+                    <Input id="minutes" type="number" min={1} max={6000} className="max-w-40" value={form.data.minutes} onChange={(e) => form.setData('minutes', e.target.value)} />
                 </Row>
                 <Toggle label={__('Published')} help={__('Off keeps it from everyone but editors.')} checked={form.data.published} onChange={(value) => form.setData('published', value)} />
             </div>

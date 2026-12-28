@@ -201,3 +201,9 @@ publish it. Sending again updates the words, lessons and files and leaves the pr
 
 **Orders.** To let another site see the orders here, tick that box. Then on the other site use **Orders** beside this site,
 or Store, Orders, **All sites** for the newest from every site together. To act on one, open the site it is on.
+
+## Themes, course categories and lesson lengths
+
+Settings, Appearance: choose a theme (Plain, Church, Recovery ministry, Nonprofit, Store, School and courses) and then a
+style. Each theme also adds ready-made pages to the page builder. Courses can be given a category, which the course list
+and search go by, and a lesson can say how many minutes it takes.

@@ -47,6 +47,13 @@
     .checkout-steps li span { display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem; border: 2px solid; border-radius: 50%; font-weight: 700; }
     .checkout-steps [aria-current] { color: var(--color-text); font-weight: 700; }
     .checkout-steps [aria-current] span { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
+    .outline .length { color: var(--color-muted); font-size: var(--text-tiny); margin-inline-start: var(--space-2); }
+    .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); margin-top: var(--space-4); }
+    .chips a { border: 1px solid var(--color-line); border-radius: 999px; padding: var(--space-1) var(--space-4); text-decoration: none; background: var(--color-surface); color: var(--color-text); }
+    .chips a[aria-current] { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
+    .chips span { opacity: .7; font-size: var(--text-tiny); }
+    /* Words in a full-width row still keep off the edges of the screen. */
+    div.blk.blk-give > .in, div.blk.blk-help > .in, div.blk.blk-course-search > .in, div.blk.blk-numbers > .in { padding-inline: var(--space-5); }
     .helpline .phone { font-size: var(--text-h2); font-weight: 700; }
     .blk a.callbar, a.callbar { position: fixed; inset-inline-end: var(--space-4); bottom: var(--space-4); z-index: 30; padding: var(--space-3) var(--space-5); border-radius: 999px; background: var(--color-accent); color: var(--color-on-accent); border: 2px solid var(--color-on-accent); font-weight: 700; text-decoration: none; box-shadow: var(--shadow-raised); }
     body:has(.callbar) { padding-bottom: 4.5rem; }

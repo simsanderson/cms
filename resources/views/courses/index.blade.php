@@ -1,17 +1,12 @@
 <x-templated type="course" :title="__('Courses')">
+    @include('courses.search')
     @if ($courses->isEmpty())
-        <p>{{ __('There are no courses for you to see yet.') }}</p>
+        <p>{{ $words !== '' || $category ? __('Nothing was found.') : __('There are no courses for you to see yet.') }}</p>
         @guest<p><a href="{{ route('login') }}">{{ __('Sign in') }}</a></p>@endguest
     @else
         <ul class="shop">
             @foreach ($courses as $course)
-                <li>
-                    <a href="{{ url('/courses/'.$course->slug) }}">
-                        @if ($course->image)<img src="{{ $course->image->url }}" alt="" loading="lazy">@endif
-                        <span class="shop-name">{{ $course->shown('title') }}</span>
-                    </a>
-                    @if ($course->shown('excerpt'))<p>{{ $course->shown('excerpt') }}</p>@endif
-                </li>
+                @include('courses.card')
             @endforeach
         </ul>
         {{ $courses->links() }}

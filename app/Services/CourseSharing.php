@@ -116,10 +116,10 @@ class CourseSharing
         }
 
         return $this->common($course) + [
-            'in_order' => $course->in_order,
+            'in_order' => $course->in_order, 'category' => $course->category,
             'lessons' => $course->lessons()->get()->map(fn ($lesson) => [
                 'id' => $lesson->id, 'title' => $lesson->title, 'body' => $this->content->fromHere($lesson->body), 'video_url' => $lesson->video_url,
-                'published' => $lesson->published, 'position' => $lesson->position, 'translations' => $this->translations($lesson),
+                'published' => $lesson->published, 'position' => $lesson->position, 'minutes' => $lesson->minutes, 'translations' => $this->translations($lesson),
                 'video' => $this->file($lesson->video), 'audio' => $this->file($lesson->audio),
                 'documents' => $lesson->documents()->map(fn (Media $media) => $this->file($media))->all(),
             ])->all(),
@@ -215,6 +215,7 @@ class CourseSharing
         $this->missing = false;
         [$course, $unpriced] = $this->copy(Course::class, $from, $data);
         $course->in_order = (bool) ($data['in_order'] ?? false);
+        $course->category = is_string($data['category'] ?? null) ? mb_substr($data['category'], 0, 100) : null;
 
         // Files are fetched before anything is written, so the database is not held while they come.
         $lessons = collect($data['lessons'] ?? [])->map(fn (array $one) => $one + [
@@ -234,7 +235,7 @@ class CourseSharing
                 $lesson = $course->lessons()->where('source_id', $one['id'])->first() ?? $course->lessons()->make()->forceFill(['source_id' => $one['id']]);
                 $lesson->forceFill([
                     'title' => $one['title'], 'body' => $one['body_here'], 'video_url' => $one['video_url'] ?? null, 'published' => (bool) $one['published'],
-                    'position' => $one['position'], 'translations' => $one['translations_here'],
+                    'position' => $one['position'], 'minutes' => isset($one['minutes']) ? min(6000, max(0, (int) $one['minutes'])) ?: null : null, 'translations' => $one['translations_here'],
                     // A file that did not come leaves the one already here.
                     'video_id' => empty($one['video']) ? null : $one['video_here'] ?? $lesson->video_id,
                     'audio_id' => empty($one['audio']) ? null : $one['audio_here'] ?? $lesson->audio_id,

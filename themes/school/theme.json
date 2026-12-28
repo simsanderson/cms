@@ -1,0 +1,137 @@
+{
+    "name": "School and courses",
+    "color": {
+        "background": [
+            "#fbfcfe",
+            "#0e1220"
+        ],
+        "text": [
+            "#151a2d",
+            "#e8ebf5"
+        ],
+        "muted": [
+            "#4a5270",
+            "#aab2cc"
+        ],
+        "line": [
+            "#4b558033",
+            "#a5b0dc33"
+        ],
+        "surface": [
+            "#ffffff",
+            "#171c2e"
+        ],
+        "tint": [
+            "#eef1fb",
+            "#141929"
+        ],
+        "field": [
+            "#ffffff",
+            "#222840"
+        ],
+        "field-line": [
+            "#6470a099",
+            "#6470a099"
+        ],
+        "link": [
+            "#3730a3",
+            "#b4b8fc"
+        ],
+        "accent": [
+            "#3730a3",
+            "#4f46c8"
+        ],
+        "on-accent": [
+            "#ffffff",
+            "#ffffff"
+        ],
+        "success": [
+            "#15803d",
+            "#22c55e"
+        ],
+        "danger": [
+            "#b91c1c",
+            "#f87171"
+        ],
+        "notice": [
+            "#fde68a",
+            "#fde68a"
+        ],
+        "on-notice": [
+            "#111111",
+            "#111111"
+        ],
+        "backdrop": [
+            "#00000088",
+            "#000000aa"
+        ]
+    },
+    "font": {
+        "body": "system-ui, sans-serif",
+        "heading": "system-ui, sans-serif"
+    },
+    "text": {
+        "size": "1.0625rem",
+        "small": "0.95rem",
+        "tiny": "0.9rem",
+        "h1": "2.25rem",
+        "h2": "1.6rem",
+        "h3": "1.18rem",
+        "line": "1.65",
+        "heading-line": "1.2",
+        "heading-weight": "700"
+    },
+    "space": {
+        "1": "0.25rem",
+        "2": "0.5rem",
+        "3": "0.75rem",
+        "4": "1rem",
+        "5": "1.25rem",
+        "6": "2.25rem"
+    },
+    "width": {
+        "content": "48rem",
+        "wide": "72rem"
+    },
+    "corner": {
+        "small": "8px",
+        "large": "14px"
+    },
+    "shadow": {
+        "raised": "0 8px 24px #1e1b4b1f"
+    },
+    "button": {
+        "corner": "8px",
+        "space": "0.65rem 1.6rem",
+        "weight": "600",
+        "line": "2px"
+    },
+    "styles": {
+        "teal": {
+            "name": "Teal",
+            "color": {
+                "accent": [
+                    "#0f6b6e",
+                    "#127a7e"
+                ],
+                "link": [
+                    "#0f5f62",
+                    "#7ed8da"
+                ]
+            }
+        },
+        "wine": {
+            "name": "Wine",
+            "color": {
+                "accent": [
+                    "#7c2d3a",
+                    "#8f3544"
+                ],
+                "link": [
+                    "#7c2d3a",
+                    "#f5a9b4"
+                ]
+            }
+        }
+    }
+}

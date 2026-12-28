@@ -1,6 +1,6 @@
 /* Recovery: calm, rounded, one clear way forward. */
 header, footer { max-width: var(--width-wide); }
-.blk h2 { text-align: center; }
+.blk:not(.blk-page-content) h2 { text-align: center; }
 .hero:not(.pictured) { text-align: center; background: radial-gradient(120% 140% at 50% 0%, var(--color-accent), color-mix(in srgb, var(--color-accent) 50%, #000)); color: var(--color-on-accent); border-radius: var(--corner-large); }
 .hero:not(.pictured) > div { padding: 4.5rem var(--space-5); }
 .hero .buttons { justify-content: center; }
