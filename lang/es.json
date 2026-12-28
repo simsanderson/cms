@@ -1399,5 +1399,7 @@
     "A layout takes the place of what is there, and Undo brings it back. A saved block is added to the end.": "Un diseño reemplaza lo que hay, y Deshacer lo devuelve. Un bloque guardado se añade al final.",
     "Order pages": "Páginas de pedido",
     "Sign-up pages": "Páginas de registro",
-    "What the page shows goes here.": "Aquí va lo que muestra la página."
+    "What the page shows goes here.": "Aquí va lo que muestra la página.",
+    "Keep this design as a draft": "Guardar este diseño como borrador",
+    "Saving then leaves the public page as it looks now. Turn this off and save to publish it.": "Así, al guardar, la página pública queda como se ve ahora. Desactive esto y guarde para publicarlo."
 }

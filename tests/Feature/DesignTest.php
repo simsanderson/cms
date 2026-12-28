@@ -177,3 +177,18 @@ it('lets only the owner bring back the site style, and remembers a page\'s desig
     $this->post("/admin/pages/{$page->id}/history/{$before->id}")->assertSessionHasNoErrors();
     expect($page->refresh()->design)->toBe(['width' => ['content' => '50rem']]);
 });
+
+test('the sticky header and one page\'s design can wait as drafts', function () {
+    $page = App\Models\Page::create(['title' => 'About', 'slug' => 'contact', 'body' => '<p>x</p>', 'published' => true]);
+    $this->actingAs(person(Role::Owner, true))->post('/admin/templates/options', ['sticky' => true]);
+    auth()->logout();
+    $this->get('/contact')->assertDontSee('top sticky', false);
+    $this->actingAs(person(Role::Owner, true))->post('/admin/templates/header/publish')->assertSessionHasNoErrors();
+    $this->get('/contact')->assertSee('top sticky', false);
+
+    $sent = ['title' => 'About', 'slug' => 'contact', 'body' => '<p>x</p>', 'published' => true, 'design' => ['color' => ['accent' => ['#123456', null]]], 'design_later' => true];
+    $this->put("/admin/pages/{$page->id}", $sent)->assertSessionHasNoErrors();
+    expect($page->fresh()->design)->toBeNull()->and($page->fresh()->design_draft)->not->toBeNull();
+    $this->put("/admin/pages/{$page->id}", ['design_later' => false] + $sent)->assertSessionHasNoErrors();
+    expect($page->fresh()->design_draft)->toBeNull()->and($page->fresh()->design)->not->toBeNull();
+});

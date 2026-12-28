@@ -27,10 +27,10 @@ class TemplatesController extends Controller
             'path' => "/admin/templates/$type",
             'back' => '/admin/settings?tab=templates',
             'template' => $type,
-            'view' => ($at = $this->example($type)) !== null ? url($at) : null,
+            'view' => ($at = self::example($type)) !== null ? url($at) : null,
             // Always saved as a draft or published, as a public page is.
             'published' => true,
-            'drafted' => isset(Design::draft("template:$type")['blocks']),
+            'drafted' => Design::draft("template:$type") !== null,
             'blocks' => Blocks::clean(Design::draft("template:$type")['blocks'] ?? Templates::blocks($type)),
             'blockTypes' => Blocks::describe($type),
             // A header or footer is one whole thing: a ready-made one takes its place.
@@ -58,14 +58,27 @@ class TemplatesController extends Controller
             throw ValidationException::withMessages(['blocks' => __('This template needs the block “:name”. Nothing was saved.', ['name' => Blocks::all()[$needs]->label()])]);
         }
 
+        // What else is waiting for this part, such as the sticky header, goes along.
+        $data = ['blocks' => $clean] + (Design::draft("template:$type") ?? []);
+
         if ($request->boolean('publish', true)) {
-            Design::publish("template:$type", ['blocks' => $clean]);
+            Design::publish("template:$type", $data);
             Design::discard("template:$type");
             Notice::success(__('Published'));
         } else {
-            Design::saveDraft("template:$type", ['blocks' => $clean]);
+            Design::saveDraft("template:$type", $data);
             Notice::success(__('Draft saved. The public site is unchanged.'));
         }
+
+        return back();
+    }
+
+    public function publish(string $type)
+    {
+        abort_unless(in_array($type, Templates::TYPES, true) && ($draft = Design::draft("template:$type")) !== null, 404);
+        Design::publish("template:$type", $draft);
+        Design::discard("template:$type");
+        Notice::success(__('Published'));
 
         return back();
     }
@@ -83,11 +96,11 @@ class TemplatesController extends Controller
     {
         abort_unless(in_array($type, Templates::TYPES, true), 404);
 
-        return redirect('/admin/design/preview?to='.rawurlencode($this->example($type) ?? '/'));
+        return redirect('/admin/design/preview?to='.rawurlencode(self::example($type) ?? '/'));
     }
 
     /** Where on the site this kind of page can be seen, if there is one yet. */
-    private function example(string $type): ?string
+    public static function example(string $type): ?string
     {
         $slug = fn (string $model) => $model::where('published', true)->where('audience', 'all')->latest('id')->value('slug');
 
@@ -111,8 +124,16 @@ class TemplatesController extends Controller
 
     public function options(Request $request)
     {
-        Design::publish('template:header', ['sticky' => (bool) $request->validate(['sticky' => ['required', 'boolean']])['sticky']]);
-        Notice::success(__('Saved'));
+        $sticky = (bool) $request->validate(['sticky' => ['required', 'boolean']])['sticky'];
+        $draft = ['sticky' => $sticky] + (Design::draft('template:header') ?? []);
+
+        // Switched back to how it is, with nothing else waiting, is no draft at all.
+        if (array_keys($draft) === ['sticky'] && $sticky === Design::live('template:header')['sticky']) {
+            Design::discard('template:header');
+        } else {
+            Design::saveDraft('template:header', $draft);
+            Notice::success(__('Draft saved. The public site is unchanged.'));
+        }
 
         return back();
     }

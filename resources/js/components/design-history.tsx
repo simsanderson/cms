@@ -7,7 +7,7 @@ import { __ } from '@/lib/words';
 export type Version = { id: number; when: string; who: string | null };
 
 /** What was published before, newest first: each can be looked at on the site, or brought back. */
-export function DesignHistory({ open, versions, to, onClose }: { open: boolean; versions: Version[]; to: string; onClose: () => void }) {
+export function DesignHistory({ open, versions, to, onClose }: { open: boolean; versions: Version[]; to: string | null; onClose: () => void }) {
     const [restoring, setRestoring] = useState<number | null>(null);
 
     return (
@@ -17,7 +17,7 @@ export function DesignHistory({ open, versions, to, onClose }: { open: boolean; 
                     {versions.map((one, i) => (
                         <li key={one.id} className="flex flex-wrap items-center gap-2 text-sm">
                             <span className="me-auto">{one.when}{one.who ? ` · ${one.who}` : ''}{i === 0 ? ` · ${__('Current')}` : ''}</span>
-                            <Button asChild size="sm" variant="ghost"><a href={`/admin/design/preview?version=${one.id}&to=${encodeURIComponent(to)}`} target="_blank" rel="noopener">{__('View')}</a></Button>
+                            {to !== null && <Button asChild size="sm" variant="ghost"><a href={`/admin/design/preview?version=${one.id}&to=${encodeURIComponent(to)}`} target="_blank" rel="noopener">{__('View')}</a></Button>}
                             {i > 0 && <Button type="button" size="sm" variant="outline" onClick={() => setRestoring(one.id)}>{__('Bring back')}</Button>}
                         </li>
                     ))}

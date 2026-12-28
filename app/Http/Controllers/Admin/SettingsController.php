@@ -72,7 +72,7 @@ class SettingsController extends Controller
             'store' => $user->can('users') ? $this->store() : null,
             'mail' => $user->can('owner') ? $this->mailValues() : null,
             'templates' => $user->can('users') ? $this->templates() : null,
-            'stickyHeader' => (bool) (Setting::group('header')['sticky'] ?? false),
+            'stickyHeader' => (bool) (Design::draft('template:header')['sticky'] ?? Setting::group('header')['sticky'] ?? false),
             'languageChoices' => $user->can('users') ? [
                 'added' => (object) Languages::others(),
                 'site' => Languages::site(),
@@ -116,6 +116,8 @@ class SettingsController extends Controller
         return collect(Templates::labels())->map(fn (string $label, string $key) => [
             'key' => $key, 'label' => $label, 'changed' => in_array($key, $changed, true),
             'drafted' => isset($drafts["template:$key"]), 'history' => Design::history("template:$key"),
+            // Where an earlier layout of this kind can be looked at, if such a page exists.
+            'at' => TemplatesController::example($key),
         ])->values()->all();
     }
 

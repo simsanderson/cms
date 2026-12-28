@@ -133,14 +133,14 @@ abstract class ContentController extends ListController
     public function update(Request $request, int $id)
     {
         $record = $this->model::findOrFail($id);
-        $this->keep($record, $this->validated($request, $record));
+        $this->keep($record, $this->validated($request, $record), $request->boolean('design_later'));
         Notice::success(__('Saved'));
 
         return back();
     }
 
     /** Saves, with the translations: each is marked with the words it was made from. */
-    private function keep(Model $record, array $data): void
+    private function keep(Model $record, array $data, bool $designLater = false): void
     {
         $sent = $data['translations'] ?? [];
         unset($data['translations']);
@@ -154,6 +154,16 @@ abstract class ContentController extends ListController
 
             if ($bad !== []) {
                 throw ValidationException::withMessages(collect($bad)->mapWithKeys(fn (string $name) => ["design.$name" => __('This value does not fit here. Nothing was saved.')])->all());
+            }
+        }
+
+        if (array_key_exists('design', $data)) {
+            // On a page people can read, the new design may wait; an empty one is still a change.
+            if ($designLater && $record->published) {
+                $record->design_draft = $data['design'] ?? [];
+                unset($data['design']);
+            } else {
+                $record->design_draft = null;
             }
         }
 
@@ -328,7 +338,9 @@ abstract class ContentController extends ListController
     {
         $record = $this->model::findOrFail($id);
 
-        return $this->shownAs($record, $record->draft === null ? [] : ['blocks' => $record->draft]);
+        $copy = $record->draft === null ? [] : ['blocks' => $record->draft];
+
+        return $this->shownAs($record, $record->design_draft === null ? $copy : $copy + ['design' => $record->design_draft]);
     }
 
     public function version(int $id, int $revision)
@@ -345,6 +357,7 @@ abstract class ContentController extends ListController
 
         $record->fill($data);
         $record->draft = null;
+        $record->design_draft = null;
         $record->save();
         Notice::success(__('Brought back'));
 
@@ -389,7 +402,8 @@ abstract class ContentController extends ListController
             'id' => $record->id,
             'record' => [
                 'title' => $record->title ?? '', 'slug' => $record->slug ?? '', 'body' => $record->body ?? '', 'blocks' => $record->blocks,
-                'design' => (object) Theme::clean($record->design),
+                'design' => (object) Theme::clean($record->design_draft ?? $record->design),
+                'design_later' => $record->design_draft !== null,
                 'excerpt' => $record->excerpt ?? '', 'published' => (bool) $record->published,
                 'is_home' => (bool) $record->is_home, 'image_id' => $record->image_id, 'audience' => $record->audience ?? 'all',
                 'translations' => (object) collect(Languages::others())->map(fn ($name, $code) => [

@@ -39,6 +39,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::post('/templates/options', [TemplatesController::class, 'options']);
         Route::get('/templates/{type}/preview', [TemplatesController::class, 'preview']);
         Route::delete('/templates/{type}/draft', [TemplatesController::class, 'discardDraft']);
+        Route::post('/templates/{type}/publish', [TemplatesController::class, 'publish']);
         Route::get('/templates/{type}/builder', [TemplatesController::class, 'builder']);
         Route::put('/templates/{type}/blocks', [TemplatesController::class, 'save']);
         Route::delete('/templates/{type}', [TemplatesController::class, 'reset']);

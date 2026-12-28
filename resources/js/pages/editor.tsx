@@ -18,7 +18,7 @@ type Words = { title: string; excerpt: string; body: string; blocks: Record<stri
 
 type Props = {
     title: string; path: string; prefix: string; kind: 'page' | 'post'; id: number | null;
-    record: { title: string; slug: string; body: string; blocks: Block[] | null; excerpt: string; published: boolean; is_home: boolean; image_id: number | null; audience: string; design: Design; translations: Record<string, Words> };
+    record: { title: string; slug: string; body: string; blocks: Block[] | null; excerpt: string; published: boolean; is_home: boolean; image_id: number | null; audience: string; design: Design; design_later: boolean; translations: Record<string, Words> };
     designFields: DesignField[];
     designInherited: Design;
     audiences: { value: string; label: string }[]; languages: Record<string, string>;
@@ -225,6 +225,13 @@ export default function Editor({ title, path, prefix, kind, id, record, image, v
                     <p className="text-muted-foreground text-sm">{__('Only this page. What you leave empty looks like the rest of the site.')}</p>
                     {designing && id && view && <div className="sticky top-2 z-10"><DesignPreview url={record.published ? view : `${path}/${id}/preview`} tokens={layer(designInherited, form.data.design)} /></div>}
                     <DesignFields fields={designFields} inherited={designInherited} value={form.data.design} errors={errors} onChange={(design) => form.setData('design', design)} />
+                    {record.published && id && (
+                        <>
+                            <Toggle label={__('Keep this design as a draft')} help={__('Saving then leaves the public page as it looks now. Turn this off and save to publish it.')}
+                                checked={form.data.design_later} onChange={(value) => form.setData('design_later', value)} />
+                            {record.design_later && <div><Button asChild size="sm" variant="outline"><a href={`${path}/${id}/preview`} target="_blank" rel="noopener">{__('View draft')}</a></Button></div>}
+                        </>
+                    )}
                 </div>
             </details>
             {kind === 'page' && <Toggle label={__('Use as the home page')} checked={form.data.is_home} onChange={(value) => form.setData('is_home', value)} />}

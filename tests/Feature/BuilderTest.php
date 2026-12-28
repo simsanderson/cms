@@ -184,6 +184,7 @@ it('builds the header and footer from blocks, the built-in ones looking as befor
     $this->actingAs($owner)->put('/admin/templates/footer/blocks', ['blocks' => [['type' => 'copyright', 'props' => ['text' => 'Our Fellowship']]]])->assertSessionHasNoErrors();
     $this->put('/admin/templates/header/blocks', ['blocks' => [['type' => 'site-name']]]);
     $this->post('/admin/templates/options', ['sticky' => true]);
+    $this->post('/admin/templates/header/publish');
 
     $this->get('/about')->assertSee('Our Fellowship')->assertSee('<footer', false)->assertDontSee('id="site-menu"', false)->assertSee('top sticky', false);
 });

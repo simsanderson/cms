@@ -13,7 +13,7 @@ class Page extends Model
 
     protected $fillable = ['audience', 'image_id', 'title', 'slug', 'body', 'blocks', 'design', 'published', 'is_home'];
 
-    protected $casts = ['blocks' => 'array', 'design' => 'array', 'published' => 'boolean', 'is_home' => 'boolean'];
+    protected $casts = ['blocks' => 'array', 'design' => 'array', 'design_draft' => 'array', 'published' => 'boolean', 'is_home' => 'boolean'];
 
     protected static function booted(): void
     {

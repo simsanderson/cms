@@ -15,7 +15,7 @@ import { __ } from '@/lib/words';
 type Mail = Record<'host' | 'port' | 'username' | 'password' | 'from_address' | 'from_name', string | number>;
 type Props = {
     tab: string;
-    templates: { key: string; label: string; changed: boolean; drafted: boolean; history: Version[] }[] | null;
+    templates: { key: string; label: string; changed: boolean; drafted: boolean; history: Version[]; at: string | null }[] | null;
     stickyHeader: boolean;
     store: {
         currency: string; currencies: string[]; priced: boolean; people: { id: number; name: string }[]; notify: number[]; emails: string;
@@ -214,6 +214,8 @@ function TemplatesTab({ templates, stickyHeader }: { templates: NonNullable<Prop
                     <li key={one.key} className="flex flex-wrap items-center gap-2 border-b pb-2 last:border-0 last:pb-0">
                         <span className="me-auto text-sm font-medium">{one.label}{one.drafted && <span className="text-muted-foreground font-normal"> · {__('Unpublished draft')}</span>}</span>
                         {one.drafted && <Button asChild variant="ghost" size="sm"><a href={`/admin/templates/${one.key}/preview`} target="_blank" rel="noopener">{__('Preview')}</a></Button>}
+                        {one.drafted && <Button type="button" size="sm" onClick={() => router.post(`/admin/templates/${one.key}/publish`, {}, { preserveScroll: true })}>{__('Publish')}</Button>}
+                        {one.drafted && <Button type="button" variant="ghost" size="sm" onClick={() => router.delete(`/admin/templates/${one.key}/draft`, { preserveScroll: true })}>{__('Discard draft')}</Button>}
                         {one.history.length > 0 && <Button type="button" variant="ghost" size="sm" onClick={() => setLooking(one.key)}>{__('History')}</Button>}
                         {one.changed && <Button type="button" variant="ghost" size="sm" onClick={() => setResetting(one)}>{__('Reset')}</Button>}
                         <Button asChild variant="outline" size="sm"><Link href={`/admin/templates/${one.key}/builder`}>{__('Edit')}</Link></Button>
@@ -221,7 +223,7 @@ function TemplatesTab({ templates, stickyHeader }: { templates: NonNullable<Prop
                 ))}
             </ul>
             <Toggle label={__('Keep the header at the top while scrolling')} checked={stickyHeader} onChange={(sticky) => router.post('/admin/templates/options', { sticky }, { preserveScroll: true })} />
-            <DesignHistory open={looking !== null} versions={templates.find((one) => one.key === looking)?.history ?? []} to="/" onClose={() => setLooking(null)} />
+            <DesignHistory open={looking !== null} versions={templates.find((one) => one.key === looking)?.history ?? []} to={templates.find((one) => one.key === looking)?.at ?? null} onClose={() => setLooking(null)} />
             <Confirm open={resetting !== null} danger title={__('Reset')} question={__('Go back to the built-in layout for “:name”? You can bring yours back from History.', { name: resetting?.label ?? '' })}
                 onClose={() => setResetting(null)} onYes={() => router.delete(`/admin/templates/${resetting!.key}`, { preserveScroll: true })} />
         </Card>
