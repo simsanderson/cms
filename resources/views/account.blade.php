@@ -1,5 +1,32 @@
 <x-templated type="account" :title="__('My account')">
     <div class="form">
+        @if ($downloads->isNotEmpty())
+            <h2>{{ __('My downloads') }}</h2>
+            <ul class="cart">
+                @foreach ($downloads as $item)
+                    <li>
+                        <span class="cart-what">{{ $item->label() }}</span>
+                        <a href="{{ url('/order/'.$item->order->token.'/file/'.$item->id) }}" aria-label="{{ __('Download') }}: {{ $item->label() }}">{{ __('Download') }}</a>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+        <h2>{{ __('My orders') }}</h2>
+        @if ($orders->isEmpty())
+            <p>{{ __('You have not ordered anything yet.') }}</p>
+        @else
+            <ul class="cart">
+                @foreach ($orders as $order)
+                    <li>
+                        <span class="cart-what"><a href="{{ url('/order/'.$order->token) }}">{{ __('Order :number', ['number' => $order->number()]) }}</a> · {{ $order->created_at->translatedFormat('j F Y') }}</span>
+                        <span>{{ $order->statusLabel() }}</span>
+                        <span>{{ $order->money($order->total) }}</span>
+                    </li>
+                @endforeach
+            </ul>
+            {{ $orders->links() }}
+        @endif
+        <h2>{{ __('My details') }}</h2>
         <p>{{ $user->name }} · {{ $user->email }}</p>
         @if ($user->number)
             <p>{{ __('Your member number') }}: <strong>{{ $user->number }}</strong></p>

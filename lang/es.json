@@ -1430,5 +1430,9 @@
     ":name was approved": "Se aprobó a :name",
     ":name was declined": "Se rechazó a :name",
     "Send a copy of the approved and declined messages to": "Enviar una copia de los mensajes de aprobación y rechazo a",
-    "One email address on each line.": "Una dirección de correo en cada línea."
+    "One email address on each line.": "Una dirección de correo en cada línea.",
+    "My downloads": "Mis descargas",
+    "My orders": "Mis pedidos",
+    "You have not ordered anything yet.": "Todavía no ha pedido nada.",
+    "My details": "Mis datos"
 }

@@ -84,4 +84,5 @@ If a package is preferred: **Lunar core** is the one to take. It runs on our PHP
   pirateship.com are given keys, and keys can be made by hand and removed in Settings, Store. Recent requests are listed
   there, because Pirate Ship does not publish what it asks for. **Not yet connected to a real Pirate Ship account.**
   A firewall or bot blocker must let "Pirate Ship WooCommerce Integration" through.
-- Not built: refunds from here, and a list of past orders for signed-in buyers (item 102).
+- My account (`/account`, item 102) lists a signed-in buyer's downloads and orders, including those placed as a guest with
+  the same email, and is one press from the header. Not built: refunds from here.

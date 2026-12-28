@@ -20,6 +20,10 @@
     <div @class(['top', 'sticky' => \App\Services\Design::shown('template:header')['sticky']])>
         <header>
             {!! $header !!}
+            {{-- A header the site laid out without it still has the way to their own page. --}}
+            @if (auth()->check() && ! str_contains($header, 'class="member-number"'))
+                @include('blocks.member-number')
+            @endif
         </header>
     </div>
     <main @class(['blocks' => $blocks])>

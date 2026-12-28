@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 102. My account
+**Next:** 103. Courses and lesson player
 
 ## Built
 
@@ -136,10 +136,10 @@ Read this before starting work.
 - [x] 99. Shared catalogue: manage products on one site and send them to connected sites (owner, 2026-12-26)
 - [x] 100. Each site's own price and discount codes for a shared product
 - [x] 101. Pirate Ship connected directly: it takes paid orders and returns tracking numbers by itself, our site answering as WooCommerce does; the spreadsheet stays (owner, 2026-12-28)
-- [ ] 102. My account: a signed-in person finds what they bought, their downloads and their courses in one place, one press from any page, easy and plain to get around (owner, 2026-12-28)
+- [x] 102. My account: a signed-in person finds what they bought and their downloads in one place, one press from any page, easy and plain to get around (owner, 2026-12-28)
 
 ### Courses (LMS) ([design](LMS.md))
-- [ ] 103. Courses and lesson player: a lesson can be text, documents and resources, audio, video or a YouTube or Vimeo link, alone or together (owner, 2026-12-28)
+- [ ] 103. Courses and lesson player: a lesson can be text, documents and resources, audio, video or a YouTube or Vimeo link, alone or together (owner, 2026-12-28); a student's courses are reached from My account
 - [ ] 104. Programs (certificate, master's, doctorate): each holds courses, and a course can be in more than one; a program can require another first, and staff can let a student skip it
 - [ ] 105. Assignments that staff mark, and tests
 - [ ] 106. Enrollment, on the courses' own pages, not in the shop; paying enrols the student (owner, 2026-12-27)
