@@ -183,6 +183,14 @@ Read this before starting work.
 
 ### Migration (owner: after the system is built)
 - [ ] 134. Rebuild an existing WordPress site in full here, with its pages, posts, media, members and the numbers they already have, forms, events and store (owner, 2026-12-26)
+  - [ ] 134.1 A copy being worked on is safe: hidden from search engines, and mail goes to staff only
+  - [ ] 134.2 Bring over media, pages and menus, rebuilding builder pages as blocks
+  - [ ] 134.3 Forms take a file upload, for sign-ups that ask for a document
+  - [ ] 134.4 Bring over products, their options and who may see them, past orders and events
+  - [ ] 134.5 Bring over members with the numbers they have; they sign in with the number or email and set a new password
+  - [ ] 134.6 Old web addresses lead to the new ones
+  - [ ] 134.7 Card payments the way the shop takes them now, or through PayPal (owner to choose)
+  - [ ] 134.8 Visitor statistics with the site's own measurement number
 
 ### Testing by the owner (after building, and after the first site is rebuilt: owner, 2026-12-28)
 - [ ] 135. Owner runs the setup wizard on a fresh test site
