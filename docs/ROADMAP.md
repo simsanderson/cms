@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 129. Log of every AI change, with undo
+**Next:** 130. AI companion through OpenRouter, able to change anything, code included
 
 ## Built
 
@@ -175,7 +175,7 @@ Read this before starting work.
 - [x] 128. Newsletter through an email service, Constant Contact first and built so others can be added: readers sign up on the site and go onto its list, the site makes an email from the new posts (ads can run in it), and the service sends it and handles leaving (owner, 2026-12-28)
 
 ### AI and MCP
-- [ ] 129. Log of every AI change, with undo
+- [x] 129. Log of every AI change, with undo
 - [ ] 130. AI companion through OpenRouter, able to change anything, code included
 - [ ] 131. AI works across the circle in use
 - [ ] 132. AI makes pictures through OpenRouter, the app icon first: describe it, see choices, keep one in Media

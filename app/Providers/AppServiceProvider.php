@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use App\Enums\Role;
 use App\Models\PushSubscription;
 use App\Models\User;
+use App\Services\AiLog;
 use App\Services\DatabaseLoader;
 use App\Services\MailConfig;
 use Illuminate\Auth\Events\Logout;
@@ -44,6 +45,11 @@ class AppServiceProvider extends ServiceProvider
                 Cookie::queue(cookie()->forever('locale', $event->user->locale));
             }
         });
+
+        // While an AI is at work, what it saves and removes is noted so it can be taken back.
+        foreach (['created', 'updated', 'deleted'] as $moment) {
+            Event::listen("eloquent.$moment: *", fn (string $name, array $data) => AiLog::note($moment, $data[0]));
+        }
 
         // A secure site makes secure links, whatever stands in front of it.
         if (str_starts_with((string) config('app.url'), 'https://')) {

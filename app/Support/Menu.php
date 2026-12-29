@@ -60,6 +60,7 @@ class Menu
                 $item('sites', __('Connected Sites'), '/admin/connected-sites', 'globe'),
                 $item('owner-sites', __('Circles'), '/admin/circles', 'circles'),
                 $item('owner-sites', __('Activity'), '/admin/activity', 'clipboard'),
+                $item('owner', __('AI changes'), '/admin/ai-changes', 'clipboard'),
                 // Those screens are hidden without two-step sign-in, so say why.
                 $user->role->managesUsers() && ! $user->hasTwoStepSignIn()
                     ? ['label' => __('Turn on two-step sign-in'), 'url' => '/admin/profile', 'icon' => 'lock'] : null,

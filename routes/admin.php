@@ -28,6 +28,7 @@ use App\Http\Controllers\Admin\MarkingController;
 use App\Http\Controllers\Admin\ApplicationsController;
 use App\Http\Controllers\Admin\EnrollmentsController;
 use App\Http\Controllers\Admin\AdsController;
+use App\Http\Controllers\Admin\AiChangesController;
 use App\Http\Controllers\Admin\NewsletterSetupController;
 use App\Http\Controllers\Admin\NewslettersController;
 use App\Http\Controllers\Admin\BylinesController;
@@ -78,6 +79,9 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::delete('/settings/languages/{code}', [SettingsController::class, 'removeLanguage']);
     });
     Route::middleware('can:owner')->group(function () {
+        Route::get('/ai-changes', [AiChangesController::class, 'index']);
+        Route::get('/ai-changes/{id}', [AiChangesController::class, 'show']);
+        Route::post('/ai-changes/{id}/undo', [AiChangesController::class, 'undo']);
         Route::post('/settings/newsletter/key', [NewsletterSetupController::class, 'key']);
         Route::get('/settings/newsletter/connect', [NewsletterSetupController::class, 'connect']);
         Route::get('/settings/newsletter/connected', [NewsletterSetupController::class, 'connected']);

@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\Role;
 use App\Services\WordingContribution;
 use App\Http\Controllers\Controller;
+use App\Models\Setting;
 use App\Models\Translation;
+use App\Services\AiLog;
 use App\Services\Languages;
 use App\Services\MachineTranslator;
 use App\Services\StringCatalog;
@@ -150,7 +152,8 @@ class TranslationsController extends Controller
             foreach (array_keys(Languages::others()) as $code) {
                 $waiting = collect($this->catalog->in($code))->where('status', '!=', 'done')->map(fn ($s) => $s['english'])->all();
                 $batch = array_slice($waiting, 0, $budget, true);
-                $done = $batch ? $translator->translate($batch, $code) : 0;
+                $done = $batch ? AiLog::record(__('Translated :count pieces of wording into :language', ['count' => count($batch), 'language' => Languages::all()[$code] ?? $code]), 'translator',
+                    fn () => $translator->translate($batch, $code), Setting::group('translator')['model'] ?? MachineTranslator::DEFAULT_MODEL) : 0;
                 $saved += $done;
                 $budget -= count($batch);
                 $left += count($waiting) - $done;

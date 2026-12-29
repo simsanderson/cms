@@ -230,3 +230,6 @@ Newsletter: under Settings, Newsletter, save the key and secret of an applicatio
 account, sign in, and pick the list and sending address. Put the "Newsletter sign-up" block on a page (or link to
 /newsletter); a reader is added only after following the link emailed to them. Under Newsletters, pick posts, preview,
 and press Send. Constant Contact sends it and handles people leaving.
+
+AI changes (menu, owner only) lists everything an AI changed, what it was before and after, and undoes it. Anything
+edited since is left alone unless you choose "Undo the rest".

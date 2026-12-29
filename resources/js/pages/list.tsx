@@ -75,7 +75,7 @@ export default function List({ title, columns, rows, headerActions, searchable, 
                         {rows.length === 0 && <tr><td colSpan={columns.length + 1} className="text-muted-foreground p-6 text-center">{__('Nothing here yet.')}</td></tr>}
                         {rows.map((row) => (
                             <tr key={row.id} className="border-b last:border-0">
-                                {columns.map((column) => <td key={column.key} className="px-3 py-2"><Cell value={row.cells[column.key]} /></td>)}
+                                {columns.map((column) => <td key={column.key} className="px-3 py-2 break-words whitespace-pre-line"><Cell value={row.cells[column.key]} /></td>)}
                                 <td className="px-3 py-1.5">
                                     <span className="flex justify-end gap-1">
                                         {row.actions.map((action) => <ActionButton key={action.label} action={action} variant="ghost" />)}

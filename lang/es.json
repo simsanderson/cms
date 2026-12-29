@@ -2315,5 +2315,21 @@
     "Send from": "Enviar desde",
     "An address confirmed at your email service.": "Una dirección confirmada en su servicio de correo.",
     "Sender name": "Nombre del remitente",
-    "Disconnect :service? Sign-ups and sending stop until you sign in again.": "¿Desconectar :service? Las suscripciones y los envíos se detienen hasta que vuelva a iniciar sesión."
+    "Disconnect :service? Sign-ups and sending stop until you sign in again.": "¿Desconectar :service? Las suscripciones y los envíos se detienen hasta que vuelva a iniciar sesión.",
+    "That file is outside the site.": "Ese archivo está fuera del sitio.",
+    "AI changes": "Cambios de la IA",
+    "What was done": "Qué se hizo",
+    "Asked by": "Pedido por",
+    "Changes": "Cambios",
+    "Undone": "Deshecho",
+    "Partly undone": "Deshecho en parte",
+    "In place": "Vigente",
+    "What changed": "Qué cambió",
+    "Undo the rest": "Deshacer el resto",
+    "These have been changed since the AI changed them. Put back how they were before the AI anyway? The later edits are lost.": "Estos se han cambiado desde que la IA los modificó. ¿Devolverlos de todos modos a como estaban antes de la IA? Las ediciones posteriores se pierden.",
+    "Put everything in this change back how it was?": "¿Devolver todo lo de este cambio a como estaba?",
+    "Before": "Antes",
+    "After": "Después",
+    ":undone put back, :skipped left because they have changed since": ":undone devueltos, :skipped sin tocar porque han cambiado desde entonces",
+    "Translated :count pieces of wording into :language": "Se tradujeron :count textos a :language"
 }
