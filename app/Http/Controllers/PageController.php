@@ -23,7 +23,8 @@ class PageController extends Controller
         }
 
         // Staff go to the admin to make one; anyone else would meet a locked door there.
-        return auth()->user()?->can('staff') ? redirect('/admin') : view('welcome-empty');
+        // In the Appearance preview's frame, the look is what they want to see.
+        return auth()->user()?->can('staff') && request()->headers->get('sec-fetch-dest') !== 'iframe' ? redirect('/admin') : view('welcome-empty');
     }
 
     public function show(string $slug)

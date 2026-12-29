@@ -115,6 +115,9 @@ class SettingsController extends Controller
             // Each style's own values: what shows while the site has not changed them.
             'starters' => collect(StarterSite::all())->map(fn (array $one, string $key) => ['key' => $key] + $one)->values(),
             'fresh' => StarterSite::fresh(),
+            'waiting' => count(Design::drafts()),
+            'sites' => auth()->user()->reachableSites()->orderBy('name')->get(['connected_sites.id', 'name']),
+            'circles' => \App\Models\Circle::has('sites')->orderBy('name')->get(['id', 'name']),
             'themes' => collect(Theme::themes())->map(fn (array $one, string $key) => ['key' => $key] + $one + [
                 'styles' => collect(Theme::styles($key))->map(fn (string $name, string $style) => ['key' => $style, 'name' => $name, 'tokens' => Theme::style($style, $key)])->values(),
             ])->values(),

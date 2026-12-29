@@ -34,6 +34,7 @@ use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\DesignController;
 use App\Http\Controllers\Admin\TemplatesController;
+use App\Http\Controllers\Admin\ThemeShareController;
 use App\Http\Controllers\Admin\TranslationsController;
 use App\Http\Controllers\Admin\UsersController;
 use App\Http\Controllers\Admin\WorksController;
@@ -73,6 +74,11 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
     });
     Route::middleware('can:owner')->group(function () {
         Route::post('/settings/starter', [DesignController::class, 'starter']);
+        Route::get('/settings/theme/export', [ThemeShareController::class, 'export']);
+        Route::post('/settings/theme/import', [ThemeShareController::class, 'import']);
+        Route::post('/settings/theme/publish', [ThemeShareController::class, 'publish']);
+        Route::delete('/settings/theme/drafts', [ThemeShareController::class, 'discard']);
+        Route::post('/settings/theme/send', [ThemeShareController::class, 'send']);
         Route::post('/settings/look', [DesignController::class, 'save']);
         Route::delete('/settings/look/draft', [DesignController::class, 'discard']);
         Route::post('/settings/icon', [SettingsController::class, 'saveIcon']);

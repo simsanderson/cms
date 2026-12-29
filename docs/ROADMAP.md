@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 125. Theme import, export and sharing across a circle
+**Next:** 126. Log of every AI change, with undo
 
 ## Built
 
@@ -167,7 +167,7 @@ Read this before starting work.
 - [x] 122. Finished theme: store
 - [x] 123. Finished theme: school and courses
 - [x] 124. Starter sites
-- [ ] 125. Theme import, export and sharing across a circle
+- [x] 125. Theme import, export and sharing across a circle
 
 ### AI and MCP
 - [ ] 126. Log of every AI change, with undo
@@ -186,3 +186,6 @@ Read this before starting work.
 - [ ] 135. Owner connects a real Pirate Ship account and an order makes the round trip (101)
 - [ ] 136. Owner tries USPS rates with real keys (97)
 - [ ] 137. Owner sends a product from one live site to another (99)
+- [ ] 138. Owner tries two live sites together: one sign-in, sending pages, courses and a theme, and orders across sites (32, 33, 113, 125)
+- [ ] 139. Owner tries an update from the Updates screen on a real host, and reads the emails in their mail program (17, 44)
+- [ ] 140. Owner tries machine translation with a real key, and sending a wording fix to the repository (37, 65)

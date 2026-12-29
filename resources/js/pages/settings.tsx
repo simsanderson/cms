@@ -80,7 +80,7 @@ function MailTab({ mail }: { mail: Mail }) {
     );
 }
 
-type Appearance = { style: string; design: Design; drafted: boolean; history: Version[]; fields: DesignField[]; theme: string; fresh: boolean; starters: { key: string; name: string; description: string }[]; themes: { key: string; name: string; description: string; styles: { key: string; name: string; tokens: Design }[] }[] };
+type Appearance = { style: string; design: Design; drafted: boolean; history: Version[]; fields: DesignField[]; theme: string; fresh: boolean; waiting: number; sites: { id: number; name: string }[]; circles: { id: number; name: string }[]; starters: { key: string; name: string; description: string }[]; themes: { key: string; name: string; description: string; styles: { key: string; name: string; tokens: Design }[] }[] };
 
 function StoreTab({ store }: { store: NonNullable<Props['store']> }) {
     const form = useForm({ currency: store.currency, notify: store.notify, emails: store.emails, shipping: store.shipping, tax_rates: store.tax_rates, tax_name: store.tax_name, tax_shipping: store.tax_shipping, usps: store.usps });
@@ -241,6 +241,53 @@ function TemplatesTab({ templates, stickyHeader }: { templates: NonNullable<Prop
             <DesignHistory open={looking !== null} versions={templates.find((one) => one.key === looking)?.history ?? []} to={templates.find((one) => one.key === looking)?.at ?? null} onClose={() => setLooking(null)} />
             <Confirm open={resetting !== null} danger title={__('Reset')} question={__('Go back to the built-in layout for “:name”? You can bring yours back from History.', { name: resetting?.label ?? '' })}
                 onClose={() => setResetting(null)} onYes={() => router.delete(`/admin/templates/${resetting!.key}`, { preserveScroll: true })} />
+        </Card>
+    );
+}
+
+/** Outside the look's own form: each of these acts at once. */
+function ThemeShare({ appearance }: { appearance: Appearance }) {
+    const [sites, setSites] = useState<number[]>([]);
+    const [circles, setCircles] = useState<number[]>([]);
+    const [asking, setAsking] = useState<'publish' | 'discard' | 'send' | null>(null);
+    const [file, setFile] = useState<File | null>(null);
+    const flip = (list: number[], id: number) => list.includes(id) ? list.filter((one) => one !== id) : [...list, id];
+    const after = { preserveState: false, preserveScroll: true, onFinish: () => setAsking(null) };
+
+    return (
+        <Card>
+            <h2 className="font-semibold">{__('Move or share this theme')}</h2>
+            <p className="text-muted-foreground text-sm">{__('The theme, colours, fonts, headers, footers and page layouts, with their pictures. Your pages and words stay here. A theme that arrives waits as a draft until you publish it.')}</p>
+            {appearance.waiting > 0 && (
+                <div className="flex flex-wrap items-center gap-2 rounded-lg border p-3">
+                    <span className="me-auto text-sm">{__('Drafts of the look waiting: :count', { count: String(appearance.waiting) })}</span>
+                    <Button asChild variant="outline" size="sm"><a href="/admin/design/preview?to=/" target="_blank" rel="noopener">{__('Preview the whole site')}</a></Button>
+                    <Button type="button" size="sm" onClick={() => setAsking('publish')}>{__('Publish all drafts')}</Button>
+                    <Button type="button" variant="ghost" size="sm" onClick={() => setAsking('discard')}>{__('Discard all drafts')}</Button>
+                </div>
+            )}
+            <div className="flex flex-wrap items-center gap-2">
+                <Button asChild variant="outline" size="sm"><a href="/admin/settings/theme/export">{__('Download as a file')}</a></Button>
+                <label className="text-sm">
+                    <span className="sr-only">{__('Theme file')}</span>
+                    <input type="file" accept=".zip" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+                </label>
+                <Button type="button" variant="outline" size="sm" disabled={!file} onClick={() => router.post('/admin/settings/theme/import', { file }, { preserveState: false, preserveScroll: true })}>{__('Load the file')}</Button>
+            </div>
+            {appearance.sites.length > 0 && (
+                <fieldset className="flex flex-wrap items-center gap-3">
+                    <legend className="mb-1 text-sm font-medium">{__('Send to sites')}</legend>
+                    {appearance.circles.map((one) => <Toggle key={'c' + one.id} label={__('Circle: :name', { name: one.name })} checked={circles.includes(one.id)} onChange={() => setCircles(flip(circles, one.id))} />)}
+                    {appearance.sites.map((one) => <Toggle key={one.id} label={one.name} checked={sites.includes(one.id)} onChange={() => setSites(flip(sites, one.id))} />)}
+                    <Button type="button" size="sm" disabled={!sites.length && !circles.length} onClick={() => setAsking('send')}>{__('Send')}</Button>
+                </fieldset>
+            )}
+            <Confirm open={asking === 'publish'} title={__('Publish all drafts')} question={__('Every waiting draft of the look goes public, including any you made yourself.')}
+                onClose={() => setAsking(null)} onYes={() => router.post('/admin/settings/theme/publish', {}, after)} />
+            <Confirm open={asking === 'discard'} danger title={__('Discard all drafts')} question={__('The unpublished changes are thrown away and the site stays as it is now public.')}
+                onClose={() => setAsking(null)} onYes={() => router.delete('/admin/settings/theme/drafts', after)} />
+            <Confirm open={asking === 'send'} title={__('Send')} question={__('Send this theme? It replaces any drafts of the look waiting there, and changes nothing public until published there.')}
+                onClose={() => setAsking(null)} onYes={() => router.post('/admin/settings/theme/send', { sites, circles }, after)} />
         </Card>
     );
 }
@@ -742,7 +789,7 @@ export default function Settings({ sermons, library, certificate, store, stickyH
                     <div><Button variant="outline" onClick={() => router.post('/admin/settings/test-notification', {}, { preserveScroll: true })}>{__('Send me a test')}</Button></div>
                 </Card>
             )}
-            {current === 'appearance' && appearance && <AppearanceTab appearance={appearance} />}
+            {current === 'appearance' && appearance && <><AppearanceTab appearance={appearance} /><ThemeShare appearance={appearance} /></>}
             {current === 'templates' && templates && <TemplatesTab templates={templates} stickyHeader={stickyHeader} />}
             {current === 'store' && store && <StoreTab store={store} />}
             {current === 'certificates' && certificate && <CertificatesTab certificate={certificate} />}

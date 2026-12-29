@@ -2222,5 +2222,21 @@
     "My work is marked": "Califican mi trabajo",
     "I earn a certificate": "Obtengo un certificado",
     "An event I signed up for is coming": "Se acerca un evento en el que me inscribí",
-    "Password, two-step sign-in and notices": "Contraseña, inicio de sesión en dos pasos y avisos"
+    "Password, two-step sign-in and notices": "Contraseña, inicio de sesión en dos pasos y avisos",
+    "This is not a theme file from a site like this one.": "Este no es un archivo de tema de un sitio como este.",
+    "The theme is waiting as a draft. Preview it, then publish it.": "El tema espera como borrador. Véalo y luego publíquelo.",
+    "Choose at least one site.": "Elija al menos un sitio.",
+    "A theme arrived": "Llegó un tema",
+    ":site sent its theme. It waits as a draft under Settings, Appearance.": ":site envió su tema. Espera como borrador en Ajustes, Apariencia.",
+    "Move or share this theme": "Llevar o compartir este tema",
+    "The theme, colours, fonts, headers, footers and page layouts, with their pictures. Your pages and words stay here. A theme that arrives waits as a draft until you publish it.": "El tema, los colores, las fuentes, los encabezados, los pies y los diseños de página, con sus imágenes. Sus páginas y textos se quedan aquí. Un tema que llega espera como borrador hasta que usted lo publique.",
+    "Drafts of the look waiting: :count": "Borradores del aspecto en espera: :count",
+    "Publish all drafts": "Publicar todos los borradores",
+    "Discard all drafts": "Descartar todos los borradores",
+    "Download as a file": "Descargar como archivo",
+    "Theme file": "Archivo de tema",
+    "Load the file": "Cargar el archivo",
+    "Circle: :name": "Círculo: :name",
+    "Every waiting draft of the look goes public, including any you made yourself.": "Todos los borradores del aspecto en espera se harán públicos, también los que haya hecho usted.",
+    "Send this theme? It replaces any drafts of the look waiting there, and changes nothing public until published there.": "¿Enviar este tema? Sustituye los borradores del aspecto que esperen allí y no cambia nada público hasta que se publique allí."
 }

@@ -214,3 +214,7 @@ giving button is added where payments are already set up.
 
 Members have a profile too, linked from My account: name, email, password, two-step sign-in, language and which notices
 they get.
+
+Under Settings, Appearance, the look (theme, colours, fonts, headers, footers and page layouts, with their pictures) can be
+downloaded as a file, loaded from one, or sent to connected sites and circles. It arrives as drafts: preview, then publish.
+The receiving site has to allow the sender to send pages and posts.

@@ -122,7 +122,7 @@ class ContentSharing
     }
 
     /** The same for blocks, where a picture or link may be nothing but the address. */
-    private function bringBlockFiles(ConnectedSite $from, array $blocks): array
+    public function bringBlockFiles(ConnectedSite $from, array $blocks): array
     {
         $alone = '~^(?:'.preg_quote($from->url, '~').')?/uploads/[A-Za-z0-9._-]+$~';
 

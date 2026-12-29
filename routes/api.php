@@ -1,5 +1,7 @@
 <?php
 
+use App\Services\Notifier;
+use App\Services\ThemePackage;
 use App\Support\Search;
 use App\Enums\Role;
 use App\Http\Middleware\ConnectedSiteAuth;
@@ -44,6 +46,18 @@ Route::middleware([ConnectedSiteAuth::class, 'throttle:120,1'])->group(function 
         abort_if($url === null, 403);
 
         return ['url' => $url];
+    });
+
+    // A theme lands as drafts: the owner here looks, then publishes it or throws it away.
+    Route::post('/theme', function (Request $request, ThemePackage $package, Notifier $notifier) {
+        $from = $request->attributes->get('connected_site');
+        abort_unless($from->may_send_content, 403);
+        $data = $request->validate(['format' => ['required', 'in:cms-theme'], 'look' => ['required', 'array'], 'templates' => ['present', 'array', 'max:40']]);
+        $package->receive($from, $data);
+        $notifier->send(User::where('role', Role::Owner)->get(), fn () => __('A theme arrived'),
+            fn () => __(':site sent its theme. It waits as a draft under Settings, Appearance.', ['site' => $from->name]), url('/admin/settings?tab=appearance'));
+
+        return ['received' => true];
     });
 
     Route::post('/content', function (Request $request, ContentSharing $sharing) {
