@@ -261,6 +261,10 @@ class ElementorPage
     {
         $html = preg_replace('~<(style|script)\b.*?</\1>~is', '', $html);
         $html = trim(($this->tidy)($html));
+        // Old styling on the words themselves would fight the site's design and get in the way of editing.
+        $html = preg_replace('~(<[a-z][a-z0-9]*\b[^<>]*?)\s(?:class|style)="[^"]*"~i', '$1', $html);
+        $html = preg_replace('~(<[a-z][a-z0-9]*\b[^<>]*?)\s(?:class|style)="[^"]*"~i', '$1', $html);
+        $html = preg_replace('~</?(?:div|span|section|article)\b[^<>]*>~i', '', $html);
 
         if ($html !== '' && ! str_contains($html, '<')) {
             $html = '<p>'.$html.'</p>';
