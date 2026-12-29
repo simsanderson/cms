@@ -212,6 +212,7 @@ Read this before starting work.
   - [ ] 134.10 Signed-in staff see a thin bar on the public site: edit what is on screen, add something new, open the admin (owner, 2026-12-29)
   - [ ] 134.11 Drop-down and phone menus wear the header's colours and the theme's (reported 2026-12-29)
   - [ ] 134.12 An avatar in the header, the person's picture or initials, opening their account menu; they can add a picture (owner, 2026-12-29)
+  - [ ] 134.13 Course and lesson screens like a learning system: lesson list beside the lesson, progress, next and previous, well-fitted video and documents, gentle transitions; checked from start to finish as a student (owner, 2026-12-29)
 
 ### Testing by the owner (after building, and after the first site is rebuilt: owner, 2026-12-28)
 - [ ] 135. Owner runs the setup wizard on a fresh test site

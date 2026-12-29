@@ -4,6 +4,7 @@ use App\Models\Ad;
 use App\Http\Controllers\NewsletterController;
 use App\Models\PushSubscription;
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AccountPictureController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\EnrollController;
 use App\Http\Controllers\EventController;
@@ -65,6 +66,8 @@ Route::get('/language/{code}', function (string $code) {
 
 // A member's own things; they have no admin.
 Route::get('/account', [AccountController::class, 'show'])->middleware('auth');
+Route::post('/account/picture', [AccountPictureController::class, 'store'])->middleware(['auth', 'throttle:10,1']);
+Route::delete('/account/picture', [AccountPictureController::class, 'destroy'])->middleware('auth');
 
 Route::get('/library', [LibraryController::class, 'index']);
 Route::match(['get', 'post'], '/library/subscribe', [LibraryController::class, 'subscribe'])->middleware(['auth', 'throttle:10,1']);

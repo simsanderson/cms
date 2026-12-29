@@ -61,6 +61,12 @@ class User extends Authenticatable implements HasLocalePreference
         $this->forceFill(['two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null])->save();
     }
 
+    /** Their own picture, where they have added one. */
+    public function avatarUrl(): ?string
+    {
+        return $this->avatar ? Storage::disk('uploads')->url($this->avatar) : null;
+    }
+
     public function memberLevel(): BelongsTo
     {
         return $this->belongsTo(MemberLevel::class);
@@ -129,6 +135,11 @@ class User extends Authenticatable implements HasLocalePreference
             }
         });
         static::deleted(fn (User $user) => self::remember($user->number));
+        static::deleted(function (User $user) {
+            if ($user->avatar) {
+                Storage::disk('uploads')->delete($user->avatar);
+            }
+        });
         // What they handed in goes with them.
         static::deleted(fn (User $user) => Storage::disk('local')->deleteDirectory('submissions/'.$user->id));
 

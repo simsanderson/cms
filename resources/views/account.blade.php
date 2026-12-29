@@ -47,7 +47,7 @@
             </ul>
         @endif
         @if ($courses->isNotEmpty() || $anyCourses)
-            <h2>{{ __('My courses') }}</h2>
+            <h2 id="courses">{{ __('My courses') }}</h2>
             @if ($courses->isNotEmpty())
                 <ul class="cart">
                     @foreach ($courses as $one)
@@ -118,7 +118,7 @@
                 @endforeach
             </ul>
         @endif
-        <h2>{{ __('My orders') }}</h2>
+        <h2 id="orders">{{ __('My orders') }}</h2>
         @if ($orders->isEmpty())
             <p>{{ __('You have not ordered anything yet.') }}</p>
         @else
@@ -133,7 +133,20 @@
             </ul>
             {{ $orders->links() }}
         @endif
-        <h2>{{ __('My details') }}</h2>
+        <h2 id="picture">{{ __('My details') }}</h2>
+        @if (session('picture'))<p class="sent" role="status">{{ session('picture') }}</p>@endif
+        @error('picture')<p class="errors" role="alert">{{ $message }}</p>@enderror
+        <div class="my-picture">
+            @include('avatar')
+            <form method="post" action="{{ url('/account/picture') }}" enctype="multipart/form-data">
+                @csrf
+                <label>{{ __('Your picture') }} <input type="file" name="picture" accept="image/jpeg,image/png,image/webp" required></label>
+                <button type="submit">{{ __('Save picture') }}</button>
+            </form>
+            @if ($user->avatar)
+                <form method="post" action="{{ url('/account/picture') }}">@csrf @method('DELETE')<button type="submit">{{ __('Remove picture') }}</button></form>
+            @endif
+        </div>
         <p>{{ $user->name }} · {{ $user->email }}</p>
         @if ($user->number)
             <p>{{ __('Your member number') }}: <strong>{{ $user->number }}</strong></p>

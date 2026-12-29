@@ -2508,5 +2508,12 @@
     "Words on dark sections": "Texto en secciones oscuras",
     "Staff tools": "Herramientas del personal",
     "Edit this page": "Editar esta página",
-    "Event": "Evento"
+    "Event": "Evento",
+    "Password and sign-in": "Contraseña y acceso",
+    "That picture could not be read.": "No se pudo leer esa imagen.",
+    "Your picture has been saved.": "Se guardó su foto.",
+    "Your picture has been removed.": "Se quitó su foto.",
+    "Your picture": "Su foto",
+    "Save picture": "Guardar foto",
+    "Remove picture": "Quitar foto"
 }

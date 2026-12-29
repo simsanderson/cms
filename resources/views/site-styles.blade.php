@@ -16,8 +16,16 @@
         footer::before { border-image-source: conic-gradient(var(--color-footer, transparent) 0 0); }
         header .name { color: inherit; font-family: var(--font-heading); font-weight: var(--text-heading-weight); text-decoration: none; margin-inline-end: auto; }
         header nav a, footer a { color: inherit; }
-        header .member-number { color: inherit; text-decoration: none; }
-        header .member-number:hover { text-decoration: underline; }
+        .avatar { display: inline-flex; align-items: center; justify-content: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; object-fit: cover; background: var(--color-accent); color: var(--color-on-accent, #fff); font-size: var(--text-small); font-weight: 700; flex: none; }
+        .account-menu { position: relative; }
+        .account-menu summary { list-style: none; cursor: pointer; display: flex; border-radius: 50%; }
+        .account-menu summary::-webkit-details-marker { display: none; }
+        .account-menu > div { position: absolute; top: calc(100% + var(--space-2)); inset-inline-end: 0; z-index: 60; width: max-content; min-width: 14rem; max-width: 85vw; box-sizing: border-box; padding: var(--space-2) 0; background: linear-gradient(var(--color-header, transparent), var(--color-header, transparent)), var(--color-surface); color: var(--color-on-header, var(--color-text)); border: 1px solid var(--color-line); border-top: 3px solid var(--color-accent); border-radius: 0 0 var(--corner-small) var(--corner-small); box-shadow: var(--shadow-raised); text-align: start; font-weight: 400; font-size: var(--text-small); white-space: normal; }
+        .account-menu p { margin: 0 0 var(--space-2); padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--color-line); overflow-wrap: anywhere; }
+        .account-menu > div a, .account-menu .signout button, header .account-menu .signout button { display: block; width: 100%; box-sizing: border-box; padding: .5rem var(--space-4); text-align: start; color: inherit; text-decoration: none; }
+        .account-menu > div a:hover, .account-menu .signout button:hover { background: color-mix(in srgb, var(--color-accent) 22%, transparent); }
+        .my-picture { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+        .my-picture .avatar { width: 5rem; height: 5rem; font-size: 1.5rem; }
         .menu a { text-decoration: none; }
         .menu a:hover { text-decoration: underline; }
         .signout { margin: 0; }
