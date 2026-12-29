@@ -219,6 +219,8 @@ Read this before starting work.
   - [x] 134.17 A sign-in page on the public site; signed-in people are not sent to the admin from sign-in or sign-up (reported 2026-12-29)
   - [x] 134.18 A long application can be what a site asks at sign-up, held for approval (owner, 2026-12-29)
   - [x] 134.19 The second site's certification page: course options two to a row, tighter spacing (owner, 2026-12-29)
+  - [ ] 134.20 Still missing on the second site: single classes bought on their own, the form for testing a new counselee, the remaining lecture videos (found 2026-12-29)
+  - [ ] 134.21 A long form can be saved and finished later, as the old application could (found 2026-12-29)
 
 ### Testing by the owner (after building, and after the first site is rebuilt: owner, 2026-12-28)
 - [ ] 135. Owner runs the setup wizard on a fresh test site
