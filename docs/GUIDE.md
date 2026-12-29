@@ -293,3 +293,11 @@ touch, and waits for your yes; if it fails it is turned off and you are told. Ba
 
 The companion can work across a circle: pick it under "Works on". Each other site must first allow it (on that site:
 Connected Sites, Edit, "That site's companion may read and change..."), and lists and undoes the changes itself.
+
+## Moving courses from Tutor LMS
+
+Make the export under Tutor's **Tools, Import/Export**, with user data kept. Write a plan file naming the old site,
+the course categories that make up each program, the old membership levels and the accounts, mark the new site as
+a copy being worked on, then run `php artisan cms:import-tutor export.zip plan.json`. Video-only courses arrive in
+the video library. Lesson-by-lesson progress is not in Tutor's export: finished courses come over as finished.
+Delete the export and the plan file afterwards, as both name people.

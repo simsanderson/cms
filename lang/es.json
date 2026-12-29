@@ -2496,5 +2496,11 @@
     "Folded up": "Plegado",
     "Files": "Archivos",
     ":count file|:count files": ":count archivo|:count archivos",
-    "The upload was interrupted. Try again.": "Se interrumpió la subida. Inténtelo de nuevo."
+    "The upload was interrupted. Try again.": "Se interrumpió la subida. Inténtelo de nuevo.",
+    "Bring courses and students over from a Tutor LMS export": "Traer cursos y estudiantes de una exportación de Tutor LMS",
+    "Mark this site as a copy being worked on first (Settings, Mail).": "Primero marque este sitio como copia en preparación (Ajustes, Correo).",
+    "The plan file could not be read.": "No se pudo leer el archivo del plan.",
+    "Not brought: :address": "No se trajo: :address",
+    "That export file could not be opened.": "No se pudo abrir el archivo de exportación.",
+    "Video library, paid on the old site": "Videoteca, pagada en el sitio anterior"
 }
