@@ -4,7 +4,7 @@ namespace App\Blocks\Types;
 
 use App\Blocks\Block;
 use App\Models\Post;
-use App\Support\Audience;
+use App\Models\Section;
 
 class LatestPosts extends Block
 {
@@ -28,6 +28,7 @@ class LatestPosts extends Block
         return [
             $this->field('title', 'text', __('Title')),
             $this->choice('count', __('How many'), ['3' => '3', '6' => '6', '9' => '9']),
+            $this->choice('section', __('Section'), ['' => __('Every section')] + Section::orderBy('position')->orderBy('name')->pluck('name', 'slug')->all()),
         ];
     }
 
@@ -38,10 +39,8 @@ class LatestPosts extends Block
 
     public function data(array $props): array
     {
-        // Only what this reader may open.
-        $audience = new Audience($user = auth()->user());
-        $posts = Post::where('published', true)
-            ->when(! $user?->role->editsContent(), fn ($query) => $query->whereIn('audience', array_values(array_filter(array_keys(Audience::options()), $audience->allows(...)))));
+        $posts = Post::for(auth()->user())->with('image')
+            ->when(filled($props['section'] ?? ''), fn ($query) => $query->whereHas('section', fn ($query) => $query->where('slug', $props['section'])));
 
         return ['posts' => $posts->latest('published_at')->latest('id')->limit(min(9, max(1, (int) ($props['count'] ?? 3))))->get()];
     }

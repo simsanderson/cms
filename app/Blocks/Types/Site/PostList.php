@@ -19,7 +19,7 @@ class PostList extends SiteBlock
 
     public function where(): array
     {
-        return ['blog'];
+        return ['blog', 'section', 'byline'];
     }
 
     public function data(array $props): array

@@ -8,6 +8,7 @@
     @if ($draft)<meta name="robots" content="noindex">@endif
     @include('theme-switch')
     @include('pwa', ['manifest' => 'app-manifest'])
+    <link rel="alternate" type="application/rss+xml" title="{{ config('app.name') }}" href="{{ url('feed') }}">
     @include('theme-tokens')
     @include('site-styles')
     @include('block-styles')

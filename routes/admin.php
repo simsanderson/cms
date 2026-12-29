@@ -27,6 +27,8 @@ use App\Http\Controllers\Admin\LessonsController;
 use App\Http\Controllers\Admin\MarkingController;
 use App\Http\Controllers\Admin\ApplicationsController;
 use App\Http\Controllers\Admin\EnrollmentsController;
+use App\Http\Controllers\Admin\BylinesController;
+use App\Http\Controllers\Admin\SectionsController;
 use App\Http\Controllers\Admin\ProductsController;
 use App\Http\Controllers\Admin\ProgramsController;
 use App\Http\Controllers\Admin\SavedBlocksController;
@@ -195,6 +197,8 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::put('/lessons/{id}', [LessonsController::class, 'update'])->whereNumber('id');
         Route::post('/lessons/{id}/move', [LessonsController::class, 'move'])->whereNumber('id');
         Route::delete('/lessons/{id}', [LessonsController::class, 'destroy'])->whereNumber('id');
+        Route::resource('sections', SectionsController::class)->only('index', 'store', 'update', 'destroy')->parameters(['sections' => 'id']);
+        Route::resource('bylines', BylinesController::class)->only('index', 'store', 'update', 'destroy')->parameters(['bylines' => 'id']);
         foreach (['pages' => PagesController::class, 'posts' => PostsController::class] as $path => $controller) {
             Route::post("/$path/translate", [$controller, 'translate'])->middleware('throttle:20,1');
             Route::get("/$path/{id}/builder", [$controller, 'builder']);

@@ -218,3 +218,7 @@ they get.
 Under Settings, Appearance, the look (theme, colours, fonts, headers, footers and page layouts, with their pictures) can be
 downloaded as a file, loaded from one, or sent to connected sites and circles. It arrives as drafts: preview, then publish.
 The receiving site has to allow the sender to send pages and posts.
+
+For a newspaper or magazine: make Sections and Bylines, give each post one of each, and set "Publish on" to hold a post
+until a time. Each section and writer has a page, the "News front page" block lays out the home page, and feed readers
+use /feed.

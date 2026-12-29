@@ -2238,5 +2238,22 @@
     "Load the file": "Cargar el archivo",
     "Circle: :name": "Círculo: :name",
     "Every waiting draft of the look goes public, including any you made yourself.": "Todos los borradores del aspecto en espera se harán públicos, también los que haya hecho usted.",
-    "Send this theme? It replaces any drafts of the look waiting there, and changes nothing public until published there.": "¿Enviar este tema? Sustituye los borradores del aspecto que esperen allí y no cambia nada público hasta que se publique allí."
+    "Send this theme? It replaces any drafts of the look waiting there, and changes nothing public until published there.": "¿Enviar este tema? Sustituye los borradores del aspecto que esperen allí y no cambia nada público hasta que se publique allí.",
+    "New section": "Nueva sección",
+    "Lower numbers come first.": "Los números menores van primero.",
+    "Bylines": "Firmas",
+    "New byline": "Nueva firma",
+    "About them": "Acerca de la persona",
+    "Upload it under Media first.": "Súbala primero en Multimedia.",
+    "Every section": "Todas las secciones",
+    "Date, writer and section": "Fecha, autor y sección",
+    "Section pages": "Páginas de sección",
+    "Writer pages": "Páginas de autor",
+    "Set for :date": "Programada para el :date",
+    "Byline": "Firma",
+    "Publish on": "Publicar el",
+    "A later time holds a published post back until then.": "Una hora posterior retiene una entrada publicada hasta entonces.",
+    "By :name": "Por :name",
+    "News front page": "Portada de noticias",
+    "Stories in each section": "Notas en cada sección"
 }

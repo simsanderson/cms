@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Concerns;
 
+use App\Models\Post;
 use App\Support\Audience;
 use Illuminate\Database\Eloquent\Model;
 
@@ -11,13 +12,19 @@ trait ReadsContent
     private function mayRead(Model $record): bool
     {
         return (bool) auth()->user()?->role->editsContent()
-            || ($record->published && (new Audience(auth()->user()))->allows($record->audience));
+            || ($this->out($record) && (new Audience(auth()->user()))->allows($record->audience));
+    }
+
+    /** A post set for a later time is not there yet either. */
+    private function out(Model $record): bool
+    {
+        return $record instanceof Post ? $record->isOut() : (bool) $record->published;
     }
 
     /** A draft is not there; something kept for members asks a visitor to sign in. */
     private function refuse(Model $record)
     {
-        abort_unless($record->published, 404);
+        abort_unless($this->out($record), 404);
 
         // Where a membership that opens it can be joined, it is offered rather than a shut door.
         if (($levels = Audience::opening($record->audience))->isNotEmpty()) {

@@ -124,6 +124,7 @@ class StringCatalog
         // What the site calls its sermons and their fields, where it has its own words.
         array_push($texts, ...array_values(array_intersect_key(Setting::group('sermons'), array_flip(SermonSection::LABELS))));
 
+        array_push($texts, ...\App\Models\Section::pluck('name')->all());
         array_push($texts, ...\App\Models\Blog::pluck('name')->all(), ...\App\Models\Blog::whereNotNull('about')->pluck('about')->all());
 
         foreach (['series', 'service'] as $column) {

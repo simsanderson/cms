@@ -37,6 +37,7 @@ class SiteSearch
 
         foreach ([Page::class, Post::class, Product::class, Course::class, Program::class, Event::class, Sermon::class, BlogEntry::class, Video::class] as $model) {
             $records = $model::where('published', true)
+                ->when($model === Post::class, fn ($query) => $query->out())
                 // Sermons are open to all and have no such column.
                 ->when(! $user?->role->editsContent() && ! in_array($model, [Sermon::class, BlogEntry::class, Video::class], true), fn ($query) => $query->whereIn('audience', $allowed))
                 ->when($model === BlogEntry::class, fn ($query) => $query->with('blog')->whereHas('blog', fn ($query) => $query->where('published', true)))

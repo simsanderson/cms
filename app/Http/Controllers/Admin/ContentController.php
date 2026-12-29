@@ -7,7 +7,9 @@ use App\Blocks\Context;
 use App\Blocks\Templates;
 use App\Services\Theme;
 use App\Blocks\Layouts;
+use App\Models\Byline;
 use App\Models\Form;
+use App\Models\Section;
 use App\Models\Media;
 use App\Models\Page;
 use App\Models\Revision;
@@ -23,6 +25,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -164,6 +167,15 @@ abstract class ContentController extends ListController
                 unset($data['design']);
             } else {
                 $record->design_draft = null;
+            }
+        }
+
+        // Sent with the sender's offset, kept as the same moment here. Left empty, it stays as it was.
+        if (array_key_exists('published_at', $data)) {
+            if (filled($data['published_at'])) {
+                $data['published_at'] = Carbon::parse($data['published_at'])->setTimezone(config('app.timezone'));
+            } else {
+                unset($data['published_at']);
             }
         }
 
@@ -404,7 +416,9 @@ abstract class ContentController extends ListController
                 'title' => $record->title ?? '', 'slug' => $record->slug ?? '', 'body' => $record->body ?? '', 'blocks' => $record->blocks,
                 'design' => (object) Theme::clean($record->design_draft ?? $record->design),
                 'design_later' => $record->design_draft !== null,
-                'excerpt' => $record->excerpt ?? '', 'published' => (bool) $record->published,
+                'excerpt' => $record->excerpt ?? '',
+                'section_id' => (string) $record->section_id, 'byline_id' => (string) $record->byline_id, 'published_at' => $record->published_at?->toIso8601String() ?? '',
+                'published' => (bool) $record->published,
                 'is_home' => (bool) $record->is_home, 'image_id' => $record->image_id, 'audience' => $record->audience ?? 'all',
                 'translations' => (object) collect(Languages::others())->map(fn ($name, $code) => [
                     'title' => $record->translations[$code]['title'] ?? '', 'excerpt' => $record->translations[$code]['excerpt'] ?? '',
@@ -412,6 +426,8 @@ abstract class ContentController extends ListController
                     'blocks' => (object) ($record->translations[$code]['blocks'] ?? []),
                 ])->all(),
             ],
+            'sections' => $post ? Section::orderBy('position')->orderBy('name')->get(['id', 'name']) : [],
+            'bylines' => $post ? Byline::orderBy('name')->get(['id', 'name']) : [],
             'audiences' => collect(Audience::options())->map(fn (string $label, string $value) => compact('value', 'label'))->values(),
             'languages' => (object) Languages::others(),
             'behind' => array_keys(array_filter($record->translations ?? [], fn ($one) => ($one['mark'] ?? null) !== $record->wordsMark())),

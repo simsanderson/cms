@@ -18,11 +18,13 @@ type Words = { title: string; excerpt: string; body: string; blocks: Record<stri
 
 type Props = {
     title: string; path: string; prefix: string; kind: 'page' | 'post'; id: number | null;
-    record: { title: string; slug: string; body: string; blocks: Block[] | null; excerpt: string; published: boolean; is_home: boolean; image_id: number | null; audience: string; design: Design; design_later: boolean; translations: Record<string, Words> };
+    record: { title: string; slug: string; body: string; blocks: Block[] | null; excerpt: string; section_id: string; byline_id: string; published_at: string; published: boolean; is_home: boolean; image_id: number | null; audience: string; design: Design; design_later: boolean; translations: Record<string, Words> };
     designFields: DesignField[];
     designInherited: Design;
     audiences: { value: string; label: string }[]; languages: Record<string, string>;
     behind: string[];
+    sections: { id: number; name: string }[];
+    bylines: { id: number; name: string }[];
     machine: boolean;
     image: Pick<Media, 'id' | 'thumb_url' | 'title'> | null;
     view: string | null;
@@ -33,9 +35,12 @@ type Props = {
     history: { id: number; when: string; who: string | null }[];
 };
 
+/** A moment as the datetime box wants it: in the person's own time. */
+const local = (value: string) => value ? new Date(new Date(value).getTime() - new Date(value).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
+
 const slugify = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
-export default function Editor({ title, path, prefix, kind, id, record, image, view, forms, languages, behind, machine, audiences, blockTypes, library, drafted, history, designFields, designInherited }: Props) {
+export default function Editor({ title, path, prefix, kind, id, record, image, view, forms, languages, behind, machine, audiences, blockTypes, library, drafted, history, designFields, designInherited, sections, bylines }: Props) {
     const [looking, setLooking] = useState(false);
     const [designing, setDesigning] = useState(false);
     const [restoring, setRestoring] = useState<number | null>(null);
@@ -210,6 +215,27 @@ export default function Editor({ title, path, prefix, kind, id, record, image, v
                 <Row label={__('Body')} error={form.errors.body}>
                     <RichText key={round} forms={forms} value={form.data.body} onChange={(body) => form.setData('body', body)} />
                     <div><Button type="button" variant="outline" size="sm" onClick={useBlocks}>{__('Use blocks instead')}</Button></div>
+                </Row>
+            )}
+            {kind === 'post' && sections.length > 0 && (
+                <Row label={__('Section')} htmlFor="section" error={form.errors.section_id}>
+                    <select id="section" className={boxed} value={form.data.section_id} onChange={(e) => form.setData('section_id', e.target.value)}>
+                        <option value="">{__('None')}</option>
+                        {sections.map((one) => <option key={one.id} value={String(one.id)}>{one.name}</option>)}
+                    </select>
+                </Row>
+            )}
+            {kind === 'post' && bylines.length > 0 && (
+                <Row label={__('Byline')} htmlFor="byline" error={form.errors.byline_id}>
+                    <select id="byline" className={boxed} value={form.data.byline_id} onChange={(e) => form.setData('byline_id', e.target.value)}>
+                        <option value="">{__('None')}</option>
+                        {bylines.map((one) => <option key={one.id} value={String(one.id)}>{one.name}</option>)}
+                    </select>
+                </Row>
+            )}
+            {kind === 'post' && (
+                <Row label={__('Publish on')} htmlFor="published_at" help={__('A later time holds a published post back until then.')} error={form.errors.published_at}>
+                    <Input id="published_at" type="datetime-local" value={local(form.data.published_at)} onChange={(e) => form.setData('published_at', e.target.value ? new Date(e.target.value).toISOString() : '')} />
                 </Row>
             )}
             <Toggle label={__('Published')} help={__('Off keeps it a draft.')} checked={form.data.published} onChange={(value) => form.setData('published', value)} />

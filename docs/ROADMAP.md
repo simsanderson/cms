@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 126. News posts: sections, bylines, scheduling, front page and feed
+**Next:** 127. Ads: places on the page, ads sold to advertisers with start and end dates and a picture and link, views and clicks counted, and a place for an ad network's code that only the owner can set
 
 ## Built
 
@@ -170,7 +170,7 @@ Read this before starting work.
 - [x] 125. Theme import, export and sharing across a circle
 
 ### Newspaper and magazine (owner, 2026-12-28)
-- [ ] 126. News posts: sections, bylines with a page for each writer, publishing at a set time, a front page and section pages built from blocks, and a feed
+- [x] 126. News posts: sections, bylines with a page for each writer, publishing at a set time, a front page and section pages built from blocks, and a feed
 - [ ] 127. Ads: places on the page, ads sold to advertisers with start and end dates and a picture and link, views and clicks counted, and a place for an ad network's code that only the owner can set
 - [ ] 128. Newsletter through an email service, Constant Contact first and built so others can be added: readers sign up on the site and go onto its list, the site makes an email from the new posts (ads can run in it), and the service sends it and handles leaving (owner, 2026-12-28)
 

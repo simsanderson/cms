@@ -14,7 +14,7 @@ class PostDate extends SiteBlock
 
     public function label(): string
     {
-        return __('Date');
+        return __('Date, writer and section');
     }
 
     public function where(): array
@@ -24,6 +24,8 @@ class PostDate extends SiteBlock
 
     public function data(array $props): array
     {
-        return ['date' => Context::get('record')?->published_at];
+        $post = Context::get('record');
+
+        return ['date' => $post?->published_at, 'byline' => $post?->byline, 'section' => $post?->section];
     }
 }

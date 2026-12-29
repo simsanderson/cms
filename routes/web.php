@@ -115,6 +115,10 @@ Route::get('/private/{media}/{kind}', PrivateFileController::class)->whereIn('ki
 Route::get('/search', SearchController::class)->middleware('throttle:60,1');
 
 Route::get('/blog', [BlogController::class, 'index']);
+Route::get('/blog/section/{slug}', [BlogController::class, 'section']);
+Route::get('/blog/by/{slug}', [BlogController::class, 'byline']);
+Route::get('/blog/section/{slug}/feed', [BlogController::class, 'feed']);
+Route::get('/feed', [BlogController::class, 'feed']);
 Route::get('/blog/{slug}', [BlogController::class, 'show']);
 
 Route::get('/shop', [ShopController::class, 'index']);

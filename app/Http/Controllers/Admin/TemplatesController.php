@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Blocks\Blocks;
 use App\Blocks\Templates;
 use App\Http\Controllers\Controller;
+use App\Models\Byline;
 use App\Models\Event;
+use App\Models\Section;
 use App\Models\Form;
 use App\Models\Page;
 use App\Models\Post;
@@ -117,6 +119,8 @@ class TemplatesController extends Controller
             'account' => '/account',
             'course' => '/courses',
             'library' => '/library',
+            'section' => ($section = Section::orderBy('position')->value('slug')) ? "/blog/section/$section" : null,
+            'byline' => ($byline = Byline::latest('id')->value('slug')) ? "/blog/by/$byline" : null,
             'writer' => '/blogs',
             'event' => ($event = $slug(Event::class)) ? "/events/$event" : '/events',
             'sermon' => '/'.SermonSection::path(),
