@@ -223,6 +223,15 @@ class ElementorPage
             }
         }
 
+        // PayPal's ready-made payment button is only a link to PayPal's own page.
+        $pay = $find->query('.//form[starts-with(@action, "https://www.paypal.com/ncp/payment/")]', $container)->item(0);
+
+        if ($pay) {
+            $label = $find->query('.//input[@type="submit"]', $pay)->item(0)?->getAttribute('value');
+
+            return [$this->block('buttons', ['items' => [['label' => $label ?: 'PayPal', 'url' => $pay->getAttribute('action'), 'look' => 'solid']]], ['align' => 'center'])];
+        }
+
         if (($sound = $find->query('.//audio', $container))->length === 1) {
             $source = $sound->item(0)->getAttribute('src') ?: ($find->query('.//source', $sound->item(0))->item(0)?->getAttribute('src') ?? '');
             $said = $find->query('.//p', $container);

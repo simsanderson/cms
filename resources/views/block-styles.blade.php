@@ -106,13 +106,14 @@
     .{{ $p }}a-center { text-align: center; }
     .{{ $p }}a-end { text-align: end; }
     .{{ $p }}a-start .buttons { justify-content: flex-start; }
-    .{{ $p }}a-center .buttons { justify-content: center; }
+    .{{ $p }}a-center .buttons, .{{ $p }}a-center nav > ul { justify-content: center; }
     .{{ $p }}a-end .buttons { justify-content: flex-end; }
     .{{ $p }}bg-none { background: none; color: inherit; }
     .{{ $p }}bg-tint { background: var(--color-tint); color: var(--color-text); }
     .{{ $p }}bg-panel { background: var(--color-surface); color: var(--color-text); }
     .{{ $p }}bg-accent { background: var(--color-accent); color: var(--color-on-accent); }
     .{{ $p }}bg-accent a:not(.button) { color: inherit; }
+    .blk.{{ $p }}bg-accent .intro, .blk.{{ $p }}bg-accent .eyebrow { color: inherit; }
     .blk .blk.{{ $p }}bg-tint > .in, .blk .blk.{{ $p }}bg-panel > .in, .blk .blk.{{ $p }}bg-accent > .in { padding-inline: var(--space-4); }
     .blk.{{ $p }}w-content > .in { max-width: var(--width-content); padding-inline: var(--space-5); }
     .blk.{{ $p }}w-wide > .in { max-width: var(--width-wide); padding-inline: var(--space-5); }
