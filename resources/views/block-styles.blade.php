@@ -47,6 +47,10 @@
     .blk .steps.steps-grid li { margin: 0; padding: var(--space-3) var(--space-3) var(--space-3) 3.5rem; border: 1px solid var(--color-line); border-radius: var(--corner-small); background: var(--color-surface); }
     .blk .steps.steps-grid li::before { inset-inline-start: var(--space-2); top: var(--space-2); }
     .blk .steps.steps-grid li strong { font-weight: 400; }
+    .blk .cards.cards-rows { grid-template-columns: minmax(0, 1fr); }
+    /* A page that opens or closes with a band of its own meets the header and footer. */
+    main.blocks:has(> .blk-section:first-child, > .blk-slideshow:first-child) { padding-top: 0; }
+    main.blocks:has(> .blk-section:last-child) { padding-bottom: 0; }
     .video { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; }
     .hero { display: grid; }
     .hero > div { padding-block: var(--space-6); }

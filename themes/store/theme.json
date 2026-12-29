@@ -64,7 +64,10 @@
         "backdrop": [
             "#00000088",
             "#000000aa"
-        ]
+        ],
+        "footer": ["#ffffff", "#0f1011"],
+        "on-footer": ["#52525b", "#b0b0b8"],
+        "surround": ["#e9e9e9", "#0b0b0c"]
     },
     "font": {
         "body": "system-ui, sans-serif",
@@ -91,7 +94,9 @@
     },
     "width": {
         "content": "50rem",
-        "wide": "78rem"
+        "wide": "78rem",
+        "page": "100%",
+        "header": "50rem"
     },
     "corner": {
         "small": "6px",

@@ -2444,5 +2444,7 @@
     "Small capitals in the accent colour": "Mayúsculas pequeñas en el color de acento",
     "Around the page": "Alrededor de la página",
     "Width of the whole page": "Ancho de toda la página",
-    "Page heading": "Encabezado de la página"
+    "Page heading": "Encabezado de la página",
+    "Words in the footer": "Texto del pie de página",
+    "Width of the header and footer": "Ancho del encabezado y pie de página"
 }

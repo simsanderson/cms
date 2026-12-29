@@ -6,6 +6,7 @@
         body { margin: 0; background: var(--color-background); color: var(--color-text); font: var(--text-size)/var(--text-line) var(--font-body); }
         a { color: var(--color-link); }
         header, main, footer { max-width: var(--width-content); margin: 0 auto; padding: var(--space-4) var(--space-5); }
+        header, footer { max-width: var(--width-header, var(--width-content)); }
         header { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
         header .name { color: inherit; font-family: var(--font-heading); font-weight: var(--text-heading-weight); text-decoration: none; margin-inline-end: auto; }
         header nav a, footer a { color: inherit; }
@@ -57,7 +58,8 @@
             .menu.fit details > ul { position: static; display: block; border: 0; max-height: none; padding: 0; padding-inline-start: 1rem; }
             .menu.fit details li { border: 0; }
         }
-        footer { border-top: 1px solid var(--color-line); font-size: var(--text-small); }
+        footer { border-top: 1px solid var(--color-line); font-size: var(--text-small); background: var(--color-footer, none); color: var(--color-on-footer, inherit); }
+        footer .copyright { color: var(--color-on-footer, var(--color-muted)); }
         footer nav > ul { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2) var(--space-6); }
         header nav a[aria-current] { font-weight: 700; text-decoration: none; }
         header button { font: inherit; background: none; color: inherit; border: 1px solid var(--color-line); border-radius: var(--button-corner); padding: .25rem .6rem; cursor: pointer; }
@@ -148,7 +150,7 @@
         header .a-center > .in { justify-content: center; }
         header .a-center .name { margin-inline-end: 0; }
         header .a-center .menu > ul { justify-content: center; }
-        footer .copyright { margin: var(--space-2) 0 0; color: var(--color-muted); }
+        footer .copyright { margin: var(--space-2) 0 0; }
         @media (min-width: 40.01rem) {
             .menu.panel details > ul { columns: 2; min-width: 24rem; }
             .menu.panel details li { break-inside: avoid; }

@@ -64,7 +64,10 @@
         "backdrop": [
             "#00000088",
             "#000000aa"
-        ]
+        ],
+        "footer": ["#f8fbfa", "#0f1718"],
+        "on-footer": ["#48605f", "#a9bdbb"],
+        "surround": ["#e9e9e9", "#0b0b0c"]
     },
     "font": {
         "body": "system-ui, sans-serif",
@@ -91,7 +94,9 @@
     },
     "width": {
         "content": "46rem",
-        "wide": "70rem"
+        "wide": "70rem",
+        "page": "100%",
+        "header": "46rem"
     },
     "corner": {
         "small": "10px",
@@ -129,7 +134,8 @@
                 "surface": [
                     "#ffffff",
                     "#241d18"
-                ]
+                ],
+                "footer": ["#fdfaf7", "#171210"]
             }
         },
         "navy": {
@@ -154,7 +160,8 @@
                 "surface": [
                     "#ffffff",
                     "#1b202e"
-                ]
+                ],
+                "footer": ["#f9fafd", "#10131c"]
             }
         }
     }

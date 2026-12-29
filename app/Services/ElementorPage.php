@@ -56,7 +56,7 @@ class ElementorPage
                 continue;
             }
 
-            $sections[] = $this->block('section', [], ['space' => 'large', 'width' => 'wide'] + $this->background($top), ['content' => $inside]);
+            $sections[] = $this->block('section', [], ['space' => 'huge', 'width' => 'wide'] + $this->background($top), ['content' => $inside]);
         }
 
         // The first heading is the page's own, so the title is not said twice.
@@ -230,7 +230,7 @@ class ElementorPage
         }
 
         if (preg_match('~^["“]~u', $kept[0]) && count($kept) <= 4) {
-            return [$this->block('quote', ['text' => trim($kept[0], '"“” '), 'name' => ltrim($kept[1] ?? '', '—– '), 'detail' => $kept[2] ?? ''])];
+            return [$this->block('quote', ['text' => trim($kept[0], '"“” '), 'name' => ltrim($kept[1] ?? '', '—– '), 'detail' => $kept[2] ?? ''], ['width' => 'content'])];
         }
 
         $items = $find->query('.//li', $container);

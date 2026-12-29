@@ -17,7 +17,9 @@
         "notice": ["#fde68a", "#fde68a"],
         "on-notice": ["#111111", "#111111"],
         "backdrop": ["#00000088", "#000000aa"],
-        "surround": ["#e9e9e9", "#0b0b0c"]
+        "surround": ["#e9e9e9", "#0b0b0c"],
+        "footer": ["#ffffff", "#121212"],
+        "on-footer": ["#55555c", "#b4b4bb"]
     },
     "font": {
         "body": "system-ui, sans-serif",
@@ -45,7 +47,8 @@
     "width": {
         "content": "44rem",
         "wide": "72rem",
-        "page": "100%"
+        "page": "100%",
+        "header": "44rem"
     },
     "corner": {
         "small": "6px",
@@ -92,7 +95,9 @@
                 "tint": ["#f3ecdd", "#231e17"],
                 "field": ["#fffdf7", "#2a251d"],
                 "link": ["#8a3b12", "#fbbf77"],
-                "accent": ["#8a3b12", "#8a3b12"]
+                "accent": ["#8a3b12", "#8a3b12"],
+                "footer": ["#fbf7ee", "#17140f"],
+                "on-footer": ["#5c5345", "#bfb5a3"]
             },
             "font": {
                 "body": "Georgia, \"Times New Roman\", serif",
