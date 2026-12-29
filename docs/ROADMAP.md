@@ -203,6 +203,8 @@ Read this before starting work.
   - [ ] 134.6 Old web addresses lead to the new ones
   - [ ] 134.7 The shop takes cards through PayPal, not Square (owner, 2026-12-29)
   - [ ] 134.8 Visitor statistics with the site's own measurement number
+  - [x] 134.8a The first site: the agreement people accept at sign-up, partner descriptions and links that led to the home page are restored (found 2026-12-29)
+  - [ ] 134.8b The first site's shop: ways of sending with postal rates, sales tax, and its two discount codes; check the old shop's quantity pricing (found 2026-12-29)
   - [ ] 134.9 A second site, a training school, brought over in full onto the first test site (owner, 2026-12-29)
     - [ ] 134.9a Its media, pages, menus and events
     - [x] 134.9b Its courses with their parts, lessons, tests, questions and assignments
