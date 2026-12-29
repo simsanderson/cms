@@ -21,6 +21,13 @@ class Section extends Block
         return __('Layout');
     }
 
+    public function fields(): array
+    {
+        return [
+            $this->field('image', 'image', __('Background picture')),
+        ];
+    }
+
     public function slots(): array
     {
         return ['content'];

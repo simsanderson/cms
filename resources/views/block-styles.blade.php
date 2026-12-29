@@ -11,6 +11,12 @@
     .blk figure { margin: 0; }
     .blk figcaption, .blk .role { color: var(--color-muted); font-size: var(--text-tiny); }
     .blk .lines { white-space: pre-line; }
+    .blk mark { background: none; color: var(--color-accent); }
+    /* A section's picture sits faintly behind its words, over its colour. */
+    .blk-section:has(> .in > .behind) { position: relative; isolation: isolate; }
+    .blk .in > img.behind { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; object-fit: cover; opacity: .18; z-index: -1; pointer-events: none; }
+    .blk .blk-section.bg-accent, .blk .blk-section.bg-panel, .blk .blk-section.bg-tint { border-radius: var(--corner-large); }
+    .blk .blk-section.bg-panel { box-shadow: var(--shadow-raised); border-top: 2px solid var(--color-accent); }
     .blk hr { border: 0; border-top: 1px solid var(--color-line); }
     .blk-columns > .in > .grid { display: grid; gap: var(--space-5); }
     .columns-2 > .in > .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -121,6 +127,12 @@
     .{{ $p }}bg-accent a:not(.button) { color: inherit; }
     .blk.{{ $p }}bg-accent .intro, .blk.{{ $p }}bg-accent .eyebrow { color: inherit; }
     .blk .blk.{{ $p }}bg-tint > .in, .blk .blk.{{ $p }}bg-panel > .in, .blk .blk.{{ $p }}bg-accent > .in { padding-inline: var(--space-4); }
+    .{{ $p }}bg-dark { background: linear-gradient(170deg, var(--color-dark, #1f2d3d), color-mix(in srgb, var(--color-dark, #1f2d3d) 65%, #5b83ab)); color: var(--color-on-dark, #fff); }
+    .{{ $p }}bg-dark a:not(.button) { color: var(--color-accent); }
+    .blk.{{ $p }}bg-dark .intro, .blk.{{ $p }}bg-dark .eyebrow { color: inherit; }
+    .{{ $p }}bg-dark .cards .card { background: none; border: 0; box-shadow: none; padding-inline: 0; text-align: start; color: inherit; }
+    .blk .blk.{{ $p }}bg-dark > .in { padding-inline: var(--space-4); }
+    footer .{{ $p }}bg-dark .col { border-inline-start: 2px solid var(--color-accent); padding-inline-start: var(--space-4); }
     .blk.{{ $p }}w-content > .in { max-width: var(--width-content); padding-inline: var(--space-5); }
     .blk.{{ $p }}w-wide > .in { max-width: var(--width-wide); padding-inline: var(--space-5); }
     .blk.{{ $p }}w-full > .in { max-width: none; padding-inline: 0; }

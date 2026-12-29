@@ -65,6 +65,10 @@
             "#00000088",
             "#000000aa"
         ],
+        "header": ["#00000000", "#00000000"],
+        "on-header": ["#18181b", "#ededee"],
+        "dark": ["#1f2d3d", "#1a2533"],
+        "on-dark": ["#ffffff", "#f2f4f7"],
         "footer": ["#ffffff", "#0f1011"],
         "on-footer": ["#52525b", "#b0b0b8"],
         "surround": ["#e9e9e9", "#0b0b0c"]

@@ -2502,5 +2502,8 @@
     "The plan file could not be read.": "No se pudo leer el archivo del plan.",
     "Not brought: :address": "No se trajo: :address",
     "That export file could not be opened.": "No se pudo abrir el archivo de exportación.",
-    "Video library, paid on the old site": "Videoteca, pagada en el sitio anterior"
+    "Video library, paid on the old site": "Videoteca, pagada en el sitio anterior",
+    "Words in the header": "Texto del encabezado",
+    "Dark sections": "Secciones oscuras",
+    "Words on dark sections": "Texto en secciones oscuras"
 }

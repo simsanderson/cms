@@ -70,7 +70,7 @@ export function styleChoices(type: string): { name: string; label: string; optio
     return [
         { name: 'space', label: __('Space above and below'), options: [['none', __('None')], ['small', __('Small')], ['medium', __('Medium')], ['large', __('Large')], ['huge', __('Extra large')]] },
         { name: 'align', label: __('Alignment'), options: [['start', __('Start')], ['center', __('Centre')], ['end', __('End')]] },
-        { name: 'background', label: __('Background'), options: [['none', __('None')], ['panel', __('Panel')], ['tint', __('Shaded')], ['accent', __('Accent colour')]] },
+        { name: 'background', label: __('Background'), options: [['none', __('None')], ['panel', __('Panel')], ['tint', __('Shaded')], ['accent', __('Accent colour')], ['dark', __('Dark')]] },
         { name: 'width', label: __('Width'), options: [['content', __('Reading width')], ['wide', __('Wide')], ['full', __('Edge to edge')]] },
         ...(type === 'columns' ? [{ name: 'columns', label: __('Columns side by side'), options: [['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']] as [string, string][] }] : []),
         { name: 'hide', label: __('Visibility'), options: [['no', __('Shown')], ['yes', __('Hidden')]] },

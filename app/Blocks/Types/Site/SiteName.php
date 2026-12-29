@@ -30,6 +30,7 @@ class SiteName extends SiteBlock
     {
         return [
             $this->field('logo', 'image', __('Logo')),
+            $this->choice('size', __('Size'), ['normal' => __('Small'), 'large' => __('Large')]),
         ];
     }
 }

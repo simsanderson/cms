@@ -8,6 +8,9 @@
         header, main, footer { max-width: var(--width-content); margin: 0 auto; padding: var(--space-4) var(--space-5); }
         header, footer { max-width: var(--width-header, var(--width-content)); }
         header { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+        /* A colour set for the header or footer reaches both edges of the screen. */
+        header { background: var(--color-header, transparent); color: var(--color-on-header, inherit); box-shadow: 0 0 0 100vmax var(--color-header, transparent); clip-path: inset(0 -100vmax); }
+        .menu details ul, .menu.fit.open { color: var(--color-text); }
         header .name { color: inherit; font-family: var(--font-heading); font-weight: var(--text-heading-weight); text-decoration: none; margin-inline-end: auto; }
         header nav a, footer a { color: inherit; }
         .signout { margin: 0; }
@@ -71,7 +74,8 @@
             .menu.fit details li { border: 0; }
             .menu.fit details li > a { padding-block: .5rem; }
         }
-        footer { border-top: 1px solid var(--color-line); font-size: var(--text-small); background: var(--color-footer, none); color: var(--color-on-footer, inherit); }
+        footer { border-top: 1px solid var(--color-line); font-size: var(--text-small); background: var(--color-footer, none); color: var(--color-on-footer, inherit); box-shadow: 0 0 0 100vmax var(--color-footer, transparent); clip-path: inset(0 -100vmax); }
+        footer > .blk-section.bg-dark, footer > .blk-section:has(> .in > .behind) { margin-inline: calc(50% - 50vw); }
         footer .copyright { color: var(--color-on-footer, var(--color-muted)); }
         footer nav > ul { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2) var(--space-6); }
         header nav a[aria-current] { font-weight: 700; text-decoration: none; }
@@ -161,6 +165,8 @@
         .search input { flex: 1; min-width: 0; font: inherit; padding: var(--space-2) .65rem; border: 1px solid var(--color-field-line); border-radius: var(--corner-small); background: var(--color-field); color: var(--color-text); }
         .search button { font: inherit; font-weight: var(--button-weight); padding: var(--button-space); border: 0; border-radius: var(--button-corner); background: var(--color-accent); color: var(--color-on-accent); cursor: pointer; }
         header .name img { display: block; max-height: 3.5rem; width: auto; }
+        header .name.large img { max-height: 7rem; }
+        @media (max-width: 40rem) { header .name.large img { max-height: 4rem; } }
         .top.sticky { position: sticky; top: 0; z-index: 20; background: var(--color-background); box-shadow: var(--shadow-raised); }
         /* Rows and other blocks put in the header or footer take the whole width. */
         header > .blk { flex: 1 0 100%; padding-block: var(--space-1); }

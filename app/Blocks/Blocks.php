@@ -24,7 +24,7 @@ class Blocks
     public const STYLE = [
         'space' => ['none', 'small', 'medium', 'large', 'huge'],
         'align' => ['start', 'center', 'end'],
-        'background' => ['none', 'panel', 'tint', 'accent'],
+        'background' => ['none', 'panel', 'tint', 'accent', 'dark'],
         'width' => ['content', 'wide', 'full'],
         'columns' => ['1', '2', '3', '4'],
         'hide' => ['yes', 'no'],
