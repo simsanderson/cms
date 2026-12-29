@@ -77,10 +77,12 @@ class Cart
                 return null;
             }
 
+            $kind = $choice?->digital ? 'download' : $product->kind;
+
             return (object) [
-                'key' => $key, 'product' => $product, 'choice' => $choice,
+                'key' => $key, 'product' => $product, 'choice' => $choice, 'kind' => $kind,
                 // A file is bought once.
-                'quantity' => $product->kind === 'download' ? 1 : $quantity,
+                'quantity' => $kind === 'download' ? 1 : $quantity,
                 'price' => $choice?->price ?? $product->price,
                 'stock' => $choice ? $choice->stock : $product->stock,
             ];

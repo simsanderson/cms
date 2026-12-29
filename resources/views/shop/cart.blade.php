@@ -12,7 +12,7 @@
                     @foreach ($lines as $line)
                         <li>
                             <span class="cart-what"><a href="{{ url('shop/'.$line->product->slug) }}">{{ $line->product->shown('title') }}</a>@if ($line->choice) ({{ \App\Support\Own::t($line->choice->name) }})@endif</span>
-                            @if ($line->product->kind === 'physical')
+                            @if ($line->kind === 'physical')
                                 <input type="number" name="quantity[{{ $line->key }}]" value="{{ $line->quantity }}" min="0" max="{{ \App\Support\Cart::MOST }}" aria-label="{{ __('How many') }}: {{ $line->product->shown('title') }}">
                             @endif
                             <span>{{ \App\Support\Money::show($line->price * $line->quantity) }}</span>

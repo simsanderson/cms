@@ -35,7 +35,7 @@ class CheckoutController extends Controller
             return redirect('/cart');
         }
 
-        $physical = $lines->contains(fn ($line) => $line->product->kind === 'physical');
+        $physical = $lines->contains(fn ($line) => $line->kind === 'physical');
 
         return view('shop.checkout', ['off' => Cart::off($lines), 'lines' => $lines, 'physical' => $physical, 'where' => $physical || Tax::rates() !== [], 'countries' => Countries::all()]);
     }
@@ -63,7 +63,7 @@ class CheckoutController extends Controller
             return redirect('/cart')->withErrors(['cart' => __('There is not enough left of something in your cart.')]);
         }
 
-        $physical = $lines->contains(fn ($line) => $line->product->kind === 'physical');
+        $physical = $lines->contains(fn ($line) => $line->kind === 'physical');
         $sent = fn (array $more) => [Rule::excludeIf(! $physical), ...$more];
         // Tax depends on where the buyer is, even for something that is not sent.
         $where = fn (array $more) => [Rule::excludeIf(! $physical && Tax::rates() === []), ...$more];
@@ -124,8 +124,8 @@ class CheckoutController extends Controller
             foreach ($lines as $i => $line) {
                 $order->items()->create([
                     'product_id' => $line->product->id, 'variant_id' => $line->choice?->id, 'title' => $line->product->shown('title'),
-                    'choice' => $line->choice ? Own::t($line->choice->name) : null, 'sku' => $line->choice?->sku ?: $line->product->sku, 'kind' => $line->product->kind,
-                    'file_id' => $line->product->file_id, 'price' => $line->price, 'quantity' => $line->quantity, 'discount' => $off[$i], 'taxable' => $line->product->taxable,
+                    'choice' => $line->choice ? Own::t($line->choice->name) : null, 'sku' => $line->choice?->sku ?: $line->product->sku, 'kind' => $line->kind,
+                    'file_id' => $line->choice?->file_id ?? $line->product->file_id, 'price' => $line->price, 'quantity' => $line->quantity, 'discount' => $off[$i], 'taxable' => $line->product->taxable,
                     'weight' => $line->choice?->weight ?? $line->product->weight, 'media_mail' => $line->product->media_mail,
                 ]);
             }

@@ -47,7 +47,7 @@ class Usps
     {
         return $product->kind === 'physical' && ($product->variants->isEmpty()
             ? ! (float) $product->weight
-            : $product->variants->contains(fn ($one) => ! (float) ($one->weight ?? $product->weight)));
+            : $product->variants->reject->digital->contains(fn ($one) => ! (float) ($one->weight ?? $product->weight)));
     }
 
     public function configured(): bool

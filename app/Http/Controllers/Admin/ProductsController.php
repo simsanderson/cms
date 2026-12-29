@@ -204,6 +204,7 @@ class ProductsController extends ListController
             'title' => ['required', 'string', 'max:200'],
             'slug' => ['required', 'string', 'max:200', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/', Rule::unique('products')->ignore($product->id)],
             'category' => ['nullable', 'string', 'max:100'],
+            'also' => ['nullable', 'string', 'max:500'],
             'excerpt' => ['nullable', 'string', 'max:500'],
             'body' => ['nullable', 'string', 'max:100000'],
             'kind' => ['required', Rule::in(Product::KINDS)],
@@ -229,6 +230,8 @@ class ProductsController extends ListController
             'variants.*.price' => ['nullable', ...$amount],
             'variants.*.sku' => ['nullable', 'string', 'max:100'],
             'variants.*.stock' => $count,
+            'variants.*.file_id' => ['nullable', 'integer', 'exists:media,id'],
+            'variants.*.digital' => ['boolean'],
             'translations' => ['array'],
             'translations.*.title' => ['nullable', 'string', 'max:200'],
             'translations.*.excerpt' => ['nullable', 'string', 'max:500'],
@@ -238,7 +241,8 @@ class ProductsController extends ListController
         // Where only USPS sends, something on sale with no weight could not be paid for.
         if ($data['kind'] === 'physical' && ! empty($data['published']) && Usps::needsWeight()) {
             $choices = array_values($data['variants'] ?? []);
-            $weights = $choices ? array_map(fn (array $one) => $one['weight'] ?? $data['weight'] ?? null, $choices) : [$data['weight'] ?? null];
+            $choices = array_values(array_filter($choices, fn (array $one) => empty($one['digital'])));
+            $weights = ($data['variants'] ?? []) ? array_map(fn (array $one) => $one['weight'] ?? $data['weight'] ?? null, $choices) : [$data['weight'] ?? null];
 
             if (array_filter($weights, fn ($weight) => ! (float) $weight) !== []) {
                 throw ValidationException::withMessages(['weight' => __('USPS needs a weight to work out the cost of sending.')]);
@@ -250,19 +254,30 @@ class ProductsController extends ListController
             throw ValidationException::withMessages(['price' => __('Set a price in this site’s money before putting it on sale.')]);
         }
 
-        // Only buyers may have the file for sale.
-        $file = $data['kind'] === 'download' ? Media::find($data['file_id']) : null;
+        // Only buyers may have a file that is for sale.
+        $files = array_filter([
+            'file_id' => $data['kind'] === 'download' ? $data['file_id'] : null,
+            ...collect(array_values($data['variants'] ?? []))->mapWithKeys(fn (array $one, int $at) => ["variants.$at.file_id" => $one['file_id'] ?? null])->all(),
+        ]);
 
-        if ($file && $file->disk !== 'local') {
-            if ($used = FileAccess::publicUse($file->id)) {
-                throw ValidationException::withMessages(['file_id' => __('“:name” shows this file to everyone. Upload another copy to sell.', ['name' => $used])]);
+        foreach ($files as $field => $id) {
+            $file = Media::find($id);
+
+            if ($file && $file->disk !== 'local') {
+                if ($used = FileAccess::publicUse($file->id)) {
+                    throw ValidationException::withMessages([$field => __('“:name” shows this file to everyone. Upload another copy to sell.', ['name' => $used])]);
+                }
+
+                app(FileAccess::class)->set($file, 'staff');
             }
-
-            app(FileAccess::class)->set($file, 'staff');
         }
 
         DB::transaction(function () use ($product, $data) {
-            $product->fill(array_diff_key($data, ['variants' => 1, 'translations' => 1, 'price' => 1, 'was_price' => 1]));
+            $product->fill(array_diff_key($data, ['variants' => 1, 'translations' => 1, 'price' => 1, 'was_price' => 1, 'also' => 1]));
+
+            if (array_key_exists('also', $data)) {
+                $product->also = collect(explode(',', (string) $data['also']))->map(fn (string $one) => trim($one))->filter()->unique()->values()->all() ?: null;
+            }
             $product->price = Money::keep($data['price']);
             $product->was_price = filled($data['was_price'] ?? null) ? Money::keep($data['was_price']) : null;
             $product->pictures = array_values($data['pictures'] ?? []) ?: null;
@@ -289,7 +304,7 @@ class ProductsController extends ListController
                 $variant->fill([
                     'name' => $one['name'], 'weight' => $one['weight'] ?? null, 'sku' => $one['sku'] ?? null, 'stock' => $one['stock'] ?? null, 'position' => $position,
                     'price' => filled($one['price'] ?? null) ? Money::keep($one['price']) : null,
-                ]);
+                ] + array_intersect_key($one, ['file_id' => 1, 'digital' => 1]));
                 $variant->product_id = $product->id;
                 $variant->save();
                 $kept[] = $variant->id;
@@ -312,12 +327,12 @@ class ProductsController extends ListController
             'id' => $product->id,
             'currency' => Money::currency(),
             'record' => [
-                'title' => $product->title ?? '', 'slug' => $product->slug ?? '', 'category' => $product->category ?? '',
+                'title' => $product->title ?? '', 'slug' => $product->slug ?? '', 'category' => $product->category ?? '', 'also' => implode(', ', $product->also ?? []),
                 'excerpt' => $product->excerpt ?? '', 'body' => $product->body ?? '', 'kind' => $product->kind ?? 'physical',
                 'price' => $product->exists ? Money::typed($product->price) : '', 'was_price' => Money::typed($product->was_price),
                 'sku' => $product->sku ?? '', 'stock' => $product->stock ?? '', 'image_id' => $product->image_id,
                 'pictures' => $product->pictures ?? [], 'file_id' => $product->file_id, 'published' => (bool) $product->published, 'taxable' => $product->taxable ?? true, 'weight' => $product->weight ?? '', 'media_mail' => (bool) $product->media_mail, 'library' => (bool) $product->library, 'library_months' => $product->library_months ?? '', 'audience' => $product->audience ?? 'all',
-                'variants' => $product->variants->map(fn ($one) => ['id' => $one->id, 'name' => $one->name, 'price' => Money::typed($one->price), 'sku' => $one->sku ?? '', 'stock' => $one->stock ?? '', 'weight' => $one->weight ?? ''])->all(),
+                'variants' => $product->variants->map(fn ($one) => ['id' => $one->id, 'name' => $one->name, 'price' => Money::typed($one->price), 'sku' => $one->sku ?? '', 'stock' => $one->stock ?? '', 'weight' => $one->weight ?? '', 'file_id' => $one->file_id, 'digital' => (bool) $one->digital])->all(),
                 'translations' => (object) collect(Languages::others())->map(fn ($name, $code) => [
                     'title' => $product->translations[$code]['title'] ?? '', 'excerpt' => $product->translations[$code]['excerpt'] ?? '',
                     'body' => $product->translations[$code]['body'] ?? '',
@@ -326,8 +341,9 @@ class ProductsController extends ListController
             'image' => $product->image ? $media($product->image) : null,
             'gallery' => $product->gallery()->map($media)->all(),
             'file' => $product->file ? $media($product->file) : null,
+            'choiceFiles' => (object) Media::whereIn('id', $product->variants->pluck('file_id')->filter())->pluck('title', 'id')->all(),
             'audiences' => collect(Audience::options())->map(fn (string $label, string $value) => compact('value', 'label'))->values(),
-            'categories' => Product::whereNotNull('category')->distinct()->orderBy('category')->pluck('category'),
+            'categories' => Product::get(['category', 'also'])->flatMap(fn (Product $one) => $one->categories())->unique()->sort()->values(),
             'languages' => (object) Languages::others(),
             'machine' => MachineTranslator::ready(),
             'view' => $product->exists ? url("shop/{$product->slug}") : null,

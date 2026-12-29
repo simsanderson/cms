@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\Money;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -15,13 +16,25 @@ class Product extends Model
 
     public const KINDS = ['physical', 'download'];
 
-    protected $fillable = ['library', 'library_months', 'audience', 'title', 'slug', 'category', 'excerpt', 'body', 'kind', 'price', 'was_price', 'sku', 'stock', 'image_id', 'pictures', 'file_id', 'published', 'taxable', 'weight', 'media_mail'];
+    protected $fillable = ['library', 'library_months', 'audience', 'title', 'slug', 'category', 'also', 'excerpt', 'body', 'kind', 'price', 'was_price', 'sku', 'stock', 'image_id', 'pictures', 'file_id', 'published', 'taxable', 'weight', 'media_mail'];
 
-    protected $casts = ['library' => 'boolean', 'library_months' => 'integer', 'price' => 'integer', 'was_price' => 'integer', 'stock' => 'integer', 'pictures' => 'array', 'published' => 'boolean', 'taxable' => 'boolean', 'weight' => 'float', 'media_mail' => 'boolean', 'source_price' => 'integer', 'source_was_price' => 'integer'];
+    protected $casts = ['library' => 'boolean', 'library_months' => 'integer', 'price' => 'integer', 'was_price' => 'integer', 'stock' => 'integer', 'pictures' => 'array', 'also' => 'array', 'published' => 'boolean', 'taxable' => 'boolean', 'weight' => 'float', 'media_mail' => 'boolean', 'source_price' => 'integer', 'source_was_price' => 'integer'];
 
     public function source(): BelongsTo
     {
         return $this->belongsTo(ConnectedSite::class, 'source_site_id');
+    }
+
+    /** Those listed under a category, as their main one or one of the others. */
+    public function scopeIn(Builder $query, string $category): void
+    {
+        $query->where(fn (Builder $query) => $query->where('category', $category)->orWhereJsonContains('also', $category));
+    }
+
+    /** @return list<string> */
+    public function categories(): array
+    {
+        return array_values(array_filter([$this->category, ...($this->also ?? [])]));
     }
 
     /** Products are written in the writing box, not built from blocks. */

@@ -38,6 +38,10 @@ class RemoteOrders
         $found = Order::with(['items', 'plan'])->when($search !== '', fn ($query) => $query->where(function ($query) use ($search, $number) {
             Search::orContains(Search::orContains($query, 'name', $search), 'email', $search);
 
+            if (ctype_digit($number)) {
+                $query->orWhere('old_number', $number);
+            }
+
             if (ctype_digit($number) && $number > 1000) {
                 $query->orWhere('id', (int) $number - 1000);
             }

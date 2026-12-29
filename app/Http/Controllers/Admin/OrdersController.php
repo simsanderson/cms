@@ -39,6 +39,10 @@ class OrdersController extends ListController
     {
         $number = ltrim($search, '# ');
 
+        if (ctype_digit($number)) {
+            $query->orWhere('old_number', $number);
+        }
+
         if (ctype_digit($number) && $number > 1000) {
             $query->orWhere('id', (int) $number - 1000);
         }
@@ -89,7 +93,8 @@ class OrdersController extends ListController
         $missed = [];
 
         foreach ($found as $number => $tracking) {
-            $order = Order::with('items')->where('status', 'paid')->find($number - 1000);
+            $order = Order::with('items')->where('status', 'paid')
+                ->where(fn (Builder $query) => $query->where('old_number', (string) $number)->orWhere(fn (Builder $query) => $query->whereNull('old_number')->whereKey($number - 1000)))->first();
 
             if (! $order) {
                 $missed[] = $number;

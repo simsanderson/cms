@@ -74,7 +74,7 @@ class MediaController extends Controller
     public function destroy(Media $media, MediaLibrary $library)
     {
         // A file that is for sale, or that someone has bought, stays: without it there is nothing to download.
-        $sold = Product::where('file_id', $media->id)->value('title')
+        $sold = Product::where('file_id', $media->id)->orWhereHas('variants', fn ($query) => $query->where('file_id', $media->id))->value('title')
             ?? OrderItem::where('file_id', $media->id)->whereHas('order', fn ($query) => $query->whereIn('status', ['held', 'paid', 'sent']))->value('title');
 
         if ($sold !== null) {

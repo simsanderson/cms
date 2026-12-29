@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Services\CopyMode;
+use App\Services\StoreImport;
 use App\Services\WordPressImport;
 use Illuminate\Console\Command;
 use RuntimeException;
@@ -12,7 +13,7 @@ class ImportWordPress extends Command
 {
     protected $signature = 'cms:import-wordpress {address : The old site, starting with https://}
         {--user= : A user there, to see what only they may} {--password-stdin : Read the application password from standard input}
-        {--only=media,pages,menus : What to bring} {--again : Write over pages brought before} {--page=* : Only these pages, by the name in their old address}';
+        {--only=media,pages,menus : What to bring: media, pages, menus, products, orders, events} {--again : Write over pages brought before} {--page=* : Only these pages, by the name in their old address}';
 
     public function getDescription(): string
     {
@@ -41,8 +42,10 @@ class ImportWordPress extends Command
         try {
             $import->from((string) $this->argument('address'), $user, $password);
             // Pages need to know where the files went, and menus where the pages did.
-            $files = $import->media();
-            $this->info(__('Files: :added brought, :had already here.', $files));
+            if (in_array('media', $only, true) || in_array('pages', $only, true)) {
+                $files = $import->media();
+                $this->info(__('Files: :added brought, :had already here.', $files));
+            }
 
             if (in_array('pages', $only, true) || in_array('menus', $only, true)) {
                 $pages = $import->pages((bool) $this->option('again'), (array) $this->option('page'));
@@ -52,6 +55,22 @@ class ImportWordPress extends Command
             if (in_array('menus', $only, true)) {
                 foreach ($import->menus() as $place => $links) {
                     $this->info(__('Menu :place: :links links.', compact('place', 'links')));
+                }
+            }
+
+            if (array_intersect($only, ['products', 'orders', 'events'])) {
+                $store = new StoreImport($import);
+
+                if (in_array('products', $only, true)) {
+                    $this->info(__('Products: :added brought, :had already here.', $store->products()));
+                }
+
+                if (in_array('orders', $only, true)) {
+                    $this->info(__('Past orders: :added brought, :had already here.', $store->orders()));
+                }
+
+                if (in_array('events', $only, true)) {
+                    $this->info(__('Events: :added brought, :had already here.', $store->events()));
                 }
             }
         } catch (RuntimeException $e) {

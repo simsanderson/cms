@@ -139,6 +139,9 @@ Route::middleware([ConnectedSiteAuth::class, 'throttle:120,1'])->group(function 
             'variants.*.name' => ['required', 'string', 'max:150'],
             'variants.*.price' => $money, 'variants.*.weight' => $weight,
             'variants.*.sku' => ['nullable', 'string', 'max:100'], 'variants.*.counted' => ['boolean'],
+            'also' => ['nullable', 'array', 'max:20'], 'also.*' => ['string', 'max:100'],
+            'variants.*.digital' => ['boolean'], 'variants.*.file' => ['nullable', 'array'], 'variants.*.file.path' => ['required_with:variants.*.file', 'string', 'max:500'],
+            'variants.*.file.key' => ['required_with:variants.*.file', 'alpha_dash', 'max:100'], 'variants.*.file.name' => ['required_with:variants.*.file', 'string', 'max:255'],
             'file' => ['nullable', 'array'], 'file.path' => ['required_with:file', 'string', 'max:500'],
             'file.key' => ['required_with:file', 'alpha_dash', 'max:100'], 'file.name' => ['required_with:file', 'string', 'max:255'],
         ]);

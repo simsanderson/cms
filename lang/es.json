@@ -2449,5 +2449,16 @@
     "Width of the header and footer": "Ancho del encabezado y pie de página",
     "Sound recording": "Grabación de sonido",
     "Address of the recording": "Dirección de la grabación",
-    "Who is heard": "Quién habla"
+    "Who is heard": "Quién habla",
+    "File for this choice": "Archivo para esta opción",
+    "Remove the file": "Quitar el archivo",
+    "Nothing to send": "No hay nada que enviar",
+    "Also listed under": "También aparece en",
+    "Other categories, with commas between them.": "Otras categorías, separadas por comas.",
+    "“:name” needs its file: add it to the product, then publish it.": "A «:name» le falta su archivo: añádalo al producto y luego publíquelo.",
+    "“:name”, choice “:choice”, needs its file: add it to the choice, then take away the stock of 0.": "A «:name», opción «:choice», le falta su archivo: añádalo a la opción y luego quite las existencias en 0.",
+    "Cost: :cost": "Costo: :cost",
+    "Products: :added brought, :had already here.": "Productos: :added traídos, :had ya estaban aquí.",
+    "Past orders: :added brought, :had already here.": "Pedidos anteriores: :added traídos, :had ya estaban aquí.",
+    "Events: :added brought, :had already here.": "Eventos: :added traídos, :had ya estaban aquí."
 }

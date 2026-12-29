@@ -37,12 +37,12 @@ class ProductSharing
 
         try {
             $answer = $this->connector->to($site)->timeout(180)->post('/api/products', [
-                'id' => $product->id, 'title' => $product->title, 'slug' => $product->slug, 'category' => $product->category,
+                'id' => $product->id, 'title' => $product->title, 'slug' => $product->slug, 'category' => $product->category, 'also' => $product->also ?? [],
                 'excerpt' => $product->excerpt, 'body' => $product->body,
                 'translations' => $product->translations ?? [],
                 'published' => (bool) $product->published,
                 // The names of choices and the category are the site's own wording, translated on their own.
-                'wording' => $this->wording([$product->category, ...$product->variants->pluck('name')->all()]),
+                'wording' => $this->wording([...$product->categories(), ...$product->variants->pluck('name')->all()]),
                 'kind' => $product->kind, 'currency' => Money::currency(), 'price' => $product->price, 'was_price' => $product->was_price,
                 'sku' => $product->sku, 'weight' => $product->weight, 'media_mail' => $product->media_mail, 'taxable' => $product->taxable,
                 // Levels are each site's own, so there it is kept to anyone signed in.
@@ -51,12 +51,9 @@ class ProductSharing
                 'counted' => $product->stock !== null,
                 'image' => $picture($product->image),
                 'pictures' => $product->gallery()->map($picture)->filter()->values()->all(),
-                'variants' => $product->variants->map(fn ($one) => ['id' => $one->id, 'name' => $one->name, 'price' => $one->price, 'sku' => $one->sku, 'weight' => $one->weight, 'counted' => $one->stock !== null])->all(),
+                'variants' => $product->variants->map(fn ($one) => ['id' => $one->id, 'name' => $one->name, 'price' => $one->price, 'sku' => $one->sku, 'weight' => $one->weight, 'counted' => $one->stock !== null, 'digital' => (bool) $one->digital, 'file' => $this->offer($one->file)])->all(),
                 // A file for sale is fetched by an address that works for an hour.
-                'file' => $product->file ? [
-                    'path' => URL::temporarySignedRoute('shared.file', now()->addHour(), ['media' => $product->file->id], absolute: false),
-                    'key' => $product->file->name, 'name' => $product->file->title.'.'.$product->file->ext,
-                ] : null,
+                'file' => $this->offer($product->file),
             ]);
 
             if (! $answer->successful()) {
@@ -141,7 +138,7 @@ class ProductSharing
         }
 
         $product->forceFill([
-            'title' => $data['title'], 'category' => $data['category'] ?? null, 'excerpt' => $data['excerpt'] ?? null, 'body' => isset($data['body']) ? $this->content->bringFiles($from, $data['body']) : null,
+            'title' => $data['title'], 'category' => $data['category'] ?? null, 'also' => ($data['also'] ?? []) ?: null, 'excerpt' => $data['excerpt'] ?? null, 'body' => isset($data['body']) ? $this->content->bringFiles($from, $data['body']) : null,
             'kind' => $data['kind'], 'sku' => $data['sku'] ?? null, 'weight' => $data['weight'] ?? null,
             'media_mail' => (bool) ($data['media_mail'] ?? false), 'taxable' => (bool) ($data['taxable'] ?? true),
             'source_price' => $same ? $data['price'] : null, 'source_was_price' => $same ? $data['was_price'] ?? null : null,
@@ -198,6 +195,21 @@ class ProductSharing
                     $variant->price = $price;
                 }
 
+                $variant->digital = ! empty($one['digital']);
+
+                if (! empty($one['file'])) {
+                    $brought = $this->bringFile($from, $one['file']);
+                    $this->missing = $this->missing || ! $brought;
+                    $variant->file_id = $brought ?? $variant->file_id;
+
+                    // A choice that promises a file must not be sold without it.
+                    if (! $variant->file_id) {
+                        $variant->stock = 0;
+                    }
+                } else {
+                    $variant->file_id = null;
+                }
+
                 $variant->forceFill(['name' => $one['name'], 'sku' => $one['sku'] ?? null, 'weight' => $one['weight'] ?? null, 'source_price' => $price, 'position' => $position])->save();
                 $kept[] = $variant->id;
             }
@@ -231,6 +243,15 @@ class ProductSharing
     public function withdrawn(ConnectedSite $from, int $id): void
     {
         Product::where('source_site_id', $from->id)->where('source_id', $id)->update(['published' => false]);
+    }
+
+    /** @return array<string, string>|null where a connected site fetches a file sold here */
+    private function offer(?Media $file): ?array
+    {
+        return $file ? [
+            'path' => URL::temporarySignedRoute('shared.file', now()->addHour(), ['media' => $file->id], absolute: false),
+            'key' => $file->name, 'name' => $file->title.'.'.$file->ext,
+        ] : null;
     }
 
     /** The file that is sold, kept where only staff can open it. */

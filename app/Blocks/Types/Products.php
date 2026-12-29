@@ -57,7 +57,7 @@ class Products extends Block
         return ['products' => Product::where('published', true)
             ->when(! $user?->role->editsContent(), fn ($query) => $query->whereIn('audience', array_values(array_filter(array_keys(Audience::options()), $audience->allows(...)))))
             ->when($show === 'sale', fn ($query) => $query->whereColumn('was_price', '>', 'price'))
-            ->when(in_array($show, ['category', 'related'], true), fn ($query) => $query->where('category', $category))
+            ->when(in_array($show, ['category', 'related'], true), fn ($query) => $query->in($category))
             ->when($looking?->id, fn ($query, $id) => $query->whereKeyNot($id))
             ->with(['image', 'variants'])->latest('id')->limit(min(12, max(1, (int) ($props['count'] ?? 4))))->get()];
     }

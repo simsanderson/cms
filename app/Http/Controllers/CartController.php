@@ -35,7 +35,8 @@ class CartController extends Controller
         }
 
         $key = $product->id.':'.($choice?->id ?? 0);
-        $quantity = $product->kind === 'download' ? 1 : (Cart::raw()[$key] ?? 0) + ($data['quantity'] ?? 1);
+        $digital = $product->kind === 'download' || (! empty($data['choice']) && $product->variants->firstWhere('id', (int) $data['choice'])?->digital);
+        $quantity = $digital ? 1 : (Cart::raw()[$key] ?? 0) + ($data['quantity'] ?? 1);
         $stock = $choice ? $choice->stock : $product->stock;
 
         if ($stock !== null && $quantity > $stock) {

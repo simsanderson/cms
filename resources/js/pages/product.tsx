@@ -13,25 +13,27 @@ import { LibraryFields } from '@/components/library-fields';
 import { __ } from '@/lib/words';
 
 type Words = { title: string; excerpt: string; body: string };
-type Variant = { id: number | null; name: string; price: string; sku: string; stock: number | string; weight: number | string };
+type Variant = { id: number | null; name: string; price: string; sku: string; stock: number | string; weight: number | string; file_id: number | null; digital: boolean };
 /** A file as this screen shows it: `open` when anyone with its address can have it. */
 type Shown = Pick<Media, 'id' | 'thumb_url' | 'title'> & { open: boolean };
 
 type Props = {
     title: string; id: number | null; source: { name: string; price: string | null; typed: string; was: string; variants: Record<string, string> } | null; currency: string; view: string | null; machine: boolean;
-    record: Words & { slug: string; category: string; kind: string; price: string; was_price: string; sku: string; stock: number | string; image_id: number | null; pictures: number[]; file_id: number | null; published: boolean; taxable: boolean; weight: number | string; media_mail: boolean; library: boolean; library_months: number | string; audience: string; variants: Variant[]; translations: Record<string, Words> };
-    image: Shown | null; gallery: Shown[]; file: Shown | null; categories: string[]; audiences: { value: string; label: string }[]; languages: Record<string, string>;
+    record: Words & { slug: string; category: string; also: string; kind: string; price: string; was_price: string; sku: string; stock: number | string; image_id: number | null; pictures: number[]; file_id: number | null; published: boolean; taxable: boolean; weight: number | string; media_mail: boolean; library: boolean; library_months: number | string; audience: string; variants: Variant[]; translations: Record<string, Words> };
+    image: Shown | null; gallery: Shown[]; file: Shown | null; choiceFiles: Record<number, string>; categories: string[]; audiences: { value: string; label: string }[]; languages: Record<string, string>;
 };
 
 const slugify = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const shown = (file: Media): Shown => ({ id: file.id, thumb_url: file.thumb_url, title: file.title, open: (file.audience ?? 'all') === 'all' });
 
-export default function ProductEditor({ title, id, currency, view, source, machine, record, image, gallery, file, categories, audiences, languages }: Props) {
+export default function ProductEditor({ title, id, currency, view, source, machine, record, image, gallery, file, choiceFiles, categories, audiences, languages }: Props) {
     const form = useForm(record);
     const [picture, setPicture] = useState(image);
     const [more, setMore] = useState(gallery);
     const [download, setDownload] = useState(file);
-    const [picking, setPicking] = useState<'image' | 'gallery' | 'file' | null>(null);
+    const [named, setNamed] = useState<Record<number, string>>(choiceFiles);
+    const [choiceAt, setChoiceAt] = useState(0);
+    const [picking, setPicking] = useState<'image' | 'gallery' | 'file' | 'choice' | null>(null);
     const [language, setLanguage] = useState('en');
     const [translating, setTranslating] = useState(false);
     const [problem, setProblem] = useState('');
@@ -62,6 +64,7 @@ export default function ProductEditor({ title, id, currency, view, source, machi
     const pick = (chosen: Media) => {
         if (picking === 'image') { setPicture(shown(chosen)); form.setData('image_id', chosen.id); }
         if (picking === 'file') { setDownload(shown(chosen)); form.setData('file_id', chosen.id); }
+        if (picking === 'choice') { setNamed({ ...named, [chosen.id]: chosen.title ?? '' }); setVariant(choiceAt, { file_id: chosen.id }); }
         if (picking === 'gallery' && !form.data.pictures.includes(chosen.id)) { setMore([...more, shown(chosen)]); form.setData('pictures', [...form.data.pictures, chosen.id]); }
         setPicking(null);
     };
@@ -164,12 +167,21 @@ export default function ProductEditor({ title, id, currency, view, source, machi
                                 {form.data.kind === 'physical' && <Input className="w-24" type="number" min={0} step="any" aria-label={__('Weight (ounces)')} placeholder={__('Ounces')} value={one.weight} onChange={(e) => setVariant(i, { weight: e.target.value })} />}
                                 <Button type="button" variant="ghost" size="sm" onClick={() => form.setData('variants', variants.filter((_, at) => at !== i))}>{__('Remove')}</Button>
                             </div>
-                            {['name', 'price', 'sku', 'stock', 'weight'].map((key) => errors[`variants.${i}.${key}`]).filter(Boolean).map((message) => <p key={message} className="text-destructive text-sm">{message}</p>)}
+                            <div className="flex flex-wrap items-center gap-3 text-sm">
+                                {one.file_id && <span>{named[one.file_id]}</span>}
+                                <Button type="button" variant="ghost" size="sm" onClick={() => { setChoiceAt(i); setPicking('choice'); }}>{__('File for this choice')}</Button>
+                                {one.file_id && <Button type="button" variant="ghost" size="sm" onClick={() => setVariant(i, { file_id: null })}>{__('Remove the file')}</Button>}
+                                <label className="flex items-center gap-2"><input type="checkbox" checked={one.digital} onChange={(e) => setVariant(i, { digital: e.target.checked })} />{__('Nothing to send')}</label>
+                            </div>
+                            {['name', 'price', 'sku', 'stock', 'weight', 'file_id'].map((key) => errors[`variants.${i}.${key}`]).filter(Boolean).map((message) => <p key={message} className="text-destructive text-sm">{message}</p>)}
                         </div>
                         ); }}
                     </Sortable>
-                    <div><Button type="button" variant="outline" size="sm" onClick={() => form.setData('variants', [...variants, { id: null, name: '', price: '', sku: '', stock: '', weight: '' }])}>{__('Add a choice')}</Button></div>
+                    <div><Button type="button" variant="outline" size="sm" onClick={() => form.setData('variants', [...variants, { id: null, name: '', price: '', sku: '', stock: '', weight: '', file_id: null, digital: false }])}>{__('Add a choice')}</Button></div>
                 </fieldset>
+                <Row label={__('Also listed under')} htmlFor="also" help={__('Other categories, with commas between them.')} error={errors.also}>
+                    <Input id="also" value={form.data.also} onChange={(e) => form.setData('also', e.target.value)} />
+                </Row>
                 <Row label={__('What is it')} htmlFor="kind" error={errors.kind}>
                     <select id="kind" className={boxed} value={form.data.kind} onChange={(e) => form.setData('kind', e.target.value)}>
                         <option value="physical">{__('Something to send')}</option>
@@ -223,7 +235,7 @@ export default function ProductEditor({ title, id, currency, view, source, machi
             </div>
             <Confirm open={replacing} title={__('Translate from the original')} question={__('This replaces what is written for this language. Nothing is kept until you save.')}
                 onClose={() => setReplacing(false)} onYes={translate} />
-            {picking && <MediaPicker any={picking === 'file'} onClose={() => setPicking(null)} onPick={pick} />}
+            {picking && <MediaPicker any={picking === 'file' || picking === 'choice'} onClose={() => setPicking(null)} onPick={pick} />}
         </form>
     );
 }

@@ -133,7 +133,12 @@ library, published pages and the header and footer menus, and only reads the old
 read there is for members here, and so are the documents linked only from such pages. Running it again adds what is
 new and leaves what is here; `--again` writes over the pages, and `--page=about-us` (as often as needed) keeps to
 those pages. A page made with the Elementor builder comes as blocks you can click and change: its rows, columns,
-cards, quotes, videos, recordings and buttons. Forms are made again by hand. Without `--user` only what anyone can see comes, and no
+cards, quotes, videos, recordings and buttons. Forms are made again by hand.
+
+A WooCommerce shop and The Events Calendar come too, with `--only=media,products,orders,events` and `--user`.
+Products keep their choices, categories and who may see them; past orders keep their numbers and no one is sent a
+message about them. Files that are sold are locked on the old site, so upload each one here and give it to its
+product or choice; the command lists them. Discount codes and shipping prices are set up again by hand. Without `--user` only what anyone can see comes, and no
 menus. Kinds of file this site does not take are listed at the end.
 
 ## How your site looks

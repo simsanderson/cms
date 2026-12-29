@@ -17,9 +17,9 @@ class ShopController extends Controller
         $category = is_string($category) && $category !== '' ? $category : null;
 
         return view('shop.index', [
-            'products' => $this->offered()->when($category, fn ($query) => $query->where('category', $category))
+            'products' => $this->offered()->when($category, fn ($query) => $query->in($category))
                 ->with(['image', 'variants'])->latest('id')->simplePaginate(24)->withQueryString(),
-            'categories' => $this->offered()->whereNotNull('category')->distinct()->orderBy('category')->pluck('category')->all(),
+            'categories' => $this->offered()->get(['category', 'also'])->flatMap(fn (Product $one) => $one->categories())->unique()->sort()->values()->all(),
             'category' => $category,
         ]);
     }

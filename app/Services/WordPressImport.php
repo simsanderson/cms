@@ -6,6 +6,7 @@ use App\Blocks\Blocks;
 use App\Models\Media;
 use App\Models\MenuItem;
 use App\Models\Page;
+use App\Support\Html;
 use DOMDocument;
 use DOMElement;
 use DOMNode;
@@ -183,7 +184,7 @@ class WordPressImport
             }
         }
 
-        $body = $this->tidy($html);
+        $body = Html::clean($this->tidy($html));
 
         // The title is shown above the page here, so the same words at its start would be said twice.
         if (preg_match('~^\s*<h[12][^>]*>(.*?)</h[12]>~is', $body, $first) && mb_strtolower($this->words($first[1])) === mb_strtolower($page->title)) {
@@ -466,6 +467,18 @@ class WordPressImport
         }
     }
 
+    /** The library's number for a picture of the old site's, brought now if it is not here. */
+    public function picture(string $address, string $title, ?string $alt): ?int
+    {
+        $media = Media::where('source_url', $address)->first() ?? $this->fetch($address, $this->words($title), $alt);
+
+        if (! $media) {
+            $this->left[] = $address;
+        }
+
+        return $media?->id;
+    }
+
     private function fetch(string $address, string $title, ?string $alt): ?Media
     {
         if (! $this->ours($address) || ! str_starts_with($address, 'https://')) {
@@ -508,7 +521,7 @@ class WordPressImport
         }
     }
 
-    private function words(string $html): string
+    public function words(string $html): string
     {
         return Str::squish(html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5));
     }
@@ -520,7 +533,7 @@ class WordPressImport
         return $signedIn && $this->user ? $request->withBasicAuth($this->user, (string) $this->password) : $request;
     }
 
-    private function get(string $path, bool $signedIn = true)
+    public function get(string $path, bool $signedIn = true)
     {
         $response = $this->http($signedIn)->get($this->site.'/wp-json/'.$path);
 
@@ -532,13 +545,13 @@ class WordPressImport
     }
 
     /** @return list<array<string, mixed>> every page of a WordPress list */
-    private function all(string $path, bool $signedIn = true): array
+    public function all(string $path, bool $signedIn = true): array
     {
         $found = [];
         $page = 1;
 
         do {
-            $response = $this->get($path.'&per_page=100&page='.$page, $signedIn);
+            $response = $this->get($path.(str_contains($path, '?') ? '&' : '?').'per_page=100&page='.$page, $signedIn);
             $found = [...$found, ...(array) $response->json()];
         } while ($page++ < (int) $response->header('X-WP-TotalPages'));
 
