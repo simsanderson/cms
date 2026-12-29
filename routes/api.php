@@ -5,7 +5,9 @@ use App\Services\Notifier;
 use App\Services\ThemePackage;
 use App\Support\Search;
 use App\Enums\Role;
+use App\Http\Controllers\McpController;
 use App\Http\Middleware\ConnectedSiteAuth;
+use App\Http\Middleware\McpAuth;
 use App\Models\Product;
 use App\Models\User;
 use App\Services\PayPal;
@@ -20,6 +22,9 @@ use App\Services\SiteConnector;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\Rule;
+
+// An outside AI app, with one person's key.
+Route::post('/mcp', McpController::class)->middleware(['throttle:240,1', McpAuth::class]);
 
 Route::post('/connect', function (Request $request, SiteConnector $connector) {
     $data = $request->validate([

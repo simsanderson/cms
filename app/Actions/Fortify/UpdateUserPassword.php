@@ -2,6 +2,7 @@
 
 namespace App\Actions\Fortify;
 
+use App\Models\ApiKey;
 use App\Models\User;
 use App\Support\Notice;
 use Illuminate\Support\Facades\Validator;
@@ -19,6 +20,8 @@ class UpdateUserPassword implements UpdatesUserPasswords
         ])->validateWithBag('updatePassword');
 
         $user->forceFill(['password' => $input['password']])->save();
+        // Keys given to outside apps end with the old password.
+        ApiKey::where('user_id', $user->id)->delete();
         Notice::success(__('Saved'));
     }
 }

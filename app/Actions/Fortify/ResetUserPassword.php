@@ -2,6 +2,7 @@
 
 namespace App\Actions\Fortify;
 
+use App\Models\ApiKey;
 use App\Models\User;
 use App\Support\MemberNumber;
 use App\Support\Registration;
@@ -25,6 +26,8 @@ class ResetUserPassword implements ResetsUserPasswords
         }
 
         $user->forceFill(['password' => $input['password']] + ($invited ? ['pending' => null, 'email_verified_at' => now()] : []))->save();
+        // Keys given to outside apps end with the old password.
+        ApiKey::where('user_id', $user->id)->delete();
 
         if ($invited) {
             MemberNumber::issue($user);

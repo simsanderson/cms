@@ -103,6 +103,15 @@ cache took while it was public may stay there for a while.
 Under **Profile**, each person picks their language and, for form entries and new accounts, whether they are told
 by email, on their devices, both or not at all. Messages that protect an account are always sent.
 
+## Outside AI apps (MCP)
+
+On your **Profile**, under **AI apps**, make a key (it asks for your password and shows the key once). Give an AI app
+the address shown there, `https://your-site/api/mcp`, with the header `Authorization: Bearer` and the key. In Claude
+Code the command is shown with the key. The key does only what your account may do: content staff work on content;
+writers on their own blog; the owner with two-step sign-in also on settings, the look and `custom/` code, where code
+still waits for a yes on the Companion screen. Changes are listed under AI changes. Changing your password deletes
+your keys.
+
 ## How your site looks
 The owner picks a style under Settings, Appearance: Plain, Ocean, Forest, Plum or Parchment. Each shows how it looks light and dark. The choice changes the public pages, your emails and the colour of the installed app. Buttons and announcements keep the colour you gave them, and the admin keeps its own look.
 

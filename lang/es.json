@@ -2393,5 +2393,18 @@
     "Keeping": "Guardando",
     "Keep this one": "Quedarme con esta",
     "These cost about :amount US dollars.": "Han costado unos :amount dólares estadounidenses.",
-    "Make with AI": "Crear con IA"
+    "Make with AI": "Crear con IA",
+    "From an outside AI app": "De una aplicación de IA externa",
+    "AI apps": "Aplicaciones de IA",
+    "An AI app such as Claude can work on this site with a key of yours, over MCP. It can do only what you can, and what it changes is listed under AI changes.": "Una aplicación de IA como Claude puede trabajar en este sitio con una clave tuya, mediante MCP. Solo puede hacer lo que tú puedes, y lo que cambia aparece en Cambios de la IA.",
+    "Your key reaches the whole site, settings and its own code included. Keep it as you would your password.": "Tu clave llega a todo el sitio, incluidos los ajustes y su código propio. Guárdala como guardarías tu contraseña.",
+    "Turn on two-step sign-in to let your key reach settings and the look as well as content.": "Activa el inicio de sesión en dos pasos para que tu clave llegue a los ajustes y al diseño además del contenido.",
+    "Copy this key now. It is not shown again.": "Copia esta clave ahora. No se vuelve a mostrar.",
+    "In Claude Code, this command adds the site:": "En Claude Code, este comando añade el sitio:",
+    "last used :when": "usada por última vez :when",
+    "never used": "nunca usada",
+    "Name for the new key": "Nombre de la nueva clave",
+    "Such as the app or computer that will use it.": "Como la aplicación o el ordenador que la usará.",
+    "Make a key": "Crear una clave",
+    "Delete this key? Whatever uses it stops working at once.": "¿Eliminar esta clave? Lo que la use dejará de funcionar de inmediato."
 }

@@ -47,10 +47,11 @@ class Content
         return collect(self::TYPES)->map(fn (array $type) => array_values(array_diff([...(new $type[0])->getFillable(), ...$type[1]], $type[2])))->all();
     }
 
-    public static function list(string $type, ?string $search): array
+    /** @param  list<int>|null  $only  ids to keep to, where someone may see only their own */
+    public static function list(string $type, ?string $search, ?array $only = null): array
     {
         $class = self::type($type)[0];
-        $rows = $class::query()->latest('id')->limit(400)->get()->map(fn (Model $one) => array_filter([
+        $rows = $class::query()->when($only !== null, fn ($query) => $query->whereKey($only))->latest('id')->limit(400)->get()->map(fn (Model $one) => array_filter([
             'id' => $one->id, 'title' => $one->title ?? $one->name ?? $one->label ?? $one->message ?? null, 'slug' => $one->slug ?? null, 'published' => $one->published ?? null,
         ], fn ($value) => $value !== null));
 
@@ -80,6 +81,11 @@ class Content
         }
 
         self::validate($type, $record, $values);
+
+        // A letter is dated today unless told otherwise.
+        if ($type === 'blog_entry' && ! $record->exists) {
+            $values += ['written_on' => now()->toDateString()];
+        }
 
         if (isset($values['blocks'])) {
             $values['blocks'] = Blocks::clean($values['blocks']);

@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\Role;
 use App\Http\Controllers\Controller;
+use App\Models\ApiKey;
+use App\Services\Mcp\Access;
 use App\Services\Languages;
 use App\Support\Notice;
 use App\Support\Notices;
@@ -18,6 +21,16 @@ class ProfileController extends Controller
         $user = $request->user();
 
         return Inertia::render('profile', [
+            'apps' => (new Access($user))->tools() === [] ? null : [
+                'address' => url('/api/mcp'),
+                'keys' => ApiKey::where('user_id', $user->id)->latest('id')->get()->map(fn (ApiKey $key) => [
+                    'id' => $key->id, 'name' => $key->name,
+                    'used' => $key->last_used_at?->locale(app()->getLocale())->diffForHumans(),
+                ]),
+                'fresh' => session('new_key'),
+                'all' => $user->role === Role::Owner && $user->hasTwoStepSignIn(),
+                'twoStepWanted' => $user->role === Role::Owner && ! $user->hasTwoStepSignIn(),
+            ],
             'languages' => Languages::all(),
             'language' => isset(Languages::all()[$user->locale ?? '']) ? $user->locale : '',
             'notices' => collect(Notices::for($user))->map(fn (string $label, string $kind) => [
@@ -25,6 +38,25 @@ class ProfileController extends Controller
                 'mail' => Notices::wants($user, $kind, 'mail'), 'push' => Notices::wants($user, $kind, 'push'),
             ])->values(),
         ]);
+    }
+
+    public function makeKey(Request $request)
+    {
+        $user = $request->user();
+        abort_if((new Access($user))->tools() === [], 403);
+        $data = $request->validate(['name' => ['required', 'string', 'max:80'], 'password' => ['required', 'string', 'current_password:web']]);
+        abort_if(ApiKey::where('user_id', $user->id)->count() >= 20, 422);
+
+        // Shown once, on the next screen only.
+        return back()->with('new_key', ApiKey::issue($user, $data['name']));
+    }
+
+    public function revokeKey(Request $request, int $id)
+    {
+        ApiKey::where('user_id', $request->user()->id)->findOrFail($id)->delete();
+        Notice::success(__('Deleted'));
+
+        return back();
     }
 
     public function notices(Request $request)

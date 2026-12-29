@@ -54,6 +54,8 @@ use Inertia\Inertia;
 Route::prefix('admin')->middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'show']);
     Route::put('/profile/notices', [ProfileController::class, 'notices']);
+    Route::post('/profile/ai-keys', [ProfileController::class, 'makeKey'])->middleware('throttle:10,1');
+    Route::delete('/profile/ai-keys/{id}', [ProfileController::class, 'revokeKey'])->whereNumber('id');
 });
 
 Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {

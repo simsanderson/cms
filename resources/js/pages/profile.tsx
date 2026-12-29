@@ -1,7 +1,7 @@
 import { Head, router, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { boxed, Row, Toggle } from '@/components/field';
-import { Modal } from '@/components/modal';
+import { Confirm, Modal } from '@/components/modal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { api } from '@/lib/api';
@@ -145,7 +145,50 @@ function Notices({ languages, language, notices }: { languages: Record<string, s
     );
 }
 
-export default function Profile(props: { languages: Record<string, string>; language: string; notices: Choice[] }) {
+type Apps = { address: string; keys: { id: number; name: string; used: string | null }[]; fresh: string | null; all: boolean; twoStepWanted: boolean };
+
+/** Keys for outside AI apps, which act as this person. */
+function AiApps({ apps }: { apps: Apps }) {
+    const form = useForm({ name: '', password: '' });
+    const [revoking, setRevoking] = useState<number | null>(null);
+    const command = `claude mcp add --transport http my-site ${apps.address} --header "Authorization: Bearer ${apps.fresh}"`;
+
+    return (
+        <Card title={__('AI apps')}>
+            <p className="text-sm">{__('An AI app such as Claude can work on this site with a key of yours, over MCP. It can do only what you can, and what it changes is listed under AI changes.')}</p>
+            {apps.all && <p className="text-muted-foreground text-sm">{__('Your key reaches the whole site, settings and its own code included. Keep it as you would your password.')}</p>}
+            {apps.twoStepWanted && <p className="text-muted-foreground text-sm">{__('Turn on two-step sign-in to let your key reach settings and the look as well as content.')}</p>}
+            <p className="text-sm">{__('Address')}: <code className="break-all">{apps.address}</code></p>
+            {apps.fresh && (
+                <div className="border-primary grid gap-2 rounded-md border p-3 text-sm" role="status">
+                    <p className="font-medium">{__('Copy this key now. It is not shown again.')}</p>
+                    <code className="break-all select-all">{apps.fresh}</code>
+                    <p>{__('In Claude Code, this command adds the site:')}</p>
+                    <code className="break-all select-all">{command}</code>
+                </div>
+            )}
+            {apps.keys.map((key) => (
+                <div key={key.id} className="flex items-center justify-between gap-2 text-sm">
+                    <span><span className="font-medium">{key.name}</span> <span className="text-muted-foreground">{key.used ? __('last used :when', { when: key.used }) : __('never used')}</span></span>
+                    <Button type="button" variant="ghost" size="sm" className="text-destructive" onClick={() => setRevoking(key.id)}>{__('Delete')}</Button>
+                </div>
+            ))}
+            <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/profile/ai-keys', { preserveScroll: true, onSuccess: () => form.reset() }); }}>
+                <Row label={__('Name for the new key')} htmlFor="key-name" help={__('Such as the app or computer that will use it.')} error={form.errors.name}>
+                    <Input id="key-name" required maxLength={80} value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} />
+                </Row>
+                <Row label={__('Your password')} htmlFor="key-password" error={form.errors.password}>
+                    <Input id="key-password" type="password" autoComplete="current-password" required value={form.data.password} onChange={(e) => form.setData('password', e.target.value)} />
+                </Row>
+                <div><Button type="submit" disabled={form.processing}>{__('Make a key')}</Button></div>
+            </form>
+            <Confirm open={revoking !== null} danger title={__('Delete')} question={__('Delete this key? Whatever uses it stops working at once.')}
+                onClose={() => setRevoking(null)} onYes={() => router.delete('/admin/profile/ai-keys/' + revoking, { preserveScroll: true })} />
+        </Card>
+    );
+}
+
+export default function Profile(props: { languages: Record<string, string>; language: string; notices: Choice[]; apps: Apps | null }) {
     const { user } = usePage<Shared>().props;
     const details = useForm({ name: user!.name, email: user!.email, current_password: '' });
     const password = useForm({ current_password: '', password: '', password_confirmation: '' });
@@ -174,6 +217,7 @@ export default function Profile(props: { languages: Record<string, string>; lang
             </Card>
             <Notices {...props} />
             <TwoStep enabled={user!.twoStep} />
+            {props.apps && <AiApps apps={props.apps} />}
         </div>
     );
 }
