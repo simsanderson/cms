@@ -312,10 +312,11 @@ class FormsController extends ListController
             'also' => ['nullable', 'string', 'max:2000'],
             'webhook' => ['nullable', 'url:https', 'max:500'],
             'payment.on' => ['boolean'],
-            'payment.type' => ['required_if_accepted:payment.on', 'nullable', 'in:fixed,choose'],
-            'payment.amount' => ['required_if_accepted:payment.on', 'nullable', 'numeric', 'min:1', 'max:100000'],
+            'payment.type' => ['required_if_accepted:payment.on', 'nullable', 'in:fixed,choose,count'],
+            'payment.amount' => ['exclude_if:payment.type,count', 'required_if_accepted:payment.on', 'nullable', 'numeric', 'min:1', 'max:100000'],
             'payment.currency' => ['required_if_accepted:payment.on', 'nullable', Rule::in(PayPal::CURRENCIES)],
             'payment.description' => ['nullable', 'string', 'max:127'],
+            'payment.later' => ['boolean'],
         ]);
 
         $data['fields'] = Questions::clean($data['fields']);
@@ -362,7 +363,7 @@ class FormsController extends ListController
         $money = $data['payment'] ?? [];
         $data['payment'] = ($money['on'] ?? false) ? [
             'type' => $money['type'], 'currency' => $money['currency'], 'description' => $money['description'] ?? '',
-            'amount' => PayPal::amount((float) $money['amount'], $money['currency']),
+            'amount' => PayPal::amount((float) ($money['amount'] ?? 0), $money['currency']), 'later' => ! empty($money['later']),
         ] : null;
         $data['automations'] = $automations ?: null;
 

@@ -44,6 +44,26 @@
         nav.querySelectorAll(':scope > ul > li > details[open]').forEach((d) => { if (!d.contains(except)) d.open = false; });
     };
     document.addEventListener('click', (event) => close(event.target));
+
+    // With a mouse, resting on a link opens what is under it; moving away closes it.
+    const mouse = matchMedia('(hover: hover) and (pointer: fine)');
+    links.forEach((li) => {
+        const d = li.querySelector(':scope > details');
+        if (!d) return;
+        const link = li.querySelector(':scope > a');
+        const plain = () => phone.matches || li.closest('.more');
+        let leaving;
+        li.addEventListener('mouseenter', () => { if (plain() || !mouse.matches) return; clearTimeout(leaving); close(d); d.open = true; });
+        // A moment's grace, so a mouse that strays does not lose its place.
+        li.addEventListener('mouseleave', () => { if (plain() || !mouse.matches) return; leaving = setTimeout(() => { d.open = false; }, 300); });
+        // Pressing the name opens it too. A second press, or one with it open, goes to the link's page.
+        link?.addEventListener('click', (event) => {
+            const nowhere = /#$/.test(link.getAttribute('href'));
+            if (plain() || (d.open && !nowhere)) return;
+            event.preventDefault();
+            d.open = !d.open;
+        });
+    });
     document.addEventListener('keydown', (event) => {
         if (event.key !== 'Escape') return;
         close(null);

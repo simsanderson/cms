@@ -140,6 +140,9 @@ Products keep their choices, categories and who may see them; past orders keep t
 message about them. Files that are sold are locked on the old site, so upload each one here and give it to its
 product or choice; the command lists them. Discount codes and shipping prices are set up again by hand.
 
+A registration form: make it under **Forms**, then choose it on the event. A **Number** question can carry a price
+for each, the payment can add those up, and **Also offer paying later** covers paying at the door.
+
 Members come with `--only=members`, and `--number-field=` naming the old account field that holds their number.
 Set up the sign-up questions and number pattern first, so their answers land in your questions. Old passwords
 cannot be read: each person chooses a new one with **Forgot password**, by email address or number. Without `--user` only what anyone can see comes, and no

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Models\Event;
 use App\Models\EventSignup;
+use App\Models\Form;
 use App\Models\User;
 use App\Services\Events;
 use App\Services\Languages;
@@ -192,6 +193,7 @@ class EventsController extends ListController
             'audience' => ['required', Rule::in(array_keys(Audience::options()))],
             'published' => ['boolean'],
             'signup' => ['boolean'],
+            'form_id' => ['nullable', 'integer', 'exists:forms,id'],
             'capacity' => ['nullable', 'integer', 'min:1', 'max:1000000'],
             'party' => ['required', 'integer', 'min:1', 'max:100'],
             'notify' => ['array'],
@@ -261,12 +263,13 @@ class EventsController extends ListController
                 'end_date' => $end && ! $end->isSameDay($start) ? $end->format('Y-m-d') : '', 'end_time' => $end && ! $event->all_day ? $end->format('H:i') : '',
                 'repeats' => $event->repeats ?? '', 'repeat_until' => $event->repeat_until?->format('Y-m-d') ?? '', 'skipped' => implode("\n", $event->skipped ?? []),
                 'place' => $event->place ?? '', 'address' => $event->address ?? '', 'online_url' => $event->online_url ?? '',
-                'audience' => $event->audience, 'published' => (bool) $event->published, 'signup' => (bool) $event->signup,
+                'audience' => $event->audience, 'published' => (bool) $event->published, 'signup' => (bool) $event->signup, 'form_id' => (string) ($event->form_id ?? ''),
                 'capacity' => $event->capacity ?? '', 'party' => $event->party ?? 10, 'notify' => $event->notify ?? [], 'notify_emails' => $event->notify_emails ?? '',
                 'translations' => CoursesController::words($event->translations),
             ],
             'image' => $event->image?->only(['id', 'title', 'thumb_url']),
             'zones' => DateTimeZone::listIdentifiers(),
+            'forms' => Form::orderBy('name')->get(['id', 'name']),
             'staff' => $this->staff()->map->only(['id', 'name'])->values(),
             'audiences' => collect(Audience::options())->map(fn (string $label, string $value) => compact('value', 'label'))->values(),
             'languages' => (object) Languages::others(),

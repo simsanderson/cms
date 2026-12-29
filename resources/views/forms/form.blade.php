@@ -15,19 +15,39 @@
                     @endforeach
                 </ul>
             @endif
-            @include('partials.questions', ['fields' => $form->fields, 'prefix' => $form->slug])
+            @include('partials.questions', ['fields' => $form->fields, 'prefix' => $form->slug, 'priced' => ($form->payment['type'] ?? null) === 'count' ? $form->payment['currency'] : null])
             @if ($form->payment)
                 @php($money = $form->payment)
                 @if ($money['type'] === 'choose')
                     <label for="{{ $form->slug }}-amount">{{ __('Amount') }} ({{ $money['currency'] }})</label>
                     <input id="{{ $form->slug }}-amount" type="number" name="amount" required inputmode="decimal" min="{{ $money['amount'] }}" max="100000"
                         step="{{ \App\Services\PayPal::decimals($money['currency']) ? '0.01' : '1' }}" value="{{ $mine ? old('amount') : (is_numeric(request()->query('amount')) ? request()->query('amount') : '') }}">
+                @elseif ($money['type'] === 'count')
+                    <p><strong>{{ __('Total') }}: <output data-total>0.00</output> {{ $money['currency'] }}</strong></p>
                 @else
                     <p><strong>{{ __('Amount') }}: {{ $money['amount'] }} {{ $money['currency'] }}</strong></p>
                 @endif
-                <p class="note">{{ __('You will pay on PayPal and then come back here.') }}</p>
+                @php($online = app(\App\Services\PayPal::class)->configured())
+                @if (! empty($money['later']) && $online)
+                    <label class="check"><input type="radio" name="when" value="now" @checked(! $mine || old('when') !== 'later')> {{ __('Pay now with PayPal') }}</label>
+                    <label class="check"><input type="radio" name="when" value="later" @checked($mine && old('when') === 'later')> {{ __('Pay later') }}</label>
+                @elseif (! empty($money['later']))
+                    <p class="note">{{ __('Payment is made later.') }}</p>
+                @else
+                    <p class="note">{{ __('You will pay on PayPal and then come back here.') }}</p>
+                @endif
             @endif
-            <button type="submit">{{ \App\Support\Own::t($form->button) ?: ($form->payment ? __('Pay with PayPal') : __('Send')) }}</button>
+            <button type="submit">{{ \App\Support\Own::t($form->button) ?: ($form->payment && empty($form->payment['later']) ? __('Pay with PayPal') : __('Send')) }}</button>
         </form>
+        @if (($form->payment['type'] ?? null) === 'count')
+            <script>
+            (() => {
+                const form = document.querySelector('#form-{{ $form->slug }} form');
+                const add = () => { form.querySelector('[data-total]').textContent = [...form.querySelectorAll('[data-price]')].reduce((sum, input) => sum + input.dataset.price * (parseInt(input.value, 10) || 0), 0).toFixed(2); };
+                form.addEventListener('input', add);
+                add();
+            })();
+            </script>
+        @endif
     @endif
 </div>

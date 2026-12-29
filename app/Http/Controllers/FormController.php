@@ -61,8 +61,24 @@ class FormController extends Controller
         $sent = $validator->validated()['f'] ?? [];
         $answers = Questions::answers($form->fields, $sent);
 
-        if ($form->payment) {
-            return $this->pay($request, $form, $answers, $paypal);
+        // Nothing comes to nothing: it is taken like any other entry.
+        $owed = $form->payment && ($form->payment['type'] !== 'count' || $form->total($sent) > 0);
+
+        // Where paying later is offered, it is also what happens while PayPal is not set up.
+        if ($owed && ! empty($form->payment['later']) && ($request->input('when') === 'later' || ! $paypal->configured())) {
+            $amount = match ($form->payment['type']) {
+                'count' => $form->total($sent),
+                'choose' => (float) $request->input('amount'),
+                default => (float) $form->payment['amount'],
+            };
+            $owing = ['status' => 'later', 'amount' => PayPal::amount($amount, $form->payment['currency']), 'currency' => $form->payment['currency'], 'live' => true];
+            FormActions::after($form, $form->entries()->create(['answers' => Uploads::keep($answers), 'payment' => $owing]));
+
+            return $done();
+        }
+
+        if ($owed) {
+            return $this->pay($request, $form, $answers, $paypal, $sent);
         }
 
         FormActions::after($form, $form->entries()->create(['answers' => Uploads::keep($answers)]));
@@ -71,10 +87,10 @@ class FormController extends Controller
     }
 
     /** Keeps the entry as not paid, and sends the buyer to PayPal. */
-    private function pay(Request $request, Form $form, array $answers, PayPal $paypal)
+    private function pay(Request $request, Form $form, array $answers, PayPal $paypal, array $sent)
     {
         $currency = $form->payment['currency'];
-        $amount = $form->payment['amount'];
+        $amount = $form->payment['type'] === 'count' ? $form->total($sent) : $form->payment['amount'];
 
         if ($form->payment['type'] === 'choose') {
             $amount = $request->validate(

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Form extends Model
 {
-    public const TYPES = ['text', 'email', 'tel', 'textarea', 'select', 'checkbox', 'file'];
+    public const TYPES = ['text', 'email', 'tel', 'textarea', 'select', 'checkbox', 'file', 'number'];
 
     protected $fillable = ['name', 'slug', 'fields', 'button', 'thanks', 'notify', 'open', 'automations', 'payment'];
 
@@ -22,6 +22,12 @@ class Form extends Model
     public function entries(): HasMany
     {
         return $this->hasMany(FormEntry::class);
+    }
+
+    /** What the numbers asked for come to, at the price of each. */
+    public function total(array $sent): float
+    {
+        return array_sum(array_map(fn (array $field) => ($field['price'] ?? 0) * (int) ($sent[$field['key']] ?? 0), $this->fields));
     }
 
     /** Puts each form where its code, [form:address], stands on a line of its own. */

@@ -16,7 +16,7 @@ type Props = {
         group: { id: string; field: string };
         webhook: string;
         also: string;
-        payment: { on: boolean; type: string; amount: string; currency: string; description: string };
+        payment: { on: boolean; type: string; amount: string; currency: string; description: string; later?: boolean };
     };
     people: { id: number; name: string }[];
     manager: boolean;
@@ -63,7 +63,7 @@ export default function FormEditor({ title, id, record, people, manager, groups,
                 <Input id="slug" required maxLength={100} value={form.data.slug} onChange={(e) => form.setData('slug', e.target.value)} />
             </Row>
             <h2 className="font-bold">{__('Questions')}</h2>
-            <QuestionList fields={form.data.fields} least={1} onChange={setFields} />
+            <QuestionList fields={form.data.fields} least={1} onChange={setFields} priced={payment.on && payment.type === 'count'} />
             <Row label={__('Words on the send button')} htmlFor="button" error={errors.button}>
                 <Input id="button" maxLength={100} placeholder={__('Send')} value={form.data.button} onChange={(e) => form.setData('button', e.target.value)} />
             </Row>
@@ -180,12 +180,14 @@ export default function FormEditor({ title, id, record, people, manager, groups,
                             <select id="pay-type" className={boxed} value={payment.type} onChange={(e) => form.setData('payment', { ...payment, type: e.target.value })}>
                                 <option value="fixed">{__('Set by me')}</option>
                                 <option value="choose">{__('Chosen by the sender, such as a gift')}</option>
+                                <option value="count">{__('Added up from the numbers asked for')}</option>
                             </select>
                         </Row>
+                        {payment.type === 'count' && <p className="text-muted-foreground text-sm">{__('Give a question the kind “Number” and a price for each. The total is what the numbers come to.')}</p>}
                         <div className="flex gap-2">
-                            <Row label={payment.type === 'choose' ? __('Smallest amount') : __('Amount')} htmlFor="pay-amount" error={errors['payment.amount']}>
+                            {payment.type !== 'count' && <Row label={payment.type === 'choose' ? __('Smallest amount') : __('Amount')} htmlFor="pay-amount" error={errors['payment.amount']}>
                                 <Input id="pay-amount" type="number" required min="1" step="0.01" value={payment.amount} onChange={(e) => form.setData('payment', { ...payment, amount: e.target.value })} />
-                            </Row>
+                            </Row>}
                             <Row label={__('Currency')} htmlFor="pay-currency">
                                 <select id="pay-currency" className={boxed} value={payment.currency} onChange={(e) => form.setData('payment', { ...payment, currency: e.target.value })}>
                                     {currencies.map((code) => <option key={code}>{code}</option>)}
@@ -195,6 +197,7 @@ export default function FormEditor({ title, id, record, people, manager, groups,
                         <Row label={__('What the payment is for')} htmlFor="pay-description" help={__('Shown on PayPal.')}>
                             <Input id="pay-description" maxLength={127} value={payment.description ?? ''} onChange={(e) => form.setData('payment', { ...payment, description: e.target.value })} />
                         </Row>
+                        <Toggle label={__('Also offer paying later')} help={__('Such as at the door. The entry says what is owed.')} checked={!!payment.later} onChange={(later) => form.setData('payment', { ...payment, later })} />
                         <p className="text-muted-foreground text-sm">{__('With a payment, people are told and the sender answered only once the money arrives.')}</p>
                     </>
                 )}

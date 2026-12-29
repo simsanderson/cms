@@ -56,6 +56,7 @@ class FormEntry extends Model
         return match ($this->payment['status'] ?? null) {
             null => null,
             'paid' => __('Paid'),
+            'later' => __('To be paid later'),
             'pending' => __('Held by PayPal'),
             default => __('Not paid'),
         };

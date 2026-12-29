@@ -9,16 +9,16 @@ import { Input } from '@/components/ui/input';
 import { __ } from '@/lib/words';
 
 type Props = {
-    title: string; id: number | null; view: string | null; machine: boolean; zones: string[]; staff: { id: number; name: string }[];
+    title: string; id: number | null; view: string | null; machine: boolean; zones: string[]; forms: { id: number; name: string }[]; staff: { id: number; name: string }[];
     audiences: { value: string; label: string }[]; languages: Record<string, string>; image: Pick<Media, 'id' | 'title' | 'thumb_url'> | null;
     record: Words & {
         slug: string; image_id: number | null; timezone: string; all_day: boolean; start_date: string; start_time: string; end_date: string; end_time: string;
         repeats: string; repeat_until: string; skipped: string; place: string; address: string; online_url: string; audience: string; published: boolean;
-        signup: boolean; capacity: number | string; party: number | string; notify: number[]; notify_emails: string; translations: Record<string, Words>;
+        signup: boolean; capacity: number | string; party: number | string; notify: number[]; notify_emails: string; form_id: string; translations: Record<string, Words>;
     };
 };
 
-export default function EventEditor({ title, id, view, machine, zones, staff, audiences, languages, image, record }: Props) {
+export default function EventEditor({ title, id, view, machine, zones, staff, audiences, languages, image, record, forms }: Props) {
     const form = useForm({ ...record, timezone: record.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' });
     const [still, setStill] = useState(image);
     const [picking, setPicking] = useState(false);
@@ -98,6 +98,12 @@ export default function EventEditor({ title, id, view, machine, zones, staff, au
                         <Button type="button" variant="outline" onClick={() => setPicking(true)}>{__('Choose image')}</Button>
                         {still && <Button type="button" variant="ghost" onClick={() => { setStill(null); form.setData('image_id', null); }}>{__('Remove')}</Button>}
                     </div>
+                </Row>
+                <Row label={__('Registration form')} htmlFor="form_id" help={__('Shown on the event’s page until it is over. Make it under Forms; it may ask anything and take payment.')} error={errors.form_id}>
+                    <select id="form_id" className={boxed} value={form.data.form_id} onChange={(e) => form.setData('form_id', e.target.value)}>
+                        <option value="">{__('None')}</option>
+                        {forms.map((one) => <option key={one.id} value={String(one.id)}>{one.name}</option>)}
+                    </select>
                 </Row>
                 <Toggle label={__('People can sign up')} checked={form.data.signup} onChange={(value) => form.setData('signup', value)} />
                 {form.data.signup && (

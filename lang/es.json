@@ -2466,5 +2466,17 @@
     "Members: :added brought, :had already here.": "Miembros: :added traídos, :had ya estaban aquí.",
     "Organisation": "Organización",
     "State": "Estado",
-    "Telephone": "Teléfono"
+    "Telephone": "Teléfono",
+    ":price each": ":price cada uno",
+    "Pay now with PayPal": "Pagar ahora con PayPal",
+    "Pay later": "Pagar después",
+    "Payment is made later.": "El pago se hace después.",
+    "To be paid later": "Por pagar",
+    "Added up from the numbers asked for": "La suma de las cantidades pedidas",
+    "Give a question the kind “Number” and a price for each. The total is what the numbers come to.": "Ponga a una pregunta el tipo «Número» y un precio por unidad. El total es la suma de las cantidades.",
+    "Also offer paying later": "Ofrecer también pagar después",
+    "Such as at the door. The entry says what is owed.": "Por ejemplo, en la puerta. La respuesta dice lo que se debe.",
+    "Price for each": "Precio por unidad",
+    "Registration form": "Formulario de inscripción",
+    "Shown on the event’s page until it is over. Make it under Forms; it may ask anything and take payment.": "Se muestra en la página del evento hasta que termine. Créelo en Formularios; puede preguntar cualquier cosa y cobrar."
 }

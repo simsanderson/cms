@@ -21,6 +21,10 @@
             @endforeach
         </ul>
     @endif
+    @if ($chosen && $event->published && ($registration = $event->form_id ? \App\Models\Form::where('open', true)->find($event->form_id) : null))
+        <h2>{{ \App\Support\Own::t($registration->name) }}</h2>
+        @include('forms.form', ['form' => $registration])
+    @endif
     @if ($event->signup && $event->published && $open)
         <div class="form" id="signup">
             <h2>{{ __('Sign up') }}</h2>

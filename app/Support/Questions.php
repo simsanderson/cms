@@ -20,6 +20,7 @@ class Questions
             "$name.*.required" => ['boolean'],
             "$name.*.options" => ['nullable', 'array', 'max:300'],
             "$name.*.options.*" => ['nullable', 'string', 'max:200'],
+            "$name.*.price" => ['nullable', 'numeric', 'min:0', 'max:100000'],
         ];
     }
 
@@ -33,7 +34,10 @@ class Questions
                 throw ValidationException::withMessages([$name => __('A list to choose from needs at least one choice: :name', ['name' => $field['label']])]);
             }
 
-            return ['key' => $field['key'], 'label' => $field['label'], 'type' => $field['type'], 'required' => (bool) ($field['required'] ?? false), 'options' => $options];
+            $price = $field['type'] === 'number' ? round((float) ($field['price'] ?? 0), 2) : 0;
+
+            return ['key' => $field['key'], 'label' => $field['label'], 'type' => $field['type'], 'required' => (bool) ($field['required'] ?? false), 'options' => $options]
+                + ($price > 0 ? ['price' => $price] : []);
         }, array_values($questions));
     }
 
@@ -55,6 +59,7 @@ class Questions
                     'email' => ['string', 'email', 'max:254'],
                     'tel' => ['string', 'max:40', 'regex:/^[0-9+().\-\s]+$/'],
                     'textarea' => ['string', 'max:5000'],
+                    'number' => ['integer', 'min:0', 'max:1000'],
                     'select' => [Rule::in($field['options'])],
                     'checkbox' => [],
                     // Both what it is called and what is in it have to agree.

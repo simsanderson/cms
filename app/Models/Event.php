@@ -15,7 +15,7 @@ class Event extends Model
 
     protected $fillable = [
         'title', 'slug', 'excerpt', 'body', 'image_id', 'starts_at', 'ends_at', 'timezone', 'all_day', 'repeats', 'repeat_until', 'skipped',
-        'place', 'address', 'online_url', 'audience', 'published', 'signup', 'capacity', 'party', 'notify', 'notify_emails',
+        'place', 'address', 'online_url', 'audience', 'published', 'signup', 'form_id', 'capacity', 'party', 'notify', 'notify_emails',
     ];
 
     protected $casts = [

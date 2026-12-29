@@ -28,14 +28,17 @@
         .announce-modal a { color: #fff; border: 0; font-weight: var(--button-weight); }
         header .name { flex: none; }
         .menu { flex: 1 1 0; min-width: 5.5rem; }
+        /* Room between the logo and the first link, however full the line is. */
+        @media (min-width: 40.01rem) { .menu { margin-inline-start: var(--space-5); } }
         .menu.capitals > ul > li > a, .menu.capitals > ul > li > details > summary { text-transform: uppercase; font-size: .8em; letter-spacing: .03em; color: var(--color-accent); text-decoration: none; }
         .menu > ul { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-1) var(--space-4); }
         /* The script keeps one line and moves the rest under More; without it the links wrap. */
         .menu.fit > ul { flex-wrap: nowrap; }
         .menu li { display: flex; align-items: center; gap: .2rem; position: relative; white-space: nowrap; }
         .menu li[hidden], .burger { display: none; }
-        .menu summary { list-style: none; cursor: pointer; padding: 0 .3rem; }
+        .menu summary { list-style: none; cursor: pointer; padding: .5rem .5rem; margin-block: -.5rem; }
         .menu summary::-webkit-details-marker { display: none; }
+        .menu details li a, .menu details li button { display: block; padding-block: .3rem; }
         .menu details ul { position: absolute; top: 100%; inset-inline-end: 0; z-index: 10; min-width: 11rem; max-height: 70vh; overflow-y: auto; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--corner-small); box-shadow: var(--shadow-raised); padding: .3rem 0; }
         .menu details li { display: block; padding: .2rem .8rem; }
         /* Under More, a submenu is simply listed beneath its link. */
