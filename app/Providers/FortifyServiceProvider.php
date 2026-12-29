@@ -88,7 +88,12 @@ class FortifyServiceProvider extends ServiceProvider
             return $user;
         });
 
-        Fortify::loginView(fn () => Inertia::render('auth/login'));
+        // Sent here from the public site, they sign in on the site's own page.
+        Fortify::loginView(function (Request $request) {
+            $from = (string) parse_url((string) $request->session()->get('url.intended'), PHP_URL_PATH);
+
+            return $from !== '' && ! preg_match('#(^|/)admin(/|$)#', $from) ? redirect('/login') : Inertia::render('auth/login');
+        });
         Fortify::requestPasswordResetLinkView(fn () => Inertia::render('auth/forgot-password', ['mailReady' => MailConfig::ready()]));
         Fortify::resetPasswordView(fn (Request $request) => Inertia::render('auth/reset-password', [
             'email' => (string) $request->query('email'),

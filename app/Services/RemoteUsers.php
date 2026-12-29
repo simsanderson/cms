@@ -61,7 +61,7 @@ class RemoteUsers
             try {
                 Mail::to($user->email, $user->name)->send(new SiteNotice(__('An account was made for you'),
                     __('An account at :site was made for you from :other. Choose "Forgot your password?" on the sign-in page to set your password.', ['site' => config('app.name'), 'other' => $from->name]),
-                    route('login')));
+                    url('/login')));
             } catch (Throwable $e) {
                 report($e);
             }

@@ -81,7 +81,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->authenticateSessions();
         // Again once the session is read, so the language kept with an account counts.
         $middleware->web(append: [SetLocale::class, HandleInertiaRequests::class, PreviewDesign::class, SweepPayments::class]);
-        $middleware->redirectUsersTo(fn (Request $request) => $request->user()?->can('staff') ? '/admin' : '/');
+        // Signed in already: from the admin's sign-in to the admin, from the site's pages to their account.
+        $middleware->redirectUsersTo(fn (Request $request) => $request->is('admin/*') ? ($request->user()?->can('staff') ? '/admin' : '/') : '/account');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // An error from the site's own code turns that code off.

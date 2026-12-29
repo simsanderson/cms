@@ -67,7 +67,7 @@ class GroupJoin
         $failed = $waiting ? SignupMessages::approved($user) : [];
 
         return ['added', [...$failed, ...$this->notifier->send([$user], fn () => __('You were added to :group', ['group' => $group->name]),
-            fn () => __('You are now part of :group at :site.', ['group' => $group->name, 'site' => config('app.name')]), route('login'))]];
+            fn () => __('You are now part of :group at :site.', ['group' => $group->name, 'site' => config('app.name')]), url('/login'))]];
     }
 
     /** @return array<string> what did not go out */

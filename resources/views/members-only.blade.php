@@ -6,7 +6,7 @@
             @include('partials.join', ['level' => $level, 'mine' => null, 'offered' => true])
         @endforeach
         @guest
-            <p>{{ __('Already a member?') }} <a href="{{ route('login') }}">{{ __('Sign in') }}</a></p>
+            <p>{{ __('Already a member?') }} <a href="{{ url('/login') }}">{{ __('Sign in') }}</a></p>
         @endguest
     </div>
 </x-templated>

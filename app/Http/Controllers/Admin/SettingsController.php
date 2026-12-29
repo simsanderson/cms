@@ -533,7 +533,8 @@ class SettingsController extends Controller
             'notify' => ['array'],
             'notify.*' => ['integer', Rule::in(User::whereIn('role', Registration::STAFF)->pluck('id'))],
             'emails' => ['nullable', 'string', 'max:2000'],
-            'questions' => ['array', 'max:30'],
+            // Room for an application asked at sign-up.
+            'questions' => ['array', 'max:80'],
             ...Questions::editing('questions'),
             'messages' => ['array'],
             'messages.*' => ['nullable', 'string', 'max:2000'],

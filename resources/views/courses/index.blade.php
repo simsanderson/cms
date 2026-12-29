@@ -2,7 +2,7 @@
     @include('courses.search')
     @if ($courses->isEmpty())
         <p>{{ $words !== '' || $category ? __('Nothing was found.') : __('There are no courses for you to see yet.') }}</p>
-        @guest<p><a href="{{ route('login') }}">{{ __('Sign in') }}</a></p>@endguest
+        @guest<p><a href="{{ url('/login') }}">{{ __('Sign in') }}</a></p>@endguest
     @else
         <ul class="shop">
             @foreach ($courses as $course)

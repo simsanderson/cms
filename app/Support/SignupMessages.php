@@ -60,7 +60,7 @@ class SignupMessages
         $failed = app(Notifier::class)->send([$user], fn () => __('Your account is approved'),
             // The number is said once, by the site's wording if it has a place for it.
             fn () => $user->number && ! str_contains(self::wording('approved'), ':number') ? $said()."\n".__('Your number is :number.', ['number' => $user->number]) : $said(),
-            route('login'));
+            url('/login'));
 
         if ($copies = Registration::settings()['copies'] ?? []) {
             app(Notifier::class)->send([], fn () => __(':name was approved', ['name' => $user->name]), $said, null, $copies);

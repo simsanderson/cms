@@ -30,7 +30,7 @@
             </section>
         @endforeach
 
-        @guest<p><a href="{{ route('login') }}">{{ __('Sign in to hand this in.') }}</a></p>@endguest
+        @guest<p><a href="{{ url('/login') }}">{{ __('Sign in to hand this in.') }}</a></p>@endguest
 
         @if ($takes)
             <form method="post" action="{{ url('/courses/'.$course->slug.'/work/'.$work->id) }}" enctype="multipart/form-data">

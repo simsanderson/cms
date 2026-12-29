@@ -8,7 +8,7 @@
         <p>{{ __('Sold out') }}</p>
     @elseif (! (new \App\Support\Audience(auth()->user()))->allows($product->audience) && ! auth()->user()?->role->managesUsers())
         @guest
-            <p><a href="{{ route('login') }}">{{ __('Sign in to buy this') }}</a></p>
+            <p><a href="{{ url('/login') }}">{{ __('Sign in to buy this') }}</a></p>
         @else
             <p>{{ __('Your account cannot buy this.') }}</p>
         @endguest

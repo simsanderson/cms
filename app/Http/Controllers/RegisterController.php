@@ -80,7 +80,7 @@ class RegisterController extends Controller
             if ($user && $user->pending !== 'email') {
                 try {
                     Languages::in($user->preferredLocale(), fn () => Mail::to($user->email)->send(new SiteNotice(__('You already have an account'),
-                        __('Someone, perhaps you, tried to make an account with this address. You already have one: sign in, or reset your password.'), route('login'))));
+                        __('Someone, perhaps you, tried to make an account with this address. You already have one: sign in, or reset your password.'), url('/login'))));
                 } catch (Throwable $e) {
                     report($e);
                 }

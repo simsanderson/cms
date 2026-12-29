@@ -59,7 +59,7 @@ class MenuItem extends Model
     public function href(): string
     {
         return match (true) {
-            $this->url === self::ACCOUNT => route('login'),
+            $this->url === self::ACCOUNT => url('/login'),
             $this->url === self::REGISTER => url('/register'),
             $this->page !== null => url($this->page->is_home ? '/' : '/'.$this->page->slug),
             $this->post !== null => url('/blog/'.$this->post->slug),

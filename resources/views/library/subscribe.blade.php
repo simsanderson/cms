@@ -12,6 +12,6 @@
             </form>
             <p class="note">{{ __('Charged again each time until you stop it, which you can do from My account.') }}</p>
         @endif
-        @guest<p>{{ __('Already have the library?') }} <a href="{{ route('login') }}">{{ __('Sign in') }}</a></p>@endguest
+        @guest<p>{{ __('Already have the library?') }} <a href="{{ url('/login') }}">{{ __('Sign in') }}</a></p>@endguest
     </section>
 @endif

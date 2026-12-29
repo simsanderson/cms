@@ -25,7 +25,10 @@ class FullLoad implements LoginResponse, LogoutResponse, TwoFactorLoginResponse
 
         // Whoever was sent here from a page goes back to it. Members have no admin, so never there.
         $staff = Gate::forUser($user)->allows('staff');
-        $to = redirect()->intended($staff ? '/admin' : '/')->getTargetUrl();
+        // Signed in on the site's own page, a member lands on their account.
+        $from = (string) parse_url((string) $request->headers->get('referer'), PHP_URL_PATH);
+        $site = str_ends_with($from, '/login') && ! str_ends_with($from, '/admin/login');
+        $to = redirect()->intended($staff ? '/admin' : ($site ? '/account' : '/'))->getTargetUrl();
         $path = (string) parse_url($to, PHP_URL_PATH);
 
         return Inertia::location($staff || ! preg_match('#(^|/)admin(/|$)#', $path) ? $to : url('/'));

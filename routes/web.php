@@ -162,6 +162,9 @@ Route::post('/form/{slug}', [FormController::class, 'send'])->middleware('thrott
 Route::get('/form/{slug}/paid', [FormController::class, 'paid'])->middleware('throttle:20,1');
 Route::get('/form/{slug}/cancelled', [FormController::class, 'cancelled']);
 
+// The site's own sign-in page; it sends what is typed to the same place the admin's does.
+Route::view('/login', 'login')->middleware('guest');
+
 // Visitors making their own account, where the site allows it.
 Route::middleware('guest')->group(function () {
     Route::get('/register', [RegisterController::class, 'show']);
