@@ -200,11 +200,11 @@ Read this before starting work.
   - [x] 134.5d Files larger than 20 MB can be added through the Media screen, as some sold files are (found 2026-12-29)
   - [x] 134.5e A Downloads block: files in folding groups, and the printable resources page rebuilt with it (reported 2026-12-29)
   - [x] 134.5f The training page rebuilt with its videos, which did not come over (found 2026-12-29)
-  - [ ] 134.6 Old web addresses lead to the new ones
+  - [ ] 134.6 Old web addresses lead to the new ones (waits for the switch, owner 2026-12-29)
   - [ ] 134.7 The shop takes cards through PayPal, not Square (owner, 2026-12-29)
-  - [ ] 134.8 Visitor statistics with the site's own measurement number
+  - [x] 134.8 Visitor statistics with the site's own measurement number
   - [x] 134.8a The first site: the agreement people accept at sign-up, partner descriptions and links that led to the home page are restored (found 2026-12-29)
-  - [ ] 134.8b The first site's shop: ways of sending with postal rates, sales tax, and its two discount codes; check the old shop's quantity pricing (found 2026-12-29)
+  - [ ] 134.8b The first site's shop: ways of sending with postal rates and sales tax; check the old shop's quantity pricing (discount codes done 2026-12-29, both sites; codes can give free shipping) (found 2026-12-29)
   - [ ] 134.9 A second site, a training school, brought over in full onto the first test site (owner, 2026-12-29)
     - [ ] 134.9a Its media, pages, menus and events
     - [x] 134.9b Its courses with their parts, lessons, tests, questions and assignments
@@ -223,6 +223,7 @@ Read this before starting work.
   - [x] 134.19 The second site's certification page: course options two to a row, tighter spacing (owner, 2026-12-29)
   - [ ] 134.20 Still missing on the second site: single classes bought on their own, the form for testing a new counselee, the remaining lecture videos (found 2026-12-29)
   - [ ] 134.21 A long form can be saved and finished later, as the old application could (found 2026-12-29)
+  - [x] 134.22 On phones the header's buttons stay on the top line (reported 2026-12-29)
 
 ### Testing by the owner (after building, and after the first site is rebuilt: owner, 2026-12-28)
 - [ ] 135. Owner runs the setup wizard on a fresh test site

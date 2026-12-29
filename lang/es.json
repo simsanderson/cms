@@ -2530,5 +2530,10 @@
     "Product": "Producto",
     "To mark: :count": "Por calificar: :count",
     "Free shipping": "Envío gratis",
-    "Sending costs nothing. It may be used alone or with money off.": "El envío no cuesta nada. Puede usarse solo o junto con un descuento."
+    "Sending costs nothing. It may be used alone or with money off.": "El envío no cuesta nada. Puede usarse solo o junto con un descuento.",
+    "Statistics": "Estadísticas",
+    "Google Analytics measurement number": "Número de medición de Google Analytics",
+    "It starts with G-. Leave it empty to count nothing. Staff visits are not counted.": "Empieza por G-. Déjelo vacío para no contar nada. Las visitas del personal no se cuentan.",
+    "This is a test site, so nothing is counted until it is opened.": "Este es un sitio de prueba, así que no se cuenta nada hasta que se abra.",
+    "The number starts with G- and has only letters and digits after it.": "El número empieza por G- y después solo tiene letras y cifras."
 }

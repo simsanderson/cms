@@ -70,6 +70,7 @@ class SettingsController extends Controller
             // Looked at once a day: a site moved or set up by hand may be showing its own folder.
             'exposed' => $user->can('owner') && ! app()->environment('local', 'testing')
                 && Cache::remember('folder-on-show', 86400, fn () => Installer::folderIsOnShow((string) config('app.url'))),
+            'statistics' => $user->can('owner') ? ['number' => (string) \App\Support\Statistics::number()] : null,
             'icon' => $user->can('owner') ? [
                 'name' => config('app.name'),
                 'preview' => AppIcon::url('icon-192.png'), 'chosen' => filled(AppIcon::saved()['folder'] ?? null),
@@ -286,6 +287,16 @@ class SettingsController extends Controller
             report($e);
             Notice::error(__('USPS did not give a price'), mb_substr($e->getMessage(), 0, 300));
         }
+
+        return back();
+    }
+
+    public function saveStatistics(Request $request)
+    {
+        $request->merge(['number' => mb_strtoupper(trim((string) $request->input('number'))) ?: null]);
+        $data = $request->validate(['number' => ['nullable', 'regex:/^G-[A-Z0-9]{4,20}$/']], ['number.regex' => __('The number starts with G- and has only letters and digits after it.')]);
+        Setting::saveGroup('statistics', ['number' => $data['number'] ?? null]);
+        Notice::success(__('Saved'));
 
         return back();
     }

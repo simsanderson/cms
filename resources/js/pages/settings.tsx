@@ -31,6 +31,7 @@ type Props = {
     tab: string;
     templates: { key: string; label: string; changed: boolean; drafted: boolean; history: Version[]; at: string | null }[] | null;
     stickyHeader: boolean;
+    statistics: { number: string } | null;
     store: {
         currency: string; currencies: string[]; priced: boolean; people: { id: number; name: string }[]; notify: number[]; emails: string;
         shipping: { name: string; price: string; extra: string; free_over: string; countries: string }[];
@@ -824,6 +825,22 @@ function IconTab({ icon }: { icon: Icon }) {
     );
 }
 
+function StatisticsTab({ statistics, copy }: { statistics: { number: string }; copy: boolean }) {
+    const form = useForm({ ...statistics });
+
+    return (
+        <Card>
+            <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/statistics', { preserveScroll: true }); }}>
+                <Row label={__('Google Analytics measurement number')} htmlFor="measurement" help={__('It starts with G-. Leave it empty to count nothing. Staff visits are not counted.')} error={form.errors.number}>
+                    <Input id="measurement" maxLength={22} placeholder="G-XXXXXXXXXX" value={form.data.number} onChange={(e) => form.setData('number', e.target.value)} />
+                </Row>
+                {copy && <p className="text-sm">{__('This is a test site, so nothing is counted until it is opened.')}</p>}
+                <div><Button type="submit" disabled={form.processing}>{__('Save')}</Button></div>
+            </form>
+        </Card>
+    );
+}
+
 function UpdatesTab({ updates }: { updates: NonNullable<Props['updates']> }) {
     const [asking, setAsking] = useState(false);
     const [busy, setBusy] = useState(false);
@@ -847,7 +864,7 @@ function UpdatesTab({ updates }: { updates: NonNullable<Props['updates']> }) {
     );
 }
 
-export default function Settings({ copy, sermons, library, certificate, store, stickyHeader, templates, appearance, ads, newsletter, icon, github, exposed, tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
+export default function Settings({ copy, sermons, library, certificate, store, stickyHeader, templates, appearance, ads, newsletter, icon, statistics, github, exposed, tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
     const tabs = [
         ['notifications', __('Notifications'), true],
         ['appearance', __('Appearance'), appearance !== null],
@@ -859,6 +876,7 @@ export default function Settings({ copy, sermons, library, certificate, store, s
         ['ads', __('Ads'), ads !== null],
         ['newsletter', __('Newsletter'), newsletter !== null],
         ['icon', __('Name and icon'), icon !== null],
+        ['statistics', __('Statistics'), statistics !== null],
         ['mail', __('Mail'), mail !== null],
         ['accounts', __('Accounts'), accounts !== null],
         ['payments', __('Payments'), paypal !== null],
@@ -890,6 +908,7 @@ export default function Settings({ copy, sermons, library, certificate, store, s
                 </Card>
             )}
             {current === 'appearance' && appearance && <><AppearanceTab appearance={appearance} /><ThemeShare appearance={appearance} /></>}
+            {current === 'statistics' && statistics && <StatisticsTab statistics={statistics} copy={copy} />}
             {current === 'templates' && templates && <TemplatesTab templates={templates} stickyHeader={stickyHeader} />}
             {current === 'store' && store && <StoreTab store={store} />}
             {current === 'ads' && ads && <AdsTab ads={ads} />}
