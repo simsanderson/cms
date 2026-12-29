@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Blocks\Blocks;
 use App\Models\Media;
 use App\Models\MenuItem;
 use App\Models\Page;
@@ -93,8 +94,11 @@ class WordPressImport
         return compact('added', 'had');
     }
 
-    /** @return array{added: int, had: int, members: int} */
-    public function pages(bool $again = false): array
+    /**
+     * @param  list<string>  $only  the pages to bring, by their names in their addresses there; all when empty
+     * @return array{added: int, had: int, members: int}
+     */
+    public function pages(bool $again = false, array $only = []): array
     {
         $added = $had = $members = 0;
         $theirs = $this->all('wp/v2/pages?status=publish&_fields=id,slug,link,title,content');
@@ -102,6 +106,7 @@ class WordPressImport
         $open = $this->user ? collect($this->all('wp/v2/pages?status=publish&_fields=id,content', false))->keyBy('id') : collect();
         $front = $this->user ? (int) $this->get('wp/v2/settings')->json('page_on_front') : 0;
         $made = [];
+        $styles = [];
 
         foreach ($theirs as $one) {
             if (in_array($one['slug'], self::THEIRS, true)) {
@@ -113,8 +118,13 @@ class WordPressImport
             $slug = $home ? 'home' : (in_array($slug, Page::reserved(), true) ? "$slug-page" : $slug);
             $page = Page::where('slug', $slug)->first();
             $this->paths[$this->path((string) $one['link'])] = 0;
+            $asked = $only === [] || in_array($one['slug'], $only, true);
 
-            if ($page && ! $again) {
+            if (! $page && ! $asked) {
+                continue;
+            }
+
+            if ($page && (! $again || ! $asked)) {
                 $had++;
             } else {
                 $page ??= new Page(['slug' => $slug]);
@@ -127,26 +137,60 @@ class WordPressImport
                     'audience' => $held ? 'members' : ($page->audience ?? 'all'),
                 ]);
                 $page->body = $one['content']['rendered'];
+                $page->blocks = null;
                 $page->save();
                 $added++;
                 $members += (int) $held;
             }
 
+            // The old page builder keeps each page's colours and centring in a style sheet of its own.
+            if (ElementorPage::made((string) $one['content']['rendered'])) {
+                $styles[$page->id] = fn () => $this->style((int) $one['id']);
+            }
+
             $this->pages[$one['id']] = $page->id;
             $this->paths[$this->path((string) $one['link'])] = $page->id;
-            $made[] = $page;
+
+            if ($asked) {
+                $made[] = $page;
+            }
         }
 
         // Once every page has its new address, the links between them can point there.
         foreach ($made as $page) {
             if ($page->wasRecentlyCreated || $again) {
-                $page->update(['body' => $this->tidy((string) $page->body)]);
+                $this->lay($page, $styles[$page->id] ?? '');
             }
         }
 
         $this->holdFiles();
 
         return compact('added', 'had', 'members');
+    }
+
+    /** A builder's page keeps its layout, as blocks; any other keeps its words. */
+    private function lay(Page $page, mixed $style): void
+    {
+        $html = (string) $page->body;
+
+        if (ElementorPage::made($html)) {
+            $blocks = Blocks::clean((new ElementorPage($this->tidy(...), $this->here(...), $style ? $style() : ''))->blocks($html));
+
+            if ($blocks !== []) {
+                $page->update(['blocks' => $blocks, 'body' => null]);
+
+                return;
+            }
+        }
+
+        $page->update(['body' => $this->tidy($html)]);
+    }
+
+    private function style(int $number): string
+    {
+        $response = Http::timeout(60)->withoutRedirecting()->withUserAgent('cms-import')->get($this->site."/wp-content/uploads/elementor/css/post-$number.css");
+
+        return $response->successful() ? $response->body() : '';
     }
 
     /** @return array<string, int> how many links went into each place */

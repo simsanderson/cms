@@ -12,7 +12,7 @@ class ImportWordPress extends Command
 {
     protected $signature = 'cms:import-wordpress {address : The old site, starting with https://}
         {--user= : A user there, to see what only they may} {--password-stdin : Read the application password from standard input}
-        {--only=media,pages,menus : What to bring} {--again : Write over pages brought before}';
+        {--only=media,pages,menus : What to bring} {--again : Write over pages brought before} {--page=* : Only these pages, by the name in their old address}';
 
     public function getDescription(): string
     {
@@ -45,7 +45,7 @@ class ImportWordPress extends Command
             $this->info(__('Files: :added brought, :had already here.', $files));
 
             if (in_array('pages', $only, true) || in_array('menus', $only, true)) {
-                $pages = $import->pages((bool) $this->option('again'));
+                $pages = $import->pages((bool) $this->option('again'), (array) $this->option('page'));
                 $this->info(__('Pages: :added brought, :had already here, :members for members only.', $pages));
             }
 

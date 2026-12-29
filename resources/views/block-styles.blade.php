@@ -30,7 +30,7 @@
     .slides .dots button[aria-current=true] { background: #fff; }
     @@media (prefers-reduced-motion: reduce) { .slides .strip { scroll-behavior: auto; } }
     .eyebrow { margin: 0 0 var(--space-2); font-size: var(--text-tiny); text-transform: uppercase; letter-spacing: .15em; color: var(--color-accent); }
-    .eyebrow + h2, .eyebrow + h3 { margin-top: 0; }
+    .eyebrow + h1, .eyebrow + h2, .eyebrow + h3 { margin-top: 0; }
     .intro { color: var(--color-muted); }
     .quote { margin: 0; text-align: start; padding: var(--space-4) var(--space-5); background: var(--color-tint); border-inline-start: 3px solid var(--color-accent); border-radius: var(--corner-small); }
     .bg-tint .quote { background: var(--color-background); }

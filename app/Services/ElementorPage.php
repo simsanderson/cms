@@ -1,0 +1,433 @@
+<?php
+
+namespace App\Services;
+
+use DOMDocument;
+use DOMElement;
+use DOMXPath;
+use Illuminate\Support\Str;
+
+/**
+ * A page made with the Elementor page builder, turned into this system's own blocks, so that it
+ * keeps its layout and every piece of it can still be clicked and changed. The old page's style
+ * sheet says which parts were centred and what stood behind them.
+ */
+class ElementorPage
+{
+    /** @var array<string, string> an element's number to the colour behind it */
+    private array $behind = [];
+
+    /** @var array<string, bool> */
+    private array $centred = [];
+
+    /** @var callable(string): string where a piece of the old page is found here */
+    private $here;
+
+    /** @var callable(string): string a piece of writing with its links and pictures pointing here */
+    private $tidy;
+
+    public function __construct(callable $tidy, callable $here, string $css = '')
+    {
+        $this->tidy = $tidy;
+        $this->here = $here;
+        $this->read($css);
+    }
+
+    public static function made(string $html): bool
+    {
+        return str_contains($html, 'elementor-widget');
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function blocks(string $html): array
+    {
+        $page = new DOMDocument;
+        $before = libxml_use_internal_errors(true);
+        $page->loadHTML('<?xml encoding="utf-8"?><div id="cms-import">'.$html.'</div>', LIBXML_NOERROR);
+        libxml_clear_errors();
+        libxml_use_internal_errors($before);
+        $root = $page->getElementById('cms-import');
+        $sections = [];
+
+        foreach ($root ? $this->children($root) : [] as $top) {
+            $inside = $this->merged($this->inside($top));
+
+            if ($inside === []) {
+                continue;
+            }
+
+            $sections[] = $this->block('section', [], ['space' => 'large', 'width' => 'wide'] + $this->background($top), ['content' => $inside]);
+        }
+
+        // The first heading is the page's own, so the title is not said twice.
+        $headed = false;
+        array_walk_recursive($sections, function (&$value, $key) use (&$headed) {
+            if ($key === 'level' && ! $headed) {
+                [$value, $headed] = ['1', true];
+            }
+        });
+
+        return $sections;
+    }
+
+    /** @return list<array<string, mixed>> what one box of the old page holds */
+    private function inside(DOMElement $element): array
+    {
+        if ($this->widget($element) !== '') {
+            return $this->fromWidget($element);
+        }
+
+        $columns = $this->columns($element);
+
+        if (count($columns) > 1) {
+            $held = array_values(array_filter(array_map(fn (DOMElement $column) => $this->merged($this->inside($column)), $columns)));
+
+            if (count($held) < 2) {
+                return $held[0] ?? [];
+            }
+
+            if ($cards = $this->cards($held)) {
+                return [$cards];
+            }
+
+            // Buttons set side by side are one row of buttons.
+            if (collect($held)->every(fn (array $column) => count($column) === 1 && $column[0]['type'] === 'buttons')) {
+                return [$this->block('buttons', ['items' => array_merge(...array_map(fn (array $column) => $column[0]['props']['items'], $held))], ['align' => 'center'])];
+            }
+
+            return array_map(function (array $row) {
+                $slots = [];
+
+                foreach ($row as $i => $column) {
+                    $slots['col'.($i + 1)] = $column;
+                }
+
+                return $this->block('columns', ['count' => (string) max(2, count($row))], [], $slots);
+            }, array_chunk($held, 4));
+        }
+
+        $blocks = [];
+
+        foreach ($this->children($element) as $child) {
+            array_push($blocks, ...$this->inside($child));
+        }
+
+        return $blocks;
+    }
+
+    /** @return list<DOMElement> the columns of a box, when it is split into them */
+    private function columns(DOMElement $element): array
+    {
+        $children = $this->children($element);
+
+        // The builder wraps a row of columns in a box or two of its own.
+        while (count($children) === 1 && $this->widget($children[0]) === '' && ! $this->has($children[0], 'elementor-column')) {
+            $children = $this->children($children[0]);
+        }
+
+        return count($children) > 1 && collect($children)->every(fn (DOMElement $child) => $this->has($child, 'elementor-column')) ? $children : [];
+    }
+
+    /** The boxes and widgets directly inside, leaving out what is only scaffolding. */
+    private function children(DOMElement $element): array
+    {
+        $found = [];
+
+        foreach ($element->childNodes as $child) {
+            if (! $child instanceof DOMElement) {
+                continue;
+            }
+
+            // What the old page hid on a computer screen was not being read there.
+            if ($this->has($child, 'elementor-hidden-desktop')) {
+                continue;
+            }
+
+            if ($this->has($child, 'elementor-element') || $this->has($child, 'elementor-column')) {
+                $found[] = $child;
+            } else {
+                array_push($found, ...$this->children($child));
+            }
+        }
+
+        return $found;
+    }
+
+    private function widget(DOMElement $element): string
+    {
+        return Str::before($element->getAttribute('data-widget_type'), '.');
+    }
+
+    private function has(DOMElement $element, string $class): bool
+    {
+        return in_array($class, explode(' ', $element->getAttribute('class')), true);
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function fromWidget(DOMElement $element): array
+    {
+        $find = new DOMXPath($element->ownerDocument);
+        $style = isset($this->centred[$element->getAttribute('data-id')]) ? ['align' => 'center'] : [];
+        $container = $find->query('.//*[contains(concat(" ", @class, " "), " elementor-widget-container ")]', $element)->item(0) ?? $element;
+
+        switch ($this->widget($element)) {
+            case 'heading':
+                $title = $find->query('.//h1|.//h2|.//h3|.//h4|.//h5|.//h6', $container)->item(0);
+                $words = $this->words($title ?? $container);
+
+                return $words === '' ? [] : [$this->block('heading', ['text' => $words, 'level' => $title && $title->nodeName > 'h2' ? '3' : '2'], $style)];
+
+            case 'text-editor':
+                return $this->writing($this->markup($container), $style);
+
+            case 'button':
+                $link = $find->query('.//a', $container)->item(0);
+
+                return $link ? [$this->block('buttons', ['items' => [['label' => $this->words($link), 'url' => ($this->here)($link->getAttribute('href')), 'look' => 'solid']]], $style)] : [];
+
+            case 'image':
+                $image = $find->query('.//img', $container)->item(0);
+
+                return $image ? [$this->block('image', ['src' => ($this->here)($image->getAttribute('src')), 'alt' => $image->getAttribute('alt'), 'caption' => '', 'url' => ''], $style)] : [];
+
+            case 'video':
+                $settings = json_decode($element->getAttribute('data-settings'), true) ?: [];
+                $url = $settings['youtube_url'] ?? $settings['vimeo_url'] ?? '';
+
+                return $url ? [$this->block('video', ['url' => $url, 'title' => ''])] : [];
+
+            case 'icon-box':
+                $title = $find->query('.//h1|.//h2|.//h3|.//h4', $container)->item(0);
+                $text = $find->query('.//p', $container)->item(0);
+
+                return [$this->block('cards', ['title' => '', 'look' => 'boxes', 'items' => [['title' => $title ? $this->words($title) : '', 'text' => $text ? $this->words($text) : '']]])];
+
+            case 'html':
+                return $this->handMade($container, $style);
+
+            default:
+                // Forms are made again here by hand; anything else keeps its words and links.
+                return str_contains($this->widget($element), 'form') ? [] : $this->writing($this->markup($container), $style);
+        }
+    }
+
+    /** A piece written by hand in the old builder: a quotation, a list, a single word or a video. */
+    private function handMade(DOMElement $container, array $style): array
+    {
+        $find = new DOMXPath($container->ownerDocument);
+        $kept = [];
+
+        foreach ($find->query('.//text()[not(ancestor::style) and not(ancestor::script)]', $container) as $node) {
+            if (($line = Str::squish($node->textContent)) !== '') {
+                $kept[] = $line;
+            }
+        }
+
+        if ($kept === []) {
+            $frame = $find->query('.//iframe', $container)->item(0);
+
+            return $frame ? [$this->block('video', ['url' => $frame->getAttribute('src'), 'title' => $frame->getAttribute('title')])] : [];
+        }
+
+        if (preg_match('~^["“]~u', $kept[0]) && count($kept) <= 4) {
+            return [$this->block('quote', ['text' => trim($kept[0], '"“” '), 'name' => ltrim($kept[1] ?? '', '—– '), 'detail' => $kept[2] ?? ''])];
+        }
+
+        $items = $find->query('.//li', $container);
+
+        if ($items->length > 1 && $find->query('.//h1|.//h2|.//h3', $container)->length === 0) {
+            $steps = [];
+
+            foreach ($items as $item) {
+                $steps[] = ['title' => $this->words($item), 'text' => ''];
+            }
+
+            $after = $find->query('.//p', $container);
+
+            return [
+                $this->block('steps', ['title' => '', 'look' => 'list', 'items' => $steps]),
+                ...($after->length ? $this->writing('<p>'.e($this->words($after->item($after->length - 1))).'</p>', $style) : []),
+            ];
+        }
+
+        if (count($kept) === 1 && mb_strlen($kept[0]) <= 40 && $find->query('.//a', $container)->length === 0) {
+            return [$this->block('heading', ['text' => $kept[0], 'level' => '3'], ['align' => 'center'])];
+        }
+
+        return $this->writing($this->markup($container), $style);
+    }
+
+    private function writing(string $html, array $style): array
+    {
+        $html = preg_replace('~<(style|script)\b.*?</\1>~is', '', $html);
+        $html = trim(($this->tidy)($html));
+
+        if ($html !== '' && ! str_contains($html, '<')) {
+            $html = '<p>'.$html.'</p>';
+        }
+
+        return $html === '' ? [] : [$this->block('text', ['html' => $html], $style)];
+    }
+
+    private function markup(DOMElement $element): string
+    {
+        $out = '';
+
+        foreach ($element->childNodes as $child) {
+            $out .= $element->ownerDocument->saveHTML($child);
+        }
+
+        return $out;
+    }
+
+    private function words(DOMElement $element): string
+    {
+        $html = preg_replace('~<br\s*/?>~i', ' ', $element->ownerDocument->saveHTML($element));
+
+        return Str::squish(html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5));
+    }
+
+    /** Columns that each hold one small card, or the same heading-and-words, are a set of cards. */
+    private function cards(array $columns): ?array
+    {
+        $items = [];
+        $look = 'boxes';
+
+        foreach ($columns as $column) {
+            if (count($column) === 1 && $column[0]['type'] === 'cards') {
+                array_push($items, ...$column[0]['props']['items']);
+
+                continue;
+            }
+
+            $types = implode(' ', array_column($column, 'type'));
+
+            if (! preg_match('~^(heading )?(text )?heading (text|steps)( text)?( buttons)?$|^heading (text )?buttons$~', $types)) {
+                return null;
+            }
+
+            $item = ['mark' => '', 'title' => '', 'text' => '', 'button' => '', 'url' => ''];
+            $seen = false;
+
+            foreach ($column as $block) {
+                $props = $block['props'];
+
+                if ($block['type'] === 'heading') {
+                    $seen ? null : $item['title'] = $props['text'];
+                    // A short word over the real title is the card's mark.
+                    if ($seen) {
+                        [$item['mark'], $item['title']] = [$item['title'], $props['text']];
+                    }
+                    $seen = true;
+                } elseif ($block['type'] === 'text') {
+                    $item['text'] = trim($item['text']."\n".$this->plain($props['html']));
+                } elseif ($block['type'] === 'steps') {
+                    $item['text'] = trim($item['text']."\n".implode("\n", array_map(fn (array $step) => '• '.$step['title'], $props['items'])));
+                } else {
+                    [$item['button'], $item['url']] = [$props['items'][0]['label'], $props['items'][0]['url']];
+                }
+            }
+
+            $items[] = $item;
+        }
+
+        return $this->block('cards', ['title' => '', 'look' => $look, 'items' => $items]);
+    }
+
+    /** Rows of cards one under another are one set, and small lines belong to the heading they are by. */
+    private function merged(array $blocks): array
+    {
+        $out = [];
+
+        foreach ($blocks as $block) {
+            $last = count($out) - 1;
+            $before = $out[$last] ?? null;
+
+            if ($block['type'] === 'cards' && ($before['type'] ?? null) === 'cards') {
+                array_push($out[$last]['props']['items'], ...$block['props']['items']);
+
+                continue;
+            }
+
+            if ($block['type'] === 'heading' && ($before['type'] ?? null) === 'text' && ($line = $this->line($before, 60)) !== null && empty($block['props']['eyebrow'])) {
+                $block['props']['eyebrow'] = $line;
+                $out[$last] = $block;
+
+                continue;
+            }
+
+            if ($block['type'] === 'text' && ($before['type'] ?? null) === 'heading' && empty($before['props']['intro']) && ($line = $this->line($block, 400)) !== null) {
+                $out[$last]['props']['intro'] = $line;
+
+                continue;
+            }
+
+            $out[] = $block;
+        }
+
+        return $out;
+    }
+
+    /** The words of a piece of writing that is one short plain line, or nothing. */
+    private function line(array $block, int $most): ?string
+    {
+        $html = $block['props']['html'];
+
+        if (preg_match('~<(a|ul|ol|img|h[1-6]|table|blockquote)\b~i', $html) || substr_count($html, '<p') > 1) {
+            return null;
+        }
+
+        $words = $this->plain($html);
+
+        return $words !== '' && mb_strlen($words) <= $most ? $words : null;
+    }
+
+    private function plain(string $html): string
+    {
+        $lines = preg_split('~</p>|<br\s*/?>|</li>~i', $html);
+
+        return trim(implode("\n", array_filter(array_map(fn (string $line) => Str::squish(html_entity_decode(strip_tags($line), ENT_QUOTES | ENT_HTML5)), $lines))));
+    }
+
+    private function background(DOMElement $element): array
+    {
+        $colour = $this->behind[$element->getAttribute('data-id')] ?? null;
+
+        if ($colour === null) {
+            return [];
+        }
+
+        [$red, $green, $blue] = array_map('hexdec', str_split($colour, 2));
+        $light = (0.299 * $red + 0.587 * $green + 0.114 * $blue) / 255;
+
+        return ['background' => $light < 0.55 ? 'accent' : ($light > 0.99 ? 'panel' : ($light < 0.95 ? 'tint' : 'none'))];
+    }
+
+    private function read(string $css): void
+    {
+        preg_match_all('~([^{}]+)\{([^{}]*)\}~', $css, $rules, PREG_SET_ORDER);
+
+        foreach ($rules as [, $selectors, $body]) {
+            if (! preg_match_all('~\.elementor-element\.elementor-element-([0-9a-f]+)(?=([^,]*))~', $selectors, $found, PREG_SET_ORDER)) {
+                continue;
+            }
+
+            foreach ($found as [, $id, $rest]) {
+                $own = $rest === '' || str_starts_with($rest, ':not(');
+
+                if ($own && preg_match('~(^|;)\s*text-align\s*:\s*center~', $body)) {
+                    $this->centred[$id] = true;
+                }
+
+                if ($own && preg_match('~(^|;)\s*background-color\s*:\s*#([0-9a-fA-F]{6})(?:[fF]{2})?\s*(;|$)~', $body, $colour)) {
+                    $this->behind[$id] = $colour[2];
+                }
+            }
+        }
+    }
+
+    private function block(string $type, array $props, array $style = [], array $slots = []): array
+    {
+        return ['id' => Str::lower(Str::random(10)), 'type' => $type, 'props' => $props, 'style' => $style ? ['desktop' => $style] : [], ...($slots ? ['slots' => $slots] : [])];
+    }
+}
