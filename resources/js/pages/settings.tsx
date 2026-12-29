@@ -61,9 +61,9 @@ function CopyCard({ on }: { on: boolean }) {
 
     return (
         <Card>
-            <h2 className="font-bold">{__('A copy being worked on')}</h2>
+            <h2 className="font-bold">{__('Test site')}</h2>
             <p className="text-sm">{__('For a site being moved here or tried out before it opens. Search engines are told to leave it alone, and email and notifications reach staff accounts only. Members hear nothing, password links included.')}</p>
-            <Toggle label={__('This is a copy being worked on')} checked={on} onChange={(next) => (next ? set(true) : setAsking(true))} />
+            <Toggle label={__('This is a test site')} checked={on} onChange={(next) => (next ? set(true) : setAsking(true))} />
             <Confirm open={asking} title={__('Open the site')} question={__('From now on this site emails its members and search engines may list it. Open it?')}
                 onClose={() => setAsking(false)} onYes={() => set(false)} />
         </Card>

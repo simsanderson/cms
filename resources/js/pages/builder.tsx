@@ -188,7 +188,8 @@ export default function Builder({ title, path, view, published, drafted, blocks,
     const config = useMemo(() => makeConfig(blockTypes, template), []);
     const [content, setContent] = useState<Item[]>(start.content);
     const [saved, setSaved] = useState(() => JSON.stringify(fromEditor(start.content, blockTypes)));
-    const [leaving, setLeaving] = useState(false);
+    // Where to go, held while we ask about what is not saved.
+    const [leaving, setLeaving] = useState<(() => void) | null>(null);
     const [busy, setBusy] = useState(false);
     const now = JSON.stringify(fromEditor(content, blockTypes));
     const changed = now !== saved;
@@ -205,8 +206,10 @@ export default function Builder({ title, path, view, published, drafted, blocks,
     };
     const back = () => router.visit(leaveTo ?? `${path}/edit`);
 
+    const go = (to: () => void) => (changed ? setLeaving(() => to) : to());
+
     const wording = useMemo(() => dictionary(), []);
-    const top = { library, types: blockTypes, styles, published, drafted, preview: `${path}/preview`, template, discard: () => setDiscarding(true), view, changed, busy, save, back: () => (changed ? setLeaving(true) : back()) };
+    const top = { library, types: blockTypes, styles, published, drafted, preview: `${path}/preview`, template, discard: () => setDiscarding(true), view, changed, busy, save, back: () => go(back), admin: () => go(() => router.visit('/admin')) };
 
     return (
         <Top.Provider value={top}>
@@ -230,7 +233,7 @@ export default function Builder({ title, path, view, published, drafted, blocks,
                     overrides={overrides}
                 />
             </div>
-            <Confirm open={leaving} danger title={__('Leave without saving')} question={__('What you changed here is not saved and will be lost.')} onClose={() => setLeaving(false)} onYes={back} />
+            <Confirm open={leaving !== null} danger title={__('Leave without saving')} question={__('What you changed here is not saved and will be lost.')} onClose={() => setLeaving(null)} onYes={() => leaving?.()} />
             <Confirm open={discarding} danger title={__('Discard draft')} question={__('The unpublished changes are thrown away and the page stays as it is now public.')}
                 onClose={() => setDiscarding(false)} onYes={() => router.delete(`${path}/draft`, { preserveState: false })} />
             <Notices />
@@ -239,11 +242,11 @@ export default function Builder({ title, path, view, published, drafted, blocks,
     );
 }
 
-type TopState = { template?: string; library: Library; types: BlockType[]; styles: string; published: boolean; drafted: boolean; preview: string; discard: () => void; view: string | null; changed: boolean; busy: boolean; save: (publish: boolean) => void; back: () => void };
+type TopState = { template?: string; library: Library; types: BlockType[]; styles: string; published: boolean; drafted: boolean; preview: string; discard: () => void; view: string | null; changed: boolean; busy: boolean; save: (publish: boolean) => void; back: () => void; admin: () => void };
 const Top = createContext<TopState>(null!);
 
 function HeaderActions() {
-    const { library, types, published, drafted, preview, discard, view, changed, busy, save, back } = useContext(Top);
+    const { library, types, published, drafted, preview, discard, view, changed, busy, save, back, admin, template } = useContext(Top);
     const getPuck = useGetPuck();
     const selected = useBuilder((s) => s.selectedItem);
     const [choosing, setChoosing] = useState(false);
@@ -264,8 +267,9 @@ function HeaderActions() {
             {drafted && <Button type="button" variant="ghost" size="sm" onClick={discard}>{__('Discard draft')}</Button>}
             <Button type="button" variant="ghost" size="sm" onClick={() => setChoosing(true)}>{__('Layouts')}</Button>
             <Button type="button" variant="ghost" size="sm" onClick={() => keep(selected ? 'block' : 'page')}>{selected ? __('Keep this block') : __('Keep this page')}</Button>
-            <Button type="button" variant="ghost" size="sm" onClick={back}>{__('Back')}</Button>
-            {view && <Button asChild variant="outline" size="sm"><a href={drafted ? preview : view} target="_blank" rel="noopener">{__('View')}</a></Button>}
+            <Button type="button" variant="ghost" size="sm" onClick={admin}>{__('Admin')}</Button>
+            <Button type="button" variant="ghost" size="sm" onClick={back}>{template ? __('Back') : __('Details and history')}</Button>
+            {view && <Button asChild variant="outline" size="sm"><a href={drafted ? preview : view} target="_blank" rel="noopener">{__('View page')}</a></Button>}
             {published ? (
                 <>
                     <Button type="button" variant="outline" size="sm" disabled={!changed || busy} onClick={() => save(false)}>{__('Save draft')}</Button>

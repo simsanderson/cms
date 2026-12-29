@@ -6,6 +6,7 @@ import { LanguageTabs, Translated, type Words } from '@/components/translated';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { __ } from '@/lib/words';
+import { LeaveGuard } from '@/components/leave-guard';
 
 type Props = {
     title: string; id: number | null; view: string | null; machine: boolean; library: boolean; sent: boolean; pdf: string | null; picture: string | null;
@@ -45,6 +46,7 @@ export default function EntryEditor({ title, id, view, machine, library, sent, p
     return (
         <form onSubmit={save} className="grid max-w-3xl gap-4">
             <Head title={title} />
+            <LeaveGuard dirty={form.isDirty} />
             <div className="flex flex-wrap items-center gap-2">
                 <div className="me-auto">
                     <p className="text-muted-foreground text-sm">{blog.name}</p>

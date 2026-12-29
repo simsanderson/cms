@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Sortable, useKeptOrder } from '@/components/sortable';
 import { LibraryFields } from '@/components/library-fields';
 import { __ } from '@/lib/words';
+import { LeaveGuard } from '@/components/leave-guard';
 
 type Lesson = { id: number; title: string; published: boolean };
 type Props = {
@@ -46,6 +47,7 @@ export default function CourseEditor({ categories, title, id, currency, view, ma
         <div className="grid max-w-3xl gap-6">
             <form onSubmit={save} className="grid gap-4">
                 <Head title={title} />
+                <LeaveGuard dirty={form.isDirty} />
                 <div className="flex flex-wrap items-center gap-2">
                     <h1 className="me-auto text-2xl font-bold">{title}</h1>
                     <Button asChild variant="ghost"><Link href="/admin/courses">{__('Back')}</Link></Button>

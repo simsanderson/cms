@@ -3,6 +3,7 @@ import { boxed, Row, Toggle } from '@/components/field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { __ } from '@/lib/words';
+import { LeaveGuard } from '@/components/leave-guard';
 
 type Props = {
     title: string; id: number | null; view: string | null; editor: boolean; picture: string | null; staff: { id: number; name: string }[];
@@ -23,6 +24,7 @@ export default function BlogEditor({ title, id, view, editor, picture, staff, re
     return (
         <form onSubmit={save} className="grid max-w-3xl gap-4">
             <Head title={title} />
+            <LeaveGuard dirty={form.isDirty} />
             <div className="flex flex-wrap items-center gap-2">
                 <h1 className="me-auto text-2xl font-bold">{title}</h1>
                 <Button asChild variant="ghost"><Link href="/admin/blogs">{__('Back')}</Link></Button>

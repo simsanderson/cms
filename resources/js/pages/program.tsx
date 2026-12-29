@@ -11,6 +11,7 @@ import { arrayMove } from '@dnd-kit/sortable';
 import { Sortable } from '@/components/sortable';
 import { LibraryFields } from '@/components/library-fields';
 import { __ } from '@/lib/words';
+import { LeaveGuard } from '@/components/leave-guard';
 
 type Named = { id: number; title: string };
 type Student = { id: number; name: string; email: string; finished: boolean; skip: boolean };
@@ -57,6 +58,7 @@ export default function ProgramEditor({ title, id, currency, view, machine, reco
         <div className="grid max-w-3xl gap-6">
             <form onSubmit={save} className="grid gap-4">
                 <Head title={title} />
+                <LeaveGuard dirty={form.isDirty} />
                 <div className="flex flex-wrap items-center gap-2">
                     <h1 className="me-auto text-2xl font-bold">{title}</h1>
                     <Button asChild variant="ghost"><Link href="/admin/programs">{__('Back')}</Link></Button>

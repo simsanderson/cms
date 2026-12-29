@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { api } from '@/lib/api';
 import { type Block, type BlockType, newId, wording } from '@/lib/blocks';
 import { __ } from '@/lib/words';
+import { LeaveGuard } from '@/components/leave-guard';
 
 type Words = { title: string; excerpt: string; body: string; blocks: Record<string, string>; current: boolean };
 
@@ -115,6 +116,7 @@ export default function Editor({ title, path, prefix, kind, id, record, image, v
     return (
         <form onSubmit={save} className="grid max-w-3xl gap-4">
             <Head title={title} />
+            <LeaveGuard dirty={form.isDirty} />
             <div className="flex flex-wrap items-center gap-2">
                 <h1 className="me-auto text-2xl font-bold">{title}</h1>
                 <Button asChild variant="ghost"><Link href={path}>{__('Back')}</Link></Button>

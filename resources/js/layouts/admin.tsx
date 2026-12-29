@@ -82,7 +82,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                         </DropdownMenuContent>
                     </DropdownMenu>
                 </header>
-                {copy && <p className="border-primary bg-primary/10 border-b px-4 py-2 text-center text-sm font-medium">{__('A copy being worked on: only staff are emailed, and search engines are told to stay away.')}</p>}
+                {copy && <p className="border-primary bg-primary/10 border-b px-4 py-2 text-center text-sm font-medium">{__('Test site: only staff get email, and search engines are asked not to list it.')}</p>}
                 <main className="mx-auto max-w-6xl p-4 md:p-6">{children}</main>
             </div>
             <Notices />

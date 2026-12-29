@@ -7,6 +7,7 @@ import { LanguageTabs, Translated, type Words } from '@/components/translated';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { __ } from '@/lib/words';
+import { LeaveGuard } from '@/components/leave-guard';
 
 type FileName = 'audio_id' | 'video_id' | 'pdf_id';
 type File = Pick<Media, 'id' | 'title' | 'ext'> | null;
@@ -63,6 +64,7 @@ export default function SermonEditor({ labels, shows, usualService, title, id, v
     return (
         <form onSubmit={save} className="grid max-w-3xl gap-4">
             <Head title={title} />
+            <LeaveGuard dirty={form.isDirty} />
             <div className="flex flex-wrap items-center gap-2">
                 <h1 className="me-auto text-2xl font-bold">{title}</h1>
                 <Button asChild variant="ghost"><Link href="/admin/sermons">{__('Back')}</Link></Button>

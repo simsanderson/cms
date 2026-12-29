@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { arrayMove } from '@dnd-kit/sortable';
 import { Sortable } from '@/components/sortable';
 import { __ } from '@/lib/words';
+import { LeaveGuard } from '@/components/leave-guard';
 
 type Question = { id: string | null; q: string; type: string; options: string[]; right: number[]; answers: string[] };
 type Props = {
@@ -35,6 +36,7 @@ export default function WorkEditor({ title, id, course, lessons, view, machine, 
     return (
         <form onSubmit={save} className="grid max-w-3xl gap-4">
             <Head title={title} />
+            <LeaveGuard dirty={form.isDirty} />
             <div className="flex flex-wrap items-center gap-2">
                 <h1 className="me-auto text-2xl font-bold">{title}</h1>
                 <Button asChild variant="ghost"><Link href={`/admin/courses/${course.id}/edit`}>{__('Back')}</Link></Button>

@@ -11,6 +11,7 @@ import { arrayMove } from '@dnd-kit/sortable';
 import { Sortable } from '@/components/sortable';
 import { LibraryFields } from '@/components/library-fields';
 import { __ } from '@/lib/words';
+import { LeaveGuard } from '@/components/leave-guard';
 
 type Words = { title: string; excerpt: string; body: string };
 type Variant = { id: number | null; name: string; price: string; sku: string; stock: number | string; weight: number | string; file_id: number | null; digital: boolean };
@@ -79,6 +80,7 @@ export default function ProductEditor({ title, id, currency, view, source, machi
     return (
         <form onSubmit={save} className="grid max-w-3xl gap-4">
             <Head title={title} />
+            <LeaveGuard dirty={form.isDirty} />
             <div className="flex flex-wrap items-center gap-2">
                 <h1 className="me-auto text-2xl font-bold">{title}</h1>
                 <Button asChild variant="ghost"><Link href="/admin/products">{__('Back')}</Link></Button>

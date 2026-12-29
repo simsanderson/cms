@@ -7,6 +7,7 @@ import { LanguageTabs, Translated, type Words } from '@/components/translated';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { __ } from '@/lib/words';
+import { LeaveGuard } from '@/components/leave-guard';
 
 type File = Pick<Media, 'id' | 'title' | 'ext'>;
 type Props = {
@@ -52,6 +53,7 @@ export default function LessonEditor({ title, id, course, view, machine, record,
     return (
         <form onSubmit={save} className="grid max-w-3xl gap-4">
             <Head title={title} />
+            <LeaveGuard dirty={form.isDirty} />
             <div className="flex flex-wrap items-center gap-2">
                 <h1 className="me-auto text-2xl font-bold">{title}</h1>
                 <Button asChild variant="ghost"><Link href={`/admin/courses/${course.id}/edit`}>{__('Back')}</Link></Button>

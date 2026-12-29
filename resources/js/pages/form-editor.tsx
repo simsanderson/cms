@@ -5,6 +5,7 @@ import { QuestionList, type FieldRow } from '@/components/questions';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { __ } from '@/lib/words';
+import { LeaveGuard } from '@/components/leave-guard';
 
 type Route = { field: string; match?: string; value: string; user: number | '' | null; email?: string | null };
 type Props = {
@@ -49,6 +50,7 @@ export default function FormEditor({ title, id, record, people, manager, groups,
     return (
         <form onSubmit={save} className="grid max-w-2xl gap-4">
             <Head title={title} />
+            <LeaveGuard dirty={form.isDirty} />
             <div className="flex flex-wrap items-center gap-2">
                 <h1 className="me-auto text-2xl font-bold">{title}</h1>
                 <Button asChild variant="ghost"><Link href="/admin/forms">{__('Back')}</Link></Button>

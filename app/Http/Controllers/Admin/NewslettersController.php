@@ -147,7 +147,7 @@ class NewslettersController extends SimpleController
 
         // Its email service holds the list, so nothing here could keep this from real readers.
         if (CopyMode::on()) {
-            Notice::error(__('Newsletters are not sent from a copy being worked on.'));
+            Notice::error(__('Newsletters are not sent from a test site.'));
 
             return back();
         }

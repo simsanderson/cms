@@ -114,10 +114,10 @@ writers on their own blog; the owner with two-step sign-in also on settings, the
 still waits for a yes on the Companion screen. Changes are listed under AI changes. Changing your password deletes
 your keys.
 
-## A copy being worked on
+## A test site
 
-While a site is being moved here or tried out, the owner switches on **Settings, Mail, This is a copy being worked
-on**. Search engines are told to leave it alone, email and notifications reach staff accounts only (members get
+While a site is being moved here or tried out, the owner switches on **Settings, Mail, This is a test
+site**. Search engines are told to leave it alone, email and notifications reach staff accounts only (members get
 nothing, password links included), and newsletters are not sent. Switch it off when the site opens.
 
 ## Moving from WordPress
@@ -298,6 +298,6 @@ Connected Sites, Edit, "That site's companion may read and change..."), and list
 
 Make the export under Tutor's **Tools, Import/Export**, with user data kept. Write a plan file naming the old site,
 the course categories that make up each program, the old membership levels and the accounts, mark the new site as
-a copy being worked on, then run `php artisan cms:import-tutor export.zip plan.json`. Video-only courses arrive in
+a test site, then run `php artisan cms:import-tutor export.zip plan.json`. Video-only courses arrive in
 the video library. Lesson-by-lesson progress is not in Tutor's export: finished courses come over as finished.
 Delete the export and the plan file afterwards, as both name people.

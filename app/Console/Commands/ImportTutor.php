@@ -24,7 +24,7 @@ class ImportTutor extends Command
 
         // Accounts and marked work arrive; a live site would be writing to people about them.
         if (! CopyMode::on()) {
-            $this->error(__('Mark this site as a copy being worked on first (Settings, Mail).'));
+            $this->error(__('Turn on "This is a test site" first (Settings, Mail).'));
 
             return self::FAILURE;
         }

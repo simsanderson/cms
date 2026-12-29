@@ -213,7 +213,9 @@ Read this before starting work.
   - [x] 134.11 Drop-down and phone menus wear the header's colours and the theme's (reported 2026-12-29)
   - [x] 134.12 An avatar in the header, the person's picture or initials, opening their account menu; they can add a picture (owner, 2026-12-29)
   - [x] 134.13 Course and lesson screens like a learning system: lesson list beside the lesson, progress, next and previous, well-fitted video and documents, gentle transitions; checked from start to finish as a student (owner, 2026-12-29)
-  - [ ] 134.14 Transferred students keep part-way lesson progress and their certificates: the Tutor export carries only completed courses and handed-in work (found 2026-12-29)
+  - [ ] 134.14 Transferred students keep part-way lesson progress and their certificates: the Tutor export carries only completed courses and handed-in work (found 2026-12-29) (part-way progress moved 2026-12-29 from the course percentages; certificates still to do)
+  - [x] 134.15 A fuller staff bar; the builder has a way to the admin and the page; edit screens ask before unsaved changes are left (owner, 2026-12-29)
+  - [ ] 134.16 History that shows what changed between two saves, and history for lessons, courses, products and events, not only pages and posts (owner asked 2026-12-29)
 
 ### Testing by the owner (after building, and after the first site is rebuilt: owner, 2026-12-28)
 - [ ] 135. Owner runs the setup wizard on a fresh test site

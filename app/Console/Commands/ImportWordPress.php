@@ -29,7 +29,7 @@ class ImportWordPress extends Command
         set_time_limit(0);
 
         if (! CopyMode::on()) {
-            $this->warn(__('This site is not marked as a copy being worked on (Settings, Mail).'));
+            $this->warn(__('This site is not marked as a test site (Settings, Mail).'));
         }
 
         $user = $this->option('user');
