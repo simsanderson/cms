@@ -9,6 +9,8 @@
     @include('theme-switch')
     @include('pwa', ['manifest' => 'app-manifest'])
     <link rel="alternate" type="application/rss+xml" title="{{ config('app.name') }}" href="{{ url('feed') }}">
+    {{-- An ad network's loading code, set by the owner. --}}
+    {!! \App\Models\Setting::group('ads')['head'] ?? '' !!}
     @include('theme-tokens')
     @include('site-styles')
     @include('block-styles')

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Ad;
 use App\Models\PushSubscription;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\CourseController;
@@ -119,6 +120,16 @@ Route::get('/blog/section/{slug}', [BlogController::class, 'section']);
 Route::get('/blog/by/{slug}', [BlogController::class, 'byline']);
 Route::get('/blog/section/{slug}/feed', [BlogController::class, 'feed']);
 Route::get('/feed', [BlogController::class, 'feed']);
+// An ad's link, counted on the way through.
+Route::get('/ad/{ad}', function (Ad $ad) {
+    abort_unless(Ad::running()->whereKey($ad->id)->exists(), 404);
+
+    if (! auth()->user()?->can('staff')) {
+        Ad::whereKey($ad->id)->toBase()->increment('clicks');
+    }
+
+    return redirect()->away($ad->url);
+})->middleware('throttle:60,1');
 Route::get('/blog/{slug}', [BlogController::class, 'show']);
 
 Route::get('/shop', [ShopController::class, 'index']);

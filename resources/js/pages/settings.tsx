@@ -38,7 +38,7 @@ type Props = {
         pirate: { url: string; made: { key: string; secret: string } | null; keys: { id: number; name: string; used: string | null }[]; calls: { at: string; method: string; path: string; status: number }[] } | null;
     } | null;
     icon: Icon | null;
-    appearance: Appearance | null;
+    appearance: Appearance | null; ads: Ads | null;
     exposed: boolean;
     devices: number;
     mail: Mail | null;
@@ -80,6 +80,7 @@ function MailTab({ mail }: { mail: Mail }) {
     );
 }
 
+type Ads = { head: string; codes: Record<string, string>; spots: { key: string; name: string }[] };
 type Appearance = { style: string; design: Design; drafted: boolean; history: Version[]; fields: DesignField[]; theme: string; fresh: boolean; waiting: number; sites: { id: number; name: string }[]; circles: { id: number; name: string }[]; starters: { key: string; name: string; description: string }[]; themes: { key: string; name: string; description: string; styles: { key: string; name: string; tokens: Design }[] }[] };
 
 function StoreTab({ store }: { store: NonNullable<Props['store']> }) {
@@ -242,6 +243,27 @@ function TemplatesTab({ templates, stickyHeader }: { templates: NonNullable<Prop
             <Confirm open={resetting !== null} danger title={__('Reset')} question={__('Go back to the built-in layout for “:name”? You can bring yours back from History.', { name: resetting?.label ?? '' })}
                 onClose={() => setResetting(null)} onYes={() => router.delete(`/admin/templates/${resetting!.key}`, { preserveScroll: true })} />
         </Card>
+    );
+}
+
+function AdsTab({ ads }: { ads: Ads }) {
+    const form = useForm({ head: ads.head, codes: ads.codes });
+
+    return (
+        <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/ads', { preserveScroll: true }); }}>
+            <Card>
+                <p className="text-muted-foreground text-sm">{__('For an ad network such as Google AdSense. Ads you sell yourself are under Ads in the menu, and show first. This code runs on your visitors’ pages, so paste only what your network gave you.')}</p>
+                <Row label={__('Loading code, on every page')} htmlFor="ads-head">
+                    <textarea id="ads-head" className={boxed + ' font-mono text-xs'} rows={3} value={form.data.head} onChange={(e) => form.setData('head', e.target.value)} />
+                </Row>
+                {ads.spots.map((spot) => (
+                    <Row key={spot.key} label={spot.name} htmlFor={'ads-' + spot.key}>
+                        <textarea id={'ads-' + spot.key} className={boxed + ' font-mono text-xs'} rows={3} value={form.data.codes[spot.key] ?? ''} onChange={(e) => form.setData('codes', { ...form.data.codes, [spot.key]: e.target.value })} />
+                    </Row>
+                ))}
+                <div><Button type="submit" disabled={form.processing}>{__('Save')}</Button></div>
+            </Card>
+        </form>
     );
 }
 
@@ -749,12 +771,13 @@ function UpdatesTab({ updates }: { updates: NonNullable<Props['updates']> }) {
     );
 }
 
-export default function Settings({ sermons, library, certificate, store, stickyHeader, templates, appearance, icon, github, exposed, tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
+export default function Settings({ sermons, library, certificate, store, stickyHeader, templates, appearance, ads, icon, github, exposed, tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
     const tabs = [
         ['notifications', __('Notifications'), true],
         ['appearance', __('Appearance'), appearance !== null],
         ['templates', __('Templates'), templates !== null],
         ['store', __('Store'), store !== null],
+        ['ads', __('Ads'), ads !== null],
         ['certificates', __('Certificates'), certificate !== null],
         ['library', __('Video library'), library !== null],
         ['sermons', sermons?.name || sermons?.defaults.name || '', sermons !== null],
@@ -792,6 +815,7 @@ export default function Settings({ sermons, library, certificate, store, stickyH
             {current === 'appearance' && appearance && <><AppearanceTab appearance={appearance} /><ThemeShare appearance={appearance} /></>}
             {current === 'templates' && templates && <TemplatesTab templates={templates} stickyHeader={stickyHeader} />}
             {current === 'store' && store && <StoreTab store={store} />}
+            {current === 'ads' && ads && <AdsTab ads={ads} />}
             {current === 'certificates' && certificate && <CertificatesTab certificate={certificate} />}
             {current === 'library' && library && <LibraryTab library={library} />}
             {current === 'sermons' && sermons && <SermonsTab sermons={sermons} />}

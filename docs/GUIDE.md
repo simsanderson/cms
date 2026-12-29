@@ -222,3 +222,6 @@ The receiving site has to allow the sender to send pages and posts.
 For a newspaper or magazine: make Sections and Bylines, give each post one of each, and set "Publish on" to hold a post
 until a time. Each section and writer has a page, the "News front page" block lays out the home page, and feed readers
 use /feed.
+
+Ads: add the "Ad" block wherever one should show, in a page or a template. Ads you sell (Ads in the menu) have a picture,
+a link and dates, and count views and clicks. For an ad network, paste its code under Settings, Ads.

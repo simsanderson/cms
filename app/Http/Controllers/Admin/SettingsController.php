@@ -6,6 +6,7 @@ use App\Services\WordingContribution;
 use App\Services\Installer;
 use App\Http\Controllers\Controller;
 use App\Mail\SiteNotice;
+use App\Models\Ad;
 use App\Models\Media;
 use App\Models\PushSubscription;
 use App\Services\AppIcon;
@@ -75,6 +76,12 @@ class SettingsController extends Controller
                 'media' => Media::whereKey(AppIcon::saved()['media'] ?? 0)->value('id'),
             ] : null,
             'appearance' => $user->can('owner') ? $this->look() : null,
+            // Code that runs on every visitor's page, so the owner's alone.
+            'ads' => $user->can('owner') ? [
+                'spots' => collect(Ad::spots())->map(fn (string $name, string $key) => ['key' => $key, 'name' => $name])->values(),
+                'head' => Setting::group('ads')['head'] ?? '',
+                'codes' => (object) collect(Ad::spots())->map(fn (string $name, string $key) => Setting::group('ads')['code_'.$key] ?? '')->all(),
+            ] : null,
             'store' => $user->can('users') ? $this->store() : null,
             'certificate' => $user->can('users') ? $this->certificate() : null,
             'library' => $user->can('users') ? $this->library() : null,
@@ -413,6 +420,21 @@ class SettingsController extends Controller
             'path' => SermonSection::path(), 'passage_on' => SermonSection::shows('passage'), 'service_on' => SermonSection::shows('service'),
             'defaults' => SermonSection::defaults(), 'address' => url('/'),
         ];
+    }
+
+    public function saveAds(Request $request)
+    {
+        $data = $request->validate(['head' => ['nullable', 'string', 'max:5000'], 'codes' => ['array'], 'codes.*' => ['nullable', 'string', 'max:5000']]);
+        $saved = ['head' => trim((string) ($data['head'] ?? ''))];
+
+        foreach (array_keys(Ad::spots()) as $spot) {
+            $saved['code_'.$spot] = trim((string) ($data['codes'][$spot] ?? ''));
+        }
+
+        Setting::saveGroup('ads', $saved);
+        Notice::success(__('Saved'));
+
+        return back();
     }
 
     public function saveSermons(Request $request)

@@ -96,3 +96,4 @@
 </style>
 {{-- The theme's own layout, over the common rules. A file of ours, never anything typed. --}}
 <style>{!! \App\Services\Theme::sheet() !!}</style>
+<style>.promo{text-align:center;margin-inline:auto}.promo small{display:block;opacity:.6}.promo img{max-width:100%;height:auto}.ad-place{border:1px dashed;padding:1rem;text-align:center}</style>
