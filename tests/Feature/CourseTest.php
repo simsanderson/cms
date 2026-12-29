@@ -79,7 +79,7 @@ test('editors write courses, order their lessons, and a lesson\'s file is not de
 });
 
 test('only YouTube and Vimeo are ever framed', function () {
-    expect(VideoLink::embed('https://youtu.be/dQw4w9WgXcQ'))->toBe('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ')
-        ->and(VideoLink::embed('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=4'))->toBe('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ')
+    expect(VideoLink::embed('https://youtu.be/dQw4w9WgXcQ'))->toBe('https://www.youtube.com/embed/dQw4w9WgXcQ')
+        ->and(VideoLink::embed('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=4'))->toBe('https://www.youtube.com/embed/dQw4w9WgXcQ')
         ->and(VideoLink::embed('https://evil.test/?u=https://youtu.be/dQw4w9WgXcQ'))->toBeNull();
 });

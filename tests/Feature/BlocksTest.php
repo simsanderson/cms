@@ -57,7 +57,7 @@ it('draws every kind of block', function () {
     expect(array_values(array_diff($usual, array_column(everyBlock(), 'type'), ['heading', 'text'])))->toBe([]);
 
     $this->get('/start')->assertOk()->assertSeeInOrder(['Inside a section', 'First column', 'A picture', 'Give',
-        'youtube-nocookie.com/embed/dQw4w9WgXcQ', 'Welcome', 'The path', 'A card', 'A person', 'It helped', 'When?', 'years',
+        'www.youtube.com/embed/dQw4w9WgXcQ', 'Welcome', 'The path', 'A card', 'A person', 'It helped', 'When?', 'years',
         'tel:5550102000', 'Friday 7pm', 'Your name', 'News of the week'], false);
 });
 
