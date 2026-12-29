@@ -172,7 +172,7 @@ Read this before starting work.
 ### Newspaper and magazine (owner, 2026-12-28)
 - [ ] 126. News posts: sections, bylines with a page for each writer, publishing at a set time, a front page and section pages built from blocks, and a feed
 - [ ] 127. Ads: places on the page, ads sold to advertisers with start and end dates and a picture and link, views and clicks counted, and a place for an ad network's code that only the owner can set
-- [ ] 128. Newsletter: readers sign up by email and confirm, choose sections and how often, get the new posts as one email, and can leave with one press; ads can run in it
+- [ ] 128. Newsletter through an email service, Constant Contact first and built so others can be added: readers sign up on the site and go onto its list, the site makes an email from the new posts (ads can run in it), and the service sends it and handles leaving (owner, 2026-12-28)
 
 ### AI and MCP
 - [ ] 129. Log of every AI change, with undo
@@ -194,3 +194,4 @@ Read this before starting work.
 - [ ] 141. Owner tries two live sites together: one sign-in, sending pages, courses and a theme, and orders across sites (32, 33, 113, 125)
 - [ ] 142. Owner tries an update from the Updates screen on a real host, and reads the emails in their mail program (17, 44)
 - [ ] 143. Owner tries machine translation with a real key, and sending a wording fix to the repository (37, 65)
+- [ ] 144. Owner connects a real email service account and a newsletter reaches a test list (128)
