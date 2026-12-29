@@ -11,6 +11,7 @@
     .blk figure { margin: 0; }
     .blk figcaption, .blk .role { color: var(--color-muted); font-size: var(--text-tiny); }
     .blk .lines { white-space: pre-line; }
+    .blk img.small { max-width: min(100%, 14rem); }
     .blk mark { background: none; color: var(--color-accent); }
     /* A section's picture sits faintly behind its words, over its colour. */
     .blk-section:has(> .in > .behind) { position: relative; isolation: isolate; }

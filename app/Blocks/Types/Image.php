@@ -28,6 +28,7 @@ class Image extends Block
             $this->field('alt', 'text', __('Describe the picture')),
             $this->field('caption', 'text', __('Caption')),
             $this->field('url', 'url', __('Link')),
+            $this->choice('size', __('Size'), ['full' => __('Large'), 'small' => __('Small')]),
         ];
     }
 }
