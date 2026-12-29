@@ -194,7 +194,7 @@ Read this before starting work.
   - [x] 134.5 Bring over members with the numbers they have; they sign in with the number or email and set a new password
   - [x] 134.5a Menus open by resting on them or pressing their name, not only the small arrow (reported 2026-12-29)
   - [x] 134.5b The site's name is changed under Settings, beside its icon (reported 2026-12-29)
-  - [ ] 134.5c On phones the menu is a drawer from the side, its sub-menus closed until tapped (owner, 2026-12-29)
+  - [x] 134.5c On phones the menu is a drawer from the side, its sub-menus closed until tapped (owner, 2026-12-29)
   - [x] 134.4b A product everyone sees and only some may buy, as the old shop had (reported 2026-12-29)
   - [x] 134.4c Forms have questions side by side and headings between them, and the event forms are laid out as the old ones (reported 2026-12-29)
   - [ ] 134.6 Old web addresses lead to the new ones
