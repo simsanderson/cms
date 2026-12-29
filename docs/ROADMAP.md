@@ -186,6 +186,8 @@ Read this before starting work.
   - [x] 134.1 A copy being worked on is safe: hidden from search engines, and mail goes to staff only
   - [ ] 134.2 Bring over media, pages and menus, rebuilding builder pages as blocks that look like the old ones (reopened 2026-12-29: the design had not been carried over)
     - [x] 134.2a A slideshow block for rotating banners
+    - [x] 134.2b Builder pages come over as blocks that can be clicked and changed, with settings in the builder for the old look
+    - [ ] 134.2c Owner compares the pages; the members-only pages and editing a brought page in the builder are checked while signed in
   - [x] 134.3 Forms take a file upload, for sign-ups that ask for a document
   - [ ] 134.4 Bring over products, their options and who may see them, past orders and events
   - [ ] 134.5 Bring over members with the numbers they have; they sign in with the number or email and set a new password
