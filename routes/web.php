@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Ad;
+use App\Http\Controllers\NewsletterController;
 use App\Models\PushSubscription;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\CourseController;
@@ -120,6 +121,10 @@ Route::get('/blog/section/{slug}', [BlogController::class, 'section']);
 Route::get('/blog/by/{slug}', [BlogController::class, 'byline']);
 Route::get('/blog/section/{slug}/feed', [BlogController::class, 'feed']);
 Route::get('/feed', [BlogController::class, 'feed']);
+Route::get('/newsletter', [NewsletterController::class, 'show']);
+Route::post('/newsletter', [NewsletterController::class, 'ask'])->middleware('throttle:5,10');
+Route::get('/newsletter/confirm', [NewsletterController::class, 'confirm']);
+Route::post('/newsletter/confirm', [NewsletterController::class, 'join'])->middleware('throttle:10,10');
 // An ad's link, counted on the way through.
 Route::get('/ad/{ad}', function (Ad $ad) {
     abort_unless(Ad::running()->whereKey($ad->id)->exists(), 404);

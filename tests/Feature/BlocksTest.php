@@ -32,7 +32,7 @@ function everyBlock(): array
         block('help', ['title' => 'Call us', 'phone' => '(555) 010-2000']),
         block('times', ['items' => [['name' => 'Meeting', 'when' => 'Friday 7pm']], 'map' => 'https://example.test/map']),
         block('form', ['form' => 'contact']),
-        block('news-front'), block('ad'), block('posts', ['count' => '3']),
+        block('news-front'), block('ad'), block('newsletter'), block('posts', ['count' => '3']),
         block('events', ['count' => '3']),
         block('products', ['title' => 'New']),
         block('courses', ['title' => 'Popular']),

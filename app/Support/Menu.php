@@ -31,6 +31,7 @@ class Menu
                 $item('content', __('Menus'), '/admin/menus', 'menu'),
                 $item('content', __('Forms'), '/admin/forms', 'inbox'),
                 $item('content', __('Announcements'), '/admin/announcements', 'megaphone'),
+                $item('content', __('Newsletters'), '/admin/newsletters', 'mail'),
                 $item('content', __('Ads'), '/admin/ads', 'megaphone'),
                 $item('users', __('Translations'), '/admin/translations', 'languages'),
             ]],

@@ -225,3 +225,8 @@ use /feed.
 
 Ads: add the "Ad" block wherever one should show, in a page or a template. Ads you sell (Ads in the menu) have a picture,
 a link and dates, and count views and clicks. For an ad network, paste its code under Settings, Ads.
+
+Newsletter: under Settings, Newsletter, save the key and secret of an application you make in your own Constant Contact
+account, sign in, and pick the list and sending address. Put the "Newsletter sign-up" block on a page (or link to
+/newsletter); a reader is added only after following the link emailed to them. Under Newsletters, pick posts, preview,
+and press Send. Constant Contact sends it and handles people leaving.

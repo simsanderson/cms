@@ -76,6 +76,7 @@ class SettingsController extends Controller
                 'media' => Media::whereKey(AppIcon::saved()['media'] ?? 0)->value('id'),
             ] : null,
             'appearance' => $user->can('owner') ? $this->look() : null,
+            'newsletter' => $user->can('owner') ? NewsletterSetupController::values() : null,
             // Code that runs on every visitor's page, so the owner's alone.
             'ads' => $user->can('owner') ? [
                 'spots' => collect(Ad::spots())->map(fn (string $name, string $key) => ['key' => $key, 'name' => $name])->values(),

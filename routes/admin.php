@@ -28,6 +28,8 @@ use App\Http\Controllers\Admin\MarkingController;
 use App\Http\Controllers\Admin\ApplicationsController;
 use App\Http\Controllers\Admin\EnrollmentsController;
 use App\Http\Controllers\Admin\AdsController;
+use App\Http\Controllers\Admin\NewsletterSetupController;
+use App\Http\Controllers\Admin\NewslettersController;
 use App\Http\Controllers\Admin\BylinesController;
 use App\Http\Controllers\Admin\SectionsController;
 use App\Http\Controllers\Admin\ProductsController;
@@ -76,6 +78,11 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::delete('/settings/languages/{code}', [SettingsController::class, 'removeLanguage']);
     });
     Route::middleware('can:owner')->group(function () {
+        Route::post('/settings/newsletter/key', [NewsletterSetupController::class, 'key']);
+        Route::get('/settings/newsletter/connect', [NewsletterSetupController::class, 'connect']);
+        Route::get('/settings/newsletter/connected', [NewsletterSetupController::class, 'connected']);
+        Route::post('/settings/newsletter/choose', [NewsletterSetupController::class, 'choose']);
+        Route::post('/settings/newsletter/disconnect', [NewsletterSetupController::class, 'disconnect']);
         Route::post('/settings/ads', [SettingsController::class, 'saveAds']);
         Route::post('/settings/starter', [DesignController::class, 'starter']);
         Route::get('/settings/theme/export', [ThemeShareController::class, 'export']);
@@ -200,6 +207,9 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::post('/lessons/{id}/move', [LessonsController::class, 'move'])->whereNumber('id');
         Route::delete('/lessons/{id}', [LessonsController::class, 'destroy'])->whereNumber('id');
         Route::resource('sections', SectionsController::class)->only('index', 'store', 'update', 'destroy')->parameters(['sections' => 'id']);
+        Route::resource('newsletters', NewslettersController::class)->only('index', 'store', 'update', 'destroy')->parameters(['newsletters' => 'id']);
+        Route::get('/newsletters/{id}/preview', [NewslettersController::class, 'preview']);
+        Route::post('/newsletters/{id}/send', [NewslettersController::class, 'send']);
         Route::resource('ads', AdsController::class)->only('index', 'store', 'update', 'destroy')->parameters(['ads' => 'id']);
         Route::resource('bylines', BylinesController::class)->only('index', 'store', 'update', 'destroy')->parameters(['bylines' => 'id']);
         foreach (['pages' => PagesController::class, 'posts' => PostsController::class] as $path => $controller) {

@@ -38,7 +38,7 @@ type Props = {
         pirate: { url: string; made: { key: string; secret: string } | null; keys: { id: number; name: string; used: string | null }[]; calls: { at: string; method: string; path: string; status: number }[] } | null;
     } | null;
     icon: Icon | null;
-    appearance: Appearance | null; ads: Ads | null;
+    appearance: Appearance | null; ads: Ads | null; newsletter: NewsletterSetup | null;
     exposed: boolean;
     devices: number;
     mail: Mail | null;
@@ -80,6 +80,7 @@ function MailTab({ mail }: { mail: Mail }) {
     );
 }
 
+type NewsletterSetup = { name: string; key: string; saved: boolean; connected: boolean; returnTo: string; list: string; from: string; fromName: string; lists: { id: string; name: string }[]; senders: string[]; problem: string | null };
 type Ads = { head: string; codes: Record<string, string>; spots: { key: string; name: string }[] };
 type Appearance = { style: string; design: Design; drafted: boolean; history: Version[]; fields: DesignField[]; theme: string; fresh: boolean; waiting: number; sites: { id: number; name: string }[]; circles: { id: number; name: string }[]; starters: { key: string; name: string; description: string }[]; themes: { key: string; name: string; description: string; styles: { key: string; name: string; tokens: Design }[] }[] };
 
@@ -243,6 +244,52 @@ function TemplatesTab({ templates, stickyHeader }: { templates: NonNullable<Prop
             <Confirm open={resetting !== null} danger title={__('Reset')} question={__('Go back to the built-in layout for “:name”? You can bring yours back from History.', { name: resetting?.label ?? '' })}
                 onClose={() => setResetting(null)} onYes={() => router.delete(`/admin/templates/${resetting!.key}`, { preserveScroll: true })} />
         </Card>
+    );
+}
+
+function NewsletterTab({ newsletter }: { newsletter: NewsletterSetup }) {
+    const key = useForm({ key: newsletter.key, secret: '' });
+    const chosen = useForm({ list: newsletter.list, from: newsletter.from, fromName: newsletter.fromName });
+    const [leaving, setLeaving] = useState(false);
+
+    return (
+        <>
+            <form onSubmit={(e) => { e.preventDefault(); key.post('/admin/settings/newsletter/key', { preserveScroll: true, onSuccess: () => key.setData('secret', '') }); }}>
+                <Card>
+                    <p className="text-muted-foreground text-sm">{__('Your readers’ list is kept at :service, which sends the email and handles leaving the list. There, make an application under your own account (developer.constantcontact.com), give it this redirect address, and copy its key and secret here.', { service: newsletter.name })}</p>
+                    <p className="text-sm break-all select-all">{newsletter.returnTo}</p>
+                    <Row label={__('API key')} htmlFor="nl-key" error={key.errors.key}><Input id="nl-key" value={key.data.key} onChange={(e) => key.setData('key', e.target.value)} autoComplete="off" /></Row>
+                    <Row label={__('Secret')} htmlFor="nl-secret" help={newsletter.saved ? __('Saved. Leave empty to keep it.') : undefined} error={key.errors.secret}><Input id="nl-secret" type="password" value={key.data.secret} onChange={(e) => key.setData('secret', e.target.value)} autoComplete="new-password" /></Row>
+                    <div className="flex flex-wrap gap-2">
+                        <Button type="submit" disabled={key.processing}>{__('Save')}</Button>
+                        {newsletter.saved && <Button asChild variant="outline"><a href="/admin/settings/newsletter/connect">{newsletter.connected ? __('Sign in again') : __('Sign in to :service', { service: newsletter.name })}</a></Button>}
+                        {newsletter.connected && <Button type="button" variant="ghost" onClick={() => setLeaving(true)}>{__('Disconnect')}</Button>}
+                    </div>
+                </Card>
+            </form>
+            {newsletter.connected && (
+                <form onSubmit={(e) => { e.preventDefault(); chosen.post('/admin/settings/newsletter/choose', { preserveScroll: true }); }}>
+                    <Card>
+                        {newsletter.problem && <p className="text-destructive text-sm">{newsletter.problem}</p>}
+                        <Row label={__('List readers join')} htmlFor="nl-list" error={chosen.errors.list}>
+                            <select id="nl-list" className={boxed} value={chosen.data.list} onChange={(e) => chosen.setData('list', e.target.value)}>
+                                <option value="">{__('None')}</option>
+                                {newsletter.lists.map((one) => <option key={one.id} value={one.id}>{one.name}</option>)}
+                            </select>
+                        </Row>
+                        <Row label={__('Send from')} htmlFor="nl-from" help={__('An address confirmed at your email service.')} error={chosen.errors.from}>
+                            <select id="nl-from" className={boxed} value={chosen.data.from} onChange={(e) => chosen.setData('from', e.target.value)}>
+                                <option value="">{__('None')}</option>
+                                {newsletter.senders.map((one) => <option key={one} value={one}>{one}</option>)}
+                            </select>
+                        </Row>
+                        <Row label={__('Sender name')} htmlFor="nl-name" error={chosen.errors.fromName}><Input id="nl-name" maxLength={80} value={chosen.data.fromName} onChange={(e) => chosen.setData('fromName', e.target.value)} /></Row>
+                        <div><Button type="submit" disabled={chosen.processing}>{__('Save')}</Button></div>
+                    </Card>
+                </form>
+            )}
+            <Confirm open={leaving} danger title={__('Disconnect')} question={__('Disconnect :service? Sign-ups and sending stop until you sign in again.', { service: newsletter.name })} onClose={() => setLeaving(false)} onYes={() => { setLeaving(false); router.post('/admin/settings/newsletter/disconnect', {}, { preserveScroll: true }); }} />
+        </>
     );
 }
 
@@ -771,13 +818,14 @@ function UpdatesTab({ updates }: { updates: NonNullable<Props['updates']> }) {
     );
 }
 
-export default function Settings({ sermons, library, certificate, store, stickyHeader, templates, appearance, ads, icon, github, exposed, tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
+export default function Settings({ sermons, library, certificate, store, stickyHeader, templates, appearance, ads, newsletter, icon, github, exposed, tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
     const tabs = [
         ['notifications', __('Notifications'), true],
         ['appearance', __('Appearance'), appearance !== null],
         ['templates', __('Templates'), templates !== null],
         ['store', __('Store'), store !== null],
         ['ads', __('Ads'), ads !== null],
+        ['newsletter', __('Newsletter'), newsletter !== null],
         ['certificates', __('Certificates'), certificate !== null],
         ['library', __('Video library'), library !== null],
         ['sermons', sermons?.name || sermons?.defaults.name || '', sermons !== null],
@@ -816,6 +864,7 @@ export default function Settings({ sermons, library, certificate, store, stickyH
             {current === 'templates' && templates && <TemplatesTab templates={templates} stickyHeader={stickyHeader} />}
             {current === 'store' && store && <StoreTab store={store} />}
             {current === 'ads' && ads && <AdsTab ads={ads} />}
+            {current === 'newsletter' && newsletter && <NewsletterTab newsletter={newsletter} />}
             {current === 'certificates' && certificate && <CertificatesTab certificate={certificate} />}
             {current === 'library' && library && <LibraryTab library={library} />}
             {current === 'sermons' && sermons && <SermonsTab sermons={sermons} />}
