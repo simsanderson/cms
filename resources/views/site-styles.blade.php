@@ -1,5 +1,8 @@
 {{-- How public pages look. The builder's preview uses the same. --}}
     <style>
+        html { background: var(--color-surround, var(--color-background)); }
+        /* A page narrower than the window stands on the surround colour. */
+        body { max-width: var(--width-page, 100%); margin-inline: auto !important; min-height: 100vh; }
         body { margin: 0; background: var(--color-background); color: var(--color-text); font: var(--text-size)/var(--text-line) var(--font-body); }
         a { color: var(--color-link); }
         header, main, footer { max-width: var(--width-content); margin: 0 auto; padding: var(--space-4) var(--space-5); }
@@ -24,6 +27,7 @@
         .announce-modal a { color: #fff; border: 0; font-weight: var(--button-weight); }
         header .name { flex: none; }
         .menu { flex: 1 1 0; min-width: 5.5rem; }
+        .menu.capitals > ul > li > a, .menu.capitals > ul > li > details > summary { text-transform: uppercase; font-size: .8em; letter-spacing: .03em; color: var(--color-accent); text-decoration: none; }
         .menu > ul { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-1) var(--space-4); }
         /* The script keeps one line and moves the rest under More; without it the links wrap. */
         .menu.fit > ul { flex-wrap: nowrap; }

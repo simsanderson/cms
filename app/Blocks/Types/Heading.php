@@ -24,7 +24,9 @@ class Heading extends Block
     public function fields(): array
     {
         return [
+            $this->field('eyebrow', 'text', __('Small line above')),
             $this->field('text', 'text', __('Text')),
+            $this->field('intro', 'textarea', __('Line underneath')),
             $this->choice('level', __('Size'), ['2' => __('Large'), '3' => __('Small')]),
         ];
     }

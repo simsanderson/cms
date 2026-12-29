@@ -1,6 +1,6 @@
 @php($menu = \App\Models\MenuItem::tree('header'))
 @if ($menu->isNotEmpty())
-    <nav @class(['menu', 'panel' => $p['submenus'] === 'panel']) id="site-menu" aria-label="{{ __('Menu') }}">
+    <nav @class(['menu', 'panel' => $p['submenus'] === 'panel', 'capitals' => $p['letters'] === 'capitals']) id="site-menu" aria-label="{{ __('Menu') }}">
         <ul>
             @foreach ($menu as $entry)
                 <li>

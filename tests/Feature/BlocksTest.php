@@ -16,6 +16,7 @@ function block(string $type, array $props = [], array $more = []): array
 function everyBlock(): array
 {
     return [
+        block('quote', ['text' => 'A saying', 'name' => 'Someone']),
         block('slideshow', ['items' => [['image' => '/banner.jpg', 'alt' => 'A banner', 'url' => '']]]),
         block('section', [], ['slots' => ['content' => [block('heading', ['text' => 'Inside a section'])]]]),
         block('columns', ['count' => '3'], ['slots' => ['col1' => [block('text', ['html' => '<p>First column</p>'])]]]),
@@ -66,7 +67,7 @@ it('keeps only what a block may hold', function () {
     ]);
 
     expect($clean)->toHaveCount(2)
-        ->and($clean[0]['props'])->toBe(['text' => 'Kept', 'level' => '2'])
+        ->and($clean[0]['props'])->toBe(['eyebrow' => '', 'text' => 'Kept', 'intro' => '', 'level' => '2'])
         ->and($clean[0]['style'])->toBe(['desktop' => ['space' => 'large']])
         ->and($clean[1]['props']['src'])->toBe('')
         ->and($clean[1]['props']['url'])->toBe('');

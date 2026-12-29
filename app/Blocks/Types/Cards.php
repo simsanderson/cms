@@ -25,7 +25,9 @@ class Cards extends Block
     {
         return [
             $this->field('title', 'text', __('Title')),
+            $this->choice('look', __('Look'), ['boxes' => __('Boxes'), 'rows' => __('Rows with a mark at the side'), 'numbered' => __('Numbered boxes')]),
             $this->items(__('Cards'), [
+                $this->field('mark', 'text', __('Mark (a letter, number or word)')),
                 $this->field('title', 'text', __('Title')),
                 $this->field('text', 'textarea', __('Text')),
                 $this->field('image', 'image', __('Picture')),

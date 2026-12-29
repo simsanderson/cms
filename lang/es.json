@@ -2429,5 +2429,19 @@
     "Download :name": "Descargar :name",
     "Slideshow": "Presentación de imágenes",
     "Slides": "Diapositivas",
-    "Slide :number": "Diapositiva :number"
+    "Slide :number": "Diapositiva :number",
+    "Who said it": "Quién lo dijo",
+    "Where from": "De dónde",
+    "Small line above": "Línea pequeña arriba",
+    "Line underneath": "Línea debajo",
+    "Boxes": "Cajas",
+    "Rows with a mark at the side": "Filas con una marca al lado",
+    "Numbered boxes": "Cajas numeradas",
+    "Mark (a letter, number or word)": "Marca (una letra, número o palabra)",
+    "Side by side in a grid": "Uno junto a otro en cuadrícula",
+    "Panel": "Panel",
+    "Lettering": "Letras",
+    "Small capitals in the accent colour": "Mayúsculas pequeñas en el color de acento",
+    "Around the page": "Alrededor de la página",
+    "Width of the whole page": "Ancho de toda la página"
 }

@@ -29,6 +29,24 @@
     .slides .dots button { width: .9rem; height: .9rem; padding: 0; border: 2px solid #fff; border-radius: 50%; background: none; box-shadow: 0 0 3px #000a; cursor: pointer; }
     .slides .dots button[aria-current=true] { background: #fff; }
     @@media (prefers-reduced-motion: reduce) { .slides .strip { scroll-behavior: auto; } }
+    .eyebrow { margin: 0 0 var(--space-2); font-size: var(--text-tiny); text-transform: uppercase; letter-spacing: .15em; color: var(--color-accent); }
+    .eyebrow + h2, .eyebrow + h3 { margin-top: 0; }
+    .intro { color: var(--color-muted); }
+    .quote { margin: 0; text-align: start; padding: var(--space-4) var(--space-5); background: var(--color-tint); border-inline-start: 3px solid var(--color-accent); border-radius: var(--corner-small); }
+    .bg-tint .quote { background: var(--color-background); }
+    .blk .quote blockquote { margin: 0; padding: 0; border: 0; font-style: italic; }
+    .quote figcaption strong { display: inline-block; margin-inline-end: var(--space-3); }
+    .blk .card .mark { display: inline-block; margin-bottom: var(--space-3); padding: var(--space-1) var(--space-3); border-radius: var(--corner-small); background: var(--color-accent); color: var(--color-on-accent); font-family: var(--font-heading); font-weight: var(--text-heading-weight); text-transform: uppercase; letter-spacing: .08em; }
+    .blk .card h3 { margin-top: 0; }
+    .blk .cards-numbered .card .mark { display: block; padding: 0; margin: 0; background: none; color: var(--color-accent); opacity: .35; font-size: var(--text-h1); }
+    .blk .cards-rows .card { display: flex; gap: var(--space-4); align-items: center; text-align: start; }
+    .blk .cards-rows .card .mark { flex: none; min-width: 3.5rem; margin: 0; background: none; color: var(--color-accent); text-align: center; font-size: var(--text-h1); }
+    .blk .cards-rows .card h3 { margin-bottom: var(--space-1); }
+    .blk .cards-rows .card p { margin: 0; }
+    .blk .steps.steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--space-3); }
+    .blk .steps.steps-grid li { margin: 0; padding: var(--space-3) var(--space-3) var(--space-3) 3.5rem; border: 1px solid var(--color-line); border-radius: var(--corner-small); background: var(--color-surface); }
+    .blk .steps.steps-grid li::before { inset-inline-start: var(--space-2); top: var(--space-2); }
+    .blk .steps.steps-grid li strong { font-weight: 400; }
     .video { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; }
     .hero { display: grid; }
     .hero > div { padding-block: var(--space-6); }
@@ -85,9 +103,10 @@
     .{{ $p }}a-end .buttons { justify-content: flex-end; }
     .{{ $p }}bg-none { background: none; color: inherit; }
     .{{ $p }}bg-tint { background: var(--color-tint); color: var(--color-text); }
+    .{{ $p }}bg-panel { background: var(--color-surface); color: var(--color-text); }
     .{{ $p }}bg-accent { background: var(--color-accent); color: var(--color-on-accent); }
     .{{ $p }}bg-accent a:not(.button) { color: inherit; }
-    .blk .blk.{{ $p }}bg-tint > .in, .blk .blk.{{ $p }}bg-accent > .in { padding-inline: var(--space-4); }
+    .blk .blk.{{ $p }}bg-tint > .in, .blk .blk.{{ $p }}bg-panel > .in, .blk .blk.{{ $p }}bg-accent > .in { padding-inline: var(--space-4); }
     .blk.{{ $p }}w-content > .in { max-width: var(--width-content); padding-inline: var(--space-5); }
     .blk.{{ $p }}w-wide > .in { max-width: var(--width-wide); padding-inline: var(--space-5); }
     .blk.{{ $p }}w-full > .in { max-width: none; padding-inline: 0; }

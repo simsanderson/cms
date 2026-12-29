@@ -29,10 +29,10 @@ class Theme
 
     /** What a site or a page may change. */
     private const EDITABLE = [
-        'color' => ['background', 'text', 'muted', 'surface', 'tint', 'link', 'accent', 'on-accent'],
+        'color' => ['background', 'text', 'muted', 'surface', 'tint', 'link', 'accent', 'on-accent', 'surround'],
         'font' => ['body', 'heading'],
         'text' => ['size', 'h1', 'h2', 'h3', 'line'],
-        'width' => ['content', 'wide'],
+        'width' => ['content', 'wide', 'page'],
         'corner' => ['small', 'large'],
         'button' => ['corner', 'weight'],
     ];
@@ -41,10 +41,10 @@ class Theme
     public static function fields(): array
     {
         $labels = [
-            'color' => [__('Page background'), __('Text'), __('Quiet text'), __('Cards and menus'), __('Shaded rows'), __('Links'), __('Buttons'), __('Words on buttons')],
+            'color' => [__('Page background'), __('Text'), __('Quiet text'), __('Cards and menus'), __('Shaded rows'), __('Links'), __('Buttons'), __('Words on buttons'), __('Around the page')],
             'font' => [__('Text font'), __('Heading font')],
             'text' => [__('Text size'), __('Largest heading'), __('Middle heading'), __('Small heading'), __('Line height')],
-            'width' => [__('Width of the writing'), __('Width of wide rows')],
+            'width' => [__('Width of the writing'), __('Width of wide rows'), __('Width of the whole page')],
             'corner' => [__('Small corners'), __('Large corners')],
             'button' => [__('Button corners'), __('Button text weight')],
         ];

@@ -29,6 +29,7 @@ class MainMenu extends SiteBlock
     public function fields(): array
     {
         return [
+            $this->choice('letters', __('Lettering'), ['plain' => __('Plain'), 'capitals' => __('Small capitals in the accent colour')]),
             $this->choice('submenus', __('Submenus'), ['list' => __('As a list'), 'panel' => __('As a wide panel')]),
         ];
     }
