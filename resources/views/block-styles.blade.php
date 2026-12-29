@@ -16,6 +16,7 @@
     .blk-section:has(> .in > .behind) { position: relative; isolation: isolate; }
     .blk .in > img.behind { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; object-fit: cover; opacity: .18; z-index: -1; pointer-events: none; }
     .blk .blk-section.bg-accent, .blk .blk-section.bg-panel, .blk .blk-section.bg-tint { border-radius: var(--corner-large); }
+    .blk .blk.blk-section.bg-accent > .in, .blk .blk.blk-section.bg-panel > .in, .blk .blk.blk-section.bg-tint > .in, .blk .blk.blk-section.bg-dark > .in { padding-inline: var(--space-5); }
     .blk .blk-section.bg-panel { box-shadow: var(--shadow-raised); border-top: 2px solid var(--color-accent); }
     .blk hr { border: 0; border-top: 1px solid var(--color-line); }
     .blk-columns > .in > .grid { display: grid; gap: var(--space-5); }

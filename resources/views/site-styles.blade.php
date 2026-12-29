@@ -13,6 +13,8 @@
         .menu details ul, .menu.fit.open { color: var(--color-text); }
         header .name { color: inherit; font-family: var(--font-heading); font-weight: var(--text-heading-weight); text-decoration: none; margin-inline-end: auto; }
         header nav a, footer a { color: inherit; }
+        .menu a { text-decoration: none; }
+        .menu a:hover { text-decoration: underline; }
         .signout { margin: 0; }
         .signout button, header .signout button { font: inherit; font-weight: inherit; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; text-decoration: underline; }
         header nav:not(.menu) a { margin-inline-start: var(--space-2); }
@@ -79,7 +81,11 @@
         footer .copyright { color: var(--color-on-footer, var(--color-muted)); }
         footer nav > ul { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2) var(--space-6); }
         header nav a[aria-current] { font-weight: 700; text-decoration: none; }
-        header button { font: inherit; background: none; color: inherit; border: 1px solid var(--color-line); border-radius: var(--button-corner); padding: .25rem .6rem; cursor: pointer; }
+        /* A footer that starts with a dark band meets the page with no gap or rule. */
+        footer:has(> .blk-section.bg-dark:first-child) { padding-top: 0; border-top: 0; }
+        footer > .blk-section.bg-dark:first-child { padding-top: clamp(2rem, 6vw, 4rem); margin-top: 0; }
+        body:has(footer > .blk-section.bg-dark:first-child) main.blocks { padding-bottom: 0; }
+        header button, footer button { font: inherit; background: none; color: inherit; border: 1px solid var(--color-line); border-radius: var(--button-corner); padding: .25rem .6rem; cursor: pointer; }
         h1, h2, h3 { font-family: var(--font-heading); font-weight: var(--text-heading-weight); line-height: var(--text-heading-line); }
         h1 { font-size: var(--text-h1); }
         h2 { font-size: var(--text-h2); }
