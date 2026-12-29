@@ -205,9 +205,9 @@ Read this before starting work.
   - [ ] 134.8 Visitor statistics with the site's own measurement number
   - [ ] 134.9 A second site, a training school, brought over in full onto the first test site (owner, 2026-12-29)
     - [ ] 134.9a Its media, pages, menus and events
-    - [ ] 134.9b Its courses with their parts, lessons, tests, questions and assignments
-    - [ ] 134.9c Its membership plans, one-time and recurring, and which courses and videos each opens
-    - [ ] 134.9d Its students with their plans, enrollments, progress and results, telling nobody
+    - [x] 134.9b Its courses with their parts, lessons, tests, questions and assignments
+    - [ ] 134.9c Its membership plans, one-time and recurring, and which courses and videos each opens (programs and prices done; payment plans and lessons released by date or days not)
+    - [ ] 134.9d Its students with their plans, enrollments, progress and results, telling nobody (done but for lesson-by-lesson progress, which the export does not hold)
     - [ ] 134.9e Its pages rebuilt as blocks that look like the old ones
 
 ### Testing by the owner (after building, and after the first site is rebuilt: owner, 2026-12-28)
