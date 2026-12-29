@@ -8,11 +8,11 @@ import { Input } from '@/components/ui/input';
 import { dragWords } from '@/lib/dnd';
 import { __ } from '@/lib/words';
 
-export type FieldRow = { key: string; label: string; type: string; required: boolean; options: string[]; price?: number | string };
+export type FieldRow = { key: string; label: string; type: string; required: boolean; options: string[]; price?: number | string; width?: string };
 
 function Question({ field, onChange, onRemove, only, priced }: { field: FieldRow; onChange: (field: FieldRow) => void; onRemove: () => void; only: boolean; priced: boolean }) {
     const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: field.key, attributes: { roleDescription: __('sortable') } });
-    const types = { text: __('Short answer'), email: __('Email'), tel: __('Phone number'), textarea: __('Long answer'), select: __('List to choose from'), checkbox: __('Tick box'), file: __('File to send'), number: __('Number') };
+    const types = { text: __('Short answer'), email: __('Email'), tel: __('Phone number'), textarea: __('Long answer'), select: __('List to choose from'), checkbox: __('Tick box'), file: __('File to send'), number: __('Number'), heading: __('Heading') };
 
     return (
         <li ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }}
@@ -28,7 +28,16 @@ function Question({ field, onChange, onRemove, only, priced }: { field: FieldRow
                 <select className={boxed + ' !w-auto'} aria-label={__('Kind of answer')} value={field.type} onChange={(e) => onChange({ ...field, type: e.target.value })}>
                     {Object.entries(types).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                 </select>
-                <Toggle label={__('Must be filled in')} checked={field.required} onChange={(required) => onChange({ ...field, required })} />
+                {field.type !== 'heading' && (
+                    <>
+                        <select className={boxed + ' !w-auto'} aria-label={__('Width')} value={field.width ?? 'full'} onChange={(e) => onChange({ ...field, width: e.target.value })}>
+                            <option value="full">{__('Full width')}</option>
+                            <option value="half">{__('Half')}</option>
+                            <option value="third">{__('A third')}</option>
+                        </select>
+                        <Toggle label={__('Must be filled in')} checked={field.required} onChange={(required) => onChange({ ...field, required })} />
+                    </>
+                )}
                 {priced && field.type === 'number' && (
                     <Input className="w-32" type="number" min={0} step="0.01" aria-label={__('Price for each')} placeholder={__('Price for each')} value={field.price ?? ''} onChange={(e) => onChange({ ...field, price: e.target.value })} />
                 )}

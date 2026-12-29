@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Form extends Model
 {
-    public const TYPES = ['text', 'email', 'tel', 'textarea', 'select', 'checkbox', 'file', 'number'];
+    public const TYPES = ['text', 'email', 'tel', 'textarea', 'select', 'checkbox', 'file', 'number', 'heading'];
 
     protected $fillable = ['name', 'slug', 'fields', 'button', 'thanks', 'notify', 'open', 'automations', 'payment'];
 

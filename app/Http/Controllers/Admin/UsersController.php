@@ -304,7 +304,7 @@ class UsersController extends ListController
         $pattern = MemberNumber::settings()['pattern'];
 
         return array_map(fn (array $question) => ['required' => MemberNumber::needs($pattern, $question['label'])] + $question,
-            array_values(array_filter(Registration::questions(), fn (array $question) => $question['type'] !== 'file')));
+            array_values(array_filter(Questions::asked(Registration::questions()), fn (array $question) => $question['type'] !== 'file')));
     }
 
     /** @return array<string, mixed> */

@@ -142,6 +142,12 @@
         .lesson .handed { border: 1px solid var(--color-line); border-radius: var(--corner-small); padding-inline: var(--space-4); margin-block: var(--space-4); }
         article + article { border-top: 1px solid var(--color-line); margin-top: var(--space-6); }
         table { display: block; overflow-x: auto; }
+        .form .asks { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: var(--space-4); align-items: end; }
+        .form .ask { grid-column: span 6; }
+        .form .ask.half { grid-column: span 3; }
+        .form .ask.third { grid-column: span 2; }
+        .form h3.ask { margin: var(--space-5) 0 0; padding-bottom: var(--space-1); border-bottom: 1px solid var(--color-line); }
+        @media (max-width: 40rem) { .form .ask.half, .form .ask.third { grid-column: span 6; } }
         .form label { display: block; margin-top: .9rem; font-weight: var(--button-weight); }
         .form label.check { font-weight: 400; }
         .form input:not([type=checkbox]), .form textarea, .form select { display: block; box-sizing: border-box; width: 100%; font: inherit; padding: var(--space-2) .65rem; border: 1px solid var(--color-field-line); border-radius: var(--corner-small); background: var(--color-field); color: var(--color-text); }

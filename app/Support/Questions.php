@@ -21,6 +21,7 @@ class Questions
             "$name.*.options" => ['nullable', 'array', 'max:300'],
             "$name.*.options.*" => ['nullable', 'string', 'max:200'],
             "$name.*.price" => ['nullable', 'numeric', 'min:0', 'max:100000'],
+            "$name.*.width" => ['nullable', Rule::in(['full', 'half', 'third'])],
         ];
     }
 
@@ -36,8 +37,10 @@ class Questions
 
             $price = $field['type'] === 'number' ? round((float) ($field['price'] ?? 0), 2) : 0;
 
-            return ['key' => $field['key'], 'label' => $field['label'], 'type' => $field['type'], 'required' => (bool) ($field['required'] ?? false), 'options' => $options]
-                + ($price > 0 ? ['price' => $price] : []);
+            // A heading asks nothing, so nothing is required of it.
+            return ['key' => $field['key'], 'label' => $field['label'], 'type' => $field['type'], 'required' => $field['type'] !== 'heading' && ($field['required'] ?? false), 'options' => $options]
+                + ($price > 0 ? ['price' => $price] : [])
+                + (in_array($field['width'] ?? '', ['half', 'third'], true) ? ['width' => $field['width']] : []);
         }, array_values($questions));
     }
 
@@ -50,7 +53,7 @@ class Questions
     {
         $rules = $names = [];
 
-        foreach ($questions as $field) {
+        foreach (self::asked($questions) as $field) {
             $key = 'f.'.$field['key'];
             $names[$key] = Own::t($field['label']);
             $rules[$key] = array_merge(
@@ -85,6 +88,12 @@ class Questions
             }
 
             return $answer + ['value' => $field['type'] === 'checkbox' ? (empty($given) ? __('No') : __('Yes')) : (string) ($given ?? '')];
-        }, array_values($questions));
+        }, self::asked($questions));
+    }
+
+    /** @return array<int, array<string, mixed>> those that want an answer */
+    public static function asked(array $questions): array
+    {
+        return array_values(array_filter($questions, fn (array $field) => $field['type'] !== 'heading'));
     }
 }

@@ -1,4 +1,10 @@
+<div class="asks">
 @foreach ($fields as $field)
+    @if ($field['type'] === 'heading')
+        <h3 class="ask">{{ \App\Support\Own::t($field['label']) }}</h3>
+        @continue
+    @endif
+    <div class="ask {{ $field['width'] ?? '' }}">
     @php($id = $prefix . '-' . $field['key'])
     @php($name = 'f[' . $field['key'] . ']')
     @php($value = $mine ? old('f.' . $field['key']) : null)
@@ -27,4 +33,6 @@
                 @if ($field['type'] === 'email') autocomplete="email" @elseif ($field['type'] === 'tel') autocomplete="tel" @endif>
         @endif
     @endif
+    </div>
 @endforeach
+</div>
