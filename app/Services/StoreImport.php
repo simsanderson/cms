@@ -246,6 +246,12 @@ class StoreImport
         $zone = in_array($one['timezone'], DateTimeZone::listIdentifiers(), true) ? $one['timezone'] : config('app.timezone');
         $address = implode(', ', array_filter([$venue['address'] ?? null, $venue['city'] ?? null, trim(($venue['stateprovince'] ?? $venue['state'] ?? '').' '.($venue['zip'] ?? ''))]));
         $body = $this->writing($one['description']);
+        // From what was kept, so a form's wording is not in it, with a space where one block ends.
+        $said = str_replace('<', ' <', $body);
+
+        if (preg_match('~gform_wrapper|wpforms-container|wpcf7|<form~', $one['description'])) {
+            $this->old->left[] = __('“:name” had a sign-up form: turn on sign-up for the event, or make the form again.', ['name' => $this->old->words($one['title'])]);
+        }
 
         if (($cost = $this->old->words((string) ($one['cost'] ?? ''))) !== '') {
             $body .= '<p>'.e(__('Cost: :cost', ['cost' => $cost])).'</p>';
@@ -259,7 +265,7 @@ class StoreImport
 
         Event::create([
             'title' => Str::limit($this->old->words($one['title']), 200, ''), 'slug' => $slug,
-            'excerpt' => $words($one['excerpt'] ?: $one['description'], 500), 'body' => $body ?: null,
+            'excerpt' => $words($one['excerpt'] ?: $said, 500), 'body' => $body ?: null,
             'image_id' => empty($one['image']['url']) ? null : $this->old->picture($one['image']['url'], '', null),
             'starts_at' => CarbonImmutable::parse($one['utc_start_date'], 'UTC'), 'ends_at' => CarbonImmutable::parse($one['utc_end_date'], 'UTC'),
             'timezone' => $zone, 'all_day' => (bool) $one['all_day'],

@@ -379,6 +379,13 @@ class WordPressImport
 
             $tag = strtolower($node->nodeName);
 
+            // A form plugin's whole block: without the form, its labels and choices are only noise.
+            if (preg_match('~(^|\s)(gform_wrapper|wpforms-container|wpcf7)(\s|$)~', $node->getAttribute('class'))) {
+                $parent->removeChild($node);
+
+                continue;
+            }
+
             if (in_array($tag, ['script', 'style', 'noscript', 'form', 'svg', 'input', 'button', 'select', 'textarea', 'link', 'meta'], true)) {
                 $parent->removeChild($node);
 

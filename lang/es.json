@@ -2460,5 +2460,6 @@
     "Cost: :cost": "Costo: :cost",
     "Products: :added brought, :had already here.": "Productos: :added traídos, :had ya estaban aquí.",
     "Past orders: :added brought, :had already here.": "Pedidos anteriores: :added traídos, :had ya estaban aquí.",
-    "Events: :added brought, :had already here.": "Eventos: :added traídos, :had ya estaban aquí."
+    "Events: :added brought, :had already here.": "Eventos: :added traídos, :had ya estaban aquí.",
+    "“:name” had a sign-up form: turn on sign-up for the event, or make the form again.": "«:name» tenía un formulario de inscripción: active la inscripción del evento o cree el formulario de nuevo."
 }

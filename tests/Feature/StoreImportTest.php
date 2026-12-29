@@ -26,7 +26,7 @@ test('products, past orders and events come over, and nobody is told', function 
         'date_created_gmt' => '2024-03-01T10:00:00', 'date_modified_gmt' => '2024-03-02T10:00:00', 'date_paid_gmt' => '2024-03-01T10:01:00', 'date_completed_gmt' => '2024-03-02T10:00:00',
         'line_items' => [['product_id' => 7, 'variation_id' => 71, 'name' => 'Workbook - Printed', 'parent_name' => 'Workbook', 'sku' => '', 'quantity' => 2, 'subtotal' => '50.00', 'total' => '50.00', 'total_tax' => '0', 'meta_data' => [['key' => 'format', 'display_value' => 'Printed']]]],
     ];
-    $event = ['id' => 3, 'slug' => 'summit', 'title' => 'Summit', 'status' => 'publish', 'excerpt' => '', 'description' => '<p>Come.</p>', 'timezone' => 'America/Chicago', 'all_day' => false,
+    $event = ['id' => 3, 'slug' => 'summit', 'title' => 'Summit', 'status' => 'publish', 'excerpt' => '', 'description' => '<p>Come.</p><div class="gform_wrapper"><h3>Register</h3><form><label>First name</label></form></div>', 'timezone' => 'America/Chicago', 'all_day' => false,
         'start_date' => '2027-01-14 09:00:00', 'utc_start_date' => '2027-01-14 15:00:00', 'utc_end_date' => '2027-01-15 23:00:00', 'cost' => '$35', 'website' => '', 'venue' => ['venue' => 'Our Church', 'address' => '1 Road', 'city' => 'Town', 'state' => 'OK', 'zip' => '73000']];
 
     Http::fake([
@@ -49,7 +49,7 @@ test('products, past orders and events come over, and nobody is told', function 
     expect($brought->only(['category', 'also', 'audience', 'published', 'price', 'media_mail']))->toBe(['category' => 'Books', 'also' => ['Awards'], 'audience' => 'members', 'published' => true, 'price' => 2000, 'media_mail' => true])
         ->and($brought->body)->not->toContain('onclick')
         ->and($brought->variants->pluck('stock', 'name')->all())->toBe(['Printed' => null, 'Download' => 0])
-        ->and($old->left)->toHaveCount(1);
+        ->and($old->left)->toHaveCount(2);
 
     $past = Order::sole();
     expect($past->only(['status', 'subtotal', 'shipping', 'total']))->toBe(['status' => 'sent', 'subtotal' => 5000, 'shipping' => 500, 'total' => 5500])
@@ -57,7 +57,8 @@ test('products, past orders and events come over, and nobody is told', function 
         ->and($past->created_at->toDateString())->toBe('2024-03-01')
         ->and($past->items->sole()->only(['title', 'choice', 'quantity', 'price']))->toBe(['title' => 'Workbook', 'choice' => 'Printed', 'quantity' => 2, 'price' => 2500])
         ->and(Event::sole()->only(['title', 'place', 'timezone']))->toBe(['title' => 'Summit', 'place' => 'Our Church', 'timezone' => 'America/Chicago'])
-        ->and(Event::sole()->body)->toContain('$35');
+        ->and(Event::sole()->body)->toContain('$35')->not->toContain('First name')
+        ->and(Event::sole()->excerpt)->toBe('Come.');
 
     Mail::assertNothingOutgoing();
 });
