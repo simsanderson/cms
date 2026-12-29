@@ -209,6 +209,9 @@ Read this before starting work.
     - [ ] 134.9c Its membership plans, one-time and recurring, and which courses and videos each opens (programs and prices done; payment plans and lessons released by date or days not)
     - [ ] 134.9d Its students with their plans, enrollments, progress and results, telling nobody (done but for lesson-by-lesson progress, which the export does not hold)
     - [ ] 134.9e Its pages rebuilt as blocks that look like the old ones
+  - [ ] 134.10 Signed-in staff see a thin bar on the public site: edit what is on screen, add something new, open the admin (owner, 2026-12-29)
+  - [ ] 134.11 Drop-down and phone menus wear the header's colours and the theme's (reported 2026-12-29)
+  - [ ] 134.12 An avatar in the header, the person's picture or initials, opening their account menu; they can add a picture (owner, 2026-12-29)
 
 ### Testing by the owner (after building, and after the first site is rebuilt: owner, 2026-12-28)
 - [ ] 135. Owner runs the setup wizard on a fresh test site

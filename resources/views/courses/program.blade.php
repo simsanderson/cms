@@ -1,4 +1,4 @@
-<x-templated type="course" :title="$program->shown('title')">
+<x-templated :edit="'/admin/programs/'.$program->id.'/edit'" type="course" :title="$program->shown('title')">
     <div class="lesson">
         @if (! $program->published)<p class="note">{{ __('Draft: only editors can see this page.') }}</p>@endif
         @if ($first)
@@ -15,9 +15,9 @@
             @elseif ($complete->isNotEmpty())
                 <p class="sent">{{ __('You have completed :done of :total courses.', ['done' => $complete->count(), 'total' => $courses->count()]) }}</p>
             @endif
-            <ol>
+            <ol class="shop course-cards">
                 @foreach ($courses as $course)
-                    <li><a href="{{ url('/courses/'.$course->slug) }}">{{ $course->shown('title') }}</a>@if ($complete->contains($course->id)) <span aria-label="{{ __('Finished') }}">✓</span>@endif</li>
+                    <li><a href="{{ url('/courses/'.$course->slug) }}">@if ($course->image)<img src="{{ $course->image->url }}" alt="" loading="lazy">@endif<span class="shop-name">{{ $course->shown('title') }}</span></a>@if ($complete->contains($course->id)) <span aria-label="{{ __('Finished') }}">✓</span>@endif</li>
                 @endforeach
             </ol>
         @endif

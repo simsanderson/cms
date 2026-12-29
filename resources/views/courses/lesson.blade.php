@@ -1,4 +1,4 @@
-<x-templated type="lesson" :title="$lesson->shown('title')">
+<x-templated :edit="'/admin/lessons/'.$lesson->id.'/edit'" type="lesson" :title="$lesson->shown('title')">
     <div class="lesson">
         <p><a href="{{ url('/courses/'.$course->slug) }}">{{ $course->shown('title') }}</a> · {{ __('Lesson :number of :total', ['number' => $lessons->search(fn ($one) => $one->id === $lesson->id) + 1, 'total' => $lessons->count()]) }}</p>
         @php($file = fn ($media) => url('/courses/'.$course->slug.'/'.$lesson->id.'/file/'.$media->id))

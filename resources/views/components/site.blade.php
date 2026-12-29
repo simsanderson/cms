@@ -1,4 +1,4 @@
-@props(['title' => null, 'draft' => false, 'blocks' => false, 'design' => null])
+@props(['title' => null, 'draft' => false, 'blocks' => false, 'design' => null, 'edit' => null])
 <!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ \App\Services\Languages::direction() }}">
 <head>
@@ -17,6 +17,7 @@
     @if ($css = \App\Services\Custom::css())<style>{!! $css !!}</style>@endif
 </head>
 <body>
+    @include('staff-bar', ['edit' => $edit])
     @if ($draft)<div class="draft">{{ __('Draft: only editors can see this page.') }}</div>@endif
     @if (\App\Services\Design::previewing())<div class="draft">{{ __('Preview: you are seeing a design the public does not see.') }} <a href="{{ url('/admin/design/preview/stop') }}">{{ __('Stop previewing') }}</a></div>@endif
     @include('announcements')

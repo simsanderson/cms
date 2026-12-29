@@ -10,9 +10,10 @@
         header { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
         /* A colour set for the header or footer reaches both edges of the screen. */
         header { background: var(--color-header, transparent); color: var(--color-on-header, inherit); box-shadow: 0 0 0 100vmax var(--color-header, transparent); clip-path: inset(0 -100vmax); }
-        .menu details ul, .menu.fit.open { color: var(--color-text); }
         header .name { color: inherit; font-family: var(--font-heading); font-weight: var(--text-heading-weight); text-decoration: none; margin-inline-end: auto; }
         header nav a, footer a { color: inherit; }
+        header .member-number { color: inherit; text-decoration: none; }
+        header .member-number:hover { text-decoration: underline; }
         .menu a { text-decoration: none; }
         .menu a:hover { text-decoration: underline; }
         .signout { margin: 0; }
@@ -48,8 +49,10 @@
         .menu summary { list-style: none; cursor: pointer; padding: .5rem .5rem; margin-block: -.5rem; }
         .menu summary::-webkit-details-marker { display: none; }
         .menu details li a, .menu details li button { display: block; padding-block: .3rem; }
-        .menu details ul { position: absolute; top: 100%; inset-inline-end: 0; z-index: 10; min-width: 11rem; max-height: 70vh; overflow-y: auto; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--corner-small); box-shadow: var(--shadow-raised); padding: .3rem 0; }
-        .menu details li { display: block; padding: .2rem .8rem; }
+        .menu details ul { position: absolute; top: 100%; inset-inline-end: 0; z-index: 10; min-width: 13rem; max-height: 70vh; overflow-y: auto; background: linear-gradient(var(--color-header, transparent), var(--color-header, transparent)), var(--color-surface); color: var(--color-on-header, var(--color-text)); border: 1px solid var(--color-line); border-top: 3px solid var(--color-accent); border-radius: 0 0 var(--corner-small) var(--corner-small); box-shadow: var(--shadow-raised); padding: var(--space-2) 0; margin: 0; list-style: none; text-align: start; }
+        .menu details li { display: block; padding: 0; white-space: normal; }
+        .menu details li a, .menu details li button { width: 100%; box-sizing: border-box; padding: .5rem var(--space-4); text-align: start; text-transform: none; letter-spacing: normal; }
+        .menu details li a:hover, .menu details li button:hover, .menu details li a:focus-visible, .menu details li a[aria-current] { background: color-mix(in srgb, var(--color-accent) 22%, transparent); text-decoration: none; }
         /* Under More, a submenu is simply listed beneath its link. */
         .menu .more li details > summary { display: none; }
         .menu .more li details > ul { position: static; display: block; border: 0; min-width: 0; max-height: none; padding: 0 0 0 .8rem; }
@@ -62,7 +65,7 @@
             /* With the script, a phone gets a button that slides the menu in from the side. */
             .menu.fit { display: none; }
             .menu.fit + .burger { display: inline-block; }
-            .menu.fit.open { display: block; position: fixed; inset-block: 0; inset-inline-end: 0; z-index: 61; width: min(20rem, 85vw); box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-3) var(--space-4) var(--space-6); background: var(--color-surface); box-shadow: var(--shadow-raised); text-align: start; animation: drawer .2s ease-out; }
+            .menu.fit.open { display: block; position: fixed; inset-block: 0; inset-inline-end: 0; z-index: 61; width: min(20rem, 85vw); box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-3) var(--space-4) var(--space-6); background: linear-gradient(var(--color-header, transparent), var(--color-header, transparent)), var(--color-surface); color: var(--color-on-header, var(--color-text)); box-shadow: var(--shadow-raised); text-align: start; animation: drawer .2s ease-out; }
             .menu-shade { position: fixed; inset: 0; z-index: 60; background: #0008; }
             .menu.fit.open .drawer-close { display: block; margin-inline-start: auto; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; font-size: 1.8rem; line-height: 1; }
             .menu.fit > ul { display: block; }
@@ -117,6 +120,7 @@
         .events .date { margin: 0; }
         .event-day { flex: none; display: grid; text-align: center; min-width: 3.5rem; padding: var(--space-2); border: 1px solid var(--color-line); border-radius: var(--corner-small); line-height: 1.2; }
         .event-day strong { font-size: var(--text-h2); }
+        .shop.course-cards img { aspect-ratio: 16 / 9; }
         .shop img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
         .shop-name { display: block; font-weight: 600; margin-top: var(--space-2); }
         .shop p { margin: var(--space-2) 0 0; }

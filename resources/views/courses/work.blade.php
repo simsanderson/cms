@@ -1,4 +1,4 @@
-<x-templated type="course" :title="$work->shown('title')">
+<x-templated :edit="'/admin/work/'.$work->id.'/edit'" type="course" :title="$work->shown('title')">
     <div class="lesson form">
         <p><a href="{{ url('/courses/'.$course->slug) }}">{{ $course->shown('title') }}</a> · {{ $work->kind === 'test' ? __('Test') : __('Assignment') }}</p>
         {!! \App\Support\Html::clean($work->shown('body')) !!}

@@ -1,4 +1,4 @@
-<x-templated type="sermon" :title="$sermon->shown('title')">
+<x-templated :edit="'/admin/sermons/'.$sermon->id.'/edit'" type="sermon" :title="$sermon->shown('title')">
     <div class="lesson sermon">
         <p><a href="{{ \App\Support\SermonSection::url() }}">← {{ \App\Support\SermonSection::name() }}</a></p>
         <p>@include('sermons.about')</p>

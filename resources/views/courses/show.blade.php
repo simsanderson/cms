@@ -1,4 +1,4 @@
-<x-templated type="course" :title="$course->shown('title')">
+<x-templated :edit="'/admin/courses/'.$course->id.'/edit'" type="course" :title="$course->shown('title')">
     <div class="lesson">
         @if (! $course->published)<p class="note">{{ __('Draft: only editors can see this page.') }}</p>@endif
         {!! \App\Support\Html::clean($course->shown('body')) !!}

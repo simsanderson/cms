@@ -1,4 +1,4 @@
-<x-templated type="event" :title="$event->shown('title')">
+<x-templated :edit="'/admin/events/'.$event->id.'/edit'" type="event" :title="$event->shown('title')">
     <p><a href="{{ url('/events') }}">{{ __('All events') }}</a></p>
     @if (session('left'))<p class="sent" role="status">{{ __('Your sign-up is cancelled.') }}</p>@endif
     @if ($event->image)<p><img src="{{ $event->image->url }}" alt="{{ $event->image->alt }}"></p>@endif
