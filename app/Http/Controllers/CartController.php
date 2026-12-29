@@ -97,7 +97,9 @@ class CartController extends Controller
         $code = DiscountCode::named($typed);
         $lines = Cart::lines($request->user());
 
-        if (! $code || ! array_sum($code->off($lines->map(fn ($line) => ['product' => $line->product->id, 'total' => $line->price * $line->quantity])->values()->all()))) {
+        $given = $lines->map(fn ($line) => ['product' => $line->product->id, 'total' => $line->price * $line->quantity])->values()->all();
+
+        if (! $code || (! array_sum($code->off($given)) && ! $code->sendsFree(array_sum(array_column($given, 'total'))))) {
             return $page->withErrors(['code' => __('That code cannot be used on what is in your cart.')])->withInput(['code' => $typed]);
         }
 

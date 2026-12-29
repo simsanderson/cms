@@ -24,6 +24,7 @@
                 <input id="code" name="code" maxlength="40" autocomplete="off" value="{{ old('code', $code?->code) }}">
                 @error('code')<p class="errors" role="alert">{{ $message }}</p>@enderror
                 @if ($off)<p>{{ __('Code :code', ['code' => $code->code]) }}: -{{ \App\Support\Money::show($off) }}</p>@endif
+                @if ($code?->free_shipping)<p>{{ __('Code :code', ['code' => $code->code]) }}: {{ __('Free shipping') }}</p>@endif
                 <p class="price">{{ __('Total: :total', ['total' => \App\Support\Money::show($lines->sum(fn ($line) => $line->price * $line->quantity) - $off)]) }}</p>
                 <button type="submit">{{ __('Update') }}</button>
                 <a class="button" href="{{ url('/checkout') }}">{{ __('Check out') }}</a>

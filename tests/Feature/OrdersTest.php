@@ -384,3 +384,18 @@ test('a blank postal code cannot dodge tax by postal code, and USPS alone cannot
     $this->post('/admin/settings/store', $store)->assertSessionHasNoErrors();
     $this->post('/admin/settings/store', ['usps' => ['origin' => '78664', 'services' => ['MEDIA_MAIL']]] + $store)->assertSessionHasErrors('usps.services');
 });
+
+test('a code for free shipping is taken in the cart and sending then costs nothing', function () {
+    shopPayPal();
+    Setting::saveGroup('store', ['currency' => 'USD', 'shipping' => [['name' => 'Post', 'price' => 500, 'extra' => 0, 'free_over' => null, 'countries' => []]]]);
+    $this->actingAs(person(Role::Owner))->post('/admin/discounts', ['code' => 'pickup', 'free_shipping' => true, 'active' => true])->assertSessionHasNoErrors();
+    $product = shopMug();
+    $this->post('/cart', ['product' => $product->id, 'quantity' => 1]);
+    $this->post('/cart/update', ['code' => 'pickup'])->assertSessionHasNoErrors();
+    $this->post('/checkout', shopBuyer())->assertSessionHasNoErrors();
+    $order = Order::latest('id')->first();
+    expect($order->code)->toBe('PICKUP');
+
+    $this->post("/order/{$order->token}/pay", ['method' => 'Post'])->assertRedirect('https://paypal.example/approve');
+    expect($order->fresh()->shipping)->toBe(0)->and($order->fresh()->total)->toBe(1000);
+});

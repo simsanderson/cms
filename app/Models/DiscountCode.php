@@ -7,11 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 /** Money off for whoever has the word. Each site has its own. */
 class DiscountCode extends Model
 {
-    protected $fillable = ['code', 'percent', 'amount', 'minimum', 'most_uses', 'ends', 'active', 'products', 'courses', 'programs'];
+    protected $fillable = ['code', 'percent', 'amount', 'minimum', 'most_uses', 'ends', 'active', 'products', 'courses', 'programs', 'free_shipping'];
 
     protected $casts = [
         'percent' => 'float', 'amount' => 'integer', 'minimum' => 'integer', 'most_uses' => 'integer', 'uses' => 'integer',
-        'ends' => 'date', 'active' => 'boolean', 'products' => 'array', 'courses' => 'array', 'programs' => 'array',
+        'ends' => 'date', 'active' => 'boolean', 'products' => 'array', 'courses' => 'array', 'programs' => 'array', 'free_shipping' => 'boolean',
     ];
 
     public static function named(?string $typed): ?self
@@ -28,6 +28,12 @@ class DiscountCode extends Model
             && ($this->ends === null || ! $this->ends->endOfDay()->isPast())
             && ($this->most_uses === null || $this->uses < $this->most_uses)
             && ($this->minimum === null || $subtotal >= $this->minimum);
+    }
+
+    /** Whether sending costs nothing with this code, for an order of this much. */
+    public function sendsFree(int $subtotal): bool
+    {
+        return $this->free_shipping && $this->usable($subtotal);
     }
 
     /**
@@ -51,6 +57,7 @@ class DiscountCode extends Model
             return $none;
         }
 
+        // A code for free sending alone takes nothing off what is bought.
         $left = $all = $this->percent !== null ? (int) round($on * $this->percent / 100) : min((int) $this->amount, $on);
         $last = array_key_last($eligible);
 

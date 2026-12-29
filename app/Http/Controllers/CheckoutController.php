@@ -108,7 +108,8 @@ class CheckoutController extends Controller
 
         $off = Cart::off($lines);
         $discount = array_sum($off);
-        $code = $discount ? Cart::code()?->code : null;
+        $typed = Cart::code();
+        $code = $typed && ($discount || ($physical && $typed->sendsFree($subtotal))) ? $typed->code : null;
 
         $order = DB::transaction(function () use ($request, $data, $lines, $subtotal, $off, $discount, $code) {
             // Going back to change something keeps one order, not a pile of them.
@@ -418,6 +419,10 @@ class CheckoutController extends Controller
             foreach (app(Usps::class)->rates($order->items, $order->address['postcode'] ?? null) as $rate) {
                 $methods[] = ['name' => $rate['name'], 'price' => Money::keep($rate['dollars'], 'USD')];
             }
+        }
+
+        if (DiscountCode::named($order->code)?->sendsFree($order->subtotal)) {
+            $methods = array_map(fn (array $one) => ['price' => 0] + $one, $methods);
         }
 
         return $methods;
