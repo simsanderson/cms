@@ -42,8 +42,8 @@
     .files iframe { display: block; width: 100%; height: 75vh; aspect-ratio: auto; border: 0; margin: var(--space-3) 0 0; background: #fff; }
     @media (max-width: 40rem) { .files details { display: none; } }
     .steps { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); position: sticky; bottom: 0; z-index: 5; padding: var(--space-3) var(--space-4); margin-block: var(--space-5) 0; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--corner-small); box-shadow: var(--shadow-raised); }
-    .steps form { margin: 0; flex: none; max-width: none; }
-    .steps p { margin: 0; flex: 1 0 100%; }
+    .steps form { margin: 0; flex: 1 1 14rem; min-width: 0; max-width: none; text-align: center; }
+    .steps p { margin: 0 0 var(--space-2); }
     .steps .prev, .steps .next { min-width: 6rem; text-decoration: none; }
     .steps .next { margin-inline-start: auto; text-align: end; }
     .big-button { display: inline-block; padding: .7rem 1.4rem; border-radius: var(--button-corner); background: var(--color-accent); color: var(--color-on-accent, #fff); font-weight: var(--button-weight); text-decoration: none; transition: transform .15s, box-shadow .15s; }
@@ -51,6 +51,9 @@
     .course-head { display: grid; gap: var(--space-5); align-items: start; }
     @media (min-width: 60rem) { .course-head { grid-template-columns: minmax(0, 1fr) 22rem; } }
     .course-card { padding: var(--space-4); display: grid; gap: var(--space-3); }
+    /* On a phone the way in comes before the long list of lessons. */
+    @media (max-width: 59.99rem) { .course-card { order: -1; } }
+    .cart .meter { flex: 1 0 100%; max-width: 24rem; }
     .course-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--corner-small); }
     .course-card > * { margin: 0; }
     .course-card .big-button { text-align: center; }
