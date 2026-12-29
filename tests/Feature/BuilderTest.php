@@ -217,3 +217,11 @@ it('lays out the cart, sign-up and account pages from their own templates', func
         $this->put("/admin/templates/$type/blocks", ['blocks' => [['type' => 'page-title']]])->assertSessionHasErrors('blocks');
     }
 });
+
+test('a slideshow shows its pictures and a button for each', function () {
+    $html = Blocks::render(Blocks::clean([['type' => 'slideshow', 'props' => ['items' => [
+        ['image' => '/a.jpg', 'alt' => 'First', 'url' => '/events'], ['image' => '/b.jpg', 'alt' => 'Second', 'url' => ''], ['image' => '', 'alt' => 'Nothing', 'url' => ''],
+    ]]]]));
+
+    expect($html)->toContain('src="/a.jpg"')->toContain('href="/events"')->toContain('Slide 2')->not->toContain('Slide 3')->toContain('data-block="');
+});

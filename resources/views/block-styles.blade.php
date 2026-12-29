@@ -19,6 +19,15 @@
     .blk .buttons { display: flex; flex-wrap: wrap; gap: var(--space-3); }
     .blk a.button { display: inline-block; padding: var(--button-space); border: var(--button-line) solid var(--color-accent); border-radius: var(--button-corner); background: var(--color-accent); color: var(--color-on-accent); font-weight: var(--button-weight); text-decoration: none; }
     .blk a.button.outline { background: none; color: inherit; }
+    .slides { position: relative; }
+    .slides .strip { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
+    .slides .strip > div { flex: 0 0 100%; scroll-snap-align: start; display: grid; place-items: center; }
+    .slides img { display: block; width: 100%; height: auto; }
+    .slides .dots { position: absolute; inset-inline: 0; bottom: var(--space-3); display: flex; justify-content: center; gap: var(--space-2); }
+    .slides .dots[hidden] { display: none; }
+    .slides .dots button { width: .9rem; height: .9rem; padding: 0; border: 2px solid #fff; border-radius: 50%; background: none; box-shadow: 0 0 3px #000a; cursor: pointer; }
+    .slides .dots button[aria-current=true] { background: #fff; }
+    @@media (prefers-reduced-motion: reduce) { .slides .strip { scroll-behavior: auto; } }
     .video { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; }
     .hero { display: grid; }
     .hero > div { padding-block: var(--space-6); }

@@ -35,7 +35,7 @@ class Blocks
     private const LENGTHS = ['text' => 300, 'textarea' => 5000, 'rich' => 100000, 'url' => 500, 'image' => 500, 'form' => 100];
 
     private const TYPES = [
-        Types\Section::class, Types\Columns::class, Types\Divider::class,
+        Types\Section::class, Types\Columns::class, Types\Slideshow::class, Types\Divider::class,
         Types\Heading::class, Types\Text::class, Types\Image::class, Types\Buttons::class, Types\Video::class,
         Types\Hero::class, Types\Give::class, Types\Products::class, Types\Courses::class, Types\CourseSearch::class, Types\Steps::class, Types\Cards::class, Types\Team::class, Types\Stories::class,
         Types\Questions::class, Types\Numbers::class, Types\HelpLine::class, Types\Times::class,
@@ -241,7 +241,8 @@ class Blocks
 
         $columns = $type->key() === 'columns' ? ' columns-'.$block['props']['count'] : '';
 
-        return '<div class="'.trim('blk blk-'.$type->key().$columns.' '.self::classes($block['style'])).'"><div class="in">'.$inner.'</div></div>';
+        // The name lets a site's own CSS pick out one block.
+        return '<div class="'.trim('blk blk-'.$type->key().$columns.' '.self::classes($block['style'])).'" data-block="'.$block['id'].'"><div class="in">'.$inner.'</div></div>';
     }
 
     /** What the field at "title" or "items.2.text" is called. */

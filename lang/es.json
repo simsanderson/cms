@@ -2426,5 +2426,8 @@
     "The old site did not answer as expected (:status at :path).": "El sitio antiguo no respondió como se esperaba (:status en :path).",
     "File to send": "Archivo para enviar",
     "A document or picture, up to :size MB.": "Un documento o una imagen, de hasta :size MB.",
-    "Download :name": "Descargar :name"
+    "Download :name": "Descargar :name",
+    "Slideshow": "Presentación de imágenes",
+    "Slides": "Diapositivas",
+    "Slide :number": "Diapositiva :number"
 }
