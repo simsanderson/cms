@@ -2413,5 +2413,15 @@
     "This is a copy being worked on": "Esta es una copia en preparación",
     "Open the site": "Abrir el sitio",
     "From now on this site emails its members and search engines may list it. Open it?": "A partir de ahora este sitio enviará correo a sus miembros y los buscadores podrán incluirlo. ¿Abrirlo?",
-    "A copy being worked on: only staff are emailed, and search engines are told to stay away.": "Copia en preparación: solo se envía correo al personal y se pide a los buscadores que no la incluyan."
+    "A copy being worked on: only staff are emailed, and search engines are told to stay away.": "Copia en preparación: solo se envía correo al personal y se pide a los buscadores que no la incluyan.",
+    "Bring files, pages and menus over from a WordPress site": "Traer archivos, páginas y menús de un sitio de WordPress",
+    "This site is not marked as a copy being worked on (Settings, Mail).": "Este sitio no está marcado como copia en preparación (Ajustes, Correo).",
+    "Application password on the old site": "Contraseña de aplicación del sitio antiguo",
+    "Files: :added brought, :had already here.": "Archivos: :added traídos, :had ya estaban aquí.",
+    "Pages: :added brought, :had already here, :members for members only.": "Páginas: :added traídas, :had ya estaban aquí, :members solo para miembros.",
+    "Menu :place: :links links.": "Menú :place: :links enlaces.",
+    "Not brought: :what": "No se trajo: :what",
+    "Give the address of the old site, starting with https://.": "Indica la dirección del sitio antiguo, empezando por https://.",
+    "Menus can be read only with the old site’s user name and application password.": "Los menús solo se pueden leer con el nombre de usuario y la contraseña de aplicación del sitio antiguo.",
+    "The old site did not answer as expected (:status at :path).": "El sitio antiguo no respondió como se esperaba (:status en :path)."
 }

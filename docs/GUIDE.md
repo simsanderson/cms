@@ -118,6 +118,20 @@ While a site is being moved here or tried out, the owner switches on **Settings,
 on**. Search engines are told to leave it alone, email and notifications reach staff accounts only (members get
 nothing, password links included), and newsletters are not sent. Switch it off when the site opens.
 
+## Moving from WordPress
+
+First switch on the copy setting above. Then, on the server, from the site's folder:
+
+```
+php artisan cms:import-wordpress https://old-site --user=name
+```
+
+It asks for an application password (WordPress, Users, your profile) and keeps it nowhere. It brings the media
+library, published pages and the header and footer menus, and only reads the old site. A page visitors could not
+read there is for members here, and so are the documents linked only from such pages. Running it again adds what is
+new and leaves what is here; `--again` writes over the pages. Without `--user` only what anyone can see comes, and no
+menus. Kinds of file this site does not take are listed at the end.
+
 ## How your site looks
 The owner picks a style under Settings, Appearance: Plain, Ocean, Forest, Plum or Parchment. Each shows how it looks light and dark. The choice changes the public pages, your emails and the colour of the installed app. Buttons and announcements keep the colour you gave them, and the admin keeps its own look.
 
