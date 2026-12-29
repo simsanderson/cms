@@ -260,6 +260,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::resource('forms', FormsController::class)->except('show')->parameters(['forms' => 'id']);
         Route::get('/forms/{id}/entries', [FormsController::class, 'entries']);
         Route::get('/forms/{id}/export', [FormsController::class, 'export']);
+        Route::get('/forms/{id}/entries/{entry}/files/{key}', [FormsController::class, 'file']);
         Route::post('/forms/{id}/entries/{entry}/payment', [FormsController::class, 'checkPayment']);
         Route::delete('/forms/{id}/entries/{entry}', [FormsController::class, 'deleteEntry']);
         Route::post('/forms/{id}/entries/{entry}/join', [FormsController::class, 'join'])->middleware(['can:users', 'throttle:30,1']);
@@ -282,6 +283,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::resource('member-levels', MemberLevelsController::class)->only('index', 'store', 'update', 'destroy')->parameters(['member-levels' => 'id']);
         Route::post('/users/{user}/add-to-sites', [UsersController::class, 'addToSites'])->middleware('can:sites');
         Route::post('/users/{user}/number', [UsersController::class, 'number']);
+        Route::get('/users/{user}/files/{key}', [UsersController::class, 'file']);
         Route::post('/users/{user}/two-step-off', [UsersController::class, 'twoStepOff'])->middleware('can:owner');
         Route::post('/users/{user}/approve', [UsersController::class, 'approve']);
         Route::post('/users/{user}/decline', [UsersController::class, 'decline']);

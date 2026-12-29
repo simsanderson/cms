@@ -12,6 +12,11 @@ class FormEntry extends Model
 
     protected $casts = ['answers' => 'array', 'read_at' => 'datetime', 'payment' => 'array'];
 
+    protected static function booted(): void
+    {
+        static::deleted(fn (FormEntry $entry) => \App\Support\Uploads::forget($entry->answers));
+    }
+
     public function form(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(Form::class);

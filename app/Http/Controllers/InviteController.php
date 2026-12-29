@@ -33,7 +33,7 @@ class InviteController extends Controller
         ], [], $names + ['name' => __('Name'), 'password' => __('Password')]);
 
         $user->forceFill([
-            'name' => $data['name'], 'password' => $data['password'], 'answers' => Questions::answers($questions, $data['f'] ?? []) ?: null,
+            'name' => $data['name'], 'password' => $data['password'], 'answers' => \App\Support\Uploads::keep(Questions::answers($questions, $data['f'] ?? [])) ?: null,
             'pending' => null, 'email_verified_at' => now(), 'locale' => app()->getLocale(),
         ])->save();
         MemberNumber::issue($user);

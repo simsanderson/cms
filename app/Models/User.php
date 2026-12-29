@@ -7,6 +7,7 @@ use Illuminate\Contracts\Translation\HasLocalePreference;
 use App\Services\Languages;
 use App\Services\MailConfig;
 use Illuminate\Support\Facades\Storage;
+use App\Support\Uploads;
 use Illuminate\Support\Str;
 use App\Enums\Role;
 use Database\Factories\UserFactory;
@@ -130,6 +131,15 @@ class User extends Authenticatable implements HasLocalePreference
         static::deleted(fn (User $user) => self::remember($user->number));
         // What they handed in goes with them.
         static::deleted(fn (User $user) => Storage::disk('local')->deleteDirectory('submissions/'.$user->id));
+
+        // So do the files sent at sign-up, once no answer points at them.
+        static::deleted(fn (User $user) => Uploads::forget($user->answers));
+        static::updated(function (User $user) {
+            if ($user->wasChanged('answers')) {
+                $still = array_column($user->answers ?? [], 'file');
+                Uploads::forget(array_filter($user->getOriginal('answers') ?? [], fn (array $answer) => ! in_array($answer['file'] ?? null, $still, true)));
+            }
+        });
 
         // "Remember me" cookies made before a password change stop working.
         static::updating(function (User $user) {

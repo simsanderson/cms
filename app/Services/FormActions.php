@@ -117,7 +117,7 @@ class FormActions
             'form' => $form->slug,
             'entry' => $entry->id,
             'sent_at' => $entry->created_at->toIso8601String(),
-            'answers' => $entry->answers,
+            'answers' => \App\Support\Uploads::without($entry->answers),
             'payment' => $entry->payment,
         ]);
 

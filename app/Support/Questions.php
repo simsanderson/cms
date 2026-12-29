@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Form;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -56,6 +57,8 @@ class Questions
                     'textarea' => ['string', 'max:5000'],
                     'select' => [Rule::in($field['options'])],
                     'checkbox' => [],
+                    // Both what it is called and what is in it have to agree.
+                    'file' => ['file', 'max:'.Uploads::MAX_KILOBYTES, 'mimes:'.implode(',', Uploads::KINDS), 'extensions:'.implode(',', Uploads::KINDS)],
                     default => ['string', 'max:500'],
                 },
             );
@@ -67,10 +70,16 @@ class Questions
     /** @return array<int, array{key: string, label: string, value: string}> */
     public static function answers(array $questions, array $sent): array
     {
-        return array_map(fn (array $field) => [
-            'key' => $field['key'],
-            'label' => $field['label'],
-            'value' => $field['type'] === 'checkbox' ? (empty($sent[$field['key']]) ? __('No') : __('Yes')) : (string) ($sent[$field['key']] ?? ''),
-        ], array_values($questions));
+        return array_map(function (array $field) use ($sent) {
+            $given = $sent[$field['key']] ?? null;
+            $answer = ['key' => $field['key'], 'label' => $field['label']];
+
+            // Held, not yet put away: Uploads::keep does that once the answers are to be kept.
+            if ($field['type'] === 'file') {
+                return $given instanceof UploadedFile ? $answer + ['value' => Uploads::name($given), 'upload' => $given] : $answer + ['value' => ''];
+            }
+
+            return $answer + ['value' => $field['type'] === 'checkbox' ? (empty($given) ? __('No') : __('Yes')) : (string) ($given ?? '')];
+        }, array_values($questions));
     }
 }

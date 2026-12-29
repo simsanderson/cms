@@ -10,6 +10,7 @@ use App\Services\Notifier;
 use App\Support\Own;
 use App\Support\MemberNumber;
 use App\Support\Questions;
+use App\Support\Uploads;
 use App\Support\Duplicates;
 use App\Support\Registration;
 use App\Support\SignupMessages;
@@ -69,7 +70,7 @@ class RegisterController extends Controller
             throw ValidationException::withMessages(['form' => __('That was very quick. Please send it again.')]);
         }
 
-        User::where('pending', 'email')->where('created_at', '<', now()->subDays(7))->delete();
+        User::where('pending', 'email')->where('created_at', '<', now()->subDays(7))->get()->each->delete();
 
         $user = User::where('email', $data['email'])->first();
 
@@ -89,6 +90,7 @@ class RegisterController extends Controller
 
             // Signing up again replaces an unconfirmed try, and ends its link.
             $account = $user ?? new User;
+            $answers = Uploads::keep($answers);
             $account->forceFill(['name' => $data['name'], 'email' => $data['email'], 'password' => $data['password'], 'role' => Role::Member, 'pending' => 'email', 'answers' => $answers ?: null, 'locale' => app()->getLocale()])->save();
 
             $link = url(URL::temporarySignedRoute('register.confirm', now()->addDay(), ['user' => $account->id, 'v' => sha1($account->password)], absolute: false));

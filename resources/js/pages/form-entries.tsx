@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { __ } from '@/lib/words';
 
 type Entry = {
-    id: number; when: string; unread: boolean; answers: { label: string; value: string }[];
+    id: number; when: string; unread: boolean; answers: { label: string; value: string; url: string | null }[];
     standing: 'no' | 'invited' | 'in' | null;
     payment: { amount: string; status: string; label: string; test: boolean } | null;
 };
@@ -46,7 +46,9 @@ export default function FormEntries({ form, group, entries, page, lastPage }: { 
                         {entry.answers.map((answer, index) => (
                             <div key={index}>
                                 <dt className="font-medium">{answer.label}</dt>
-                                <dd className="break-words whitespace-pre-wrap">{answer.value || '—'}</dd>
+                                <dd className="break-words whitespace-pre-wrap">
+                                    {answer.url ? <a className="underline" href={answer.url} download>{answer.value}</a> : answer.value || '—'}
+                                </dd>
                             </div>
                         ))}
                     </dl>

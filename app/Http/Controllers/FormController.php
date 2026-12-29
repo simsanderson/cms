@@ -8,6 +8,7 @@ use App\Services\FormActions;
 use App\Services\PayPal;
 use App\Support\Own;
 use App\Support\Questions;
+use App\Support\Uploads;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
@@ -64,7 +65,7 @@ class FormController extends Controller
             return $this->pay($request, $form, $answers, $paypal);
         }
 
-        FormActions::after($form, $form->entries()->create(['answers' => $answers]));
+        FormActions::after($form, $form->entries()->create(['answers' => Uploads::keep($answers)]));
 
         return $done();
     }
@@ -89,7 +90,7 @@ class FormController extends Controller
         }
 
         $amount = PayPal::amount((float) $amount, $currency);
-        $entry = $form->entries()->create(['answers' => $answers, 'payment' => ['status' => 'unpaid', 'amount' => $amount, 'currency' => $currency, 'live' => $paypal->live(), 'language' => app()->getLocale()]]);
+        $entry = $form->entries()->create(['answers' => Uploads::keep($answers), 'payment' => ['status' => 'unpaid', 'amount' => $amount, 'currency' => $currency, 'live' => $paypal->live(), 'language' => app()->getLocale()]]);
 
         try {
             $order = $paypal->createOrder($amount, $currency, Own::t($form->payment['description'] ?: $form->name),

@@ -16,6 +16,9 @@
                     <option value="{{ $option }}" @selected($value === $option)>{{ \App\Support\Own::t($option) }}</option>
                 @endforeach
             </select>
+        @elseif ($field['type'] === 'file')
+            <input id="{{ $id }}" type="file" name="{{ $name }}" accept=".{{ implode(',.', \App\Support\Uploads::KINDS) }}" @required($field['required'])>
+            <p class="note">{{ __('A document or picture, up to :size MB.', ['size' => \App\Support\Uploads::MAX_KILOBYTES / 1024]) }}</p>
         @else
             <input id="{{ $id }}" type="{{ $field['type'] }}" name="{{ $name }}" value="{{ $value }}" maxlength="500" @required($field['required'])
                 @if ($field['type'] === 'email') autocomplete="email" @elseif ($field['type'] === 'tel') autocomplete="tel" @endif>

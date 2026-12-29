@@ -7,11 +7,17 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Form extends Model
 {
-    public const TYPES = ['text', 'email', 'tel', 'textarea', 'select', 'checkbox'];
+    public const TYPES = ['text', 'email', 'tel', 'textarea', 'select', 'checkbox', 'file'];
 
     protected $fillable = ['name', 'slug', 'fields', 'button', 'thanks', 'notify', 'open', 'automations', 'payment'];
 
     protected $casts = ['fields' => 'array', 'notify' => 'array', 'open' => 'boolean', 'automations' => 'array', 'payment' => 'array'];
+
+    protected static function booted(): void
+    {
+        // The database takes the entries with the form without saying so; their files go first.
+        static::deleting(fn (Form $form) => $form->entries()->each(fn (FormEntry $entry) => $entry->delete()));
+    }
 
     public function entries(): HasMany
     {

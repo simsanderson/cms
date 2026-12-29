@@ -19,6 +19,7 @@ use App\Support\MemberNumber;
 use App\Support\SignupMessages;
 use App\Support\Notice;
 use App\Support\Questions;
+use App\Support\Uploads;
 use App\Support\Registration;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -79,7 +80,12 @@ class UsersController extends ListController
         // No one is made an owner from another site.
         $remoteRoles = collect($this->roles())->reject(fn (Role $role) => $role === Role::Owner)->mapWithKeys(fn (Role $role) => [$role->value => $role->label()])->all();
 
+        // What they sent at sign-up, to be read before they are approved.
+        $files = collect($user->answers)->filter(fn (array $answer) => isset($answer['file']))
+            ->map(fn (array $answer) => Act::go(__('Download :name', ['name' => $answer['value']]), "/admin/users/{$user->id}/files/{$answer['key']}", true))->values()->all();
+
         return [
+            ...($mayChange ? $files : []),
             $sites && $mayChange && ! $user->pending ? Act::form(__('Add to sites'), "/admin/users/{$user->id}/add-to-sites", [
                 Field::make('about', __('What happens'), 'note', help: __('An account is made there with the same name and email. An account already there is not changed.')),
                 Field::make('sites', __('Sites'), 'multiselect', $sites),
@@ -123,6 +129,13 @@ class UsersController extends ListController
         }
 
         return back();
+    }
+
+    public function file(User $user, string $key)
+    {
+        abort_unless($this->mayChange($user), 403);
+
+        return Uploads::download($user->answers, $key);
     }
 
     public function update(Request $request, User $user)
@@ -262,7 +275,9 @@ class UsersController extends ListController
         }
 
         if ($questions) {
-            $user->forceFill(['answers' => Questions::answers($questions, $sent)])->save();
+            // Files cannot be sent again from here, so what they sent stays.
+            $files = array_filter($user->answers ?? [], fn (array $answer) => isset($answer['file']));
+            $user->forceFill(['answers' => [...Questions::answers($questions, $sent), ...$files]])->save();
         }
 
         // The offered number is issued in the usual way, so the count moves on; any other is kept as typed.
@@ -288,7 +303,8 @@ class UsersController extends ListController
     {
         $pattern = MemberNumber::settings()['pattern'];
 
-        return array_map(fn (array $question) => ['required' => MemberNumber::needs($pattern, $question['label'])] + $question, Registration::questions());
+        return array_map(fn (array $question) => ['required' => MemberNumber::needs($pattern, $question['label'])] + $question,
+            array_values(array_filter(Registration::questions(), fn (array $question) => $question['type'] !== 'file')));
     }
 
     /** @return array<string, mixed> */

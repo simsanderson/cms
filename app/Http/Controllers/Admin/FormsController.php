@@ -13,6 +13,7 @@ use App\Services\FormActions;
 use App\Services\PayPal;
 use App\Support\Addresses;
 use App\Support\Questions;
+use App\Support\Uploads;
 use App\Support\Act;
 use App\Support\Notice;
 use Illuminate\Database\Eloquent\Builder;
@@ -132,7 +133,9 @@ class FormsController extends ListController
             'id' => $entry->id,
             'when' => $entry->created_at->translatedFormat('j M Y, H:i'),
             'unread' => $entry->read_at === null,
-            'answers' => $entry->answers,
+            'answers' => array_map(fn (array $answer) => Uploads::without([$answer])[0] + [
+                'url' => isset($answer['file']) ? "/admin/forms/{$id}/entries/{$entry->id}/files/{$answer['key']}" : null,
+            ], $entry->answers),
             'standing' => $standing($entry),
             'payment' => $entry->payment ? [
                 'amount' => $entry->payment['amount'].' '.$entry->payment['currency'],
@@ -168,6 +171,11 @@ class FormsController extends ListController
         }
 
         return back();
+    }
+
+    public function file(int $id, int $entry, string $key)
+    {
+        return Uploads::download(Form::findOrFail($id)->entries()->findOrFail($entry)->answers, $key);
     }
 
     public function deleteEntry(int $id, int $entry)

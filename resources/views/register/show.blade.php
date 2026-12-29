@@ -3,7 +3,7 @@
         @if (session('register_sent'))
             <p class="sent" role="status">{{ __('Check your email. We have sent you a link to finish.') }}</p>
         @else
-            <form method="post" action="{{ url('/register') }}">
+            <form method="post" action="{{ url('/register') }}" enctype="multipart/form-data">
                 @csrf
                 <input type="hidden" name="hp_at" value="{{ \Illuminate\Support\Facades\Crypt::encryptString((string) now()->timestamp) }}">
                 <div class="hp" aria-hidden="true"><input type="text" name="hp_web" tabindex="-1" autocomplete="off"></div>

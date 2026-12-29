@@ -1,6 +1,6 @@
 <x-templated type="register" :title="__('Make your account')">
     <div class="form">
-        <form method="post" action="{{ request()->fullUrl() }}">
+        <form method="post" action="{{ request()->fullUrl() }}" enctype="multipart/form-data">
             @csrf
             @if ($errors->any())
                 <ul class="errors" role="alert">

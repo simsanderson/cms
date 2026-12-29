@@ -3,7 +3,7 @@
     @if (session('form_sent') === $form->slug)
         <p class="sent" role="status">{{ \App\Support\Own::t($form->thanks) ?: __('Thank you. Your message has been sent.') }}</p>
     @else
-        <form method="post" action="{{ url('/form/' . $form->slug) }}">
+        <form method="post" action="{{ url('/form/' . $form->slug) }}" enctype="multipart/form-data">
             @csrf
             <input type="hidden" name="_form" value="{{ $form->slug }}">
             <input type="hidden" name="hp_at" value="{{ \Illuminate\Support\Facades\Crypt::encryptString((string) now()->timestamp) }}">

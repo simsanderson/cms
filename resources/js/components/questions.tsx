@@ -12,7 +12,7 @@ export type FieldRow = { key: string; label: string; type: string; required: boo
 
 function Question({ field, onChange, onRemove, only }: { field: FieldRow; onChange: (field: FieldRow) => void; onRemove: () => void; only: boolean }) {
     const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: field.key, attributes: { roleDescription: __('sortable') } });
-    const types = { text: __('Short answer'), email: __('Email'), tel: __('Phone number'), textarea: __('Long answer'), select: __('List to choose from'), checkbox: __('Tick box') };
+    const types = { text: __('Short answer'), email: __('Email'), tel: __('Phone number'), textarea: __('Long answer'), select: __('List to choose from'), checkbox: __('Tick box'), file: __('File to send') };
 
     return (
         <li ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }}
