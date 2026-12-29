@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 132. AI makes pictures through OpenRouter, the app icon first: describe it, see choices, keep one in Media
+**Next:** 133. MCP, within a user's permissions
 
 ## Built
 
@@ -178,7 +178,7 @@ Read this before starting work.
 - [x] 129. Log of every AI change, with undo
 - [x] 130. AI companion through OpenRouter, able to change anything, code included
 - [x] 131. AI works across the circle in use
-- [ ] 132. AI makes pictures through OpenRouter, the app icon first: describe it, see choices, keep one in Media
+- [x] 132. AI makes pictures through OpenRouter, the app icon first: describe it, see choices, keep one in Media
 - [ ] 133. MCP, within a user's permissions
 
 ### Migration (owner: after the system is built)
@@ -196,3 +196,4 @@ Read this before starting work.
 - [ ] 143. Owner tries machine translation with a real key, and sending a wording fix to the repository (37, 65)
 - [ ] 144. Owner connects a real email service account and a newsletter reaches a test list (128)
 - [ ] 145. Owner tries the companion with a real OpenRouter key: a content change, a restyle, a piece of code, one change on a second site of a circle, and undoing each (129, 130, 131)
+- [ ] 146. Owner makes an app icon and a picture with a real OpenRouter key, and keeps one (132)

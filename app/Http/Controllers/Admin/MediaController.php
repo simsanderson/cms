@@ -22,7 +22,7 @@ class MediaController extends Controller
 {
     public function index(Request $request)
     {
-        return Inertia::render('media', $this->page($request));
+        return Inertia::render('media', [...$this->page($request), 'canMake' => $request->user()->can('owner')]);
     }
 
     /** The same list for the "choose a picture" modal. */

@@ -7,6 +7,7 @@ import { DeviceNotifications } from '@/components/device-notifications';
 import { boxed, Row, Toggle } from '@/components/field';
 import { QuestionList, type FieldRow } from '@/components/questions';
 import { MediaPicker, type Media } from '@/components/media-picker';
+import { PictureMaker } from '@/components/picture-maker';
 import { Confirm } from '@/components/modal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -768,6 +769,8 @@ function IconTab({ icon }: { icon: Icon }) {
     const [picked, setPicked] = useState<Media | null>(null);
     const [picking, setPicking] = useState(false);
     const [removing, setRemoving] = useState(false);
+    const [making, setMaking] = useState(false);
+    const use = (file: Media) => { setPicked(file); form.setData('media', file.id); setPicking(false); setMaking(false); };
 
     return (
         <Card>
@@ -777,6 +780,7 @@ function IconTab({ icon }: { icon: Icon }) {
                     <div className="flex items-center gap-3">
                         <img src={picked?.thumb_url ?? icon.preview} alt="" className="size-20 rounded-xl border object-contain" />
                         <Button type="button" variant="outline" onClick={() => setPicking(true)}>{__('Choose image')}</Button>
+                        <Button type="button" variant="outline" onClick={() => setMaking(true)}>{__('Make with AI')}</Button>
                     </div>
                 </Row>
                 <Row label={__('Background colour')} htmlFor="icon-color" help={__('Fills the space around the picture where a phone needs a full square.')} error={form.errors.color}>
@@ -788,7 +792,8 @@ function IconTab({ icon }: { icon: Icon }) {
                 </div>
             </form>
             <p className="text-muted-foreground text-sm">{__('Where the app is already installed, the icon can take a day to change. On an iPhone or iPad, remove it and install it again.')}</p>
-            {picking && <MediaPicker onClose={() => setPicking(false)} onPick={(file) => { setPicked(file); form.setData('media', file.id); setPicking(false); }} />}
+            {picking && <MediaPicker onClose={() => setPicking(false)} onPick={use} />}
+            {making && <PictureMaker icon onClose={() => setMaking(false)} onKept={use} />}
             <Confirm open={removing} title={__('Use the built-in icon')} question={__('Your icon is no longer used. The picture stays in Media.')}
                 onClose={() => setRemoving(false)} onYes={() => router.delete('/admin/settings/icon', { preserveScroll: true })} />
         </Card>

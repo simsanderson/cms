@@ -112,6 +112,12 @@ Under **Settings, App icon**, the owner picks a picture from the library (square
 It is used for the installed app, the browser tab and notifications. A picture with a see-through
 background also gives the small mark in an Android phone's status bar; a solid one keeps the built-in mark.
 
+## Pictures made by AI
+
+**Make with AI** on the App icon tab, or **Make a picture** in Media (owner only), asks for a description and shows
+choices; the one you keep goes into Media. It uses your OpenRouter key (Settings, Languages), and OpenRouter charges
+for each picture. Choices you do not keep are thrown away after a day.
+
 ## Languages
 
 Add languages under **Settings, Languages**. **Translations** holds every word the site shows.

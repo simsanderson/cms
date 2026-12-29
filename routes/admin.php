@@ -21,6 +21,7 @@ use App\Http\Controllers\Admin\SiteOrdersController;
 use App\Http\Controllers\Admin\SubscriptionsController;
 use App\Http\Controllers\Admin\VideosController;
 use App\Http\Controllers\Admin\PagesController;
+use App\Http\Controllers\Admin\PicturesController;
 use App\Http\Controllers\Admin\PostsController;
 use App\Http\Controllers\Admin\CoursesController;
 use App\Http\Controllers\Admin\LessonsController;
@@ -79,6 +80,13 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::put('/settings/languages/site', [SettingsController::class, 'siteLanguage']);
         Route::delete('/settings/languages/{code}', [SettingsController::class, 'removeLanguage']);
     });
+    Route::middleware('can:owner')->group(function () {
+        Route::get('/pictures/options', [PicturesController::class, 'options']);
+        Route::post('/pictures', [PicturesController::class, 'make'])->middleware('throttle:30,1');
+        Route::get('/pictures/{id}', [PicturesController::class, 'show'])->whereUuid('id');
+        Route::post('/pictures/{id}/keep', [PicturesController::class, 'keep'])->whereUuid('id');
+    });
+
     Route::get('/companion', [CompanionController::class, 'index'])->middleware('can:owner');
     // It can change the whole site, so it asks for two-step sign-in.
     Route::middleware('can:owner-sites')->group(function () {

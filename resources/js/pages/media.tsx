@@ -4,6 +4,7 @@ import { boxed, Row } from '@/components/field';
 import { Thumb, type Media } from '@/components/media-picker';
 import { Confirm, Modal } from '@/components/modal';
 import { Pager } from '@/components/pager';
+import { PictureMaker } from '@/components/picture-maker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { __ } from '@/lib/words';
@@ -40,7 +41,8 @@ function Details({ file, audiences, onClose }: { file: Media; audiences: Choice[
     );
 }
 
-export default function MediaLibrary({ files, audiences, page, lastPage, search }: { files: Media[]; audiences: Choice[]; page: number; lastPage: number; search: string }) {
+export default function MediaLibrary({ files, audiences, page, lastPage, search, canMake }: { files: Media[]; audiences: Choice[]; page: number; lastPage: number; search: string; canMake: boolean }) {
+    const [making, setMaking] = useState(false);
     const [term, setTerm] = useState(search);
     const [open, setOpen] = useState<Media | null>(null);
     const upload = useForm<{ files: File[] }>({ files: [] });
@@ -50,6 +52,7 @@ export default function MediaLibrary({ files, audiences, page, lastPage, search 
             <Head title={__('Media')} />
             <div className="flex flex-wrap items-center gap-2">
                 <h1 className="me-auto text-2xl font-bold">{__('Media')}</h1>
+                {canMake && <Button variant="outline" onClick={() => setMaking(true)}>{__('Make a picture')}</Button>}
                 <Button asChild>
                     <label>
                         {upload.processing ? __('Uploading') : __('Upload')}
@@ -79,6 +82,7 @@ export default function MediaLibrary({ files, audiences, page, lastPage, search 
                 ))}
             </div>
             <Pager page={page} lastPage={lastPage} />
+            {making && <PictureMaker onClose={() => setMaking(false)} onKept={() => { setMaking(false); router.reload(); }} />}
             {open && <Details key={open.id} file={open} audiences={audiences} onClose={() => setOpen(null)} />}
         </>
     );
