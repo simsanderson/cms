@@ -24,6 +24,18 @@ function ImageInput({ value, onChange }: { value: string; onChange: (url: string
     );
 }
 
+function FileInput({ id, value, onChange }: { id: string; value: string; onChange: (url: string) => void }) {
+    const [picking, setPicking] = useState(false);
+
+    return (
+        <div className="flex flex-wrap items-center gap-2">
+            <Input id={id} className="min-w-0 flex-1" value={value} placeholder="https://" onChange={(e) => onChange(e.target.value)} />
+            <Button type="button" variant="outline" size="sm" onClick={() => setPicking(true)}>{__('Choose a file')}</Button>
+            {picking && <MediaPicker any onClose={() => setPicking(false)} onPick={(file) => { onChange(file.url); setPicking(false); }} />}
+        </div>
+    );
+}
+
 /** A list of like things inside one block, such as the steps or the people. */
 function Items({ field, value, onChange, id, forms }: { field: BlockField; value: Record<string, any>[]; onChange: (items: Record<string, any>[]) => void; id: string; forms: FormChoice[] }) {
     const move = (from: number, to: number) => {
@@ -83,6 +95,8 @@ export function BlockFields({ fields, props, onChange, id, forms }: {
                             <RichText forms={forms} value={value} onChange={set} />
                         ) : field.type === 'image' ? (
                             <ImageInput value={value} onChange={set} />
+                        ) : field.type === 'file' ? (
+                            <FileInput id={name} value={value} onChange={set} />
                         ) : (
                             <Input id={name} value={value} placeholder={field.type === 'url' ? 'https://' : undefined} onChange={(e) => set(e.target.value)} />
                         )}

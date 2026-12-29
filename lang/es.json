@@ -2490,5 +2490,10 @@
     "It shows in the shop for all, and only those chosen above can buy it.": "Aparece en la tienda para todos, y solo los elegidos arriba pueden comprarlo.",
     "Full width": "Ancho completo",
     "Half": "Mitad",
-    "A third": "Un tercio"
+    "A third": "Un tercio",
+    "Downloads": "Descargas",
+    "At first": "Al principio",
+    "Folded up": "Plegado",
+    "Files": "Archivos",
+    ":count file|:count files": ":count archivo|:count archivos"
 }

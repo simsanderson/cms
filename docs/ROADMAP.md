@@ -198,6 +198,7 @@ Read this before starting work.
   - [x] 134.4b A product everyone sees and only some may buy, as the old shop had (reported 2026-12-29)
   - [x] 134.4c Forms have questions side by side and headings between them, and the event forms are laid out as the old ones (reported 2026-12-29)
   - [ ] 134.5d Files larger than 20 MB can be added through the Media screen, as some sold files are (found 2026-12-29)
+  - [x] 134.5e A Downloads block: files in folding groups, and the printable resources page rebuilt with it (reported 2026-12-29)
   - [ ] 134.6 Old web addresses lead to the new ones
   - [ ] 134.7 The shop takes cards through PayPal, not Square (owner, 2026-12-29)
   - [ ] 134.8 Visitor statistics with the site's own measurement number

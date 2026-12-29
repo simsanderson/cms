@@ -72,6 +72,12 @@
     .steps p { margin: var(--space-1) 0 0; }
     .question { border-bottom: 1px solid var(--color-line); padding-block: var(--space-3); text-align: start; }
     .question summary { cursor: pointer; font-weight: var(--button-weight); }
+    .downloads { border: 1px solid var(--color-line); border-radius: var(--corner-small); background: var(--color-field); text-align: start; }
+    .downloads summary { cursor: pointer; padding: var(--space-3) var(--space-4); font-weight: var(--button-weight); }
+    .downloads .count { margin-inline-start: var(--space-2); color: var(--color-muted); font-size: var(--text-tiny); font-weight: 400; }
+    .downloads ul { list-style: none; margin: 0; padding: 0; }
+    .downloads li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin: 0; padding: var(--space-2) var(--space-4); border-top: 1px solid var(--color-line); }
+    .downloads li a { flex: none; border: 1px solid var(--color-accent); border-radius: var(--button-corner); padding: .25rem .75rem; font-size: var(--text-tiny); text-decoration: none; }
     .numbers { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-6); text-align: center; }
     .numbers dt { font-size: var(--text-h1); font-weight: var(--text-heading-weight); }
     .numbers dd { margin: 0; }

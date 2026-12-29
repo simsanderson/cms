@@ -31,6 +31,7 @@ function everyBlock(): array
         block('team', ['items' => [['name' => 'A person', 'role' => 'Helper']]]),
         block('stories', ['items' => [['quote' => 'It helped', 'name' => 'A friend']]]),
         block('questions', ['items' => [['question' => 'When?', 'answer' => 'Friday']]]),
+        block('downloads', ['title' => 'Handouts', 'open' => 'no', 'items' => [['name' => 'A sheet', 'file' => '/uploads/a.pdf']]]),
         block('numbers', ['items' => [['number' => '20', 'label' => 'years']]]),
         block('help', ['title' => 'Call us', 'phone' => '(555) 010-2000']),
         block('times', ['items' => [['name' => 'Meeting', 'when' => 'Friday 7pm']], 'map' => 'https://example.test/map']),

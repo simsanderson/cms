@@ -32,13 +32,13 @@ class Blocks
 
     private const CLASSES = ['space' => 's', 'align' => 'a', 'background' => 'bg', 'width' => 'w', 'columns' => 'c', 'hide' => 'h'];
 
-    private const LENGTHS = ['text' => 300, 'textarea' => 5000, 'rich' => 100000, 'url' => 500, 'image' => 500, 'form' => 100];
+    private const LENGTHS = ['text' => 300, 'textarea' => 5000, 'rich' => 100000, 'url' => 500, 'image' => 500, 'file' => 500, 'form' => 100];
 
     private const TYPES = [
         Types\Section::class, Types\Columns::class, Types\Slideshow::class, Types\Divider::class, Types\Quote::class,
         Types\Heading::class, Types\Text::class, Types\Image::class, Types\Buttons::class, Types\Video::class, Types\Audio::class,
         Types\Hero::class, Types\Give::class, Types\Products::class, Types\Courses::class, Types\CourseSearch::class, Types\Steps::class, Types\Cards::class, Types\Team::class, Types\Stories::class,
-        Types\Questions::class, Types\Numbers::class, Types\HelpLine::class, Types\Times::class,
+        Types\Questions::class, Types\Downloads::class, Types\Numbers::class, Types\HelpLine::class, Types\Times::class,
         Types\FormBlock::class, Types\NewsFront::class, Types\AdSpot::class, Types\NewsletterSignup::class, Types\LatestPosts::class, Types\UpcomingEvents::class, Types\LatestSermons::class, Types\Site\SearchBox::class,
         Types\Site\PageTitle::class, Types\Site\PageImage::class, Types\Site\PageContent::class,
         Types\Site\SiteName::class, Types\Site\MainMenu::class, Types\Site\HeaderButtons::class, Types\Site\SearchLink::class,
@@ -134,7 +134,7 @@ class Blocks
                 'items' => array_values(array_map(fn ($item) => self::cleanProps($field['fields'], $item),
                     array_slice(array_filter(is_array($value) ? $value : [], 'is_array'), 0, self::ITEMS))),
                 'select' => is_scalar($value) && isset($field['options'][(string) $value]) ? (string) $value : $field['default'],
-                'url', 'image' => self::safeUrl($value),
+                'url', 'image', 'file' => self::safeUrl($value),
                 default => is_string($value) ? mb_substr($value, 0, self::LENGTHS[$field['type']] ?? 300) : '',
             };
         }
