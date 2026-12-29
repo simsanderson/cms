@@ -102,6 +102,7 @@
         .price-large { font-size: 1.5rem; }
         .shop-filter { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-bottom: var(--space-5); }
         .shop-filter [aria-current] { font-weight: 600; text-decoration: none; }
+        .product-picture img { display: block; max-width: 100%; max-height: min(28rem, 60vh); width: auto; height: auto; margin-inline: auto; }
         .shop-pictures { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
         .shop-pictures img { width: 6rem; height: 6rem; object-fit: cover; }
         .choices { list-style: none; padding: 0; }

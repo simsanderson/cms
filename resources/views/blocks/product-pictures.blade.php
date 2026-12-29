@@ -1,4 +1,4 @@
-@if ($image)<p class="lead"><img src="{{ $image->url }}" alt="{{ \App\Support\Own::t($image->alt) }}"></p>@endif
+@if ($image)<p class="lead product-picture"><img src="{{ $image->url }}" alt="{{ \App\Support\Own::t($image->alt) }}"></p>@endif
 @if ($more->isNotEmpty())
     <ul class="shop-pictures">
         @foreach ($more as $picture)
