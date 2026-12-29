@@ -138,7 +138,11 @@ cards, quotes, videos, recordings and buttons. Forms are made again by hand.
 A WooCommerce shop and The Events Calendar come too, with `--only=media,products,orders,events` and `--user`.
 Products keep their choices, categories and who may see them; past orders keep their numbers and no one is sent a
 message about them. Files that are sold are locked on the old site, so upload each one here and give it to its
-product or choice; the command lists them. Discount codes and shipping prices are set up again by hand. Without `--user` only what anyone can see comes, and no
+product or choice; the command lists them. Discount codes and shipping prices are set up again by hand.
+
+Members come with `--only=members`, and `--number-field=` naming the old account field that holds their number.
+Set up the sign-up questions and number pattern first, so their answers land in your questions. Old passwords
+cannot be read: each person chooses a new one with **Forgot password**, by email address or number. Without `--user` only what anyone can see comes, and no
 menus. Kinds of file this site does not take are listed at the end.
 
 ## How your site looks

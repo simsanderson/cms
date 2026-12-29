@@ -2461,5 +2461,10 @@
     "Products: :added brought, :had already here.": "Productos: :added traídos, :had ya estaban aquí.",
     "Past orders: :added brought, :had already here.": "Pedidos anteriores: :added traídos, :had ya estaban aquí.",
     "Events: :added brought, :had already here.": "Eventos: :added traídos, :had ya estaban aquí.",
-    "“:name” had a sign-up form: turn on sign-up for the event, or make the form again.": "«:name» tenía un formulario de inscripción: active la inscripción del evento o cree el formulario de nuevo."
+    "“:name” had a sign-up form: turn on sign-up for the event, or make the form again.": "«:name» tenía un formulario de inscripción: active la inscripción del evento o cree el formulario de nuevo.",
+    "Number :number is held twice; the second account was brought without it.": "El número :number lo tienen dos; la segunda cuenta se trajo sin él.",
+    "Members: :added brought, :had already here.": "Miembros: :added traídos, :had ya estaban aquí.",
+    "Organisation": "Organización",
+    "State": "Estado",
+    "Telephone": "Teléfono"
 }
