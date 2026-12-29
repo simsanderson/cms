@@ -189,7 +189,7 @@ Read this before starting work.
   - [ ] 134.4 Bring over products, their options and who may see them, past orders and events
   - [ ] 134.5 Bring over members with the numbers they have; they sign in with the number or email and set a new password
   - [ ] 134.6 Old web addresses lead to the new ones
-  - [ ] 134.7 Card payments the way the shop takes them now, or through PayPal (owner to choose)
+  - [ ] 134.7 The shop takes cards through PayPal, not Square (owner, 2026-12-29)
   - [ ] 134.8 Visitor statistics with the site's own measurement number
 
 ### Testing by the owner (after building, and after the first site is rebuilt: owner, 2026-12-28)
