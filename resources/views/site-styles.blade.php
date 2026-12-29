@@ -70,7 +70,8 @@
         .menu .more li details > ul { position: static; display: block; border: 0; min-width: 0; max-height: none; padding: 0 0 0 .8rem; }
         @media (max-width: 40rem) {
             .menu { flex-basis: 100%; order: 2; }
-            .cta { flex-basis: 100%; order: 1; }
+            /* The header's buttons stay on the top line beside the menu button, wrapping only when there is no room. */
+            header .cta { flex: 0 1 auto; min-width: 0; justify-content: flex-end; }
             .menu > ul { justify-content: flex-start; }
             .menu li { position: static; }
             .menu details ul { inset-inline: 0; }
