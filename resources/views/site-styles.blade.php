@@ -9,7 +9,11 @@
         header, footer { max-width: var(--width-header, var(--width-content)); }
         header { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
         /* A colour set for the header or footer reaches both edges of the screen. */
-        header { background: var(--color-header, transparent); color: var(--color-on-header, inherit); box-shadow: 0 0 0 100vmax var(--color-header, transparent); clip-path: inset(0 -100vmax); }
+        header { color: var(--color-on-header, inherit); position: relative; z-index: 40; }
+        /* Painted outside the box, so nothing is cut off and nothing scrolls sideways. */
+        header::before, footer::before { content: ""; position: absolute; inset: 0; z-index: -1; border-image: conic-gradient(var(--color-header, transparent) 0 0) fill 0 / / 0 100vmax; }
+        footer { position: relative; isolation: isolate; }
+        footer::before { border-image-source: conic-gradient(var(--color-footer, transparent) 0 0); }
         header .name { color: inherit; font-family: var(--font-heading); font-weight: var(--text-heading-weight); text-decoration: none; margin-inline-end: auto; }
         header nav a, footer a { color: inherit; }
         header .member-number { color: inherit; text-decoration: none; }
@@ -79,13 +83,12 @@
             .menu.fit details li { border: 0; }
             .menu.fit details li > a { padding-block: .5rem; }
         }
-        footer { border-top: 1px solid var(--color-line); font-size: var(--text-small); background: var(--color-footer, none); color: var(--color-on-footer, inherit); box-shadow: 0 0 0 100vmax var(--color-footer, transparent); clip-path: inset(0 -100vmax); }
-        footer > .blk-section.bg-dark, footer > .blk-section:has(> .in > .behind) { margin-inline: calc(50% - 50vw); }
+        footer { border-top: 1px solid var(--color-line); font-size: var(--text-small); color: var(--color-on-footer, inherit); }
         footer .copyright { color: var(--color-on-footer, var(--color-muted)); }
         footer nav > ul { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2) var(--space-6); }
         header nav a[aria-current] { font-weight: 700; text-decoration: none; }
         /* A footer that starts with a dark band meets the page with no gap or rule. */
-        footer:has(> .blk-section.bg-dark:first-child) { padding-top: 0; border-top: 0; }
+        footer:has(> .blk-section.bg-dark:first-child) { max-width: none; padding-inline: 0; padding-top: 0; border-top: 0; }
         footer > .blk-section.bg-dark:first-child { padding-top: clamp(2rem, 6vw, 4rem); margin-top: 0; }
         body:has(footer > .blk-section.bg-dark:first-child) main.blocks { padding-bottom: 0; }
         header button, footer button { font: inherit; background: none; color: inherit; border: 1px solid var(--color-line); border-radius: var(--button-corner); padding: .25rem .6rem; cursor: pointer; }
