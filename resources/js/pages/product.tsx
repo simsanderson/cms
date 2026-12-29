@@ -19,7 +19,7 @@ type Shown = Pick<Media, 'id' | 'thumb_url' | 'title'> & { open: boolean };
 
 type Props = {
     title: string; id: number | null; source: { name: string; price: string | null; typed: string; was: string; variants: Record<string, string> } | null; currency: string; view: string | null; machine: boolean;
-    record: Words & { slug: string; category: string; also: string; kind: string; price: string; was_price: string; sku: string; stock: number | string; image_id: number | null; pictures: number[]; file_id: number | null; published: boolean; taxable: boolean; weight: number | string; media_mail: boolean; library: boolean; library_months: number | string; audience: string; variants: Variant[]; translations: Record<string, Words> };
+    record: Words & { slug: string; category: string; also: string; kind: string; price: string; was_price: string; sku: string; stock: number | string; image_id: number | null; pictures: number[]; file_id: number | null; published: boolean; taxable: boolean; weight: number | string; media_mail: boolean; library: boolean; library_months: number | string; audience: string; show_to_all: boolean; variants: Variant[]; translations: Record<string, Words> };
     image: Shown | null; gallery: Shown[]; file: Shown | null; choiceFiles: Record<number, string>; categories: string[]; audiences: { value: string; label: string }[]; languages: Record<string, string>;
 };
 
@@ -222,12 +222,13 @@ export default function ProductEditor({ title, id, currency, view, source, machi
                         <Button type="button" variant="outline" onClick={() => setPicking('gallery')}>{__('Add a picture')}</Button>
                     </div>
                 </Row>
-                <Row label={__('Who can buy it')} htmlFor="audience" help={__('Anyone else does not see it in the shop or in search.')} error={errors.audience}>
+                <Row label={__('Who can buy it')} htmlFor="audience" help={form.data.show_to_all ? __('Anyone else sees it and its price, but cannot buy it.') : __('Anyone else does not see it in the shop or in search.')} error={errors.audience}>
                     <select id="audience" className={boxed} value={form.data.audience} onChange={(e) => form.setData('audience', e.target.value)}>
                         {audiences.map((choice) => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
                         {!audiences.some((choice) => choice.value === form.data.audience) && <option value={form.data.audience}>{__('a level that was removed')}</option>}
                     </select>
                 </Row>
+                {form.data.audience !== 'all' && <Toggle label={__('Everyone may see it')} help={__('It shows in the shop for all, and only those chosen above can buy it.')} checked={form.data.show_to_all} onChange={(value) => form.setData('show_to_all', value)} />}
                 <Toggle label={__('Taxable')} help={__('Off for things you do not charge sales tax on.')} checked={form.data.taxable} onChange={(value) => form.setData('taxable', value)} />
                 <LibraryFields on={form.data.library} months={form.data.library_months} label={__('Months it stays open after they buy')} errors={errors}
                     onChange={(change) => form.setData((data) => ({ ...data, ...change }))} />

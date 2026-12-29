@@ -131,7 +131,7 @@ Route::middleware([ConnectedSiteAuth::class, 'throttle:120,1'])->group(function 
             'was_price' => $money,
             'sku' => ['nullable', 'string', 'max:100'],
             'weight' => $weight,
-            'media_mail' => ['boolean'], 'taxable' => ['boolean'], 'members' => ['boolean'], 'counted' => ['boolean'],
+            'media_mail' => ['boolean'], 'taxable' => ['boolean'], 'members' => ['boolean'], 'show_to_all' => ['boolean'], 'counted' => ['boolean'],
             'image' => ['nullable', 'array'], 'image.url' => ['required_with:image', 'string', 'max:500'], 'image.alt' => ['nullable', 'string', 'max:255'],
             'pictures' => ['array', 'max:20'], 'pictures.*.url' => ['required', 'string', 'max:500'], 'pictures.*.alt' => ['nullable', 'string', 'max:255'],
             'variants' => ['array', 'max:100'],

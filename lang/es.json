@@ -2482,5 +2482,10 @@
     "Shown on the browser tab, in emails and where the site is installed as an app.": "Se muestra en la pestaña del navegador, en los correos y donde el sitio se instala como aplicación.",
     "Save the name": "Guardar el nombre",
     "Name and icon": "Nombre e icono",
-    "Close menu": "Cerrar el menú"
+    "Close menu": "Cerrar el menú",
+    "Sign in to buy this": "Inicie sesión para comprarlo",
+    "Your account cannot buy this.": "Su cuenta no puede comprarlo.",
+    "Anyone else sees it and its price, but cannot buy it.": "Los demás lo ven con su precio, pero no pueden comprarlo.",
+    "Everyone may see it": "Todos pueden verlo",
+    "It shows in the shop for all, and only those chosen above can buy it.": "Aparece en la tienda para todos, y solo los elegidos arriba pueden comprarlo."
 }

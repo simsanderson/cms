@@ -61,7 +61,7 @@
             .menu-shade { position: fixed; inset: 0; z-index: 60; background: #0008; }
             .menu.fit.open .drawer-close { display: block; margin-inline-start: auto; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; font-size: 1.8rem; line-height: 1; }
             .menu.fit > ul { display: block; }
-            .menu.fit li { display: block; position: relative; padding: 0; white-space: normal; border-top: 1px solid var(--color-line); }
+            .menu.fit li:not([hidden]) { display: block; position: relative; padding: 0; white-space: normal; border-top: 1px solid var(--color-line); }
             .menu.fit li > a, .menu.fit li button:not(.drawer-close) { display: block; padding-block: .75rem; }
             .menu.fit > ul > li > a { padding-inline-end: 3rem; }
             .menu.fit details > summary { display: grid; place-items: center; position: absolute; top: 0; inset-inline-end: 0; width: 2.75rem; height: 2.75rem; margin: 0; padding: 0; }

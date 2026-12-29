@@ -46,7 +46,7 @@ class ProductSharing
                 'kind' => $product->kind, 'currency' => Money::currency(), 'price' => $product->price, 'was_price' => $product->was_price,
                 'sku' => $product->sku, 'weight' => $product->weight, 'media_mail' => $product->media_mail, 'taxable' => $product->taxable,
                 // Levels are each site's own, so there it is kept to anyone signed in.
-                'members' => $product->audience !== 'all',
+                'members' => $product->audience !== 'all', 'show_to_all' => (bool) $product->show_to_all,
                 // Whether it is counted here; how many there are is each site's own.
                 'counted' => $product->stock !== null,
                 'image' => $picture($product->image),
@@ -151,6 +151,7 @@ class ProductSharing
         // Only ever tightened: what this site chose for its copy is not loosened.
         if (! empty($data['members']) && ($product->audience ?? 'all') === 'all') {
             $product->audience = 'members';
+            $product->show_to_all = ! empty($data['show_to_all']);
         }
 
         // Off sale there is off sale here. Putting it back on sale is for this site to do.

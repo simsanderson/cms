@@ -33,7 +33,7 @@ class ShopController extends Controller
             return view('shop.show', ['product' => $product]);
         }
 
-        return $product->published && (new Audience(auth()->user()))->allows($product->audience)
+        return $product->published && ($product->show_to_all || (new Audience(auth()->user()))->allows($product->audience))
             ? view('shop.show', ['product' => $product])
             : $this->refuse($product);
     }
@@ -41,11 +41,6 @@ class ShopController extends Controller
     /** What is for sale to whoever is looking. */
     private function offered()
     {
-        $user = auth()->user();
-        $audience = new Audience($user);
-
-        return Product::where('published', true)
-            // Staff see everything; anyone else only what is for them.
-            ->when(! $user?->role->editsContent(), fn ($query) => $query->whereIn('audience', array_values(array_filter(array_keys(Audience::options()), $audience->allows(...)))));
+        return Product::where('published', true)->seenBy(auth()->user());
     }
 }

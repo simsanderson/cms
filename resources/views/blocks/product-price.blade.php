@@ -6,6 +6,12 @@
     @if ($product->kind === 'download')<p class="date">{{ __('A file to download') }}</p>@endif
     @if ($product->soldOut())
         <p>{{ __('Sold out') }}</p>
+    @elseif (! (new \App\Support\Audience(auth()->user()))->allows($product->audience) && ! auth()->user()?->role->managesUsers())
+        @guest
+            <p><a href="{{ route('login') }}">{{ __('Sign in to buy this') }}</a></p>
+        @else
+            <p>{{ __('Your account cannot buy this.') }}</p>
+        @endguest
     @elseif ($product->published)
         <div class="form">
             <form method="post" action="{{ url('/cart') }}">

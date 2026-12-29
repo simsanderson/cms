@@ -39,7 +39,8 @@ class SiteSearch
             $records = $model::where('published', true)
                 ->when($model === Post::class, fn ($query) => $query->out())
                 // Sermons are open to all and have no such column.
-                ->when(! $user?->role->editsContent() && ! in_array($model, [Sermon::class, BlogEntry::class, Video::class], true), fn ($query) => $query->whereIn('audience', $allowed))
+                ->when($model === Product::class, fn ($query) => $query->seenBy($user))
+                ->when($model !== Product::class && ! $user?->role->editsContent() && ! in_array($model, [Sermon::class, BlogEntry::class, Video::class], true), fn ($query) => $query->whereIn('audience', $allowed))
                 ->when($model === BlogEntry::class, fn ($query) => $query->with('blog')->whereHas('blog', fn ($query) => $query->where('published', true)))
                 ->where(function ($query) use ($words) {
                     foreach ($words as $word) {

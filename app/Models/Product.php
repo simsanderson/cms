@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Support\Money;
 use Illuminate\Database\Eloquent\Builder;
+use App\Support\Audience;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -16,13 +17,23 @@ class Product extends Model
 
     public const KINDS = ['physical', 'download'];
 
-    protected $fillable = ['library', 'library_months', 'audience', 'title', 'slug', 'category', 'also', 'excerpt', 'body', 'kind', 'price', 'was_price', 'sku', 'stock', 'image_id', 'pictures', 'file_id', 'published', 'taxable', 'weight', 'media_mail'];
+    protected $fillable = ['library', 'library_months', 'audience', 'show_to_all', 'title', 'slug', 'category', 'also', 'excerpt', 'body', 'kind', 'price', 'was_price', 'sku', 'stock', 'image_id', 'pictures', 'file_id', 'published', 'taxable', 'weight', 'media_mail'];
 
-    protected $casts = ['library' => 'boolean', 'library_months' => 'integer', 'price' => 'integer', 'was_price' => 'integer', 'stock' => 'integer', 'pictures' => 'array', 'also' => 'array', 'published' => 'boolean', 'taxable' => 'boolean', 'weight' => 'float', 'media_mail' => 'boolean', 'source_price' => 'integer', 'source_was_price' => 'integer'];
+    protected $casts = ['library' => 'boolean', 'library_months' => 'integer', 'price' => 'integer', 'was_price' => 'integer', 'stock' => 'integer', 'pictures' => 'array', 'also' => 'array', 'show_to_all' => 'boolean', 'published' => 'boolean', 'taxable' => 'boolean', 'weight' => 'float', 'media_mail' => 'boolean', 'source_price' => 'integer', 'source_was_price' => 'integer'];
 
     public function source(): BelongsTo
     {
         return $this->belongsTo(ConnectedSite::class, 'source_site_id');
+    }
+
+    /** Those this visitor may see: their own, and those anyone may look at. */
+    public function scopeSeenBy(Builder $query, ?User $user): void
+    {
+        // Staff see everything.
+        if (! $user?->role->editsContent()) {
+            $allowed = array_values(array_filter(array_keys(Audience::options()), (new Audience($user))->allows(...)));
+            $query->where(fn (Builder $query) => $query->whereIn('audience', $allowed)->orWhere('show_to_all', true));
+        }
     }
 
     /** Those listed under a category, as their main one or one of the others. */

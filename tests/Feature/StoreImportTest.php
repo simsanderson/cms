@@ -51,6 +51,12 @@ test('products, past orders and events come over, and nobody is told', function 
         ->and($brought->variants->pluck('stock', 'name')->all())->toBe(['Printed' => null, 'Download' => 0])
         ->and($old->left)->toHaveCount(2);
 
+    expect($brought->show_to_all)->toBeTrue();
+    // Seen with its price by a visitor, who cannot buy it.
+    $this->get('/shop')->assertOk()->assertSee('Workbook');
+    $this->get('/shop/workbook')->assertOk()->assertSee('Sign in to buy this')->assertDontSee('Add to cart');
+    $this->post('/cart', ['product' => $brought->id])->assertNotFound();
+
     $past = Order::sole();
     expect($past->only(['status', 'subtotal', 'shipping', 'total']))->toBe(['status' => 'sent', 'subtotal' => 5000, 'shipping' => 500, 'total' => 5500])
         ->and($past->number())->toBe('22889')

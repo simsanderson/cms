@@ -5,7 +5,6 @@ namespace App\Blocks\Types;
 use App\Blocks\Block;
 use App\Blocks\Context;
 use App\Models\Product;
-use App\Support\Audience;
 
 /** A row of products: the newest, those on sale, one category, or those like the one being looked at. */
 class Products extends Block
@@ -43,7 +42,6 @@ class Products extends Block
     public function data(array $props): array
     {
         $user = auth()->user();
-        $audience = new Audience($user);
         $show = $props['show'] ?? 'newest';
         $record = Context::get('record');
         $looking = $record instanceof Product ? $record : null;
@@ -55,7 +53,7 @@ class Products extends Block
         }
 
         return ['products' => Product::where('published', true)
-            ->when(! $user?->role->editsContent(), fn ($query) => $query->whereIn('audience', array_values(array_filter(array_keys(Audience::options()), $audience->allows(...)))))
+            ->seenBy($user)
             ->when($show === 'sale', fn ($query) => $query->whereColumn('was_price', '>', 'price'))
             ->when(in_array($show, ['category', 'related'], true), fn ($query) => $query->in($category))
             ->when($looking?->id, fn ($query, $id) => $query->whereKeyNot($id))

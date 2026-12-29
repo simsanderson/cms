@@ -84,6 +84,8 @@ class StoreImport
             'stock' => $one['manage_stock'] ? max(0, (int) $one['stock_quantity']) : ($one['stock_status'] === 'outofstock' ? 0 : null),
             'image_id' => $pictures[0] ?? null, 'pictures' => array_slice($pictures, 1) ?: null,
             'audience' => ! empty($hidden['value']) || $one['status'] === 'private' ? 'members' : 'all',
+            // There, such a product is shown to all and only its buyers are limited. A private one is not shown.
+            'show_to_all' => ! empty($hidden['value']) && $one['status'] !== 'private',
             // A download whose file could not be brought must not be sold.
             'published' => $one['status'] === 'publish' && ! $download,
             'taxable' => $one['tax_status'] === 'taxable',
