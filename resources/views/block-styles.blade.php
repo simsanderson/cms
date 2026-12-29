@@ -20,7 +20,8 @@
     .blk a.button { display: inline-block; padding: var(--button-space); border: var(--button-line) solid var(--color-accent); border-radius: var(--button-corner); background: var(--color-accent); color: var(--color-on-accent); font-weight: var(--button-weight); text-decoration: none; }
     .blk a.button.outline { background: none; color: inherit; }
     .slides { position: relative; }
-    .slides .strip { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
+    .slides .strip a { display: block; width: 100%; height: 100%; }
+    .slides .strip { display: flex; overflow-y: hidden; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
     .slides .strip > div { flex: 0 0 100%; scroll-snap-align: start; display: grid; place-items: center; }
     .slides img { display: block; width: 100%; height: auto; }
     .slides .dots { position: absolute; inset-inline: 0; bottom: var(--space-3); display: flex; justify-content: center; gap: var(--space-2); }
