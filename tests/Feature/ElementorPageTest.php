@@ -41,3 +41,19 @@ test('a page builder page keeps its layout as blocks that can be edited', functi
         ->and(array_column($second[0]['props']['items'], 'title'))->toBe(['Free', 'Open'])
         ->and(array_column($third, 'type'))->toBe(['video', 'buttons']);
 });
+
+test('hand-made players, buttons and card grids become blocks too', function () {
+    $html = box('aaa1',
+        widget('bbb1', 'html', '<div><p>A talk</p><p>A speaker</p><audio src="/talk.m4a"></audio><span>0:00</span></div>')
+        .widget('bbb2', 'html', '<div><a href="/sign-up">Register</a></div>')
+        .widget('bbb3', 'html', '<section><h2>Downloads</h2><div class="res__card"><h3>One</h3><p>First.</p><a href="/1.pdf">Get</a></div><div class="res__card"><h3>Two</h3><p>Second.</p><a href="/2.pdf">Get</a></div></section>')
+        .widget('bbb4', 'html', '<div><div class="info-card"><h3>Hotels</h3><a href="/a">A</a><a href="/b">B</a></div><div class="info-card"><h3>Church</h3><p>Main Street</p></div></div>')
+    );
+
+    $inside = Blocks::clean((new ElementorPage(fn (string $words) => $words, fn (string $url) => $url))->blocks($html))[0]['slots']['content'];
+
+    expect(array_column($inside, 'type'))->toBe(['audio', 'buttons', 'heading', 'cards', 'columns'])
+        ->and($inside[0]['props'])->toBe(['url' => '/talk.m4a', 'title' => 'A talk', 'detail' => 'A speaker'])
+        ->and(array_column($inside[3]['props']['items'], 'url'))->toBe(['/1.pdf', '/2.pdf'])
+        ->and($inside[4]['slots']['col1'][1]['props']['html'])->toContain('<a href="/b">B</a>');
+});

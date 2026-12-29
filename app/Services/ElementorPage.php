@@ -223,6 +223,24 @@ class ElementorPage
             }
         }
 
+        if (($sound = $find->query('.//audio', $container))->length === 1) {
+            $source = $sound->item(0)->getAttribute('src') ?: ($find->query('.//source', $sound->item(0))->item(0)?->getAttribute('src') ?? '');
+            $said = $find->query('.//p', $container);
+
+            return [$this->block('audio', ['url' => ($this->here)($source), 'title' => $said->length ? $this->words($said->item(0)) : '', 'detail' => $said->length > 1 ? $this->words($said->item(1)) : ''])];
+        }
+
+        if ($grid = $this->grid($container)) {
+            return $grid;
+        }
+
+        // A link dressed up to stand by itself is a button.
+        $links = $find->query('.//a', $container);
+
+        if ($links->length === 1 && $kept !== [] && implode(' ', $kept) === $this->words($links->item(0))) {
+            return [$this->block('buttons', ['items' => [['label' => $this->words($links->item(0)), 'url' => ($this->here)($links->item(0)->getAttribute('href')), 'look' => 'solid']]], ['align' => 'center'])];
+        }
+
         if ($kept === []) {
             $frame = $find->query('.//iframe', $container)->item(0);
 
@@ -255,6 +273,81 @@ class ElementorPage
         }
 
         return $this->writing($this->markup($container), $style);
+    }
+
+    /** Boxes set side by side by hand: cards, or columns when a box holds more than one link. */
+    private function grid(DOMElement $container): array
+    {
+        $find = new DOMXPath($container->ownerDocument);
+        $card = 'contains(concat(normalize-space(@class), " "), "card ")';
+        $cards = iterator_to_array($find->query(".//*[$card]", $container));
+
+        if (count($cards) < 2) {
+            return [];
+        }
+
+        $blocks = [];
+        $title = $find->query(".//h1[not(ancestor::*[$card])]|.//h2[not(ancestor::*[$card])]", $container)->item(0);
+
+        if ($title) {
+            $under = $find->query(".//p[not(ancestor::*[$card])]", $container)->item(0);
+            $blocks[] = $this->block('heading', ['text' => $this->words($title), 'intro' => $under ? $this->words($under) : '', 'level' => '2'], ['align' => 'center']);
+        }
+
+        $plain = collect($cards)->every(fn (DOMElement $one) => $find->query('.//a', $one)->length <= 1);
+        $items = $columns = [];
+
+        foreach ($cards as $one) {
+            $name = $find->query('.//h2|.//h3|.//h4', $one)->item(0);
+            $name = $name ? $this->words($name) : '';
+            $picture = $find->query('.//img', $one)->item(0);
+            $picture = $picture ? ($this->here)($picture->getAttribute('src')) : '';
+            $icon = $find->query('.//*[contains(concat(normalize-space(@class), " "), "icon ")]', $one)->item(0);
+            $icon = $icon && mb_strlen($this->words($icon)) <= 4 ? $this->words($icon) : '';
+            $link = $find->query('.//a', $one)->item(0);
+            $lines = [];
+
+            // Each line of the box, a link being a line of its own.
+            foreach ($find->query('.//p|.//a|.//span[not(ancestor::a) and not(ancestor::p)]', $one) as $line) {
+                $words = $this->words($line);
+
+                if ($words === '' || ($plain && $line->nodeName === 'a')) {
+                    continue;
+                }
+
+                $lines[] = [$words, $line->nodeName === 'a' ? ($this->here)($line->getAttribute('href')) : null];
+            }
+
+            if ($plain) {
+                $items[] = ['mark' => $icon, 'title' => $name, 'text' => implode("\n", array_column($lines, 0)), 'image' => $picture,
+                    'button' => $link ? $this->words($link) : '', 'url' => $link ? ($this->here)($link->getAttribute('href')) : ''];
+
+                continue;
+            }
+
+            $text = implode('', array_map(fn (array $line) => $line[1] === null ? '<p>'.e($line[0]).'</p>' : '<p><a href="'.e($line[1]).'">'.e($line[0]).'</a></p>', $lines));
+            $columns[] = array_values(array_filter([
+                $name === '' ? null : $this->block('heading', ['text' => $name, 'level' => '3']),
+                $picture === '' ? null : $this->block('image', ['src' => $picture, 'alt' => $name, 'caption' => '', 'url' => '']),
+                $text === '' ? null : $this->block('text', ['html' => $text]),
+            ]));
+        }
+
+        if ($plain) {
+            return [...$blocks, $this->block('cards', ['title' => '', 'look' => 'boxes', 'items' => $items])];
+        }
+
+        foreach (array_chunk($columns, 3) as $row) {
+            $slots = [];
+
+            foreach ($row as $i => $column) {
+                $slots['col'.($i + 1)] = $column;
+            }
+
+            $blocks[] = $this->block('columns', ['count' => (string) max(2, count($row))], [], $slots);
+        }
+
+        return $blocks;
     }
 
     private function writing(string $html, array $style): array

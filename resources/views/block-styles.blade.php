@@ -51,6 +51,9 @@
     /* A page that opens or closes with a band of its own meets the header and footer. */
     main.blocks:has(> .blk-section:first-child, > .blk-slideshow:first-child) { padding-top: 0; }
     main.blocks:has(> .blk-section:last-child) { padding-bottom: 0; }
+    .audio audio { display: block; width: 100%; }
+    .blk .audio figcaption { font-size: var(--text-size); color: var(--color-text); margin-bottom: var(--space-2); }
+    .audio figcaption span { display: block; color: var(--color-muted); font-size: var(--text-tiny); }
     .video { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; }
     .hero { display: grid; }
     .hero > div { padding-block: var(--space-6); }
