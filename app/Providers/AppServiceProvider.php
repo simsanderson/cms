@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Services\CopyMode;
+use Illuminate\Mail\Events\MessageSending;
 use App\Services\Languages;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Support\Facades\Route;
@@ -45,6 +47,9 @@ class AppServiceProvider extends ServiceProvider
                 Cookie::queue(cookie()->forever('locale', $event->user->locale));
             }
         });
+
+        // A copy being worked on writes to nobody but its staff.
+        Event::listen(MessageSending::class, fn (MessageSending $event) => CopyMode::mail($event->message));
 
         // While an AI is at work, what it saves and removes is noted so it can be taken back.
         foreach (['created', 'updated', 'deleted'] as $moment) {

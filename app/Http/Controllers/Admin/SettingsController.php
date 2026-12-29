@@ -10,6 +10,7 @@ use App\Models\Ad;
 use App\Models\Media;
 use App\Models\PushSubscription;
 use App\Services\AppIcon;
+use App\Services\CopyMode;
 use App\Models\Setting;
 use App\Models\ShopKey;
 use App\Models\User;
@@ -88,6 +89,7 @@ class SettingsController extends Controller
             'library' => $user->can('users') ? $this->library() : null,
             'sermons' => $user->can('users') ? $this->sermons() : null,
             'mail' => $user->can('owner') ? $this->mailValues() : null,
+            'copy' => $user->can('owner') && CopyMode::on(),
             'templates' => $user->can('users') ? $this->templates() : null,
             'stickyHeader' => (bool) (Design::draft('template:header')['sticky'] ?? Setting::group('header')['sticky'] ?? false),
             'languageChoices' => $user->can('users') ? [
@@ -366,6 +368,14 @@ class SettingsController extends Controller
         Setting::saveGroup('mail', $values);
         MailConfig::apply();
         Notice::success(__('Mail settings saved'));
+
+        return back();
+    }
+
+    public function copy(Request $request)
+    {
+        Setting::saveGroup('copy', ['on' => (bool) $request->validate(['on' => ['required', 'boolean']])['on']]);
+        Notice::success(__('Saved'));
 
         return back();
     }

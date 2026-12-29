@@ -3,6 +3,7 @@
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\ApplyUpdates;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\HideCopy;
 use App\Http\Middleware\LoadCustomCode;
 use App\Http\Middleware\LowercaseEmail;
 use App\Http\Middleware\PreviewDesign;
@@ -67,6 +68,7 @@ return Application::configure(basePath: dirname(__DIR__))
             headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO,
         );
         $middleware->append(SecurityHeaders::class);
+        $middleware->append(HideCopy::class);
         $middleware->append(RunSetupFirst::class);
         // Before anything that can fail, so "page not found" and the like are in the reader's language.
         // The choice of language is nothing secret, so its cookie is left readable this early.

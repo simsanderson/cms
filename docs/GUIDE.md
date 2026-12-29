@@ -112,6 +112,12 @@ writers on their own blog; the owner with two-step sign-in also on settings, the
 still waits for a yes on the Companion screen. Changes are listed under AI changes. Changing your password deletes
 your keys.
 
+## A copy being worked on
+
+While a site is being moved here or tried out, the owner switches on **Settings, Mail, This is a copy being worked
+on**. Search engines are told to leave it alone, email and notifications reach staff accounts only (members get
+nothing, password links included), and newsletters are not sent. Switch it off when the site opens.
+
 ## How your site looks
 The owner picks a style under Settings, Appearance: Plain, Ocean, Forest, Plum or Parchment. Each shows how it looks light and dark. The choice changes the public pages, your emails and the colour of the installed app. Buttons and announcements keep the colour you gave them, and the admin keeps its own look.
 

@@ -24,6 +24,7 @@ type CertificateWords = {
 };
 
 type Props = {
+    copy: boolean;
     certificate: CertificateWords | null;
     library: LibraryValues | null;
     sermons: SermonValues | null;
@@ -52,6 +53,22 @@ type Props = {
 };
 
 const Card = ({ children }: { children: React.ReactNode }) => <div className="bg-card grid gap-4 rounded-xl border p-5">{children}</div>;
+
+/** For a copy being moved or tried out, so that real people are left alone. */
+function CopyCard({ on }: { on: boolean }) {
+    const [asking, setAsking] = useState(false);
+    const set = (next: boolean) => router.post('/admin/settings/copy', { on: next }, { preserveScroll: true });
+
+    return (
+        <Card>
+            <h2 className="font-bold">{__('A copy being worked on')}</h2>
+            <p className="text-sm">{__('For a site being moved here or tried out before it opens. Search engines are told to leave it alone, and email and notifications reach staff accounts only. Members hear nothing, password links included.')}</p>
+            <Toggle label={__('This is a copy being worked on')} checked={on} onChange={(next) => (next ? set(true) : setAsking(true))} />
+            <Confirm open={asking} title={__('Open the site')} question={__('From now on this site emails its members and search engines may list it. Open it?')}
+                onClose={() => setAsking(false)} onYes={() => set(false)} />
+        </Card>
+    );
+}
 
 function MailTab({ mail }: { mail: Mail }) {
     const form = useForm({ ...mail });
@@ -823,7 +840,7 @@ function UpdatesTab({ updates }: { updates: NonNullable<Props['updates']> }) {
     );
 }
 
-export default function Settings({ sermons, library, certificate, store, stickyHeader, templates, appearance, ads, newsletter, icon, github, exposed, tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
+export default function Settings({ copy, sermons, library, certificate, store, stickyHeader, templates, appearance, ads, newsletter, icon, github, exposed, tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
     const tabs = [
         ['notifications', __('Notifications'), true],
         ['appearance', __('Appearance'), appearance !== null],
@@ -874,7 +891,7 @@ export default function Settings({ sermons, library, certificate, store, stickyH
             {current === 'library' && library && <LibraryTab library={library} />}
             {current === 'sermons' && sermons && <SermonsTab sermons={sermons} />}
             {current === 'icon' && icon && <IconTab icon={icon} />}
-            {current === 'mail' && mail && <MailTab mail={mail} />}
+            {current === 'mail' && mail && <><MailTab mail={mail} /><CopyCard on={copy} /></>}
             {current === 'accounts' && accounts && <AccountsTab accounts={accounts} />}
             {current === 'payments' && paypal && <PaymentsTab paypal={paypal} />}
             {current === 'languages' && languageChoices && <LanguagesTab github={github} choices={languageChoices} translator={translator} />}

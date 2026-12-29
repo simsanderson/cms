@@ -183,7 +183,7 @@ Read this before starting work.
 
 ### Migration (owner: after the system is built)
 - [ ] 134. Rebuild an existing WordPress site in full here, with its pages, posts, media, members and the numbers they already have, forms, events and store (owner, 2026-12-26)
-  - [ ] 134.1 A copy being worked on is safe: hidden from search engines, and mail goes to staff only
+  - [x] 134.1 A copy being worked on is safe: hidden from search engines, and mail goes to staff only
   - [ ] 134.2 Bring over media, pages and menus, rebuilding builder pages as blocks
   - [ ] 134.3 Forms take a file upload, for sign-ups that ask for a document
   - [ ] 134.4 Bring over products, their options and who may see them, past orders and events

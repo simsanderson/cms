@@ -6,6 +6,7 @@ use App\Models\Ad;
 use App\Models\Newsletter;
 use App\Models\Post;
 use App\Models\Setting;
+use App\Services\CopyMode;
 use App\Services\Newsletter\Services;
 use App\Support\Act;
 use App\Support\Field;
@@ -143,6 +144,13 @@ class NewslettersController extends SimpleController
     {
         abort_unless(Services::ready(), 404);
         $newsletter = Newsletter::findOrFail($id);
+
+        // Its email service holds the list, so nothing here could keep this from real readers.
+        if (CopyMode::on()) {
+            Notice::error(__('Newsletters are not sent from a copy being worked on.'));
+
+            return back();
+        }
 
         if ($newsletter->posts()->isEmpty()) {
             Notice::error(__('None of its posts can be read by everyone.'));

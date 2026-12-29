@@ -23,6 +23,7 @@ class HandleInertiaRequests extends Middleware
             'memberNumbers' => fn () => \App\Support\MemberNumber::settings()['on'],
             'canRegister' => fn () => \App\Support\Registration::allowed(),
             'appName' => config('app.name'),
+            'copy' => fn () => $user?->role->isStaff() && \App\Services\CopyMode::on(),
             'user' => fn () => $user ? ['name' => $user->name, 'email' => $user->email, 'twoStep' => $user->hasTwoStepSignIn()] : null,
             'menu' => fn () => $user?->role->isStaff() ? Menu::for($user) : [],
             'sites' => fn () => $user?->can('sites') ? $user->reachableSites()->orderBy('name')->get(['id', 'name', 'url']) : [],

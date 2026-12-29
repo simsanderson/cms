@@ -121,6 +121,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::post('/settings/icon', [SettingsController::class, 'saveIcon']);
         Route::delete('/settings/icon', [SettingsController::class, 'removeIcon']);
         Route::post('/settings/mail', [SettingsController::class, 'saveMail']);
+        Route::post('/settings/copy', [SettingsController::class, 'copy']);
         Route::post('/settings/mail/test', [SettingsController::class, 'testMail']);
         Route::post('/settings/paypal', [SettingsController::class, 'savePayPal']);
         Route::post('/settings/paypal/check', [SettingsController::class, 'checkPayPal']);

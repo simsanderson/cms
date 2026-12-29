@@ -4,7 +4,9 @@ namespace App\Services;
 
 use App\Support\SiteUrl;
 use App\Models\PushSubscription;
+use App\Enums\Role;
 use App\Models\Setting;
+use App\Models\User;
 use GuzzleHttp\Client;
 use Illuminate\Support\Collection;
 use Minishlink\WebPush\Subscription;
@@ -69,6 +71,11 @@ class Push
      */
     public function send(Collection $userIds, string $title, string $body, ?string $url = null): int
     {
+        // A copy being worked on reaches nobody but its staff.
+        if (CopyMode::on()) {
+            $userIds = User::whereIn('id', $userIds)->where('role', '!=', Role::Member->value)->pluck('id');
+        }
+
         $subscriptions = PushSubscription::whereIn('user_id', $userIds)->get();
 
         if ($subscriptions->isEmpty()) {

@@ -2406,5 +2406,12 @@
     "Name for the new key": "Nombre de la nueva clave",
     "Such as the app or computer that will use it.": "Como la aplicación o el ordenador que la usará.",
     "Make a key": "Crear una clave",
-    "Delete this key? Whatever uses it stops working at once.": "¿Eliminar esta clave? Lo que la use dejará de funcionar de inmediato."
+    "Delete this key? Whatever uses it stops working at once.": "¿Eliminar esta clave? Lo que la use dejará de funcionar de inmediato.",
+    "Newsletters are not sent from a copy being worked on.": "Los boletines no se envían desde una copia en preparación.",
+    "A copy being worked on": "Una copia en preparación",
+    "For a site being moved here or tried out before it opens. Search engines are told to leave it alone, and email and notifications reach staff accounts only. Members hear nothing, password links included.": "Para un sitio que se está trasladando o probando antes de abrirse. Se pide a los buscadores que no lo incluyan, y el correo y las notificaciones llegan solo a las cuentas del personal. Los miembros no reciben nada, tampoco los enlaces de contraseña.",
+    "This is a copy being worked on": "Esta es una copia en preparación",
+    "Open the site": "Abrir el sitio",
+    "From now on this site emails its members and search engines may list it. Open it?": "A partir de ahora este sitio enviará correo a sus miembros y los buscadores podrán incluirlo. ¿Abrirlo?",
+    "A copy being worked on: only staff are emailed, and search engines are told to stay away.": "Copia en preparación: solo se envía correo al personal y se pide a los buscadores que no la incluyan."
 }

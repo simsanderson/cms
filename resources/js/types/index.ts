@@ -28,6 +28,7 @@ export type Shared = {
     appName: string;
     canRegister: boolean;
     memberNumbers: boolean;
+    copy: boolean;
     user: { name: string; email: string; twoStep: boolean } | null;
     menu: MenuGroup[];
     sites: { id: number; name: string; url: string }[];
