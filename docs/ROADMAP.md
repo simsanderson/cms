@@ -195,3 +195,4 @@ Read this before starting work.
 - [ ] 142. Owner tries an update from the Updates screen on a real host, and reads the emails in their mail program (17, 44)
 - [ ] 143. Owner tries machine translation with a real key, and sending a wording fix to the repository (37, 65)
 - [ ] 144. Owner connects a real email service account and a newsletter reaches a test list (128)
+- [ ] 145. Owner tries the companion with a real OpenRouter key: a content change, a restyle, a piece of code, and undoing each (129, 130)
