@@ -17,6 +17,9 @@
         @if ($lesson->audio)
             <audio controls preload="metadata" src="{{ $file($lesson->audio) }}" aria-label="{{ $lesson->shown('title') }}"></audio>
         @endif
+        @if (auth()->user()?->role->editsContent() && ($lesson->video || $lesson->video_url))
+            <p class="note">{{ __('You are staff, so you can skip ahead in this video. Students cannot until they have watched it once.') }}</p>
+        @endif
         {!! \App\Support\Html::clean($lesson->shown('body')) !!}
         @if (($documents = $lesson->documents())->isNotEmpty())
             <h2>{{ __('Documents and resources') }}</h2>

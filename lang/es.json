@@ -2523,5 +2523,6 @@
     "Well done!": "¡Muy bien!",
     "Look through the lessons again": "Repasar las lecciones",
     ":count assignment or test|:count assignments and tests": ":count tarea o examen|:count tareas y exámenes",
-    "Certificate when you finish": "Certificado al terminar"
+    "Certificate when you finish": "Certificado al terminar",
+    "You are staff, so you can skip ahead in this video. Students cannot until they have watched it once.": "Usted es parte del personal, por eso puede adelantar este video. Los estudiantes no pueden hasta haberlo visto una vez."
 }
