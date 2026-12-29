@@ -71,6 +71,7 @@ class SettingsController extends Controller
             'exposed' => $user->can('owner') && ! app()->environment('local', 'testing')
                 && Cache::remember('folder-on-show', 86400, fn () => Installer::folderIsOnShow((string) config('app.url'))),
             'icon' => $user->can('owner') ? [
+                'name' => config('app.name'),
                 'preview' => AppIcon::url('icon-192.png'), 'chosen' => filled(AppIcon::saved()['folder'] ?? null),
                 'color' => AppIcon::saved()['color'] ?? '#ffffff', 'smallest' => AppIcon::SMALLEST,
                 // Kept so the colour can be changed alone, while that picture is still in the library.
@@ -285,6 +286,14 @@ class SettingsController extends Controller
             report($e);
             Notice::error(__('USPS did not give a price'), mb_substr($e->getMessage(), 0, 300));
         }
+
+        return back();
+    }
+
+    public function saveName(Request $request)
+    {
+        Setting::saveGroup('site', ['name' => $request->validate(['name' => ['required', 'string', 'max:100']])['name']]);
+        Notice::success(__('Saved'));
 
         return back();
     }

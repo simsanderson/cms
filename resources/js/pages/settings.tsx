@@ -674,7 +674,7 @@ function LanguagesTab({ choices, translator, github }: { choices: NonNullable<Pr
     );
 }
 
-type Icon = { preview: string; chosen: boolean; color: string; smallest: number; media: number | null };
+type Icon = { name: string; preview: string; chosen: boolean; color: string; smallest: number; media: number | null };
 
 type LibraryValues = { monthly: string; yearly: string; intro: string; currency: string; paypal: boolean };
 
@@ -788,9 +788,16 @@ function IconTab({ icon }: { icon: Icon }) {
     const [removing, setRemoving] = useState(false);
     const [making, setMaking] = useState(false);
     const use = (file: Media) => { setPicked(file); form.setData('media', file.id); setPicking(false); setMaking(false); };
+    const named = useForm({ name: icon.name });
 
     return (
         <Card>
+            <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); named.post('/admin/settings/name', { preserveScroll: true }); }}>
+                <Row label={__('Site name')} htmlFor="site-name" help={__('Shown on the browser tab, in emails and where the site is installed as an app.')} error={named.errors.name}>
+                    <Input id="site-name" required maxLength={100} value={named.data.name} onChange={(e) => named.setData('name', e.target.value)} />
+                </Row>
+                <div><Button type="submit" disabled={named.processing || named.data.name === icon.name}>{__('Save the name')}</Button></div>
+            </form>
             <p className="text-sm">{__('Shown on the home screen where the site is installed as an app, on the browser tab and on notifications.')}</p>
             <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/icon', { preserveScroll: true, onSuccess: () => setPicked(null) }); }}>
                 <Row label={__('Picture')} help={__('Square works best, at least :size pixels on each side.', { size: icon.smallest })} error={form.errors.media}>
@@ -851,7 +858,7 @@ export default function Settings({ copy, sermons, library, certificate, store, s
         ['sermons', sermons?.name || sermons?.defaults.name || '', sermons !== null],
         ['ads', __('Ads'), ads !== null],
         ['newsletter', __('Newsletter'), newsletter !== null],
-        ['icon', __('App icon'), icon !== null],
+        ['icon', __('Name and icon'), icon !== null],
         ['mail', __('Mail'), mail !== null],
         ['accounts', __('Accounts'), accounts !== null],
         ['payments', __('Payments'), paypal !== null],

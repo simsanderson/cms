@@ -19,6 +19,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use App\Enums\Role;
 use App\Models\PushSubscription;
+use App\Models\Setting;
 use App\Models\User;
 use App\Services\AiLog;
 use App\Services\DatabaseLoader;
@@ -132,6 +133,11 @@ class AppServiceProvider extends ServiceProvider
         }
 
         try {
+            // The name chosen under Settings, over the one the site was set up with.
+            if ($name = Setting::group('site')['name'] ?? null) {
+                config(['app.name' => $name]);
+            }
+
             MailConfig::apply();
         } catch (Throwable $e) {
             // A site that is not set up yet has no database to read.

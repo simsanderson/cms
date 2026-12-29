@@ -2478,5 +2478,8 @@
     "Such as at the door. The entry says what is owed.": "Por ejemplo, en la puerta. La respuesta dice lo que se debe.",
     "Price for each": "Precio por unidad",
     "Registration form": "Formulario de inscripción",
-    "Shown on the event’s page until it is over. Make it under Forms; it may ask anything and take payment.": "Se muestra en la página del evento hasta que termine. Créelo en Formularios; puede preguntar cualquier cosa y cobrar."
+    "Shown on the event’s page until it is over. Make it under Forms; it may ask anything and take payment.": "Se muestra en la página del evento hasta que termine. Créelo en Formularios; puede preguntar cualquier cosa y cobrar.",
+    "Shown on the browser tab, in emails and where the site is installed as an app.": "Se muestra en la pestaña del navegador, en los correos y donde el sitio se instala como aplicación.",
+    "Save the name": "Guardar el nombre",
+    "Name and icon": "Nombre e icono"
 }
