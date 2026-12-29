@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 126. Log of every AI change, with undo
+**Next:** 126. News posts: sections, bylines, scheduling, front page and feed
 
 ## Built
 
@@ -169,23 +169,27 @@ Read this before starting work.
 - [x] 124. Starter sites
 - [x] 125. Theme import, export and sharing across a circle
 
+### Newspaper and magazine (owner, 2026-12-28)
+- [ ] 126. News posts: sections, bylines with a page for each writer, publishing at a set time, a front page and section pages built from blocks, and a feed
+- [ ] 127. Ads: places on the page, ads sold to advertisers with start and end dates and a picture and link, views and clicks counted, and a place for an ad network's code that only the owner can set
+
 ### AI and MCP
-- [ ] 126. Log of every AI change, with undo
-- [ ] 127. AI companion through OpenRouter, able to change anything, code included
-- [ ] 128. AI works across the circle in use
-- [ ] 129. AI makes pictures through OpenRouter, the app icon first: describe it, see choices, keep one in Media
-- [ ] 130. MCP, within a user's permissions
+- [ ] 128. Log of every AI change, with undo
+- [ ] 129. AI companion through OpenRouter, able to change anything, code included
+- [ ] 130. AI works across the circle in use
+- [ ] 131. AI makes pictures through OpenRouter, the app icon first: describe it, see choices, keep one in Media
+- [ ] 132. MCP, within a user's permissions
 
 ### Migration (owner: after the system is built)
-- [ ] 131. Rebuild an existing WordPress site in full here, with its pages, posts, media, members and the numbers they already have, forms, events and store (owner, 2026-12-26)
+- [ ] 133. Rebuild an existing WordPress site in full here, with its pages, posts, media, members and the numbers they already have, forms, events and store (owner, 2026-12-26)
 
 ### Testing by the owner (after building, and after the first site is rebuilt: owner, 2026-12-28)
-- [ ] 132. Owner runs the setup wizard on a fresh test site
-- [ ] 133. Owner tries a real sign-up, a form notice, a PayPal test payment and a set of monthly payments with real mail and keys
-- [ ] 134. Check the site and the installed app on a real phone
-- [ ] 135. Owner connects a real Pirate Ship account and an order makes the round trip (101)
-- [ ] 136. Owner tries USPS rates with real keys (97)
-- [ ] 137. Owner sends a product from one live site to another (99)
-- [ ] 138. Owner tries two live sites together: one sign-in, sending pages, courses and a theme, and orders across sites (32, 33, 113, 125)
-- [ ] 139. Owner tries an update from the Updates screen on a real host, and reads the emails in their mail program (17, 44)
-- [ ] 140. Owner tries machine translation with a real key, and sending a wording fix to the repository (37, 65)
+- [ ] 134. Owner runs the setup wizard on a fresh test site
+- [ ] 135. Owner tries a real sign-up, a form notice, a PayPal test payment and a set of monthly payments with real mail and keys
+- [ ] 136. Check the site and the installed app on a real phone
+- [ ] 137. Owner connects a real Pirate Ship account and an order makes the round trip (101)
+- [ ] 138. Owner tries USPS rates with real keys (97)
+- [ ] 139. Owner sends a product from one live site to another (99)
+- [ ] 140. Owner tries two live sites together: one sign-in, sending pages, courses and a theme, and orders across sites (32, 33, 113, 125)
+- [ ] 141. Owner tries an update from the Updates screen on a real host, and reads the emails in their mail program (17, 44)
+- [ ] 142. Owner tries machine translation with a real key, and sending a wording fix to the repository (37, 65)

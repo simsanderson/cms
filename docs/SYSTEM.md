@@ -18,6 +18,7 @@ What is built and what is left: [ROADMAP.md](ROADMAP.md).
 | LMS | Programs of courses, assignments and tests ([LMS.md](LMS.md)), progress that survives re-enrollment, enrollment, approvals that send the payment link and enroll, certificates |
 | Memberships | Paid and free access to content and video; a subscription video library; one-time, installment and recurring payments |
 | Ministry pieces | Events; sermons; prayer letters and several blogs, one for each missionary or evangelist |
+| Newspaper and magazine | Sections, bylines, scheduled publishing, front and section pages, feed; ads sold directly or from a network (owner, 2026-12-28) |
 | AI companion | OpenRouter; can modify anything, code included; log every change with undo; works across the circle in use |
 | MCP | So Claude can modify it, within a user's permissions |
 | Deployment | Easy on a new site; updates never overwrite a site's customizations |
