@@ -3,6 +3,7 @@
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\ApplyUpdates;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\LoadCustomCode;
 use App\Http\Middleware\LowercaseEmail;
 use App\Http\Middleware\PreviewDesign;
 use App\Http\Middleware\RunSetupFirst;
@@ -72,6 +73,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(SetLocale::class);
         $middleware->append(LowercaseEmail::class);
         $middleware->append(ApplyUpdates::class);
+        $middleware->append(LoadCustomCode::class);
         $middleware->encryptCookies(except: ['locale']);
         // A changed password signs the account out everywhere else.
         $middleware->authenticateSessions();
@@ -80,6 +82,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn (Request $request) => $request->user()?->can('staff') ? '/admin' : '/');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // An error from the site's own code turns that code off.
+        $exceptions->report(fn (Throwable $e) => App\Services\Custom::blame($e));
+
         // A public form left open past the session's life keeps what was typed and asks again.
         $exceptions->respond(function ($response, $e, $request) {
             // The framework's one-line answers to the screens are English unless asked for.

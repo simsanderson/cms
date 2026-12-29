@@ -14,6 +14,7 @@
     @include('theme-tokens')
     @include('site-styles')
     @include('block-styles')
+    @if ($css = \App\Services\Custom::css())<style>{!! $css !!}</style>@endif
 </head>
 <body>
     @if ($draft)<div class="draft">{{ __('Draft: only editors can see this page.') }}</div>@endif
@@ -39,5 +40,6 @@
         </footer>
     @endif
     @include('menu-script')
+    @if ($js = \App\Services\Custom::js())<script>{!! $js !!}</script>@endif
 </body>
 </html>

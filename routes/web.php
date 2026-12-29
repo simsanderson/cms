@@ -242,7 +242,7 @@ require __DIR__.'/admin.php';
 
 // Last: any other single-word address is a page.
 Route::get('/{slug}', [PageController::class, 'show'])
-    ->where('slug', '(?!(?:'.implode('|', Page::RESERVED).')$)[a-z0-9-]+');
+    ->where('slug', '(?!(?:'.implode('|', Page::RESERVED).')(?![a-z0-9-]))[a-z0-9-]+');
 // Last of all: one sermon, where the site has given that section an address of its own.
 Route::get('/{section}/{slug}', [SermonController::class, 'under'])
-    ->where(['section' => '(?!(?:'.implode('|', Page::RESERVED).')$)[a-z0-9-]+', 'slug' => '[a-z0-9-]+']);
+    ->where(['section' => '(?!(?:'.implode('|', Page::RESERVED).')(?![a-z0-9-]))[a-z0-9-]+', 'slug' => '[a-z0-9-]+']);

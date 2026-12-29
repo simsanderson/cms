@@ -29,6 +29,7 @@ use App\Http\Controllers\Admin\ApplicationsController;
 use App\Http\Controllers\Admin\EnrollmentsController;
 use App\Http\Controllers\Admin\AdsController;
 use App\Http\Controllers\Admin\AiChangesController;
+use App\Http\Controllers\Admin\CompanionController;
 use App\Http\Controllers\Admin\NewsletterSetupController;
 use App\Http\Controllers\Admin\NewslettersController;
 use App\Http\Controllers\Admin\BylinesController;
@@ -78,6 +79,17 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::put('/settings/languages/site', [SettingsController::class, 'siteLanguage']);
         Route::delete('/settings/languages/{code}', [SettingsController::class, 'removeLanguage']);
     });
+    Route::get('/companion', [CompanionController::class, 'index'])->middleware('can:owner');
+    // It can change the whole site, so it asks for two-step sign-in.
+    Route::middleware('can:owner-sites')->group(function () {
+        Route::post('/companion', [CompanionController::class, 'say']);
+        Route::post('/companion/model', [CompanionController::class, 'model']);
+        Route::post('/companion/custom', [CompanionController::class, 'custom']);
+        Route::post('/companion/{id}/step', [CompanionController::class, 'step']);
+        Route::post('/companion/{id}/decide', [CompanionController::class, 'decide']);
+        Route::delete('/companion/{id}', [CompanionController::class, 'destroy']);
+    });
+
     Route::middleware('can:owner')->group(function () {
         Route::get('/ai-changes', [AiChangesController::class, 'index']);
         Route::get('/ai-changes/{id}', [AiChangesController::class, 'show']);

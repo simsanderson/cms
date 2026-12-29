@@ -233,3 +233,8 @@ and press Send. Constant Contact sends it and handles people leaving.
 
 AI changes (menu, owner only) lists everything an AI changed, what it was before and after, and undoes it. Anything
 edited since is left alone unless you choose "Undo the rest".
+
+Companion (menu, owner only, with two-step sign-in): ask for changes in your own words. It needs the OpenRouter key
+from Settings, Languages. It works on content, layout and a few settings, never people, orders, payments or keys, and
+every change is listed under AI changes. Code it writes goes in the site's own `custom/` folder, which updates never
+touch, and waits for your yes; if it fails it is turned off and you are told. Back up `custom/` with the site.

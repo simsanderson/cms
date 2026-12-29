@@ -1,6 +1,9 @@
 <?php
 
 return [
+    // The site's own code. Updates never write here.
+    'custom_path' => env('CMS_CUSTOM_PATH', base_path('custom')),
+
     // Set by bootstrap/app.php on a site with no site.php and no key: show the setup wizard.
     'needs_setup' => (bool) env('CMS_NEEDS_SETUP', false),
 

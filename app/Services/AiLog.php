@@ -52,6 +52,19 @@ class AiLog
         }
     }
 
+    /** As record(), adding to an entry already there: one request can take several visits. */
+    public static function into(AiChange $change, Closure $do): mixed
+    {
+        $before = self::$current;
+        self::$current = $change;
+
+        try {
+            return $do();
+        } finally {
+            self::$current = $before;
+        }
+    }
+
     /** Called for every model event; does nothing outside record(). */
     public static function note(string $event, Model $record): void
     {
@@ -230,6 +243,6 @@ class AiLog
             throw new RuntimeException(__('That file is outside the site.'));
         }
 
-        return base_path($path);
+        return str_starts_with($path, 'custom/') ? Custom::path(substr($path, 7)) : base_path($path);
     }
 }

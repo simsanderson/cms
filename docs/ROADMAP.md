@@ -8,7 +8,7 @@ Read this before starting work.
 - After every deploy, open sign-in in a browser and confirm the scripts load.
 - One system, no phases: nothing replaces a live site until every line is ticked.
 
-**Next:** 130. AI companion through OpenRouter, able to change anything, code included
+**Next:** 131. AI works across the circle in use
 
 ## Built
 
@@ -176,7 +176,7 @@ Read this before starting work.
 
 ### AI and MCP
 - [x] 129. Log of every AI change, with undo
-- [ ] 130. AI companion through OpenRouter, able to change anything, code included
+- [x] 130. AI companion through OpenRouter, able to change anything, code included
 - [ ] 131. AI works across the circle in use
 - [ ] 132. AI makes pictures through OpenRouter, the app icon first: describe it, see choices, keep one in Media
 - [ ] 133. MCP, within a user's permissions
