@@ -101,7 +101,7 @@
     .{{ $p }}s-small { padding-block: var(--space-2); }
     .{{ $p }}s-medium { padding-block: var(--space-5); }
     .{{ $p }}s-large { padding-block: var(--space-6); }
-    .{{ $p }}s-huge { padding-block: 4rem; }
+    .{{ $p }}s-huge { padding-block: clamp(2rem, 6vw, 4rem); }
     .{{ $p }}a-start { text-align: start; }
     .{{ $p }}a-center { text-align: center; }
     .{{ $p }}a-end { text-align: end; }

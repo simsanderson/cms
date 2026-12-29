@@ -131,7 +131,9 @@ php artisan cms:import-wordpress https://old-site --user=name
 It asks for an application password (WordPress, Users, your profile) and keeps it nowhere. It brings the media
 library, published pages and the header and footer menus, and only reads the old site. A page visitors could not
 read there is for members here, and so are the documents linked only from such pages. Running it again adds what is
-new and leaves what is here; `--again` writes over the pages. Without `--user` only what anyone can see comes, and no
+new and leaves what is here; `--again` writes over the pages, and `--page=about-us` (as often as needed) keeps to
+those pages. A page made with the Elementor builder comes as blocks you can click and change: its rows, columns,
+cards, quotes, videos, recordings and buttons. Forms are made again by hand. Without `--user` only what anyone can see comes, and no
 menus. Kinds of file this site does not take are listed at the end.
 
 ## How your site looks

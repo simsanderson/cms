@@ -200,7 +200,7 @@ class ElementorPage
                 $title = $find->query('.//h1|.//h2|.//h3|.//h4', $container)->item(0);
                 $text = $find->query('.//p', $container)->item(0);
 
-                return [$this->block('cards', ['title' => '', 'look' => 'boxes', 'items' => [['title' => $title ? $this->words($title) : '', 'text' => $text ? $this->words($text) : '']]])];
+                return [$this->block('cards', ['title' => '', 'look' => 'boxes', 'items' => [['title' => $title ? $this->words($title) : '', 'text' => $text ? $this->plain($this->markup($text)) : '']]])];
 
             case 'html':
                 return $this->handMade($container, $style);

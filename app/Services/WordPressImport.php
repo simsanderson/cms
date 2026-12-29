@@ -183,7 +183,14 @@ class WordPressImport
             }
         }
 
-        $page->update(['body' => $this->tidy($html)]);
+        $body = $this->tidy($html);
+
+        // The title is shown above the page here, so the same words at its start would be said twice.
+        if (preg_match('~^\s*<h[12][^>]*>(.*?)</h[12]>~is', $body, $first) && mb_strtolower($this->words($first[1])) === mb_strtolower($page->title)) {
+            $body = ltrim(substr($body, strlen($first[0])));
+        }
+
+        $page->update(['body' => $body]);
     }
 
     private function style(int $number): string
