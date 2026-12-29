@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Companion\OtherSites;
 use App\Services\Notifier;
 use App\Services\ThemePackage;
 use App\Support\Search;
@@ -46,6 +47,19 @@ Route::middleware([ConnectedSiteAuth::class, 'throttle:120,1'])->group(function 
         abort_if($url === null, 403);
 
         return ['url' => $url];
+    });
+
+    // Another site's companion. Off unless this site's owner allows it.
+    Route::post('/companion', function (Request $request) {
+        $from = $request->attributes->get('connected_site');
+        abort_unless($from->may_run_companion, 403);
+        $data = $request->validate([
+            'tool' => ['required', 'string', 'max:40'], 'input' => ['present', 'array'], 'ref' => ['required', 'string', 'max:60'],
+            'ask' => ['required', 'string', 'max:300'], 'approved' => ['boolean'],
+        ]);
+
+        // As sent: validation alone would keep only part of what is inside.
+        return OtherSites::receive($from, $data['tool'], (array) $request->json('input'), $data['ref'], $data['ask'], (bool) ($data['approved'] ?? false));
     });
 
     // A theme lands as drafts: the owner here looks, then publishes it or throws it away.

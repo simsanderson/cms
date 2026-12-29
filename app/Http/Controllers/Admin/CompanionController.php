@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AiConversation;
+use App\Models\Circle;
 use App\Models\Setting;
 use App\Services\AiLog;
 use App\Services\Companion\Companion;
+use App\Services\Companion\OtherSites;
 use App\Services\Custom;
 use App\Support\Notice;
 use Illuminate\Http\Request;
@@ -27,16 +29,19 @@ class CompanionController extends Controller
             'model' => Companion::model(),
             'conversations' => (clone $mine)->latest('updated_at')->limit(30)->get(['id', 'title']),
             'conversation' => $open ? $this->shown($open) : null,
+            // Circles with a site this person can reach.
+            'circles' => Circle::orderBy('name')->get(['id', 'name'])->filter(fn (Circle $circle) => app(OtherSites::class)->in($circle->id, $request->user())->isNotEmpty())->values(),
             'custom' => ['exists' => Custom::exists(), 'off' => Custom::off()],
         ]);
     }
 
     public function say(Request $request, Companion $companion)
     {
-        $data = $request->validate(['message' => ['required', 'string', 'max:20000'], 'conversation' => ['nullable', 'integer']]);
+        $data = $request->validate(['message' => ['required', 'string', 'max:20000'], 'conversation' => ['nullable', 'integer'], 'circle' => ['nullable', 'integer', 'exists:circles,id']]);
         $conversation = isset($data['conversation'])
             ? AiConversation::where('user_id', $request->user()->id)->findOrFail($data['conversation'])
             : new AiConversation(['user_id' => $request->user()->id, 'title' => mb_substr($data['message'], 0, 150), 'messages' => []]);
+        $conversation->circle_id = $data['circle'] ?? null;
         $companion->say($conversation, $data['message']);
 
         return response()->json($this->shown($conversation));
@@ -72,7 +77,19 @@ class CompanionController extends Controller
         $pending = collect($conversation->pending);
         $one = $pending->firstWhere('id', $data['file']) ?? abort(404);
 
-        if ($data['apply']) {
+        if ($data['apply'] && isset($one['site'])) {
+            $site = app(OtherSites::class)->in($conversation->circle_id, $request->user())->firstWhere('id', $one['site']);
+
+            try {
+                if (! $site) {
+                    throw new RuntimeException(__('That site is no longer in the circle.'));
+                }
+
+                app(OtherSites::class)->run($site, 'write_file', ['path' => $one['path'], 'contents' => $one['contents'], 'why' => $one['why']], $one['ref'], __('Approved: :why', ['why' => $one['why'] ?: $one['path']]), true);
+            } catch (RuntimeException $e) {
+                return response()->json(['message' => $e->getMessage()], 422);
+            }
+        } elseif ($data['apply']) {
             try {
                 Custom::check($one['path'], $one['contents']);
                 AiLog::record(__('Approved: :why', ['why' => $one['why'] ?: $one['path']]), 'companion', fn () => AiLog::write($one['path'], $one['contents']), Companion::model());
@@ -86,7 +103,7 @@ class CompanionController extends Controller
             'pending' => $pending->reject(fn (array $p) => $p['id'] === $one['id'])->values()->all(),
             // So the AI knows next time. Added only where it does not split a tool from its answer.
             'messages' => Companion::working($conversation) ? $conversation->messages
-                : [...$conversation->messages, ['role' => 'user', 'content' => ($data['apply'] ? 'I approved ' : 'I turned down ').$one['path'].'.'], ['role' => 'assistant', 'content' => $data['apply'] ? __('Applied.') : __('Left out.')]],
+                : [...$conversation->messages, ['role' => 'user', 'content' => ($data['apply'] ? 'I approved ' : 'I turned down ').$one['path'].(isset($one['site_name']) ? ' on '.$one['site_name'] : '').'.'], ['role' => 'assistant', 'content' => $data['apply'] ? __('Applied.') : __('Left out.')]],
         ]);
 
         return response()->json($this->shown($conversation));
@@ -133,17 +150,18 @@ class CompanionController extends Controller
 
             foreach ($message['tool_calls'] ?? [] as $call) {
                 $input = (array) json_decode($call['function']['arguments'] ?: '{}', true);
-                $lines[] = ['who' => 'tool', 'text' => trim(str_replace('_', ' ', $call['function']['name']).' '.implode(' ', array_filter([$input['type'] ?? null, $input['id'] ?? null, $input['path'] ?? $input['folder'] ?? $input['group'] ?? $input['name'] ?? null])))];
+                $lines[] = ['who' => 'tool', 'text' => trim(str_replace('_', ' ', $call['function']['name']).' '.implode(' ', array_filter([isset($input['site']) ? '('.$input['site'].')' : null, $input['type'] ?? null, $input['id'] ?? null, $input['path'] ?? $input['folder'] ?? $input['group'] ?? $input['name'] ?? null])))];
             }
         }
 
         return [
             'id' => $conversation->id,
+            'circle' => $conversation->circle_id,
             'lines' => $lines,
             'working' => Companion::working($conversation),
             'stopped' => $conversation->steps >= Companion::MOST_STEPS,
             'changed' => $conversation->ai_change_id,
-            'pending' => collect($conversation->pending)->map(fn (array $one) => $one + ['before' => is_file($full = Custom::path(substr($one['path'], 7))) ? file_get_contents($full) : null])->values(),
+            'pending' => array_values($conversation->pending ?? []),
         ];
     }
 }

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 /** One thing the AI was asked to do, and everything it changed doing it. */
 class AiChange extends Model
 {
-    protected $fillable = ['summary', 'source', 'model', 'user_id'];
+    protected $fillable = ['summary', 'source', 'model', 'user_id', 'ref'];
 
     public function user()
     {

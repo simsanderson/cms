@@ -78,3 +78,41 @@ test('it is kept from people, keys, the program\'s files and code that will not 
     $this->actingAs(person(Role::Admin, twoStep: true))->get('/admin/companion')->assertForbidden();
     expect(AiConversation::count())->toBe(0);
 });
+
+test('across a circle, each site does its own work and keeps its own log', function () {
+    $site = siteNamed('Second');
+    $circle = \App\Models\Circle::create(['name' => 'Both']);
+    $circle->sites()->attach($site);
+    Http::fake([
+        'openrouter.ai/*' => Http::sequence()
+            ->push(calls(['save_content', ['type' => 'page', 'site' => 'Second', 'values' => ['title' => 'News', 'slug' => 'news']]]))
+            ->push(['choices' => [['message' => ['content' => 'Done.']]]]),
+        '*/api/companion' => Http::response(['result' => ['saved' => true, 'id' => 7], 'pending' => []]),
+    ]);
+    $this->actingAs(person(Role::Owner, twoStep: true));
+    $talk = $this->postJson('/admin/companion', ['message' => 'Add news there', 'circle' => $circle->id])->json();
+    $this->postJson("/admin/companion/{$talk['id']}/step")->assertOk();
+
+    Http::assertSent(fn ($request) => str_ends_with($request->url(), '/api/companion') && $request['tool'] === 'save_content' && data_get($request->data(), 'input.values.slug') === 'news' && data_get($request->data(), 'input.site') === null);
+    // Nothing changed here.
+    expect(Page::where('slug', 'news')->exists())->toBeFalse()->and(AiChange::count())->toBe(0);
+});
+
+test('another site\'s companion is let in only when allowed, and what it does is logged', function () {
+    $site = siteNamed('Head');
+    $ask = fn (string $tool, array $input, bool $approved = false) => $this->withToken('Head')->postJson('/api/companion', ['tool' => $tool, 'input' => (object) $input, 'ref' => '1-1', 'ask' => 'Add news', 'approved' => $approved]);
+
+    $ask('list_content', ['type' => 'page'])->assertForbidden();
+    $site->update(['may_run_companion' => true]);
+
+    $ask('save_content', ['type' => 'page', 'values' => ['title' => 'News', 'slug' => 'news', 'body' => '<p>Hi</p>']])->assertOk()->assertJsonPath('result.saved', true);
+    $ask('save_content', ['type' => 'page', 'values' => ['title' => 'More', 'slug' => 'more']])->assertOk();
+    expect(AiChange::sole()->summary)->toBe('From Head: Add news')->and(AiChange::sole()->steps()->count())->toBe(2);
+
+    $code = ['path' => 'custom/routes.php', 'contents' => '<?php', 'why' => 'x'];
+    $ask('write_file', $code)->assertOk()->assertJsonPath('pending.0.path', 'custom/routes.php');
+    expect(is_file(Custom::path('routes.php')))->toBeFalse();
+    $ask('write_file', $code, true)->assertOk();
+    expect(is_file(Custom::path('routes.php')))->toBeTrue();
+    $ask('list_content', ['type' => 'user'])->assertOk()->assertJsonStructure(['result' => ['error']]);
+});

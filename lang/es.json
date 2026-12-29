@@ -2363,5 +2363,15 @@
     "A model name from OpenRouter.": "Un nombre de modelo de OpenRouter.",
     "Turn the site’s own code off": "Desactivar el código propio del sitio",
     "Use this file on your site: :path? You can undo it under AI changes.": "¿Usar este archivo en su sitio: :path? Puede deshacerlo en Cambios de la IA.",
-    "Delete this conversation? What it changed stays, and stays listed under AI changes.": "¿Eliminar esta conversación? Lo que cambió se mantiene y sigue en Cambios de la IA."
+    "Delete this conversation? What it changed stays, and stays listed under AI changes.": "¿Eliminar esta conversación? Lo que cambió se mantiene y sigue en Cambios de la IA.",
+    ":site did not answer.": ":site no respondió.",
+    ":site has to allow this one to use the companion there (Connected Sites, Edit there).": ":site tiene que permitir a este usar allí el asistente (Sitios conectados, Editar, allí).",
+    ":site could not do that. It may need updating.": ":site no pudo hacerlo. Puede que necesite actualizarse.",
+    "From :site: :ask": "De :site: :ask",
+    "That site’s companion may read and change this site’s content, look and own code.": "El asistente de ese sitio puede leer y cambiar el contenido, el aspecto y el código propio de este sitio.",
+    "That site is no longer in the circle.": "Ese sitio ya no está en el círculo.",
+    "Works on": "Trabaja en",
+    "This site only": "Solo este sitio",
+    "This site and the circle :name": "Este sitio y el círculo :name",
+    "What it changed on another site is listed, and undone, under AI changes there.": "Lo que cambió en otro sitio aparece, y se deshace, en Cambios de la IA de ese sitio."
 }

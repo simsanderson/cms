@@ -238,3 +238,6 @@ Companion (menu, owner only, with two-step sign-in): ask for changes in your own
 from Settings, Languages. It works on content, layout and a few settings, never people, orders, payments or keys, and
 every change is listed under AI changes. Code it writes goes in the site's own `custom/` folder, which updates never
 touch, and waits for your yes; if it fails it is turned off and you are told. Back up `custom/` with the site.
+
+The companion can work across a circle: pick it under "Works on". Each other site must first allow it (on that site:
+Connected Sites, Edit, "That site's companion may read and change..."), and lists and undoes the changes itself.

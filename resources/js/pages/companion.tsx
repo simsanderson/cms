@@ -7,18 +7,20 @@ import { Input } from '@/components/ui/input';
 import { api } from '@/lib/api';
 import { __ } from '@/lib/words';
 
-type Pending = { id: string; path: string; contents: string; why: string; before: string | null };
-type Conversation = { id: number; lines: { who: string; text: string }[]; working: boolean; stopped: boolean; changed: number | null; pending: Pending[] };
+type Pending = { id: string; path: string; contents: string; why: string; before: string | null; site_name?: string };
+type Conversation = { id: number; circle: number | null; lines: { who: string; text: string }[]; working: boolean; stopped: boolean; changed: number | null; pending: Pending[] };
 type Props = {
     ready: boolean; twoStep: boolean; model: string;
     conversations: { id: number; title: string }[];
     conversation: Conversation | null;
     custom: { exists: boolean; off: string | null };
+    circles: { id: number; name: string }[];
 };
 
-export default function Companion({ ready, twoStep, model, conversations, conversation, custom }: Props) {
+export default function Companion({ ready, twoStep, model, conversations, conversation, custom, circles }: Props) {
     const [talk, setTalk] = useState(conversation);
     const [words, setWords] = useState('');
+    const [circle, setCircle] = useState(String(conversation?.circle ?? ''));
     const [busy, setBusy] = useState(false);
     const [problem, setProblem] = useState('');
     const [asking, setAsking] = useState<Pending | null>(null);
@@ -27,7 +29,7 @@ export default function Companion({ ready, twoStep, model, conversations, conver
     const end = useRef<HTMLDivElement>(null);
     const chosen = useForm({ model });
 
-    useEffect(() => { setTalk(conversation); setProblem(''); }, [conversation?.id]);
+    useEffect(() => { setTalk(conversation); setCircle(String(conversation?.circle ?? '')); setProblem(''); }, [conversation?.id]);
     useEffect(() => { end.current?.scrollIntoView({ block: 'nearest' }); }, [talk?.lines.length, busy]);
     // Leaving the screen stops asking for more.
     useEffect(() => () => { stop.current = true; }, []);
@@ -56,7 +58,7 @@ export default function Companion({ ready, twoStep, model, conversations, conver
         setBusy(true);
         setProblem('');
         try {
-            const said = await api<Conversation>('/admin/companion', { method: 'POST', body: JSON.stringify({ message: words, conversation: talk?.id }) });
+            const said = await api<Conversation>('/admin/companion', { method: 'POST', body: JSON.stringify({ message: words, conversation: talk?.id, circle: circle ? Number(circle) : null }) });
             setTalk(said);
             setWords('');
             await carryOn(said);
@@ -113,7 +115,7 @@ export default function Companion({ ready, twoStep, model, conversations, conver
 
             {talk?.pending.map((file) => (
                 <div key={file.id} className="border-primary grid gap-2 rounded-lg border p-3">
-                    <p className="text-sm font-medium break-all">{file.path}</p>
+                    <p className="text-sm font-medium break-all">{file.site_name ? `${file.site_name}: ` : ''}{file.path}</p>
                     <p className="text-sm">{file.why}</p>
                     <pre className="bg-muted max-h-72 overflow-auto rounded-md p-2 text-xs">{file.contents}</pre>
                     {file.before !== null && (
@@ -129,8 +131,17 @@ export default function Companion({ ready, twoStep, model, conversations, conver
             {problem && <p className="text-destructive text-sm">{problem}</p>}
             {talk?.stopped && <p className="text-sm">{__('It has taken many steps. Say “go on” if you want it to continue.')}</p>}
             {talk?.changed && !busy && <p className="text-sm"><Link className="underline" href="/admin/ai-changes">{__('See or undo what changed')}</Link></p>}
+            {talk?.circle && !busy && <p className="text-muted-foreground text-sm">{__('What it changed on another site is listed, and undone, under AI changes there.')}</p>}
 
             <form onSubmit={send} className="grid gap-2">
+                {circles.length > 0 && (
+                    <Row label={__('Works on')} htmlFor="circle">
+                        <select id="circle" className={boxed} value={circle} onChange={(e) => setCircle(e.target.value)}>
+                            <option value="">{__('This site only')}</option>
+                            {circles.map((one) => <option key={one.id} value={String(one.id)}>{__('This site and the circle :name', { name: one.name })}</option>)}
+                        </select>
+                    </Row>
+                )}
                 <textarea className={boxed} rows={3} value={words} onChange={(e) => setWords(e.target.value)} placeholder={__('What would you like done?')} aria-label={__('What would you like done?')} maxLength={20000} />
                 <div className="flex gap-2">
                     <Button type="submit" disabled={busy || !ready || !twoStep || !words.trim()}>{__('Send')}</Button>

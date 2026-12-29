@@ -9,6 +9,7 @@ use App\Services\AiLog;
 use App\Services\Custom;
 use App\Services\Design;
 use App\Services\Theme;
+use Illuminate\Support\Collection;
 use RuntimeException;
 
 /** What the companion can do. Everything that changes something is logged by being run inside AiLog. */
@@ -20,15 +21,18 @@ class Tools
     /** Folders of the program it may read, to learn how things work. Never where secrets are. */
     private const READABLE = '~^(app|routes|resources|database/migrations|docs|custom)(/[A-Za-z0-9_\-. ]+)*$~';
 
-    /** @var list<array{id: string, path: string, contents: string, why: string}> code waiting for the owner */
+    /** @var list<array<string, mixed>> code waiting for the owner */
     public array $pending = [];
 
+    /** The other sites it may work on, by the name the AI uses, and which request this is. */
+    public function __construct(private ?Collection $sites = null, private string $ref = '', private string $ask = '') {}
+
     /** @return list<array<string, mixed>> */
-    public static function definitions(): array
+    public static function definitions(array $sites = []): array
     {
         $tool = fn (string $name, string $description, array $properties, array $required = []) => ['type' => 'function', 'function' => [
             'name' => $name, 'description' => $description,
-            'parameters' => ['type' => 'object', 'properties' => (object) $properties, 'required' => $required],
+            'parameters' => ['type' => 'object', 'properties' => (object) ($sites ? $properties + ['site' => ['type' => 'string', 'enum' => $sites, 'description' => 'Which other site to work on. Leave out for this one.']] : $properties), 'required' => $required],
         ]];
         $text = fn (string $description) => ['type' => 'string', 'description' => $description];
         $type = ['type' => 'string', 'enum' => array_keys(Content::TYPES)];
@@ -55,6 +59,12 @@ class Tools
 
     public function run(string $name, array $input): array
     {
+        if (filled($input['site'] ?? null)) {
+            return $this->elsewhere($name, $input);
+        }
+
+        unset($input['site']);
+
         return match ($name) {
             'list_content' => ['records' => Content::list((string) ($input['type'] ?? ''), $input['search'] ?? null)],
             'read_content' => Content::read((string) ($input['type'] ?? ''), (int) ($input['id'] ?? 0)),
@@ -72,6 +82,22 @@ class Tools
             'write_file' => $this->write((string) ($input['path'] ?? ''), (string) ($input['contents'] ?? ''), (string) ($input['why'] ?? '')),
             default => throw new RuntimeException("There is no tool $name."),
         };
+    }
+
+    private function elsewhere(string $name, array $input): array
+    {
+        $site = $this->sites?->get((string) $input['site']) ?? throw new RuntimeException('That site is not in the circle being worked on.');
+        $label = (string) $input['site'];
+        unset($input['site']);
+        $answer = app(OtherSites::class)->run($site, $name, $input, $this->ref, $this->ask);
+
+        // Waits here, for the same yes as a file of this site.
+        foreach ($answer['pending'] as $one) {
+            $this->pending[] = ['id' => bin2hex(random_bytes(6)), 'path' => (string) ($one['path'] ?? ''), 'contents' => (string) ($one['contents'] ?? ''),
+                'why' => (string) ($one['why'] ?? ''), 'before' => $one['before'] ?? null, 'site' => $site->id, 'site_name' => $label, 'ref' => $this->ref];
+        }
+
+        return $answer['result'];
     }
 
     private function group(array $input): string
@@ -156,8 +182,9 @@ class Tools
         }
 
         // Code runs on the server or in visitors' browsers, so a person looks at it first.
-        $this->pending = [...array_values(array_filter($this->pending, fn (array $one) => $one['path'] !== $path)),
-            ['id' => bin2hex(random_bytes(6)), 'path' => $path, 'contents' => $contents, 'why' => mb_substr($why, 0, 300)]];
+        $full = $this->full($path);
+        $this->pending = [...array_values(array_filter($this->pending, fn (array $one) => $one['path'] !== $path || isset($one['site']))),
+            ['id' => bin2hex(random_bytes(6)), 'path' => $path, 'contents' => $contents, 'why' => mb_substr($why, 0, 300), 'before' => is_file($full) ? file_get_contents($full) : null]];
 
         return ['waiting' => 'The owner has been shown this file and must approve it before it is used.'];
     }
