@@ -59,7 +59,7 @@ test('courses, tests, plans and students come over, and nobody is told', functio
         'site' => 'https://old.example', 'library_category' => 'Videos', 'library_levels' => ['11' => 1], 'subscription' => ['monthly' => 20, 'yearly' => 180],
         'programs' => [['title' => 'Diploma', 'level' => 4, 'awaiting' => 5, 'category' => 'Diploma', 'price' => 100, 'library' => true]],
         'people' => [
-            ['id' => 100, 'email' => 'ann@example.com', 'name' => 'Ann', 'roles' => ['subscriber'], 'levels' => [['id' => 4, 'start' => '2026-01-01']]],
+            ['id' => 100, 'email' => 'ann@example.com', 'name' => 'Ann', 'registered' => ['gmt' => '2025-05-01 10:00:00'], 'roles' => ['subscriber'], 'levels' => [['id' => 4, 'start' => '2026-01-01']]],
             ['id' => 101, 'email' => 'bo@example.com', 'name' => 'Bo', 'roles' => ['subscriber'], 'levels' => [['id' => 11, 'start' => '2026-01-01']]],
             ['id' => 102, 'email' => 'cy@example.com', 'name' => 'Cy', 'roles' => ['subscriber'], 'levels' => [['id' => 5]]],
             ['id' => 103, 'email' => 'boss@example.com', 'name' => 'Boss', 'roles' => ['administrator']],

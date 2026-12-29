@@ -338,7 +338,9 @@ class TutorImport
         $user = User::where('email', $email)->first();
 
         if (! $user) {
-            $made = CarbonImmutable::parse($person['registered'] ?? 'now');
+            // A date, or one given both ways, of which the one in universal time is taken.
+            $when = $person['registered'] ?? null;
+            $made = CarbonImmutable::parse((is_array($when) ? ($when['gmt'] ?? null) : $when) ?: 'now', 'UTC');
             $user = new User;
             $user->timestamps = false;
             $user->forceFill([
