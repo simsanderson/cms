@@ -18,7 +18,7 @@ class Questions
             "$name.*.label" => ['required', 'string', 'max:200'],
             "$name.*.type" => ['required', Rule::in(Form::TYPES)],
             "$name.*.required" => ['boolean'],
-            "$name.*.options" => ['nullable', 'array', 'max:100'],
+            "$name.*.options" => ['nullable', 'array', 'max:300'],
             "$name.*.options.*" => ['nullable', 'string', 'max:200'],
         ];
     }
