@@ -274,6 +274,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::get('/media', [MediaController::class, 'index']);
         Route::get('/media/browse', [MediaController::class, 'browse']);
         Route::post('/media', [MediaController::class, 'store']);
+        Route::post('/media/piece', [MediaController::class, 'piece']);
         Route::put('/media/{media}', [MediaController::class, 'update']);
         Route::delete('/media/{media}', [MediaController::class, 'destroy']);
     });

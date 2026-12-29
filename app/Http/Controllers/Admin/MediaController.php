@@ -13,6 +13,9 @@ use App\Services\MediaLibrary;
 use App\Support\Audience;
 use App\Support\Notice;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\File;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -48,6 +51,59 @@ class MediaController extends Controller
         Notice::success(__('Uploaded'));
 
         return back();
+    }
+
+    /** One piece of a file. A host takes only so much at once, so large files come a little at a time. */
+    public function piece(Request $request, MediaLibrary $library)
+    {
+        $data = $request->validate([
+            'id' => ['required', 'uuid'], 'name' => ['required', 'string', 'max:255'],
+            'offset' => ['required', 'integer', 'min:0'], 'total' => ['required', 'integer', 'min:1', 'max:'.(MediaLibrary::MAX_LARGE_KILOBYTES * 1024)],
+            'piece' => ['required', 'file', 'max:2048'],
+        ], ['total.max' => __('That file is too large.')]);
+
+        $folder = storage_path('app/private/pieces');
+        File::ensureDirectoryExists($folder);
+        $path = $folder.'/'.$request->user()->id.'-'.$data['id'];
+        $offset = (int) $data['offset'];
+        $total = (int) $data['total'];
+        $piece = $request->file('piece');
+
+        if ($offset === 0) {
+            // What was abandoned half way is cleared out.
+            foreach (File::files($folder) as $old) {
+                if ($old->getMTime() < time() - 86400) {
+                    File::delete($old->getPathname());
+                }
+            }
+            File::delete($path);
+        }
+
+        clearstatcache();
+        abort_unless((is_file($path) ? filesize($path) : 0) === $offset && $offset + $piece->getSize() <= $total, 409, __('The upload was interrupted. Try again.'));
+        File::append($path, $piece->getContent());
+        clearstatcache();
+
+        if (filesize($path) < $total) {
+            return response()->json([]);
+        }
+
+        try {
+            $file = new UploadedFile($path, $data['name'], null, null, true);
+            $type = (string) $file->getMimeType();
+
+            if (! isset(MediaLibrary::TYPES[$type])) {
+                throw ValidationException::withMessages(['piece' => __('That kind of file cannot be uploaded.')]);
+            }
+            // A picture is opened to make its small copy, which a very large one cannot be.
+            if (str_starts_with($type, 'image/') && $total > MediaLibrary::MAX_KILOBYTES * 1024) {
+                throw ValidationException::withMessages(['piece' => __('That file is too large.')]);
+            }
+
+            return response()->json(['added' => $this->shape($library->add($file))]);
+        } finally {
+            File::delete($path);
+        }
     }
 
     public function update(Request $request, Media $media, FileAccess $access)

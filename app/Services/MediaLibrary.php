@@ -30,6 +30,9 @@ class MediaLibrary
 
     public const MAX_KILOBYTES = 20480;
 
+    /** A sold or handed-out file sent in pieces. Pictures keep to the smaller size. */
+    public const MAX_LARGE_KILOBYTES = 1048576;
+
     public function add(UploadedFile $file): Media
     {
         $type = (string) $file->getMimeType();

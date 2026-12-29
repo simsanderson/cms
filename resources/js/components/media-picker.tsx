@@ -3,6 +3,7 @@ import { Modal } from '@/components/modal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { api } from '@/lib/api';
+import { upload as send } from '@/lib/upload';
 import { __ } from '@/lib/words';
 
 export type Media = {
@@ -24,6 +25,7 @@ export function MediaPicker({ onClose, onPick, any = false }: { onClose: () => v
     const [lastPage, setLastPage] = useState(1);
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
+    const [percent, setPercent] = useState(0);
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -37,13 +39,12 @@ export function MediaPicker({ onClose, onPick, any = false }: { onClose: () => v
 
     const upload = async (chosen: FileList | null) => {
         if (!chosen?.length) return;
-        const body = new FormData();
-        Array.from(chosen).forEach((file) => body.append('files[]', file));
         setBusy(true);
+        setPercent(0);
         setError('');
 
         try {
-            const { added } = await api<{ added: Media[] }>('/admin/media', { method: 'POST', body });
+            const added = await send(Array.from(chosen), setPercent);
             onPick(added[0]);
         } catch (e) {
             setError((e as Error).message);
@@ -59,7 +60,7 @@ export function MediaPicker({ onClose, onPick, any = false }: { onClose: () => v
                     onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
                 <Button asChild variant="outline">
                     <label>
-                        {busy ? __('Uploading') : __('Upload')}
+                        {busy ? `${__('Uploading')} ${percent}%` : __('Upload')}
                         <input type="file" accept={any ? undefined : 'image/jpeg,image/png,image/gif,image/webp,image/avif'} className="sr-only" disabled={busy} onChange={(e) => upload(e.target.files)} />
                     </label>
                 </Button>

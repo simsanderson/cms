@@ -2495,5 +2495,6 @@
     "At first": "Al principio",
     "Folded up": "Plegado",
     "Files": "Archivos",
-    ":count file|:count files": ":count archivo|:count archivos"
+    ":count file|:count files": ":count archivo|:count archivos",
+    "The upload was interrupted. Try again.": "Se interrumpió la subida. Inténtelo de nuevo."
 }

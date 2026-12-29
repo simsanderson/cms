@@ -7,6 +7,7 @@ import { Pager } from '@/components/pager';
 import { PictureMaker } from '@/components/picture-maker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { upload } from '@/lib/upload';
 import { __ } from '@/lib/words';
 
 type Choice = { value: string; label: string };
@@ -45,7 +46,21 @@ export default function MediaLibrary({ files, audiences, page, lastPage, search,
     const [making, setMaking] = useState(false);
     const [term, setTerm] = useState(search);
     const [open, setOpen] = useState<Media | null>(null);
-    const upload = useForm<{ files: File[] }>({ files: [] });
+    const [percent, setPercent] = useState<number | null>(null);
+    const [error, setError] = useState('');
+    const take = async (chosen: File[]) => {
+        setError('');
+        setPercent(0);
+
+        try {
+            await upload(chosen, setPercent);
+        } catch (e) {
+            setError((e as Error).message);
+        } finally {
+            setPercent(null);
+            router.reload();
+        }
+    };
 
     return (
         <>
@@ -55,20 +70,18 @@ export default function MediaLibrary({ files, audiences, page, lastPage, search,
                 {canMake && <Button variant="outline" onClick={() => setMaking(true)}>{__('Make a picture')}</Button>}
                 <Button asChild>
                     <label>
-                        {upload.processing ? __('Uploading') : __('Upload')}
-                        <input type="file" multiple className="sr-only" disabled={upload.processing}
+                        {percent === null ? __('Upload') : `${__('Uploading')} ${percent}%`}
+                        <input type="file" multiple className="sr-only" disabled={percent !== null}
                             accept="image/jpeg,image/png,image/gif,image/webp,image/avif,application/pdf,audio/mpeg,video/mp4,video/webm,.docx,.xlsx,.pptx,.odt,.doc,.zip"
                             onChange={(e) => {
                                 const chosen = Array.from(e.target.files ?? []);
                                 e.target.value = '';
-                                if (!chosen.length) return;
-                                upload.transform(() => ({ files: chosen }));
-                                upload.post('/admin/media', { forceFormData: true, preserveScroll: true });
+                                if (chosen.length) take(chosen);
                             }} />
                     </label>
                 </Button>
             </div>
-            {Object.values(upload.errors).map((error) => <p key={String(error)} className="text-destructive mt-2 text-sm">{String(error)}</p>)}
+            {error && <p className="text-destructive mt-2 text-sm">{error}</p>}
             <form className="mt-4 max-w-xs" onSubmit={(e) => { e.preventDefault(); router.get('/admin/media', term ? { search: term } : {}, { preserveState: true }); }}>
                 <Input type="search" value={term} onChange={(e) => setTerm(e.target.value)} placeholder={__('Search')} aria-label={__('Search')} />
             </form>
