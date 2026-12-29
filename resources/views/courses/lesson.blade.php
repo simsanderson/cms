@@ -3,7 +3,7 @@
         <p><a href="{{ url('/courses/'.$course->slug) }}">{{ $course->shown('title') }}</a> · {{ __('Lesson :number of :total', ['number' => $lessons->search(fn ($one) => $one->id === $lesson->id) + 1, 'total' => $lessons->count()]) }}</p>
         @php($file = fn ($media) => url('/courses/'.$course->slug.'/'.$lesson->id.'/file/'.$media->id))
         @if ($embed = \App\Support\VideoLink::embed($lesson->video_url))
-            <iframe src="{{ $held ? $embed.(str_contains($embed, '?') ? '&' : '?').(str_contains($embed, 'youtube') ? 'enablejsapi=1&disablekb=1&origin='.urlencode(request()->getSchemeAndHttpHost()) : 'api=1') : $embed }}" @if ($held) data-watch @endif title="{{ $lesson->shown('title') }}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+            <iframe src="{{ $held ? $embed.(str_contains($embed, '?') ? '&' : '?').(str_contains($embed, 'youtube') ? 'enablejsapi=1&disablekb=1&origin='.urlencode(request()->getSchemeAndHttpHost()) : 'api=1') : $embed }}" @if ($held) data-watch @endif title="{{ $lesson->shown('title') }}" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
         @endif
         @if ($lesson->video)
             <video controls preload="metadata" @if ($held) data-watch controlslist="nodownload" @endif src="{{ $file($lesson->video) }}" aria-label="{{ $lesson->shown('title') }}"></video>
