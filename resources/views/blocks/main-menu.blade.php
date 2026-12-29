@@ -1,6 +1,7 @@
 @php($menu = \App\Models\MenuItem::tree('header'))
 @if ($menu->isNotEmpty())
     <nav @class(['menu', 'panel' => $p['submenus'] === 'panel', 'capitals' => $p['letters'] === 'capitals']) id="site-menu" aria-label="{{ __('Menu') }}">
+        <button type="button" class="drawer-close" aria-label="{{ __('Close menu') }}" title="{{ __('Close menu') }}">&times;</button>
         <ul>
             @foreach ($menu as $entry)
                 <li>

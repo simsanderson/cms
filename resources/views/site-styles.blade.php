@@ -35,7 +35,11 @@
         /* The script keeps one line and moves the rest under More; without it the links wrap. */
         .menu.fit > ul { flex-wrap: nowrap; }
         .menu li { display: flex; align-items: center; gap: .2rem; position: relative; white-space: nowrap; }
-        .menu li[hidden], .burger { display: none; }
+        .menu li[hidden], .burger, .menu .drawer-close { display: none; }
+        html.menu-open { overflow: hidden; }
+        @keyframes drawer { from { transform: translateX(100%); } }
+        [dir="rtl"] .menu.fit.open { animation-name: none; }
+        @media (prefers-reduced-motion: reduce) { .menu.fit.open { animation: none; } }
         .menu summary { list-style: none; cursor: pointer; padding: .5rem .5rem; margin-block: -.5rem; }
         .menu summary::-webkit-details-marker { display: none; }
         .menu details li a, .menu details li button { display: block; padding-block: .3rem; }
@@ -50,16 +54,22 @@
             .menu > ul { justify-content: flex-start; }
             .menu li { position: static; }
             .menu details ul { inset-inline: 0; }
-            /* With the script, a phone gets a button that opens the whole menu as a list. */
+            /* With the script, a phone gets a button that slides the menu in from the side. */
             .menu.fit { display: none; }
-            .menu.fit.open { display: block; }
             .menu.fit + .burger { display: inline-block; }
-            header .name { margin-inline-end: auto; }
+            .menu.fit.open { display: block; position: fixed; inset-block: 0; inset-inline-end: 0; z-index: 61; width: min(20rem, 85vw); box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-3) var(--space-4) var(--space-6); background: var(--color-surface); box-shadow: var(--shadow-raised); text-align: start; animation: drawer .2s ease-out; }
+            .menu-shade { position: fixed; inset: 0; z-index: 60; background: #0008; }
+            .menu.fit.open .drawer-close { display: block; margin-inline-start: auto; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; font-size: 1.8rem; line-height: 1; }
             .menu.fit > ul { display: block; }
-            .menu.fit li { display: block; padding: .45rem 0; white-space: normal; border-top: 1px solid var(--color-line); }
-            .menu.fit details > summary { display: none; }
-            .menu.fit details > ul { position: static; display: block; border: 0; max-height: none; padding: 0; padding-inline-start: 1rem; }
+            .menu.fit li { display: block; position: relative; padding: 0; white-space: normal; border-top: 1px solid var(--color-line); }
+            .menu.fit li > a, .menu.fit li button:not(.drawer-close) { display: block; padding-block: .75rem; }
+            .menu.fit > ul > li > a { padding-inline-end: 3rem; }
+            .menu.fit details > summary { display: grid; place-items: center; position: absolute; top: 0; inset-inline-end: 0; width: 2.75rem; height: 2.75rem; margin: 0; padding: 0; }
+            .menu.fit details[open] > summary { transform: rotate(180deg); }
+            .menu.fit details > ul { position: static; display: block; columns: 1; min-width: 0; max-height: none; border: 0; box-shadow: none; background: none; padding: 0; padding-inline-start: 1rem; }
+            .menu.fit details:not([open]) > ul { display: none; }
             .menu.fit details li { border: 0; }
+            .menu.fit details li > a { padding-block: .5rem; }
         }
         footer { border-top: 1px solid var(--color-line); font-size: var(--text-small); background: var(--color-footer, none); color: var(--color-on-footer, inherit); }
         footer .copyright { color: var(--color-on-footer, var(--color-muted)); }
