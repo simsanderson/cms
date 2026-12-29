@@ -23,7 +23,9 @@ class MediaLibrary
         'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => 'xlsx',
         'application/vnd.openxmlformats-officedocument.presentationml.presentation' => 'pptx',
-        'application/vnd.oasis.opendocument.text' => 'odt',
+        'application/vnd.oasis.opendocument.text' => 'odt', 'application/msword' => 'doc',
+        // Sets of handouts and songs. Only ever downloaded: the server never opens one.
+        'application/zip' => 'zip',
     ];
 
     public const MAX_KILOBYTES = 20480;

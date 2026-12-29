@@ -57,7 +57,7 @@ export default function MediaLibrary({ files, audiences, page, lastPage, search,
                     <label>
                         {upload.processing ? __('Uploading') : __('Upload')}
                         <input type="file" multiple className="sr-only" disabled={upload.processing}
-                            accept="image/jpeg,image/png,image/gif,image/webp,image/avif,application/pdf,audio/mpeg,video/mp4,video/webm,.docx,.xlsx,.pptx,.odt"
+                            accept="image/jpeg,image/png,image/gif,image/webp,image/avif,application/pdf,audio/mpeg,video/mp4,video/webm,.docx,.xlsx,.pptx,.odt,.doc,.zip"
                             onChange={(e) => {
                                 const chosen = Array.from(e.target.files ?? []);
                                 e.target.value = '';

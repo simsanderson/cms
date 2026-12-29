@@ -22,6 +22,9 @@ use Throwable;
  */
 class WordPressImport
 {
+    /** A file already on the old site may be bigger than one uploaded through a browser. */
+    private const LARGEST = 209715200;
+
     /** Pages WordPress and its shop need for themselves; this site has its own. */
     private const THEIRS = ['cart', 'checkout', 'my-account', 'shop', 'wpforms-preview', 'account', 'register', 'login'];
 
@@ -237,6 +240,9 @@ class WordPressImport
     /** Where an address on the old site is found on this one. */
     private function here(string $url): string
     {
+        // A stray quote typed into an old link.
+        $url = preg_replace('~(%22|")+$~', '', $url);
+
         if (str_contains($url, '/wp-content/uploads/') && isset($this->files[$this->stem($url)])) {
             return $this->files[$this->stem($url)];
         }
@@ -418,13 +424,20 @@ class WordPressImport
         $temp = tempnam(sys_get_temp_dir(), 'cms');
 
         try {
-            $response = Http::timeout(120)->withoutRedirecting()->withUserAgent('cms-import')->get($address);
+            // Straight to disk: a large recording would not fit in a small host's memory.
+            $response = Http::timeout(600)->withoutRedirecting()->withUserAgent('cms-import')->sink($temp)->get($address);
+            clearstatcache(true, $temp);
 
-            if (! $response->successful() || strlen($response->body()) > MediaLibrary::MAX_KILOBYTES * 1024) {
+            // A test's answer is not written to the file, so it is put there.
+            if (filesize($temp) === 0) {
+                file_put_contents($temp, $response->body());
+                clearstatcache(true, $temp);
+            }
+
+            if (! $response->successful() || filesize($temp) > self::LARGEST) {
                 return null;
             }
 
-            file_put_contents($temp, $response->body());
             $file = new UploadedFile($temp, basename(rawurldecode((string) parse_url($address, PHP_URL_PATH))), null, null, true);
 
             if (! isset(MediaLibrary::TYPES[(string) $file->getMimeType()])) {
