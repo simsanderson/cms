@@ -76,7 +76,9 @@ class MenuItem extends Model
     {
         $items = static::where('location', $location)->with(['page', 'post'])->orderBy('position')->get();
         $audience = new Audience(auth()->user());
+        // Signing out is in the account menu under their picture, so the header says it only there.
         $live = fn (self $item) => $audience->allows($item->audience)
+            && ($item->url !== self::ACCOUNT || $location === 'footer' || auth()->guest())
             && ($item->url !== self::REGISTER || (auth()->guest() && Registration::allowed()))
             && ($item->page_id === null || ($item->page?->published && $audience->allows($item->page->audience)))
             && ($item->post_id === null || ($item->post?->published && $audience->allows($item->post->audience)));

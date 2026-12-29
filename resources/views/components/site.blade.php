@@ -26,7 +26,7 @@
         <header>
             {!! $header !!}
             {{-- A header the site laid out without it still has the way to their own page. --}}
-            @if (auth()->check() && ! str_contains($header, 'class="member-number"'))
+            @if (auth()->check() && ! str_contains($header, 'account-menu'))
                 @include('blocks.member-number')
             @endif
         </header>

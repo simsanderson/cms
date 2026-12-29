@@ -106,5 +106,5 @@ test('editors write tests, and one with a question that cannot be marked is refu
 
     $this->get("/admin/work/{$work->id}/edit")->assertOk();
     $this->get("/admin/courses/{$course->id}/edit")->assertOk();
-    $this->get('/courses/grief')->assertSee('Assignments and tests');
+    $this->get('/courses/grief')->assertSee('Test: T');
 });

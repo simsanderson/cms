@@ -2515,5 +2515,13 @@
     "Your picture has been removed.": "Se quitó su foto.",
     "Your picture": "Su foto",
     "Save picture": "Guardar foto",
-    "Remove picture": "Quitar foto"
+    "Remove picture": "Quitar foto",
+    "Your progress": "Su avance",
+    ":percent% complete": ":percent% completado",
+    "Course contents": "Contenido del curso",
+    "Read it here": "Leerlo aquí",
+    "Well done!": "¡Muy bien!",
+    "Look through the lessons again": "Repasar las lecciones",
+    ":count assignment or test|:count assignments and tests": ":count tarea o examen|:count tareas y exámenes",
+    "Certificate when you finish": "Certificado al terminar"
 }

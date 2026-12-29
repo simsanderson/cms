@@ -13,6 +13,8 @@
             @if ($finished)
                 <p class="sent">{{ __('You have finished this program.') }}</p>
             @elseif ($complete->isNotEmpty())
+                @include('courses.styles')
+                @include('courses.bar', ['progress' => (object) ['done' => $complete->count(), 'of' => $courses->count()]])
                 <p class="sent">{{ __('You have completed :done of :total courses.', ['done' => $complete->count(), 'total' => $courses->count()]) }}</p>
             @endif
             <ol class="shop course-cards">

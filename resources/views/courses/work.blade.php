@@ -1,5 +1,9 @@
 <x-templated :edit="'/admin/work/'.$work->id.'/edit'" type="course" :title="$work->shown('title')">
-    <div class="lesson form">
+    @include('courses.styles')
+    @php($o = \App\Support\Outline::for($course, auth()->user()))
+    <div class="learn">
+    @include('courses.side', ['on' => $work->id])
+    <div class="stage lesson form">
         <p><a href="{{ url('/courses/'.$course->slug) }}">{{ $course->shown('title') }}</a> · {{ $work->kind === 'test' ? __('Test') : __('Assignment') }}</p>
         {!! \App\Support\Html::clean($work->shown('body')) !!}
         @if ($work->kind === 'test')
@@ -7,7 +11,7 @@
         @endif
 
         @foreach ($handed as $one)
-            <section class="handed">
+            <section class="handed card-box">
                 <h2>{{ $one->statusLabel() }}@if ($one->score !== null) · {{ $one->score }}%@endif</h2>
                 <p class="note">{{ $one->created_at->translatedFormat('j F Y') }}</p>
                 @if ($one->comment)<p><strong>{{ __('Comment:') }}</strong> {!! nl2br(e($one->comment)) !!}</p>@endif
@@ -58,5 +62,6 @@
                 <button type="submit">{{ __('Hand in') }}</button>
             </form>
         @endif
+    </div>
     </div>
 </x-templated>

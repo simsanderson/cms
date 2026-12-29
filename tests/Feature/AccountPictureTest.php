@@ -35,3 +35,11 @@ test('a picture goes with the person, and only pictures are taken', function () 
     $user->delete();
     Storage::disk('uploads')->assertMissing($path);
 });
+
+test('signed in, the header has one avatar and keeps signing out to it', function () {
+    App\Models\MenuItem::create(['location' => 'header', 'url' => App\Models\MenuItem::ACCOUNT, 'position' => 0]);
+
+    $html = $this->actingAs(person(Role::Member))->get('/account')->getContent();
+
+    expect(substr_count($html, 'member-number account-menu'))->toBe(1)->and(substr_count($html, 'action="'.route('logout').'"'))->toBe(1);
+});
