@@ -12,7 +12,9 @@ use App\Support\Search;
 use App\Support\VideoLink;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Throwable;
 
 /**
@@ -37,7 +39,7 @@ class LibraryController extends Controller
             ->orderByRaw('topic is null')->orderBy('topic')->orderByRaw('case when topic is null then -id else id end')->paginate(48)->withQueryString();
 
         return $this->page('library.index', [
-            'videos' => $videos, 'search' => $search, 'topic' => $topic, 'speaker' => $speaker,
+            'videos' => $videos, 'watched' => $this->watchedBy($request), 'search' => $search, 'topic' => $topic, 'speaker' => $speaker,
             'topics' => $this->shown()->whereNotNull('topic')->distinct()->orderBy('topic')->pluck('topic'),
             'speakers' => $this->shown()->whereNotNull('speaker')->distinct()->orderBy('speaker')->pluck('speaker'),
         ], $request, $library, $subscriptions);
@@ -51,7 +53,49 @@ class LibraryController extends Controller
             return redirect('/library');
         }
 
-        return $this->page('library.show', ['video' => $video, 'embed' => VideoLink::embed($video->video_url)], $request, $library, $subscriptions);
+        $mine = $request->user() ? DB::table('video_watching')->where('user_id', $request->user()->id)->where('video_id', $video->id)->first() : null;
+
+        return $this->page('library.show', ['video' => $video, 'embed' => VideoLink::embed($video->video_url), 'mine' => $mine], $request, $library, $subscriptions);
+    }
+
+    /** The player saying where they are in a video, or that it reached the end. */
+    public function watched(Request $request, string $slug, Library $library)
+    {
+        $video = $this->shown()->where('slug', $slug)->firstOrFail();
+        abort_unless($library->access($request->user())->open, 403);
+        $data = $request->validate([
+            'source' => ['required', Rule::in(['file', 'link'])],
+            'seconds' => ['required', 'integer', 'min:0', 'max:86400'],
+            'ended' => ['required', 'boolean'],
+        ]);
+        // Where they are now, not the furthest: nothing is held back here. Once watched stays watched.
+        $this->keep($request, $video, ['seconds' => (int) $data['seconds']] + ($data['ended'] ? ['watched' => true] : []));
+
+        return response()->json(['watched' => in_array($video->id, $this->watchedBy($request), true)]);
+    }
+
+    /** Marked by hand, either way. */
+    public function mark(Request $request, string $slug, Library $library)
+    {
+        $video = $this->shown()->where('slug', $slug)->firstOrFail();
+        abort_unless($library->access($request->user())->open, 403);
+        $watched = $request->boolean('watched');
+        $this->keep($request, $video, ['watched' => $watched] + ($watched ? [] : ['seconds' => 0]));
+
+        return redirect('/library/'.$video->slug);
+    }
+
+    private function keep(Request $request, Video $video, array $values): void
+    {
+        $row = ['user_id' => $request->user()->id, 'video_id' => $video->id];
+        DB::table('video_watching')->insertOrIgnore($row + ['updated_at' => now()]);
+        DB::table('video_watching')->where($row)->update($values + ['updated_at' => now()]);
+    }
+
+    /** @return list<int> the videos this person has watched */
+    private function watchedBy(Request $request): array
+    {
+        return $request->user() ? DB::table('video_watching')->where('user_id', $request->user()->id)->where('watched', true)->pluck('video_id')->map(fn ($id) => (int) $id)->all() : [];
     }
 
     /** The picture on the list, which everyone who sees the list sees. */

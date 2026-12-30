@@ -24,6 +24,7 @@
                     <{{ $access->open ? 'a href='.url('/library/'.$video->slug) : 'div' }}>
                         <span class="video-still">@if ($video->image)<img src="{{ $video->image->url }}" alt="" loading="lazy">@elseif (\App\Services\Stills::has($video))<img src="{{ url('/library/'.$video->slug.'/still') }}" alt="" loading="lazy">@endif @if ($access->open)<span aria-hidden="true">▶</span>@endif</span>
                         <strong>{{ $video->shown('title') }}</strong>
+                        @if (in_array($video->id, $watched, true))<span class="video-done">✓ {{ __('Watched') }}</span>@endif
                         @if ($video->speaker)<span class="note">{{ $video->speaker }}</span>@endif
                         @if ($access->open)<span class="video-watch">{{ __('Watch') }}</span>@endif
                     </{{ $access->open ? 'a' : 'div' }}>

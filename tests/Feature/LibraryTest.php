@@ -173,3 +173,26 @@ test('a whole YouTube playlist can be shown', function () {
         ->and(App\Support\VideoLink::embed('https://www.youtube.com/embed/videoseries?list=PLabcdefghij123'))->toBe('https://www.youtube.com/embed/videoseries?list=PLabcdefghij123')
         ->and(App\Support\VideoLink::embed('https://youtu.be/dQw4w9WgXcQ'))->toBe('https://www.youtube.com/embed/dQw4w9WgXcQ');
 });
+
+test('the library keeps what each member has watched, and only for those who have it', function () {
+    $one = video();
+    $level = MemberLevel::create(['name' => 'Viewers', 'rank' => 1, 'library' => true]);
+    $user = person(Role::Member);
+    $user->update(['member_level_id' => $level->id]);
+    $send = fn (int $seconds, bool $ended) => $this->postJson('/library/hope/watched', ['source' => 'link', 'seconds' => $seconds, 'ended' => $ended]);
+
+    $this->actingAs($user);
+    $send(300, false)->assertOk()->assertJson(['watched' => false]);
+    // Going back is kept too: it is where they are.
+    $send(100, false)->assertOk();
+    expect((int) DB::table('video_watching')->value('seconds'))->toBe(100);
+    $send(600, true)->assertJson(['watched' => true]);
+    $send(20, false)->assertJson(['watched' => true]);
+    $this->get('/library')->assertSee('class="video-done"', false);
+    $this->get('/library/hope')->assertSee('Mark as not watched');
+
+    $this->post('/library/hope/mark', ['watched' => 0])->assertRedirect('/library/hope');
+    $this->get('/library')->assertDontSee('class="video-done"', false);
+
+    $this->actingAs(person(Role::Member))->postJson('/library/hope/watched', ['source' => 'link', 'seconds' => 1, 'ended' => true])->assertForbidden();
+});

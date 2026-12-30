@@ -139,6 +139,8 @@
         .video-still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .75; }
         .video-still span { position: relative; }
         .video-watch { color: var(--color-link); font-weight: var(--button-weight); }
+        .video-done { color: var(--color-muted); font-size: var(--text-small); font-weight: 700; }
+        .video-mark p { margin: 0; font-weight: 700; }
         .library-find, .library-prices { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: end; margin-block: var(--space-4); }
         .library-find label { display: grid; gap: var(--space-1); }
         .library-find button, .library-prices button { margin-top: 0 !important; }

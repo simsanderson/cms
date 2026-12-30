@@ -75,6 +75,8 @@ Route::get('/library/subscribed', [LibraryController::class, 'subscribed'])->mid
 Route::get('/library/cancel', [LibraryController::class, 'confirm'])->middleware('auth');
 Route::post('/library/cancel', [LibraryController::class, 'cancel'])->middleware(['auth', 'throttle:10,1']);
 Route::get('/library/{slug}', [LibraryController::class, 'show']);
+Route::post('/library/{slug}/watched', [LibraryController::class, 'watched'])->middleware(['auth', 'throttle:120,1']);
+Route::post('/library/{slug}/mark', [LibraryController::class, 'mark'])->middleware(['auth', 'throttle:60,1']);
 Route::get('/library/{slug}/still', [LibraryController::class, 'still']);
 Route::get('/library/{slug}/file', [LibraryController::class, 'file']);
 Route::get('/blogs', [BlogPagesController::class, 'index']);
