@@ -269,7 +269,7 @@ Read this before starting work.
 - [ ] 152. Before the switch: the old school site still has 4 PayPal subscriptions billing; the owner decides how each is moved or ended, so nobody is charged for access this site does not know about (found 2026-12-30, was 134.38)
 
 ### Academy and seminary (owner, 2026-12-30; for later sites, so it holds up neither the switch nor its testing)
-- [ ] 153. An academy module a site can turn on, building on courses, programs and payments
+- [ ] 153. An academy module a site can turn on, building on courses, programs and payments ([plan](ACADEMY.md), waiting for the owner's yes)
   - [ ] 153.1 Terms and classes: what is taught when, who teaches it, who is registered, attendance
   - [ ] 153.2 Assignments, tests, grades for each class and term, and a transcript
   - [ ] 153.3 Tuition and fees: charged by term or credit, paid at once or in set payments, with what is owed shown to student and staff
