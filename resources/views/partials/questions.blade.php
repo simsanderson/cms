@@ -7,7 +7,7 @@
     <div class="ask {{ $field['width'] ?? '' }}">
     @php($id = $prefix . '-' . $field['key'])
     @php($name = 'f[' . $field['key'] . ']')
-    @php($value = $mine ? old('f.' . $field['key']) : null)
+    @php($value = $mine ? old('f.' . $field['key']) : ($kept[$field['key']] ?? null))
     @if ($field['type'] === 'checkbox')
         <label class="check"><input type="checkbox" name="{{ $name }}" value="1" @checked($value) @required($field['required'])> {{ \App\Support\Own::t($field['label']) }}</label>
     @else

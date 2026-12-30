@@ -222,7 +222,7 @@ Read this before starting work.
   - [x] 134.18 A long application can be what a site asks at sign-up, held for approval (owner, 2026-12-29)
   - [x] 134.19 The second site's certification page: course options two to a row, tighter spacing (owner, 2026-12-29)
   - [ ] 134.20 Still missing on the second site: single classes bought on their own, the form for testing a new counselee, the remaining lecture videos (found 2026-12-29)
-  - [ ] 134.21 A long form can be saved and finished later, as the old application could (found 2026-12-29)
+  - [x] 134.21 A long form can be saved and finished later, by signed-in people; forms can be for signed-in people only and can write to a second address they name (2026-12-29)
   - [x] 134.22 On phones the header's buttons stay on the top line (reported 2026-12-29)
   - [x] 134.23 Staff can email someone a password link, or copy one to hand over; old administrators come over as administrators (asked 2026-12-29)
   - [x] 134.24 The old payment plans in full: set payments on programs, a code with its own number of payments, a first-year price for the video library (asked 2026-12-29)

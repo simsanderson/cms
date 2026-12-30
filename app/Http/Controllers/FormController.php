@@ -38,6 +38,17 @@ class FormController extends Controller
             return $done();
         }
 
+        if ($form->members && ! $request->user()) {
+            return redirect()->guest('/login');
+        }
+
+        // Saving for later asks nothing of what is filled in so far.
+        if ($form->members && $form->drafts && $request->has('save_draft')) {
+            $form->keepDraft($request->user(), (array) $request->input('f', []));
+
+            return back()->with('form_saved', $form->slug)->withFragment('form-'.$form->slug);
+        }
+
         [$rules, $names] = Questions::answering($form->fields);
 
         $validator = Validator::make($request->all(), $rules, [], $names);
@@ -73,6 +84,7 @@ class FormController extends Controller
             };
             $owing = ['status' => 'later', 'amount' => PayPal::amount($amount, $form->payment['currency']), 'currency' => $form->payment['currency'], 'live' => true];
             FormActions::after($form, $form->entries()->create(['answers' => Uploads::keep($answers), 'payment' => $owing]));
+            $form->forgetDraft($request->user());
 
             return $done();
         }
@@ -82,6 +94,7 @@ class FormController extends Controller
         }
 
         FormActions::after($form, $form->entries()->create(['answers' => Uploads::keep($answers)]));
+        $form->forgetDraft($request->user());
 
         return $done();
     }
@@ -157,6 +170,7 @@ class FormController extends Controller
         }
 
         FormActions::after($form, $entry);
+        $form->forgetDraft($request->user());
 
         return $done();
     }

@@ -1,6 +1,10 @@
 @php($mine = old('_form') === $form->slug)
 <div class="form" id="form-{{ $form->slug }}">
-    @if (session('form_sent') === $form->slug)
+    @if ($form->members && ! auth()->check())
+        <p>{{ __('Please sign in to fill in this form.') }}</p>
+        <p><a class="button" href="{{ url('/login') }}">{{ __('Sign in') }}</a>
+            @if (\App\Support\Registration::allowed())<a href="{{ url('/register') }}">{{ __('Create account') }}</a>@endif</p>
+    @elseif (session('form_sent') === $form->slug)
         <p class="sent" role="status">{{ \App\Support\Own::t($form->thanks) ?: __('Thank you. Your message has been sent.') }}</p>
     @else
         <form method="post" action="{{ url('/form/' . $form->slug) }}" enctype="multipart/form-data">
@@ -15,7 +19,10 @@
                     @endforeach
                 </ul>
             @endif
-            @include('partials.questions', ['fields' => $form->fields, 'prefix' => $form->slug, 'priced' => ($form->payment['type'] ?? null) === 'count' ? $form->payment['currency'] : null])
+            @if (session('form_saved') === $form->slug)
+                <p class="sent" role="status">{{ __('Saved. Come back to this page while signed in to finish it. Attach any files when you send it.') }}</p>
+            @endif
+            @include('partials.questions', ['kept' => $form->draftOf(auth()->user()), 'fields' => $form->fields, 'prefix' => $form->slug, 'priced' => ($form->payment['type'] ?? null) === 'count' ? $form->payment['currency'] : null])
             @if ($form->payment)
                 @php($money = $form->payment)
                 @if ($money['type'] === 'choose')
@@ -38,6 +45,9 @@
                 @endif
             @endif
             <button type="submit">{{ \App\Support\Own::t($form->button) ?: ($form->payment && empty($form->payment['later']) ? __('Pay with PayPal') : __('Send')) }}</button>
+            @if ($form->members && $form->drafts)
+                <button type="submit" name="save_draft" value="1" formnovalidate class="quiet">{{ __('Save and finish later') }}</button>
+            @endif
         </form>
         @if (($form->payment['type'] ?? null) === 'count')
             <script>

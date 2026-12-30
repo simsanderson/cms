@@ -11,7 +11,8 @@ type Route = { field: string; match?: string; value: string; user: number | '' |
 type Props = {
     title: string; id: number | null;
     record: {
-        name: string; slug: string; fields: FieldRow[]; button: string; thanks: string; notify: number[]; open: boolean;
+        name: string; slug: string; fields: FieldRow[]; button: string; thanks: string; notify: number[]; open: boolean; members: boolean; drafts: boolean;
+        second: { on: boolean; field: string; subject: string; message: string };
         reply: { on: boolean; field: string; subject: string; message: string };
         routes: Route[];
         group: { id: string; field: string };
@@ -37,7 +38,7 @@ export default function FormEditor({ title, id, record, people, manager, groups,
     const form = useForm(record);
     const errors = form.errors as Record<string, string>;
     const setFields = (fields: FieldRow[]) => form.setData('fields', fields);
-    const { reply, routes, payment } = form.data;
+    const { reply, second, routes, payment } = form.data;
     const emails = form.data.fields.filter((field) => field.type === 'email');
     const setRoute = (index: number, change: Partial<Route>) => form.setData('routes', routes.map((route, at) => (at === index ? { ...route, ...change } : route)));
 
@@ -99,6 +100,25 @@ export default function FormEditor({ title, id, record, people, manager, groups,
                         </Row>
                         <Row label={__('Message')} htmlFor="reply-message" error={errors['reply.message']}>
                             <textarea id="reply-message" className={boxed} rows={4} required maxLength={5000} value={reply.message} onChange={(e) => form.setData('reply', { ...reply, message: e.target.value })} />
+                        </Row>
+                    </>
+                )}
+            </Section>
+            <Section title={__('Write to someone else named on the form')}>
+                <Toggle label={__('Send them an email too')} help={__('Such as a pastor or a parent. Put a short question’s key in braces, such as {name}, to name the sender.')} checked={second.on} onChange={(on) => form.setData('second', { ...second, on, field: second.field || emails[1]?.key || emails[0]?.key || '' })} />
+                {second.on && (
+                    <>
+                        <Row label={__('To the address given in')} htmlFor="second-field" error={errors['second.field']}>
+                            <select id="second-field" className={boxed} required value={second.field ?? ''} onChange={(e) => form.setData('second', { ...second, field: e.target.value })}>
+                                <option value="">{__('Choose')}</option>
+                                {emails.map((field) => <option key={field.key} value={field.key}>{field.label}</option>)}
+                            </select>
+                        </Row>
+                        <Row label={__('Subject')} htmlFor="second-subject" error={errors['second.subject']}>
+                            <Input id="second-subject" required maxLength={200} value={second.subject} onChange={(e) => form.setData('second', { ...second, subject: e.target.value })} />
+                        </Row>
+                        <Row label={__('Message')} htmlFor="second-message" error={errors['second.message']}>
+                            <textarea id="second-message" className={boxed} rows={4} required maxLength={5000} value={second.message} onChange={(e) => form.setData('second', { ...second, message: e.target.value })} />
                         </Row>
                     </>
                 )}
@@ -204,6 +224,10 @@ export default function FormEditor({ title, id, record, people, manager, groups,
                     </>
                 )}
             </Section>
+            <Toggle label={__('Only people who are signed in')} checked={form.data.members} onChange={(members) => form.setData('members', members)} />
+            {form.data.members && (
+                <Toggle label={__('Let them save and finish later')} help={__('For long forms. What they typed is waiting when they come back; files are attached when they send it.')} checked={form.data.drafts} onChange={(drafts) => form.setData('drafts', drafts)} />
+            )}
             <Toggle label={__('Open')} help={__('Off takes the form off the site; its entries are kept.')} checked={form.data.open} onChange={(open) => form.setData('open', open)} />
         </form>
     );

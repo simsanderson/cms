@@ -132,3 +132,24 @@ test('a rule needs a person or a good address', function () {
     $this->post('/admin/forms', formBody(['routes' => [['field' => 'x', 'value' => 'y', 'user' => null, 'email' => null]]]))
         ->assertSessionHasErrors('routes.0.email');
 });
+
+test('a members only form asks them to sign in, keeps a draft and writes to a second address', function () {
+    Mail::fake();
+    camp(['members' => true, 'drafts' => true, 'fields' => [
+        ['key' => 'name', 'label' => 'Name', 'type' => 'text', 'required' => true, 'options' => []],
+        ['key' => 'pastor', 'label' => 'Pastor email', 'type' => 'email', 'required' => true, 'options' => []],
+    ], 'automations' => ['second' => ['field' => 'pastor', 'subject' => 'About {name}', 'message' => '{name} asked. {pastor}']]]);
+
+    $this->get('/form/contact')->assertSee('Please sign in')->assertDontSee('name="f[name]"', false);
+    $this->post('/form/contact', sending(['name' => 'Sam', 'pastor' => 'p@example.test']))->assertRedirect('/login');
+    expect(FormEntry::count())->toBe(0);
+
+    $this->actingAs(person(Role::Member));
+    $this->post('/form/contact', ['save_draft' => '1', 'f' => ['name' => 'Half done']]);
+    $this->get('/form/contact')->assertSee('value="Half done"', false);
+    expect(FormEntry::count())->toBe(0);
+
+    $this->post('/form/contact', sending(['name' => 'Sam see http://bad.example', 'pastor' => 'p@example.test']))->assertSessionHasNoErrors();
+    Mail::assertSent(SiteNotice::class, fn (SiteNotice $mail) => $mail->hasTo('p@example.test') && str_contains($mail->heading, 'Sam') && ! str_contains($mail->body, '://') && str_contains($mail->body, '{pastor}'));
+    $this->get('/form/contact')->assertDontSee('Half done');
+});

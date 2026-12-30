@@ -178,6 +178,7 @@
         .form label.check { font-weight: 400; }
         .form input:not([type=checkbox]), .form textarea, .form select { display: block; box-sizing: border-box; width: 100%; font: inherit; padding: var(--space-2) .65rem; border: 1px solid var(--color-field-line); border-radius: var(--corner-small); background: var(--color-field); color: var(--color-text); }
         .form button { font: inherit; font-weight: var(--button-weight); margin-top: 1.1rem; padding: var(--button-space); border: 0; border-radius: var(--button-corner); background: var(--color-accent); color: var(--color-on-accent); cursor: pointer; }
+        .form button.quiet { background: none; color: inherit; border: 1px solid var(--color-accent); margin-inline-start: var(--space-2); }
         .form .note { color: var(--color-muted); font-size: var(--text-tiny); margin-bottom: 0; }
         .form .hp { position: absolute; inset-inline-start: -10000px; }
         .form .errors { border: 1px solid var(--color-danger); border-radius: var(--corner-small); padding: .6rem 1.6rem; }

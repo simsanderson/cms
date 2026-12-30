@@ -2555,5 +2555,14 @@
     "Price for the first year, if different (:currency)": "Precio del primer año, si es distinto (:currency)",
     "These lessons are not open yet.": "Estas lecciones aún no están abiertas.",
     "The lessons open on :date.": "Las lecciones se abren el :date.",
-    "Days after joining before the lessons open": "Días desde la inscripción hasta que se abren las lecciones"
+    "Days after joining before the lessons open": "Días desde la inscripción hasta que se abren las lecciones",
+    "Please sign in to fill in this form.": "Inicia sesión para rellenar este formulario.",
+    "Saved. Come back to this page while signed in to finish it. Attach any files when you send it.": "Guardado. Vuelve a esta página con la sesión iniciada para terminarlo. Adjunta los archivos al enviarlo.",
+    "Save and finish later": "Guardar y terminar después",
+    "Write to someone else named on the form": "Escribir a otra persona nombrada en el formulario",
+    "Send them an email too": "Enviarle también un correo",
+    "Such as a pastor or a parent. Put a short question’s key in braces, such as {name}, to name the sender.": "Como un pastor o un padre. Pon la clave de una pregunta corta entre llaves, como {name}, para nombrar a quien lo envía.",
+    "Only people who are signed in": "Solo quienes hayan iniciado sesión",
+    "Let them save and finish later": "Permitir guardar y terminar después",
+    "For long forms. What they typed is waiting when they come back; files are attached when they send it.": "Para formularios largos. Lo escrito les espera al volver; los archivos se adjuntan al enviarlo."
 }

@@ -24,7 +24,7 @@ class FormActions
         $language ??= app()->getLocale();
 
         defer(function () use ($form, $entry, $language) {
-            foreach (['tell', 'reply', 'forward'] as $step) {
+            foreach (['tell', 'reply', 'second', 'forward'] as $step) {
                 // The sender is answered in the language they were reading; staff are told in the site's.
                 app()->setLocale($step === 'reply' && isset(Languages::all()[$language]) ? $language : Languages::site());
 
@@ -94,6 +94,28 @@ class FormActions
 
         RateLimiter::attempt('form-reply:'.sha1(mb_strtolower($to)), 3,
             fn () => Mail::to($to)->send(new SiteNotice(Own::t($reply['subject']), Own::t($reply['message']))), 3600);
+    }
+
+    /**
+     * A message to another address the form asks for, such as a pastor or a parent. It may
+     * name the sender: {key} stands for a short answer, stripped of anything that could be a link.
+     */
+    public function second(Form $form, FormEntry $entry): void
+    {
+        $second = $form->automations['second'] ?? null;
+        $to = $second ? $this->answer($entry, $second['field']) : '';
+
+        if (! filter_var($to, FILTER_VALIDATE_EMAIL)) {
+            return;
+        }
+
+        $short = collect($form->fields)->where('type', 'text')->pluck('key');
+        $filled = fn (string $text) => preg_replace_callback('/\{([a-z0-9_]{1,40})\}/', fn (array $found) => $short->contains($found[1])
+            ? trim(mb_substr(preg_replace('~[^\pL\pN \'’&,()-]+~u', ' ', $this->answer($entry, $found[1])), 0, 60))
+            : $found[0], $text);
+
+        RateLimiter::attempt('form-reply:'.sha1(mb_strtolower($to)), 3,
+            fn () => Mail::to($to)->send(new SiteNotice($filled(Own::t($second['subject'])), $filled(Own::t($second['message'])))), 3600);
     }
 
     /** Sends the entry to another service, signed so it can tell the call is from here. */

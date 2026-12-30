@@ -260,7 +260,8 @@ class FormsController extends ListController
             'id' => $form->id,
             'record' => [
                 'name' => $form->name ?? '', 'slug' => $form->slug ?? '', 'fields' => $form->fields,
-                'button' => $form->button ?? '', 'thanks' => $form->thanks ?? '', 'notify' => array_values(array_intersect($form->notify ?? [], $staff)), 'open' => (bool) $form->open,
+                'button' => $form->button ?? '', 'thanks' => $form->thanks ?? '', 'notify' => array_values(array_intersect($form->notify ?? [], $staff)), 'open' => (bool) $form->open, 'members' => (bool) $form->members, 'drafts' => (bool) $form->drafts,
+                'second' => ['on' => isset($form->automations['second'])] + ($form->automations['second'] ?? ['field' => '', 'subject' => '', 'message' => '']),
                 'reply' => ['on' => isset($form->automations['reply'])] + ($form->automations['reply'] ?? ['field' => '', 'subject' => '', 'message' => '']),
                 'group' => ['id' => (string) (Group::whereKey($form->automations['group']['id'] ?? 0)->value('id') ?? ''), 'field' => $form->automations['group']['field'] ?? ''],
                 'routes' => array_values(array_filter($form->automations['routes'] ?? [], fn ($route) => empty($route['user']) || in_array($route['user'], $staff))),
@@ -297,6 +298,12 @@ class FormsController extends ListController
             'notify' => ['present', 'array'],
             'notify.*' => [Rule::in($this->staff()->pluck('id'))],
             'open' => ['boolean'],
+            'members' => ['boolean'],
+            'drafts' => ['boolean'],
+            'second.on' => ['boolean'],
+            'second.field' => ['required_if_accepted:second.on', 'nullable', 'string'],
+            'second.subject' => ['required_if_accepted:second.on', 'nullable', 'string', 'max:200'],
+            'second.message' => ['required_if_accepted:second.on', 'nullable', 'string', 'max:5000'],
             'reply.on' => ['boolean'],
             'reply.field' => ['required_if_accepted:reply.on', 'nullable', 'string'],
             'reply.subject' => ['required_if_accepted:reply.on', 'nullable', 'string', 'max:200'],
@@ -330,6 +337,14 @@ class FormsController extends ListController
             }
 
             $automations['reply'] = Arr::only($data['reply'], ['field', 'subject', 'message']);
+        }
+
+        if ($data['second']['on'] ?? false) {
+            if (! collect($data['fields'])->contains(fn ($field) => $field['key'] === $data['second']['field'] && $field['type'] === 'email')) {
+                throw ValidationException::withMessages(['second.field' => __('Choose the email question the answer goes to.')]);
+            }
+
+            $automations['second'] = Arr::only($data['second'], ['field', 'subject', 'message']);
         }
 
         if (Gate::allows('users')) {
@@ -367,6 +382,8 @@ class FormsController extends ListController
         ] : null;
         $data['automations'] = $automations ?: null;
 
-        return Arr::except($data, ['reply', 'routes', 'webhook', 'also']);
+        $data['drafts'] = ($data['members'] ?? false) && ($data['drafts'] ?? false);
+
+        return Arr::except($data, ['reply', 'second', 'routes', 'webhook', 'also']);
     }
 }
