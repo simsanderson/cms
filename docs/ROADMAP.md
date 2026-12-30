@@ -202,7 +202,7 @@ Read this before starting work.
   - [x] 134.8 Visitor statistics with the site's own measurement number
   - [x] 134.8a The first site: the agreement people accept at sign-up, partner descriptions and links that led to the home page are restored (found 2026-12-29)
   - [x] 134.8b The first site's shop: flat rate for banners, local pickup, USPS services and the old tax rates by ZIP; the old quantity rule was empty (2026-12-29; USPS keys are the owner's to enter)
-  - [ ] 134.8c Postal prices to other countries, and sales tax looked up for any address as the old shop did (found 2026-12-29)
+  - [ ] 134.8c Postal prices to other countries, and sales tax looked up for any address as the old shop did (found 2026-12-29): built 2026-12-30 and tested with made-up files; Oklahoma's real files are not yet fetched on the shop, and USPS keys are the owner's to enter
   - [ ] 134.9 A second site, a training school, brought over in full onto the first test site (owner, 2026-12-29)
     - [ ] 134.9a Its media, pages, menus and events
     - [x] 134.9b Its courses with their parts, lessons, tests, questions and assignments
