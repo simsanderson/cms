@@ -20,7 +20,7 @@
             @foreach ($group as $video)
                 <li>
                     <a href="{{ url('/library/'.$video->slug) }}">
-                        <span class="video-still">@if ($video->image)<img src="{{ $video->image->url }}" alt="" loading="lazy">@endif<span aria-hidden="true">▶</span></span>
+                        <span class="video-still">@if ($video->image)<img src="{{ $video->image->url }}" alt="" loading="lazy">@elseif (\App\Services\Stills::has($video))<img src="{{ url('/library/'.$video->slug.'/still') }}" alt="" loading="lazy">@endif<span aria-hidden="true">▶</span></span>
                         <strong>{{ $video->shown('title') }}</strong>
                         @if ($video->speaker)<span class="note">{{ $video->speaker }}</span>@endif
                         <span class="video-watch">{{ __('Watch') }}</span>

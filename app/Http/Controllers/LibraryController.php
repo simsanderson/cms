@@ -6,6 +6,7 @@ use App\Models\LibrarySubscription;
 use App\Models\Setting;
 use App\Models\Video;
 use App\Services\Library;
+use App\Services\Stills;
 use App\Services\Subscriptions;
 use App\Support\Search;
 use App\Support\VideoLink;
@@ -46,6 +47,15 @@ class LibraryController extends Controller
         $video = $this->shown()->where('slug', $slug)->firstOrFail();
 
         return $this->page('library.show', ['video' => $video, 'embed' => VideoLink::embed($video->video_url)], $request, $library, $subscriptions);
+    }
+
+    /** The picture on the list, which everyone who sees the list sees. */
+    public function still(string $slug, Stills $stills)
+    {
+        $path = $stills->path($this->shown()->where('slug', $slug)->firstOrFail());
+        abort_unless($path, 404);
+
+        return response()->file(Storage::disk('local')->path($path), ['Content-Type' => 'image/jpeg', 'Cache-Control' => 'private, max-age=86400', 'X-Content-Type-Options' => 'nosniff']);
     }
 
     public function file(Request $request, string $slug, Library $library)

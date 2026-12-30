@@ -204,6 +204,7 @@ Read this before starting work.
   - [x] 134.8b The first site's shop: flat rate for banners, local pickup, USPS services and the old tax rates by ZIP; the old quantity rule was empty (2026-12-29; USPS keys are the owner's to enter)
   - [x] 134.8c Postal prices to other countries, and sales tax looked up for any address as the old shop did (done 2026-12-30): Oklahoma's files are loaded on the shop and agree with the old shop's rates; USPS prices are tried under 139
   - [ ] 134.9 A second site, a training school, brought over in full onto the first test site (owner, 2026-12-29)
+    - [x] 134.9h Library videos show thumbnails, kept by the site so an unlisted video's address is not given away (owner, 2026-12-30)
     - [x] 134.9g Every site shows a visitor a Sign in button in its header (owner, 2026-12-30)
     - [x] 134.9f The paid video library holds every lecture video of the Masters and Doctorate courses, in lecture order (owner, 2026-12-30; 98 Doctorate lectures had their address only in the lesson text and were missing)
     - [x] 134.9a Its media, pages, menus and events (checked 2026-12-30; eight lecture videos too large for the first import copied; not brought: four protected files left from the old store, one text document, one screenshot and theme icons)
