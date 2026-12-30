@@ -13,7 +13,7 @@ test('one press puts untranslated pages into the other languages and leaves writ
     Http::fake(['openrouter.ai/*' => function ($request) {
         $asked = json_decode($request['messages'][1]['content'], true);
 
-        return Http::response(['choices' => [['message' => ['content' => json_encode(array_map(fn ($text) => 'ES '.$text, $asked))]]]]);
+        return Http::response(['choices' => [['message' => ['content' => json_encode((object) array_map(fn ($text) => 'ES '.$text, $asked))]]]]);
     }]);
     $page = Page::create(['title' => 'About', 'slug' => 'about', 'body' => '<p>Hello</p>', 'published' => true]);
     $kept = Page::create(['title' => 'Help', 'slug' => 'help', 'published' => true, 'translations' => ['es' => ['title' => 'Ayuda']]]);
