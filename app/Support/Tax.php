@@ -3,11 +3,13 @@
 namespace App\Support;
 
 use App\Models\Setting;
+use App\Services\TaxFiles;
 
 /**
  * The sales tax this site charges, from rates it has written down. Each rate is for a country,
  * and may be for one state of it and for postal codes that start a certain way; the closest
- * one is used. Where no rate is written, none is charged.
+ * one is used. A state whose own files are kept here is looked up in them, unless a rate is
+ * written for the postal code. Where nothing fits, none is charged.
  */
 class Tax
 {
@@ -35,6 +37,7 @@ class Tax
         $postcode = self::plain($address['postcode'] ?? null);
         $best = null;
         $closeness = -1;
+        $byCode = false;
 
         foreach (self::rates() as $one) {
             if ($one['country'] !== $country || ($one['region'] !== '' && $one['region'] !== $region)
@@ -46,11 +49,21 @@ class Tax
             $score = strlen($one['postcode']) * 2 + ($one['region'] !== '' ? 1 : 0);
 
             if ($score > $closeness) {
-                [$best, $closeness] = [(float) $one['rate'], $score];
+                [$best, $closeness, $byCode] = [(float) $one['rate'], $score, $one['postcode'] !== ''];
             }
         }
 
+        if (! $byCode && TaxFiles::covers($country, $region) && preg_match('/^(\d{5})(\d{4})?$/', $postcode, $zip)) {
+            $best = TaxFiles::rate($region, $zip[1], $zip[2] ?? $address['zip4'] ?? null) ?? $best;
+        }
+
         return $best ?? 0.0;
+    }
+
+    /** Whether any tax is charged at all, so that the buyer has to say where they are. */
+    public static function charged(): bool
+    {
+        return self::rates() !== [] || TaxFiles::states() !== [];
     }
 
     public static function on(int $kept, float $rate): int

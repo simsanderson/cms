@@ -130,6 +130,8 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::post('/settings/shop-keys', [SettingsController::class, 'makeShopKey']);
         Route::delete('/settings/shop-keys/{id}', [SettingsController::class, 'removeShopKey']);
         Route::post('/settings/usps', [SettingsController::class, 'saveUsps']);
+        Route::post('/settings/tax-files', [SettingsController::class, 'fetchTax']);
+        Route::delete('/settings/tax-files/{state}', [SettingsController::class, 'forgetTax']);
         Route::post('/settings/usps/check', [SettingsController::class, 'checkUsps']);
         Route::post('/settings/translator', [SettingsController::class, 'translator']);
         Route::post('/settings/github', [SettingsController::class, 'github']);

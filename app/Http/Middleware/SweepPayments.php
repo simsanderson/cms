@@ -7,6 +7,7 @@ use App\Services\Blogs;
 use App\Services\Events;
 use App\Services\Payments;
 use App\Services\Subscriptions;
+use App\Services\TaxFiles;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -28,6 +29,7 @@ class SweepPayments
                     // Not a payment, but due the same way: reminders of tomorrow's events.
                     app(Events::class)->remind();
                     app(Blogs::class)->send();
+                    app(TaxFiles::class)->refresh();
                 });
             }
         } catch (Throwable $e) {

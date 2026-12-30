@@ -11,8 +11,9 @@ use RuntimeException;
 use Throwable;
 
 /**
- * USPS's own prices for a parcel within the United States (developers.usps.com, Domestic
- * Prices 3.0). Only prices are asked for; labels are bought elsewhere.
+ * USPS's own prices for a parcel, within the United States and to other countries
+ * (developers.usps.com, Domestic and International Prices 3.0), and the last four digits of
+ * a ZIP code (Addresses 3.0). Only these are asked for; labels are bought elsewhere.
  */
 class Usps
 {
@@ -27,19 +28,31 @@ class Usps
         'MEDIA_MAIL' => 'USPS Media Mail',
     ];
 
+    public const ABROAD = [
+        'FIRST-CLASS_PACKAGE_INTERNATIONAL_SERVICE' => 'USPS First-Class Package International',
+        'PRIORITY_MAIL_INTERNATIONAL' => 'USPS Priority Mail International',
+        'PRIORITY_MAIL_EXPRESS_INTERNATIONAL' => 'USPS Priority Mail Express International',
+    ];
+
+    /** Where USPS carries at its prices for home. */
+    private const HOME = ['US', 'PR', 'GU', 'VI', 'AS', 'MP'];
+
+    /** The most a first class package abroad may weigh, in ounces. */
+    private const LIGHT = 64;
+
     /** Box sizes in inches and the weight of the packing in ounces, until the site says. */
     public const BOX = ['length' => 9.0, 'width' => 6.0, 'height' => 2.0, 'packing' => 4.0];
 
-    /** @return array{origin: string, services: list<string>, length: float, width: float, height: float, packing: float} */
+    /** @return array{origin: string, services: list<string>, abroad: list<string>, length: float, width: float, height: float, packing: float} */
     public static function options(): array
     {
-        return (Setting::group('store')['usps'] ?? []) + ['origin' => '', 'services' => []] + self::BOX;
+        return (Setting::group('store')['usps'] ?? []) + ['origin' => '', 'services' => [], 'abroad' => []] + self::BOX;
     }
 
     /** With no way of sending of the site's own, USPS's price is the only one, and it needs a weight. */
     public static function needsWeight(): bool
     {
-        return self::options()['services'] !== [] && Shipping::methods() === [];
+        return (self::options()['services'] !== [] || self::options()['abroad'] !== []) && Shipping::methods() === [];
     }
 
     /** Something to be sent that has a choice, or itself, with no weight. */
@@ -62,7 +75,37 @@ class Usps
     {
         $options = self::options();
 
-        return $options['services'] !== [] && $options['origin'] !== '' && $this->configured();
+        return ($options['services'] !== [] || $options['abroad'] !== []) && $options['origin'] !== '' && $this->configured();
+    }
+
+    public static function home(string $country): bool
+    {
+        return in_array($country, self::HOME, true);
+    }
+
+    /** Whether a price can be asked for to this country. */
+    public function reaches(string $country): bool
+    {
+        return $country !== '' && $this->on() && self::options()[self::home($country) ? 'services' : 'abroad'] !== [];
+    }
+
+    /** The last four digits of an address's ZIP code, which say which city and county tax it. */
+    public function plus4(string $line, string $city, string $state, string $zip): ?string
+    {
+        if (! $this->configured() || trim($line) === '') {
+            return null;
+        }
+
+        $asked = ['streetAddress' => trim($line), 'city' => trim($city), 'state' => $state, 'ZIPCode' => substr($zip, 0, 5)];
+
+        try {
+            return Cache::remember('usps-plus4:'.sha1(implode('|', $asked)), now()->addDay(), fn () => (string) Http::withToken($this->token())
+                ->acceptJson()->timeout(10)->get(self::BASE.'/addresses/v3/address', $asked)->throw()->json('address.ZIPPlus4')) ?: null;
+        } catch (Throwable $e) {
+            report($e);
+
+            return null;
+        }
     }
 
     /** Throws when the keys are wrong or USPS cannot be reached. */
@@ -95,19 +138,22 @@ class Usps
     }
 
     /** One parcel's price in dollars. Kept for half a day, as USPS allows few questions an hour. */
-    public function price(string $service, string $from, string $to, float $ounces): float
+    public function price(string $service, string $from, string $to, float $ounces, string $country = 'US'): float
     {
         $box = self::options();
         $pounds = round(max(1, $ounces) / 16, 4);
-        $key = 'usps-price:'.sha1(implode('|', [$service, $from, $to, $pounds, $box['length'], $box['width'], $box['height']]));
+        $key = 'usps-price:'.sha1(implode('|', [$service, $from, $to, $country, $pounds, $box['length'], $box['width'], $box['height']]));
 
         if (($price = Cache::get($key)) !== null) {
             return $price;
         }
 
-        $price = Http::withToken($this->token())->acceptJson()->timeout(10)->post(self::BASE.'/prices/v3/base-rates/search', [
+        $abroad = ! self::home($country);
+        $price = Http::withToken($this->token())->acceptJson()->timeout(10)->post(self::BASE.($abroad ? '/international-prices' : '/prices').'/v3/base-rates/search', array_filter([
             'originZIPCode' => $from,
-            'destinationZIPCode' => $to,
+            'destinationZIPCode' => $abroad ? null : $to,
+            'destinationCountryCode' => $abroad ? $country : null,
+            'foreignPostalCode' => $abroad ? mb_substr($to, 0, 11) : null,
             'weight' => $pounds,
             'length' => $box['length'],
             'width' => $box['width'],
@@ -118,7 +164,7 @@ class Usps
             'rateIndicator' => 'SP',
             'priceType' => $service === 'MEDIA_MAIL' ? 'RETAIL' : 'COMMERCIAL',
             'mailingDate' => now()->toDateString(),
-        ])->throw()->json('totalBasePrice');
+        ], fn ($value) => $value !== null && $value !== ''))->throw()->json('totalBasePrice');
 
         if (! is_numeric($price) || $price <= 0) {
             throw new RuntimeException('USPS gave no price.');
@@ -131,18 +177,19 @@ class Usps
 
     /**
      * What each chosen service costs for these goods. None when it cannot be worked out: a
-     * weight is missing, the address has no ZIP code, or USPS did not answer.
+     * weight is missing, an address at home has no ZIP code, or USPS did not answer.
      *
      * @param  iterable<object{kind: string, weight: mixed, media_mail: bool, quantity: int}>  $items
      * @return list<array{name: string, dollars: float}>
      */
-    public function rates(iterable $items, ?string $zip): array
+    public function rates(iterable $items, ?string $zip, string $country = 'US'): array
     {
         $options = self::options();
-        $zip = substr(preg_replace('/\D/', '', (string) $zip), 0, 5);
+        $home = self::home($country);
+        $zip = $home ? substr(preg_replace('/\D/', '', (string) $zip), 0, 5) : trim((string) $zip);
         $goods = collect($items)->where('kind', 'physical');
 
-        if (! $this->on() || strlen($zip) !== 5 || $goods->isEmpty() || $goods->contains(fn ($item) => ! (float) $item->weight)) {
+        if (! $this->reaches($country) || ($home && strlen($zip) !== 5) || $goods->isEmpty() || $goods->contains(fn ($item) => ! (float) $item->weight)) {
             return [];
         }
 
@@ -154,14 +201,18 @@ class Usps
 
         $rates = [];
 
-        foreach ($options['services'] as $service) {
+        foreach ($options[$home ? 'services' : 'abroad'] as $service) {
             // Media Mail is only for books and the like.
             if ($service === 'MEDIA_MAIL' && $goods->contains(fn ($item) => ! $item->media_mail)) {
                 continue;
             }
 
+            if ($service === 'FIRST-CLASS_PACKAGE_INTERNATIONAL_SERVICE' && $ounces > self::LIGHT) {
+                continue;
+            }
+
             try {
-                $rates[] = ['name' => self::SERVICES[$service], 'dollars' => $this->price($service, $options['origin'], $zip, $ounces)];
+                $rates[] = ['name' => (self::SERVICES + self::ABROAD)[$service], 'dollars' => $this->price($service, $options['origin'], $zip, $ounces, $country)];
             } catch (Throwable $e) {
                 report($e);
             }

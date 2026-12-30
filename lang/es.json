@@ -2574,5 +2574,22 @@
     "The export could not be read: :name": "No se pudo leer la exportación: :name",
     "There is no form at :slug": "No hay ningún formulario en :slug",
     "Old site: :title": "Sitio anterior: :title",
-    "Bring past form entries and lesson notes over from an old site": "Traer de un sitio anterior las respuestas de formularios y las notas de lecciones"
+    "Bring past form entries and lesson notes over from an old site": "Traer de un sitio anterior las respuestas de formularios y las notas de lecciones",
+    "The rate file could not be read.": "No se pudo leer el archivo de tasas.",
+    "The boundary file could not be read.": "No se pudo leer el archivo de límites.",
+    "That state does not publish these files.": "Ese estado no publica estos archivos.",
+    "No file for that state is posted just now.": "Por ahora no hay ningún archivo publicado para ese estado.",
+    "Get a state’s sales tax rates for every ZIP code": "Obtener las tasas del impuesto sobre las ventas de un estado para cada código ZIP",
+    "Tax is now looked up for any address in :state.": "Ahora se calcula el impuesto para cualquier dirección de :state.",
+    "The tax files were not fetched": "No se obtuvieron los archivos de impuestos",
+    "For other countries:": "Para otros países:",
+    "When prices are in USD and every item has a weight. For addresses in the United States:": "Cuando los precios están en USD y cada artículo tiene peso. Para direcciones en los Estados Unidos:",
+    "Sales tax for any address": "Impuesto sobre las ventas para cualquier dirección",
+    "Choose a state where you collect sales tax. Its own rate files are fetched free and kept here, and fetched again each quarter. A rate written above for a postal code still wins. With USPS keys saved, the exact city and county rate is found; without them, the lowest rate in the ZIP code is charged. You are responsible for where you collect.": "Elija un estado donde cobre el impuesto sobre las ventas. Sus propios archivos de tasas se obtienen gratis, se guardan aquí y se vuelven a obtener cada trimestre. Una tasa escrita arriba para un código postal sigue teniendo prioridad. Con las claves de USPS guardadas se encuentra la tasa exacta de ciudad y condado; sin ellas se cobra la tasa más baja del código ZIP. Usted es responsable de dónde cobra.",
+    ":state: fetched :date": ":state: obtenido el :date",
+    "Fetch again": "Obtener de nuevo",
+    "Stop using": "Dejar de usar",
+    "Choose a state": "Elija un estado",
+    "Fetching…": "Obteniendo…",
+    "Fetch the files": "Obtener los archivos"
 }

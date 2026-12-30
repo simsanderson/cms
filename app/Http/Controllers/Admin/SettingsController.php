@@ -25,6 +25,7 @@ use App\Services\SelfUpdate;
 use App\Services\StarterSite;
 use App\Services\Theme;
 use App\Services\Usps;
+use App\Services\TaxFiles;
 use App\Models\Product;
 use App\Support\Money;
 use Illuminate\Support\Facades\Gate;
@@ -167,7 +168,9 @@ class SettingsController extends Controller
                 'free_over' => Money::typed($one['free_over']), 'countries' => implode(', ', $one['countries']), 'only' => $one['only'] ?? '',
             ], Shipping::methods()),
             'tax_rates' => Tax::written(), 'tax_name' => $saved['tax_name'] ?? '', 'tax_shipping' => Tax::onShipping(),
-            'usps' => Usps::options(), 'services' => Usps::SERVICES,
+            'usps' => Usps::options(), 'services' => Usps::SERVICES, 'abroad' => Usps::ABROAD,
+            'taxFiles' => collect(TaxFiles::states())->map(fn (array $held, string $state) => ['state' => $state, 'fetched' => $held['fetched'], 'areas' => $held['areas']])->values(),
+            'taxStates' => TaxFiles::STATES,
             'keys' => Gate::allows('owner') ? ['client_id' => Setting::group('usps')['client_id'] ?? '', 'saved' => filled(Setting::group('usps')['secret'] ?? null)] : null,
         ];
     }
@@ -181,8 +184,9 @@ class SettingsController extends Controller
             'notify' => ['array'], 'notify.*' => ['integer'],
             'emails' => ['nullable', 'string', 'max:2000'],
             'shipping' => ['array', 'max:30'],
-            'usps' => ['array'], 'usps.origin' => ['nullable', 'regex:/^\d{5}$/', 'required_with:usps.services'],
+            'usps' => ['array'], 'usps.origin' => ['nullable', 'regex:/^\d{5}$/', 'required_with:usps.services,usps.abroad'],
             'usps.services' => ['array'], 'usps.services.*' => [Rule::in(array_keys(Usps::SERVICES))],
+            'usps.abroad' => ['array'], 'usps.abroad.*' => [Rule::in(array_keys(Usps::ABROAD))],
             'usps.length' => ['nullable', 'numeric', 'min:1', 'max:100'], 'usps.width' => ['nullable', 'numeric', 'min:0.25', 'max:100'],
             'usps.height' => ['nullable', 'numeric', 'min:0.25', 'max:100'], 'usps.packing' => ['nullable', 'numeric', 'min:0', 'max:160'],
             'tax_rates' => ['nullable', 'string', 'max:200000'], 'tax_name' => ['nullable', 'string', 'max:60'], 'tax_shipping' => ['boolean'],
@@ -235,8 +239,12 @@ class SettingsController extends Controller
             }
         }
 
+        if (($data['usps']['abroad'] ?? []) && $currency !== 'USD') {
+            throw ValidationException::withMessages(['usps.services' => __('USPS prices are in US dollars, so the shop has to sell in US dollars to use them.')]);
+        }
+
         Setting::saveGroup('store', [
-            'usps' => ['origin' => (string) ($data['usps']['origin'] ?? ''), 'services' => array_values($data['usps']['services'] ?? [])]
+            'usps' => ['origin' => (string) ($data['usps']['origin'] ?? ''), 'services' => array_values($data['usps']['services'] ?? []), 'abroad' => array_values($data['usps']['abroad'] ?? [])]
                 + array_map(floatval(...), array_filter(array_intersect_key($data['usps'] ?? [], Usps::BOX), filled(...))) + Usps::BOX,
             'tax_rates' => $rates, 'tax_name' => $data['tax_name'] ?? '', 'tax_shipping' => (bool) ($data['tax_shipping'] ?? false),
             'currency' => $currency, 'notify' => array_map(intval(...), $data['notify'] ?? []),
@@ -272,6 +280,31 @@ class SettingsController extends Controller
         }
 
         Setting::saveGroup('usps', $data);
+        Notice::success(__('Saved'));
+
+        return back();
+    }
+
+    /** Gets a state's sales tax files, so that any address in it can be taxed. */
+    public function fetchTax(Request $request, TaxFiles $files)
+    {
+        $state = strtoupper((string) $request->validate(['state' => ['required', Rule::in(TaxFiles::STATES)]])['state']);
+        ini_set('memory_limit', '512M');
+
+        try {
+            $files->fetch($state);
+            Notice::success(__('Tax is now looked up for any address in :state.', compact('state')));
+        } catch (Throwable $e) {
+            report($e);
+            Notice::error(__('The tax files were not fetched'), mb_substr($e->getMessage(), 0, 300));
+        }
+
+        return back();
+    }
+
+    public function forgetTax(string $state)
+    {
+        TaxFiles::forget($state);
         Notice::success(__('Saved'));
 
         return back();

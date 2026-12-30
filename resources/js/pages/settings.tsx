@@ -36,8 +36,8 @@ type Props = {
         currency: string; currencies: string[]; priced: boolean; people: { id: number; name: string }[]; notify: number[]; emails: string;
         shipping: { name: string; price: string; extra: string; free_over: string; countries: string; only: string }[];
         tax_rates: string; tax_name: string; tax_shipping: boolean;
-        usps: { origin: string; services: string[]; length: number | string; width: number | string; height: number | string; packing: number | string };
-        services: Record<string, string>; keys: { client_id: string; saved: boolean } | null;
+        usps: { origin: string; services: string[]; abroad: string[]; length: number | string; width: number | string; height: number | string; packing: number | string };
+        services: Record<string, string>; abroad: Record<string, string>; taxFiles: { state: string; fetched: string; areas: number }[]; taxStates: string[]; keys: { client_id: string; saved: boolean } | null;
         pirate: { url: string; made: { key: string; secret: string } | null; keys: { id: number; name: string; used: string | null }[]; calls: { at: string; method: string; path: string; status: number }[] } | null;
     } | null;
     icon: Icon | null;
@@ -141,10 +141,15 @@ function StoreTab({ store }: { store: NonNullable<Props['store']> }) {
                 </fieldset>
                 <fieldset className="grid gap-2">
                     <legend className="mb-1 text-sm font-medium">{__('USPS prices at checkout')}</legend>
-                    <p className="text-muted-foreground text-sm">{__('For addresses in the United States, when prices are in USD and every item has a weight.')}</p>
+                    <p className="text-muted-foreground text-sm">{__('When prices are in USD and every item has a weight. For addresses in the United States:')}</p>
                     {Object.entries(store.services).map(([code, name]) => (
                         <Toggle key={code} label={name} checked={usps.services.includes(code)}
                             onChange={(on) => setUsps({ services: on ? [...usps.services, code] : usps.services.filter((other) => other !== code) })} />
+                    ))}
+                    <p className="text-muted-foreground mt-2 text-sm">{__('For other countries:')}</p>
+                    {Object.entries(store.abroad).map(([code, name]) => (
+                        <Toggle key={code} label={name} checked={usps.abroad.includes(code)}
+                            onChange={(on) => setUsps({ abroad: on ? [...usps.abroad, code] : usps.abroad.filter((other) => other !== code) })} />
                     ))}
                     <div className="grid items-start gap-4 sm:grid-cols-2">
                         {errors['usps.services'] && <p role="alert" className="text-destructive text-sm">{errors['usps.services']}</p>}
@@ -177,9 +182,35 @@ function StoreTab({ store }: { store: NonNullable<Props['store']> }) {
                 </Row>
                 <div><Button type="submit" disabled={form.processing || !form.isDirty}>{__('Save')}</Button></div>
             </form>
+            <TaxLookup held={store.taxFiles} states={store.taxStates} />
             {store.keys && <UspsKeys keys={store.keys} />}
             {store.pirate && <PirateShip pirate={store.pirate} />}
         </Card>
+    );
+}
+
+function TaxLookup({ held, states }: { held: { state: string; fetched: string; areas: number }[]; states: string[] }) {
+    const form = useForm({ state: '' });
+
+    return (
+        <form className="grid gap-3 border-t pt-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/tax-files', { preserveScroll: true }); }}>
+            <p className="text-sm font-medium">{__('Sales tax for any address')}</p>
+            <p className="text-muted-foreground text-sm">{__('Choose a state where you collect sales tax. Its own rate files are fetched free and kept here, and fetched again each quarter. A rate written above for a postal code still wins. With USPS keys saved, the exact city and county rate is found; without them, the lowest rate in the ZIP code is charged. You are responsible for where you collect.')}</p>
+            {held.map((one) => (
+                <div key={one.state} className="flex flex-wrap items-center gap-2 text-sm">
+                    <span>{__(':state: fetched :date', { state: one.state, date: one.fetched })}</span>
+                    <Button type="button" variant="outline" size="sm" onClick={() => router.post('/admin/settings/tax-files', { state: one.state }, { preserveScroll: true })}>{__('Fetch again')}</Button>
+                    <Button type="button" variant="outline" size="sm" onClick={() => router.delete(`/admin/settings/tax-files/${one.state}`, { preserveScroll: true })}>{__('Stop using')}</Button>
+                </div>
+            ))}
+            <div className="flex flex-wrap items-center gap-2">
+                <select aria-label={__('State')} className={`${boxed} w-auto`} value={form.data.state} onChange={(e) => form.setData('state', e.target.value)}>
+                    <option value="">{__('Choose a state')}</option>
+                    {states.map((state) => <option key={state} value={state}>{state}</option>)}
+                </select>
+                <Button type="submit" disabled={form.processing || !form.data.state}>{form.processing ? __('Fetching…') : __('Fetch the files')}</Button>
+            </div>
+        </form>
     );
 }
 

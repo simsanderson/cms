@@ -176,6 +176,15 @@ Write your content in English; other languages are added on top of it.
 - **Menu links, header buttons, announcements, forms and sign-up questions:** they appear under **Translations**
   (choose **Your own wording**) once saved. Answers people send are kept as you wrote the question and its choices.
 
+## Sending and sales tax
+
+- Settings, Store: your own ways of sending, and USPS prices once its keys are saved, for the United States and
+  for other countries.
+- Sales tax: write rates by country, state and postal code, or choose a state under "Sales tax for any address".
+  Its own rate files are fetched free from the Streamlined Sales Tax agreement and fetched again each quarter.
+  With USPS keys the address gives the exact city and county rate; without them the lowest rate in the ZIP code
+  is charged. `php artisan cms:tax-files OK` does the same from the command line.
+
 ## Memberships
 
 Under **People, Member Levels**, give a level a **price to join** to let people buy it, or 0 to let anyone signed in

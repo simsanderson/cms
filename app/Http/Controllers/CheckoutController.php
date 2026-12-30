@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Services\Orders;
 use App\Services\PaymentPlans;
 use App\Services\PayPal;
+use App\Services\TaxFiles;
 use App\Services\Payments;
 use App\Services\Usps;
 use App\Support\Cart;
@@ -38,7 +39,7 @@ class CheckoutController extends Controller
 
         $physical = $lines->contains(fn ($line) => $line->kind === 'physical');
 
-        return view('shop.checkout', ['off' => Cart::off($lines), 'lines' => $lines, 'physical' => $physical, 'where' => $physical || Tax::rates() !== [], 'countries' => Countries::all()]);
+        return view('shop.checkout', ['off' => Cart::off($lines), 'lines' => $lines, 'physical' => $physical, 'where' => $physical || Tax::charged(), 'countries' => Countries::all()]);
     }
 
     public function store(Request $request, Usps $usps)
@@ -67,7 +68,7 @@ class CheckoutController extends Controller
         $physical = $lines->contains(fn ($line) => $line->kind === 'physical');
         $sent = fn (array $more) => [Rule::excludeIf(! $physical), ...$more];
         // Tax depends on where the buyer is, even for something that is not sent.
-        $where = fn (array $more) => [Rule::excludeIf(! $physical && Tax::rates() === []), ...$more];
+        $where = fn (array $more) => [Rule::excludeIf(! $physical && ! Tax::charged()), ...$more];
         $data = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'email' => ['required', 'email', 'max:255'],
@@ -85,21 +86,32 @@ class CheckoutController extends Controller
         $country = $data['address']['country'] ?? '';
 
         // Where tax goes by state, the state has to be one that can be told.
-        if (Regions::known($country) && collect(Tax::rates())->contains(fn (array $one) => $one['country'] === $country && $one['region'] !== '')
+        $looked = $country === 'US' && TaxFiles::states() !== [];
+
+        if (Regions::known($country) && ($looked || collect(Tax::rates())->contains(fn (array $one) => $one['country'] === $country && $one['region'] !== ''))
             && ! Regions::exists($country, Regions::code($country, $data['address']['region'] ?? null))) {
             return back()->withInput()->withErrors(['address.region' => __('Enter your state or province, such as TX.')]);
         }
 
         // And where tax goes by postal code, a blank one would charge too little.
-        if (blank($data['address']['postcode'] ?? null) && collect(Tax::rates())->contains(fn (array $one) => $one['country'] === $country && $one['postcode'] !== '')) {
+        $state = Regions::code($country, $data['address']['region'] ?? null);
+        $looked = TaxFiles::covers($country, $state);
+
+        if (($looked && ! preg_match('/^\s*\d{5}/', (string) ($data['address']['postcode'] ?? '')))
+            || (blank($data['address']['postcode'] ?? null) && collect(Tax::rates())->contains(fn (array $one) => $one['country'] === $country && $one['postcode'] !== ''))) {
             return back()->withInput()->withErrors(['address.postcode' => __('Enter your postal code.')]);
         }
 
         $subtotal = $lines->sum(fn ($line) => $line->price * $line->quantity);
 
-        $byUsps = $country === 'US' && $usps->on();
+        // The last four of the ZIP code tell city from county, where the post office will say them.
+        if ($looked && ($plus4 = $usps->plus4($data['address']['line1'] ?? '', $data['address']['city'] ?? '', $state, trim($data['address']['postcode'])))) {
+            $data['address']['zip4'] = $plus4;
+        }
 
-        if ($byUsps && $physical && ! preg_match('/^\s*\d{5}/', (string) ($data['address']['postcode'] ?? ''))) {
+        $byUsps = $usps->reaches($country);
+
+        if ($byUsps && Usps::home($country) && $physical && ! preg_match('/^\s*\d{5}/', (string) ($data['address']['postcode'] ?? ''))) {
             return back()->withInput()->withErrors(['address.postcode' => __('Enter your ZIP code.')]);
         }
 
@@ -416,9 +428,9 @@ class CheckoutController extends Controller
         $methods = Shipping::for($order->address['country'] ?? '', (int) $order->items->where('kind', 'physical')->sum('quantity'), $order->subtotal - $order->discount,
             Product::whereKey($order->items->pluck('product_id')->filter())->pluck('ship_class')->all());
 
-        // USPS prices are in dollars, and for addresses in the United States.
-        if (($order->address['country'] ?? '') === 'US' && $order->currency === 'USD') {
-            foreach (app(Usps::class)->rates($order->items, $order->address['postcode'] ?? null) as $rate) {
+        // USPS prices are in dollars.
+        if ($order->currency === 'USD') {
+            foreach (app(Usps::class)->rates($order->items, $order->address['postcode'] ?? null, $order->address['country'] ?? '') as $rate) {
                 $methods[] = ['name' => $rate['name'], 'price' => Money::keep($rate['dollars'], 'USD')];
             }
         }
