@@ -19,6 +19,10 @@ use App\Support\MemberNumber;
 use App\Support\SignupMessages;
 use App\Support\Notice;
 use App\Support\Questions;
+use App\Services\MailConfig;
+use App\Support\SiteUrl;
+use App\Services\CopyMode;
+use Illuminate\Support\Facades\Password as PasswordLinks;
 use App\Support\Uploads;
 use App\Support\Registration;
 use Illuminate\Database\Eloquent\Builder;
@@ -99,6 +103,8 @@ class UsersController extends ListController
                 Field::make('reason', __('Reason to give them (optional)'), 'textarea'),
             ], ['reason' => ''], submit: __('Decline')) : null,
             $mayChange && ! $user->pending && ! $user->number && MemberNumber::settings()['on'] ? $this->numberAction($user) : null,
+            $mayChange && ! $user->pending && ! $user->is($mine) ? Act::send(__('Email password link'), "/admin/users/{$user->id}/password-email", confirm: __('Email :name a link for setting a new password?', ['name' => $user->name])) : null,
+            $mayChange && ! $user->pending && ! $user->is($mine) ? Act::send(__('Get password link'), "/admin/users/{$user->id}/password-link") : null,
             // The owner already reaches everything; only admins can use connected sites at all.
             $mine->can('owner-sites') && $user->role === Role::Admin ? Act::form(__('Site access'), "/admin/users/{$user->id}/site-access", [
                 Field::make('all_sites', __('Every connected site'), 'toggle'),
@@ -195,6 +201,44 @@ class UsersController extends ListController
 
         if ($did['added']) {
             Notice::success(__('Added on :names', ['names' => implode(', ', $did['added'])]));
+        }
+
+        return back();
+    }
+
+    /** A link for someone to set their own password, to hand to them some other way than email. */
+    public function passwordLink(User $user)
+    {
+        abort_unless($this->mayChange($user) && ! $user->pending, 403);
+
+        $token = PasswordLinks::broker()->createToken($user);
+
+        Notice::copy(
+            __('Password link for :name', ['name' => $user->name]),
+            __('Send this to them and nobody else: whoever opens it can set their password. It works once, for :minutes minutes.', ['minutes' => config('auth.passwords.users.expire')]),
+            SiteUrl::own(route('password.reset', ['token' => $token, 'email' => $user->email])),
+        );
+
+        return back();
+    }
+
+    public function passwordEmail(User $user)
+    {
+        abort_unless($this->mayChange($user) && ! $user->pending, 403);
+
+        if (CopyMode::on() && ! $user->role->isStaff()) {
+            Notice::error(__('Not sent'), __('This is a test site, so only staff get email. Use Get password link instead.'));
+        } elseif (! MailConfig::ready()) {
+            Notice::error(__('Email is not set up yet'), __('Use Get password link instead, or set email up in Settings.'));
+        } else {
+            try {
+                PasswordLinks::sendResetLink(['email' => $user->email]) === PasswordLinks::RESET_LINK_SENT
+                    ? Notice::success(__('Link sent to :email', ['email' => $user->email]))
+                    : Notice::error(__('Not sent'), __('A link was sent a moment ago. Wait a minute and try again.'));
+            } catch (\Throwable $e) {
+                report($e);
+                Notice::error(__('Not sent'), __('The email could not be sent. Check the email settings.'));
+            }
         }
 
         return back();

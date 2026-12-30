@@ -112,16 +112,24 @@ class PayPal
      *
      * @return array{id: string, url: string} the subscription, and where the buyer agrees to it
      */
-    public function createSubscription(string $product, string $name, string $amount, string $currency, int $count, string $return, string $cancel, string $once, string $every = 'MONTH'): array
+    public function createSubscription(string $product, string $name, string $amount, string $currency, int $count, string $return, string $cancel, string $once, string $every = 'MONTH', ?string $first = null): array
     {
         $plan = $this->client()->withHeaders(['PayPal-Request-Id' => $once.'-plan'])->post($this->base().'/v1/billing/plans', [
             'product_id' => $product,
             'name' => mb_substr($name, 0, 127),
-            'billing_cycles' => [[
-                'frequency' => ['interval_unit' => $every, 'interval_count' => 1],
-                'tenure_type' => 'REGULAR', 'sequence' => 1, 'total_cycles' => $count,
-                'pricing_scheme' => ['fixed_price' => ['value' => $amount, 'currency_code' => $currency]],
-            ]],
+            'billing_cycles' => [
+                // A different price for the first period, then the usual one.
+                ...($first === null ? [] : [[
+                    'frequency' => ['interval_unit' => $every, 'interval_count' => 1],
+                    'tenure_type' => 'TRIAL', 'sequence' => 1, 'total_cycles' => 1,
+                    'pricing_scheme' => ['fixed_price' => ['value' => $first, 'currency_code' => $currency]],
+                ]]),
+                [
+                    'frequency' => ['interval_unit' => $every, 'interval_count' => 1],
+                    'tenure_type' => 'REGULAR', 'sequence' => $first === null ? 1 : 2, 'total_cycles' => $count,
+                    'pricing_scheme' => ['fixed_price' => ['value' => $amount, 'currency_code' => $currency]],
+                ],
+            ],
             // A missed one is asked for again with the next; after three in a row PayPal pauses.
             'payment_preferences' => ['auto_bill_outstanding' => true, 'payment_failure_threshold' => 3],
         ])->throw()->json('id');

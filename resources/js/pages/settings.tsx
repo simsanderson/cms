@@ -677,10 +677,10 @@ function LanguagesTab({ choices, translator, github }: { choices: NonNullable<Pr
 
 type Icon = { name: string; preview: string; chosen: boolean; color: string; smallest: number; media: number | null };
 
-type LibraryValues = { monthly: string; yearly: string; intro: string; currency: string; paypal: boolean };
+type LibraryValues = { monthly: string; yearly: string; first_yearly: string; intro: string; currency: string; paypal: boolean };
 
 function LibraryTab({ library }: { library: LibraryValues }) {
-    const form = useForm({ monthly: library.monthly, yearly: library.yearly, intro: library.intro });
+    const form = useForm({ monthly: library.monthly, yearly: library.yearly, first_yearly: library.first_yearly, intro: library.intro });
     const errors = form.errors as Record<string, string>;
 
     return (
@@ -693,6 +693,9 @@ function LibraryTab({ library }: { library: LibraryValues }) {
                 </Row>
                 <Row label={__('Price a year (:currency)', { currency: library.currency })} htmlFor="yearly" error={errors.yearly}>
                     <Input id="yearly" inputMode="decimal" value={form.data.yearly} onChange={(e) => form.setData('yearly', e.target.value.trim())} />
+                </Row>
+                <Row label={__('Price for the first year, if different (:currency)', { currency: library.currency })} htmlFor="first_yearly" error={errors.first_yearly}>
+                    <Input id="first_yearly" inputMode="decimal" value={form.data.first_yearly} onChange={(e) => form.setData('first_yearly', e.target.value.trim())} />
                 </Row>
                 <Row label={__('Words shown with the prices')} htmlFor="intro" error={errors.intro}>
                     <textarea id="intro" className={boxed} rows={3} maxLength={1000} value={form.data.intro} onChange={(e) => form.setData('intro', e.target.value)} />

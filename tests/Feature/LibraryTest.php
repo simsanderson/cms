@@ -142,3 +142,20 @@ test('staff add a video, and an uploaded file is taken out of public view', func
     $this->post('/admin/settings/library', ['monthly' => '9', 'yearly' => '90'])->assertSessionHasNoErrors();
     expect(Setting::group('library')['yearly'])->toBe(9000);
 });
+
+test('the first year can cost something else than the years after', function () {
+    Setting::saveGroup('paypal', ['client_id' => 'id', 'secret' => 'secret', 'mode' => 'sandbox']);
+    Setting::saveGroup('library', ['monthly' => null, 'yearly' => 18000, 'first_yearly' => 16000]);
+    Http::fake(fn ($request) => Http::response(match (true) {
+        str_contains($request->url(), 'oauth2') => ['access_token' => 't', 'expires_in' => 3600],
+        str_contains($request->url(), 'catalogs') => ['id' => 'PROD'],
+        str_contains($request->url(), '/plans') => ['id' => 'PLAN'],
+        default => ['id' => 'SUB1', 'links' => [['rel' => 'approve', 'href' => 'https://paypal.test/approve']]],
+    }));
+
+    $this->actingAs(person(Role::Member))->post('/library/subscribe', ['every' => 'year'])->assertRedirect('https://paypal.test/approve');
+    Http::assertSent(fn ($request) => str_contains($request->url(), '/plans')
+        && $request['billing_cycles'][0]['tenure_type'] === 'TRIAL' && $request['billing_cycles'][0]['pricing_scheme']['fixed_price']['value'] === '160.00'
+        && $request['billing_cycles'][1]['pricing_scheme']['fixed_price']['value'] === '180.00');
+    expect(LibrarySubscription::sole()->first_amount)->toBe(16000);
+});

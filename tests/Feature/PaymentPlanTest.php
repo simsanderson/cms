@@ -125,3 +125,15 @@ test('a cancelled order stops the payments, and set payments need a price and bo
     $this->post('/admin/programs', $form + ['price' => '50', 'payments' => 6, 'payment_amount' => '10'])->assertSessionHasNoErrors();
     expect(Program::where('slug', 'masters')->sole()->payment_amount)->toBe(1000);
 });
+
+test('a code can set how many payments there are, each of the usual amount', function () {
+    $paypal = paypalPlans();
+    certificate();
+    App\Models\DiscountCode::create(['code' => 'EIGHT', 'amount' => 12000, 'payments' => 8, 'active' => true]);
+
+    $this->actingAs(person(Role::Member))->post('/programs/certificate/enroll', ['code' => 'EIGHT']);
+    $order = Order::sole();
+    $order->update(['code' => 'EIGHT', 'discount' => 12000, 'total' => $order->subtotal - 12000]);
+
+    expect(app(PaymentPlans::class)->offer($order->fresh('items')))->toBe(['count' => 8, 'amount' => 11000]);
+});

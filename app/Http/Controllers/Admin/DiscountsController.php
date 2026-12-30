@@ -44,7 +44,7 @@ class DiscountsController extends ListController
     {
         return [
             'code' => $code->code,
-            'off' => implode(' + ', array_filter([$code->percent !== null ? ($code->percent + 0).'%' : ($code->amount !== null ? Money::show((int) $code->amount) : null), $code->free_shipping ? __('Free shipping') : null])),
+            'off' => implode(' + ', array_filter([$code->percent !== null ? ($code->percent + 0).'%' : ($code->amount !== null ? Money::show((int) $code->amount) : null), $code->free_shipping ? __('Free shipping') : null, $code->payments ? __(':count monthly payments', ['count' => $code->payments]) : null])),
             'used' => $code->most_uses === null ? (string) $code->uses : $code->uses.' / '.$code->most_uses,
             'ends' => $code->ends?->translatedFormat('j M Y'),
             'active' => $code->active,
@@ -59,6 +59,7 @@ class DiscountsController extends ListController
             Field::make('percent', __('Percent off'), help: __('Fill this or the amount, not both.')),
             Field::make('amount', __('Amount off (:currency)', ['currency' => Money::currency()])),
             Field::make('free_shipping', __('Free shipping'), 'toggle', help: __('Sending costs nothing. It may be used alone or with money off.')),
+            Field::make('payments', __('Monthly payments with this code'), 'number', help: __('For a program with a payment plan: this many payments of the usual amount, instead of the usual number. Empty leaves the plan as it is.')),
             Field::make('minimum', __('Only for orders of at least')),
             Field::make('most_uses', __('How many times it can be used'), 'number', help: __('Empty means no limit.')),
             Field::make('ends', __('Last day'), 'date'),
@@ -76,7 +77,7 @@ class DiscountsController extends ListController
             'code' => $code?->code ?? '', 'percent' => $code?->percent === null ? '' : (string) ($code->percent + 0),
             'amount' => Money::typed($code?->amount), 'minimum' => Money::typed($code?->minimum), 'most_uses' => (string) ($code?->most_uses ?? ''),
             'ends' => $code?->ends?->toDateString() ?? '', 'products' => array_map(strval(...), $code?->products ?? []),
-            'courses' => array_map(strval(...), $code?->courses ?? []), 'programs' => array_map(strval(...), $code?->programs ?? []), 'active' => $code?->active ?? true, 'free_shipping' => $code?->free_shipping ?? false,
+            'courses' => array_map(strval(...), $code?->courses ?? []), 'programs' => array_map(strval(...), $code?->programs ?? []), 'active' => $code?->active ?? true, 'free_shipping' => $code?->free_shipping ?? false, 'payments' => (string) ($code?->payments ?? ''),
         ];
     }
 
@@ -124,13 +125,13 @@ class DiscountsController extends ListController
             'products' => ['array'], 'products.*' => ['integer', 'exists:products,id'],
             'courses' => ['array'], 'courses.*' => ['integer', 'exists:courses,id'],
             'programs' => ['array'], 'programs.*' => ['integer', 'exists:programs,id'],
-            'active' => ['boolean'], 'free_shipping' => ['boolean'],
+            'active' => ['boolean'], 'free_shipping' => ['boolean'], 'payments' => ['nullable', 'integer', 'min:2', 'max:60'],
         ]);
 
         $free = (bool) ($data['free_shipping'] ?? false);
         $both = filled($data['percent'] ?? null) && filled($data['amount'] ?? null);
 
-        if ($both || (! $free && blank($data['percent'] ?? null) && blank($data['amount'] ?? null))) {
+        if ($both || (! $free && blank($data['percent'] ?? null) && blank($data['amount'] ?? null) && blank($data['payments'] ?? null))) {
             throw ValidationException::withMessages(['percent' => __('Give either a percent or an amount.')]);
         }
 
@@ -138,7 +139,7 @@ class DiscountsController extends ListController
 
         $code->fill([
             'code' => $data['code'], 'percent' => $data['percent'] ?? null, 'amount' => $kept('amount'), 'minimum' => $kept('minimum'),
-            'free_shipping' => $free, 'most_uses' => $data['most_uses'] ?? null, 'ends' => $data['ends'] ?? null, 'active' => (bool) ($data['active'] ?? false),
+            'free_shipping' => $free, 'payments' => $data['payments'] ?? null, 'most_uses' => $data['most_uses'] ?? null, 'ends' => $data['ends'] ?? null, 'active' => (bool) ($data['active'] ?? false),
             'products' => array_map(intval(...), $data['products'] ?? []) ?: null,
             'courses' => array_map(intval(...), $data['courses'] ?? []) ?: null,
             'programs' => array_map(intval(...), $data['programs'] ?? []) ?: null,

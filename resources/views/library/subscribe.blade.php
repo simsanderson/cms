@@ -8,7 +8,7 @@
             <form method="post" action="{{ url('/library/subscribe') }}" class="library-prices">
                 @csrf
                 @isset($prices['month'])<button type="submit" name="every" value="month">{{ __('Subscribe for :price a month', ['price' => \App\Support\Money::show($prices['month'])]) }}</button>@endisset
-                @isset($prices['year'])<button type="submit" name="every" value="year">{{ __('Subscribe for :price a year', ['price' => \App\Support\Money::show($prices['year'])]) }}</button>@endisset
+                @isset($prices['year'])<button type="submit" name="every" value="year">{{ empty($firstYear) ? __('Subscribe for :price a year', ['price' => \App\Support\Money::show($prices['year'])]) : __('Subscribe for :first the first year, then :price a year', ['first' => \App\Support\Money::show($firstYear), 'price' => \App\Support\Money::show($prices['year'])]) }}</button>@endisset
             </form>
             <p class="note">{{ __('Charged again each time until you stop it, which you can do from My account.') }}</p>
         @endif

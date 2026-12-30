@@ -21,8 +21,9 @@ test('members come with their numbers, the count follows on, and nobody is told'
     ])]);
 
     $import = new MemberImport(app(WordPressImport::class)->from('https://old.example', 'name', 'word'));
-    expect($import->members('chapter_id'))->toBe(['added' => 2, 'had' => 0])
-        ->and($import->members('chapter_id'))->toBe(['added' => 0, 'had' => 2]);
+    expect($import->members('chapter_id'))->toBe(['added' => 3, 'had' => 0])
+        ->and($import->members('chapter_id'))->toBe(['added' => 0, 'had' => 3])
+        ->and(User::where('number', 'US-TX009')->sole()->role)->toBe(App\Enums\Role::Admin);
 
     $first = User::where('number', 'US-TX004')->sole();
     expect($first->created_at->toDateString())->toBe('2024-03-01')

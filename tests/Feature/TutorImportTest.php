@@ -85,7 +85,7 @@ test('courses, tests, plans and students come over, and nobody is told', functio
         ->and(Enrollment::where('user_id', $bo->id)->whereNotNull('course_id')->exists())->toBeTrue()
         ->and(Enrollment::where('user_id', $bo->id)->whereNotNull('member_level_id')->sole()->ends_at->isFuture())->toBeTrue()
         ->and(Application::sole()->status)->toBe('waiting')
-        ->and(User::where('email', 'boss@example.com')->exists())->toBeFalse()
+        ->and(User::where('email', 'boss@example.com')->sole()->role)->toBe(App\Enums\Role::Admin)
         ->and(DB::table('lesson_progress')->where('user_id', $ann->id)->count())->toBe(1)
         ->and(DB::table('program_students')->where('user_id', $ann->id)->whereNotNull('finished_at')->exists())->toBeTrue()
         ->and(Submission::where('work_id', $test->id)->sole()->answers[0]['given'])->toBe(0)
@@ -93,6 +93,6 @@ test('courses, tests, plans and students come over, and nobody is told', functio
 
     // Run again, nothing is doubled.
     $this->artisan('cms:import-tutor', ['export' => $export, 'plan' => $plan])->assertSuccessful();
-    expect([Course::count(), Video::count(), Submission::count(), User::count()])->toBe([2, 1, 2, 3]);
+    expect([Course::count(), Video::count(), Submission::count(), User::count()])->toBe([2, 1, 2, 4]);
     Notification::assertNothingSent();
 });

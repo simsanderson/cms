@@ -7,11 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 /** Money off for whoever has the word. Each site has its own. */
 class DiscountCode extends Model
 {
-    protected $fillable = ['code', 'percent', 'amount', 'minimum', 'most_uses', 'ends', 'active', 'products', 'courses', 'programs', 'free_shipping'];
+    protected $fillable = ['code', 'percent', 'amount', 'minimum', 'most_uses', 'ends', 'active', 'products', 'courses', 'programs', 'free_shipping', 'payments'];
 
     protected $casts = [
         'percent' => 'float', 'amount' => 'integer', 'minimum' => 'integer', 'most_uses' => 'integer', 'uses' => 'integer',
-        'ends' => 'date', 'active' => 'boolean', 'products' => 'array', 'courses' => 'array', 'programs' => 'array', 'free_shipping' => 'boolean',
+        'ends' => 'date', 'active' => 'boolean', 'products' => 'array', 'courses' => 'array', 'programs' => 'array', 'free_shipping' => 'boolean', 'payments' => 'integer',
     ];
 
     public static function named(?string $typed): ?self

@@ -142,6 +142,7 @@ class LibraryController extends Controller
         return response()->view($view, $data + [
             'access' => $library->access($user),
             'prices' => $this->offered($user, $library) ? $subscriptions->prices() : [],
+            'firstYear' => $subscriptions->firstYear(),
             'intro' => Setting::group('library')['intro'] ?? null,
         ])->header('Cache-Control', 'private, no-store');
     }

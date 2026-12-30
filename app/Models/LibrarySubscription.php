@@ -9,10 +9,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** One person paying for the video library by the month or the year. */
 class LibrarySubscription extends Model
 {
-    protected $fillable = ['user_id', 'every', 'amount', 'currency', 'subscription', 'live', 'status', 'stop', 'paid_until', 'next_at', 'missed_at', 'checked_at'];
+    protected $fillable = ['user_id', 'every', 'amount', 'first_amount', 'currency', 'subscription', 'live', 'status', 'stop', 'paid_until', 'next_at', 'missed_at', 'checked_at'];
 
     protected $casts = [
-        'amount' => 'integer', 'live' => 'boolean', 'stop' => 'boolean',
+        'amount' => 'integer', 'first_amount' => 'integer', 'live' => 'boolean', 'stop' => 'boolean',
         'paid_until' => 'datetime', 'next_at' => 'datetime', 'missed_at' => 'datetime', 'checked_at' => 'datetime',
     ];
 

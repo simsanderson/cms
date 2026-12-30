@@ -33,6 +33,14 @@ class Subscriptions
             : [];
     }
 
+    /** What the first year costs, where it differs from the years after. */
+    public function firstYear(): ?int
+    {
+        $first = (int) (Setting::group('library')['first_yearly'] ?? 0);
+
+        return $first > 0 && isset($this->prices()['year']) && $first !== $this->prices()['year'] ? $first : null;
+    }
+
     /** Where to send the buyer to agree to it; null if there is nothing to agree to. */
     public function start(User $user, string $every): ?string
     {
@@ -53,13 +61,14 @@ class Subscriptions
 
         $currency = Money::currency();
         $product = Cache::rememberForever('paypal-product:'.sha1($this->paypal->token().($this->paypal->live() ? 'live' : 'test')), fn () => $this->paypal->createProduct(config('app.name')));
+        $first = $every === 'year' ? $this->firstYear() : null;
         $made = $this->paypal->createSubscription(
             $product, __('Video library'), Money::typed($amount, $currency), $currency, 0,
-            url('/library/subscribed'), url('/library'), 'library-'.Str::uuid(), strtoupper($every),
+            url('/library/subscribed'), url('/library'), 'library-'.Str::uuid(), strtoupper($every), $first ? Money::typed($first, $currency) : null,
         );
 
         LibrarySubscription::create([
-            'user_id' => $user->id, 'every' => $every, 'amount' => $amount, 'currency' => $currency,
+            'user_id' => $user->id, 'every' => $every, 'amount' => $amount, 'first_amount' => $first, 'currency' => $currency,
             'subscription' => $made['id'], 'live' => $this->paypal->live(), 'status' => 'pending',
         ]);
 
@@ -105,7 +114,7 @@ class Subscriptions
         $from = max($one->created_at->copy()->subDay(), now()->subMonthsNoOverflow(13));
         $paid = collect($this->paypal->transactions($one->subscription, $from, now()))
             ->filter(fn (array $made) => ($made['status'] ?? null) === 'COMPLETED' && isset($made['time'])
-                && Money::keep($made['amount_with_breakdown']['gross_amount']['value'] ?? 0, $one->currency) >= $one->amount)
+                && Money::keep($made['amount_with_breakdown']['gross_amount']['value'] ?? 0, $one->currency) >= min($one->amount, $one->first_amount ?? $one->amount))
             ->map(fn (array $made) => Carbon::parse($made['time']))->max();
         $until = $paid ? ($one->every === 'year' ? $paid->addYearNoOverflow() : $paid->addMonthNoOverflow())->addDays(self::GRACE) : $one->paid_until;
         $ended = in_array($theirs, ['CANCELLED', 'EXPIRED'], true);

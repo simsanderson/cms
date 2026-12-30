@@ -12,8 +12,8 @@ use Illuminate\Support\Str;
 
 /**
  * Brings the accounts of an old WordPress shop, with the number each already has. Old passwords
- * cannot be read, so each person sets a new one. Staff are not brought: make their accounts by
- * hand. Nobody is sent anything.
+ * cannot be read, so each person sets a new one. Administrators come as administrators; editors
+ * and shop managers are made by hand. Nobody is sent anything.
  */
 class MemberImport
 {
@@ -47,7 +47,9 @@ class MemberImport
 
             $email = mb_strtolower(trim($one['email'] ?? ''));
 
-            if (in_array($one['role'] ?? '', ['administrator', 'editor', 'shop_manager'], true)) {
+            $admin = ($one['role'] ?? '') === 'administrator';
+
+            if (in_array($one['role'] ?? '', ['editor', 'shop_manager'], true)) {
                 if ($number !== '') {
                     DB::table('used_numbers')->insertOrIgnore(['number' => mb_strtolower($number)]);
                 }
@@ -55,18 +57,23 @@ class MemberImport
                 continue;
             }
 
-            if ($email === '' || User::where('email', $email)->exists()) {
+            if ($email === '' || $held = User::where('email', $email)->first()) {
                 $had += $email === '' ? 0 : 1;
+
+                if ($admin && $email !== '' && $held->role === Role::Member) {
+                    $held->forceFill(['role' => Role::Admin, 'pending' => null])->save();
+                }
 
                 continue;
             }
 
-            if ($number !== '' && User::numberUsed($number)) {
+            // An administrator's number may already be set aside by an earlier run: only a holder counts.
+            if ($number !== '' && ($admin ? User::whereRaw('lower(number) = ?', [mb_strtolower($number)])->exists() : User::numberUsed($number))) {
                 $this->old->left[] = __('Number :number is held twice; the second account was brought without it.', compact('number'));
                 $number = '';
             }
 
-            $this->member($one, $email, $number, ($meta['account_status'] ?? '') === 'pending');
+            $this->member($one, $email, $number, ! $admin && ($meta['account_status'] ?? '') === 'pending', $admin ? Role::Admin : Role::Member);
             $added++;
         }
 
@@ -78,7 +85,7 @@ class MemberImport
         return compact('added', 'had');
     }
 
-    private function member(array $one, string $email, string $number, bool $waiting): void
+    private function member(array $one, string $email, string $number, bool $waiting, Role $role): void
     {
         $billing = $one['billing'] ?? [];
         $made = CarbonImmutable::parse($one['date_created_gmt'] ?? 'now', 'UTC');
@@ -88,7 +95,7 @@ class MemberImport
         $user->timestamps = false;
         $user->forceFill([
             'name' => Str::limit($this->old->words($name), 250, ''), 'email' => $email, 'password' => Str::random(40),
-            'role' => Role::Member, 'number' => $number ?: null, 'pending' => $waiting ? 'approval' : null,
+            'role' => $role, 'number' => $number ?: null, 'pending' => $waiting ? 'approval' : null,
             'answers' => $this->answers($billing) ?: null,
             'email_verified_at' => $made, 'created_at' => $made, 'updated_at' => $made,
         ])->save();

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\DiscountCode;
 use App\Models\Order;
 use App\Models\PaymentPlan;
 use App\Models\Program;
@@ -34,14 +35,16 @@ class PaymentPlans
             return null;
         }
 
-        $amount = (int) round($program->payment_amount * ($order->subtotal - $order->discount) / $order->subtotal);
+        // A code may set its own number of payments; each is then the usual amount.
+        $count = DiscountCode::named($order->code)?->payments;
+        $amount = $count ? $program->payment_amount : (int) round($program->payment_amount * ($order->subtotal - $order->discount) / $order->subtotal);
 
         // Some currencies have no small coins.
         if (PayPal::decimals($order->currency) === 0) {
             $amount = (int) round($amount, -2);
         }
 
-        return $amount > 0 ? ['count' => $program->payments, 'amount' => $amount] : null;
+        return $amount > 0 ? ['count' => $count ?? $program->payments, 'amount' => $amount] : null;
     }
 
     /** Where to send the buyer to agree to the payments; null if their order page has the answer. */

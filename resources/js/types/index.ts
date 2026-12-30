@@ -35,6 +35,6 @@ export type Shared = {
     locale: string;
     languages: Record<string, string>;
     words: Record<string, string>;
-    notice: { id: string; type: 'success' | 'error'; title: string; body: string | null; sticky: boolean } | null;
+    notice: { id: string; type: 'success' | 'error'; title: string; body: string | null; sticky: boolean; copy: string | null } | null;
     status: string | null;
 };

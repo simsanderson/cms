@@ -422,7 +422,7 @@ class SettingsController extends Controller
         $saved = Setting::group('library');
 
         return [
-            'monthly' => Money::typed(($saved['monthly'] ?? 0) ?: null), 'yearly' => Money::typed(($saved['yearly'] ?? 0) ?: null),
+            'monthly' => Money::typed(($saved['monthly'] ?? 0) ?: null), 'yearly' => Money::typed(($saved['yearly'] ?? 0) ?: null), 'first_yearly' => Money::typed(($saved['first_yearly'] ?? 0) ?: null),
             'intro' => $saved['intro'] ?? '', 'currency' => Money::currency(), 'paypal' => app(PayPal::class)->configured(),
         ];
     }
@@ -430,10 +430,11 @@ class SettingsController extends Controller
     public function saveLibrary(Request $request)
     {
         $price = ['nullable', 'numeric', 'min:0', 'max:1000000', 'decimal:0,'.PayPal::decimals(Money::currency())];
-        $data = $request->validate(['monthly' => $price, 'yearly' => $price, 'intro' => ['nullable', 'string', 'max:1000']]);
+        $data = $request->validate(['monthly' => $price, 'yearly' => $price, 'first_yearly' => $price, 'intro' => ['nullable', 'string', 'max:1000']]);
         Setting::saveGroup('library', [
             'monthly' => filled($data['monthly'] ?? null) ? Money::keep($data['monthly']) : null,
             'yearly' => filled($data['yearly'] ?? null) ? Money::keep($data['yearly']) : null,
+            'first_yearly' => filled($data['first_yearly'] ?? null) ? Money::keep($data['first_yearly']) : null,
             'intro' => $data['intro'] ?? null,
         ]);
         Notice::success(__('Saved'));

@@ -305,6 +305,8 @@ class TutorImport
                 $program = Program::create([
                     'title' => $one['title'], 'slug' => $this->slug(Program::class, $one['title']), 'audience' => 'members', 'published' => true,
                     'price' => isset($one['price']) ? Money::keep((string) $one['price']) : null,
+                    'payments' => $one['payments'] ?? null,
+                    'payment_amount' => isset($one['payment_amount']) ? Money::keep((string) $one['payment_amount']) : null,
                     'library' => ! empty($one['library']), 'library_months' => ! empty($one['library']) ? 0 : null,
                 ]);
                 $this->counts['programs']++;
@@ -331,11 +333,18 @@ class TutorImport
     {
         $email = mb_strtolower(trim($person['email'] ?? ''));
 
-        if ($email === '' || array_intersect($person['roles'] ?? [], ['administrator', 'editor', 'shop_manager', 'tutor_instructor'])) {
+        $admin = in_array('administrator', $person['roles'] ?? [], true);
+
+        if ($email === '' || (! $admin && array_intersect($person['roles'] ?? [], ['editor', 'shop_manager', 'tutor_instructor']))) {
             return;
         }
 
         $user = User::where('email', $email)->first();
+
+        // Administrators there are administrators here.
+        if ($admin && $user?->role === Role::Member) {
+            $user->forceFill(['role' => Role::Admin, 'pending' => null])->save();
+        }
 
         if (! $user) {
             // A date, or one given both ways, of which the one in universal time is taken.
@@ -345,7 +354,7 @@ class TutorImport
             $user->timestamps = false;
             $user->forceFill([
                 'name' => Str::limit($this->words($person['name'] ?? '') ?: $email, 250, ''), 'email' => $email, 'password' => Str::random(40),
-                'role' => Role::Member, 'email_verified_at' => $made, 'created_at' => $made, 'updated_at' => $made,
+                'role' => $admin ? Role::Admin : Role::Member, 'email_verified_at' => $made, 'created_at' => $made, 'updated_at' => $made,
             ])->save();
             $this->counts['students']++;
         }

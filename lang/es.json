@@ -2535,5 +2535,22 @@
     "Google Analytics measurement number": "Número de medición de Google Analytics",
     "It starts with G-. Leave it empty to count nothing. Staff visits are not counted.": "Empieza por G-. Déjelo vacío para no contar nada. Las visitas del personal no se cuentan.",
     "This is a test site, so nothing is counted until it is opened.": "Este es un sitio de prueba, así que no se cuenta nada hasta que se abra.",
-    "The number starts with G- and has only letters and digits after it.": "El número empieza por G- y después solo tiene letras y cifras."
+    "The number starts with G- and has only letters and digits after it.": "El número empieza por G- y después solo tiene letras y cifras.",
+    "Email password link": "Enviar enlace de contraseña por correo",
+    "Get password link": "Obtener enlace de contraseña",
+    "Email :name a link for setting a new password?": "¿Enviar a :name un enlace por correo para crear una nueva contraseña?",
+    "Password link for :name": "Enlace de contraseña para :name",
+    "Send this to them and nobody else: whoever opens it can set their password. It works once, for :minutes minutes.": "Envíeselo solo a esa persona: quien lo abra puede elegir su contraseña. Funciona una vez, durante :minutes minutos.",
+    "This is a test site, so only staff get email. Use Get password link instead.": "Este es un sitio de prueba, así que solo el personal recibe correo. Use Obtener enlace de contraseña.",
+    "Use Get password link instead, or set email up in Settings.": "Use Obtener enlace de contraseña, o configure el correo en Ajustes.",
+    "Link sent to :email": "Enlace enviado a :email",
+    "A link was sent a moment ago. Wait a minute and try again.": "Se envió un enlace hace un momento. Espere un minuto e inténtelo de nuevo.",
+    "The email could not be sent. Check the email settings.": "No se pudo enviar el correo. Revise la configuración del correo.",
+    "Copied": "Copiado",
+    "Copy": "Copiar",
+    "Monthly payments with this code": "Pagos mensuales con este código",
+    "For a program with a payment plan: this many payments of the usual amount, instead of the usual number. Empty leaves the plan as it is.": "Para un programa con plan de pagos: esta cantidad de pagos del importe habitual, en lugar del número habitual. Vacío deja el plan como está.",
+    ":count monthly payments": ":count pagos mensuales",
+    "Subscribe for :first the first year, then :price a year": "Suscribirse por :first el primer año y después :price al año",
+    "Price for the first year, if different (:currency)": "Precio del primer año, si es distinto (:currency)"
 }
