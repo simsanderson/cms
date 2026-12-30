@@ -88,15 +88,20 @@ class HistoryImport
                     continue;
                 }
 
-                $key = 'old'.$at;
-                $name = $plan['files'][$value] ?? null;
+                // A field that took several files names them all in one cell; each becomes its own.
+                $parts = preg_split('/\s*[,|]\s*(?=https?:)/', $value);
+                $held = array_filter($parts, fn (string $part) => isset($plan['files'][$part]) && is_file("$folder/".basename($plan['files'][$part])));
 
-                if ($name && is_file("$folder/".basename($name))) {
-                    $uploads[$key] = "$folder/".basename($name);
-                    $value = Str::limit(rawurldecode(basename((string) parse_url($value, PHP_URL_PATH))), 150, '');
+                foreach ($held ? $parts : [$value] as $nth => $part) {
+                    $key = 'old'.$at.($nth ? "_$nth" : '');
+
+                    if (isset($held[$nth])) {
+                        $uploads[$key] = "$folder/".basename($plan['files'][$part]);
+                        $part = Str::limit(rawurldecode(basename((string) parse_url($part, PHP_URL_PATH))), 150, '');
+                    }
+
+                    $answers[] = ['key' => $key, 'label' => $heading, 'value' => $part];
                 }
-
-                $answers[] = ['key' => $key, 'label' => $heading, 'value' => $value];
             }
 
             if (isset($have[$mark = $this->mark($date, $answers)])) {

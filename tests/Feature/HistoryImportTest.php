@@ -20,7 +20,8 @@ test('past entries and notes come over once, quietly', function () {
     $lesson = $course->lessons()->create(['title' => 'First', 'position' => 1]);
 
     file_put_contents("$folder/a.pdf", 'paper');
-    file_put_contents("$folder/form-1.csv", "\u{FEFF}\"Name\",\"Paper\",\"Entry Id\",\"Entry Date\",\"User IP\"\n\"Pat\",\"https://old.example/up/My%20paper.pdf\",\"4\",\"2024-03-01 09:00:00\",\"10.0.0.1\"\n");
+    file_put_contents("$folder/b.pdf", 'second');
+    file_put_contents("$folder/form-1.csv", "\u{FEFF}\"Name\",\"Paper\",\"Entry Id\",\"Entry Date\",\"User IP\"\n\"Pat\",\"https://old.example/up/My%20paper.pdf, https://old.example/up/two.pdf\",\"4\",\"2024-03-01 09:00:00\",\"10.0.0.1\"\n");
     file_put_contents("$folder/form-2.csv", "Question,Entry Date\nWhy,2023-01-01 10:00:00\n");
     file_put_contents("$folder/notes.json", json_encode([
         ['email' => strtoupper($student->email), 'course' => 'Grief &amp; Loss', 'lesson' => 'first', 'body' => '<p>Later</p>', 'date' => '2024-02-02 10:00:00'],
@@ -28,7 +29,7 @@ test('past entries and notes come over once, quietly', function () {
         ['email' => 'gone@example.com', 'course' => 'Grief & Loss', 'lesson' => 'First', 'body' => 'x', 'date' => '2024-01-01 10:00:00'],
     ]));
     file_put_contents("$folder/plan.json", json_encode([
-        'timezone' => 'America/Chicago', 'notes' => 'notes.json', 'files' => ['https://old.example/up/My%20paper.pdf' => 'a.pdf'],
+        'timezone' => 'America/Chicago', 'notes' => 'notes.json', 'files' => ['https://old.example/up/My%20paper.pdf' => 'a.pdf', 'https://old.example/up/two.pdf' => 'b.pdf'],
         'forms' => [['csv' => 'form-1.csv', 'title' => 'Contact', 'to' => 'contact'], ['csv' => 'form-2.csv', 'title' => 'Camp meeting']],
     ]));
 
@@ -36,9 +37,10 @@ test('past entries and notes come over once, quietly', function () {
     $this->artisan('cms:import-history', ['folder' => $folder])->assertSuccessful();
 
     $entry = $contact->entries()->sole();
-    expect(array_column($entry->answers, 'label'))->toBe(['Name', 'Paper'])
+    expect(array_column($entry->answers, 'label'))->toBe(['Name', 'Paper', 'Paper'])
         ->and($entry->answers[1]['value'])->toBe('My paper.pdf')
         ->and(Storage::disk('local')->get($entry->answers[1]['file']))->toBe('paper')
+        ->and(Storage::disk('local')->get($entry->answers[2]['file']))->toBe('second')
         ->and($entry->created_at->utc()->format('Y-m-d H:i'))->toBe('2024-03-01 15:00')
         ->and($entry->read_at)->not->toBeNull();
 
