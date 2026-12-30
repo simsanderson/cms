@@ -26,7 +26,7 @@ What is built and what is left: [ROADMAP.md](ROADMAP.md).
 ## Academy and seminary (owner, 2026-12-30)
 
 For sites that run a school, turned on per site: terms and classes, assignments and grades, tuition and payments, and dorm
-assignments. Built on the courses, programs and payments already here. Neither of the first two sites needs it (roadmap 153).
+assignments. Built on the courses, programs and payments already here. Neither of the first two sites needs it (roadmap 135).
 
 ## Choices made so far
 - Laravel 12. The admin is React (Inertia, shadcn components, Tiptap for writing), signed in through Laravel Fortify. Filament is not used (owner, 2026-12-26: "I'd rather stay away from filament").

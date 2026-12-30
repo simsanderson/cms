@@ -1,4 +1,4 @@
-# Academy and seminary (roadmap 153)
+# Academy and seminary (roadmap 135)
 
 A plan for the owner to look over. Nothing here is built. Owner, 2026-12-30: classes, assignments, tuition
 payments, dorm assignments, for sites to come.
@@ -21,16 +21,16 @@ It sits on what is already here rather than beside it:
 Self-paced courses stay as they are. A **class** is a course taught in a term, with a teacher and dates.
 
 ## Built in this order
-1. **Terms and classes (153.1).** Terms with their dates and when registration opens. Classes: course, term, teachers,
+1. **Terms and classes (135.1).** Terms with their dates and when registration opens. Classes: course, term, teachers,
    days and times, room, how many seats, credits. Students register; a full class has a waiting list; a course needed
    first is checked. Teachers see their class list and take attendance.
-2. **Grades and transcripts (153.2).** Each class has a gradebook: its assignments and tests, plus marks a teacher adds
+2. **Grades and transcripts (135.2).** Each class has a gradebook: its assignments and tests, plus marks a teacher adds
    (participation, a paper exam), each with a weight. The site sets the letter scale. Final grades are released by the
    teacher, give credits and a grade average, and make a transcript that prints.
-3. **Tuition and fees (153.3).** An account for each student: charges (by credit, by term, one-off fees, dorm) and
+3. **Tuition and fees (135.3).** An account for each student: charges (by credit, by term, one-off fees, dorm) and
    payments (PayPal, or cash and check entered by staff), with what is owed. Set payments as programs have now.
    Reminders are sent; nothing is shut off unless the site turns on a hold.
-4. **Dorms (153.4).** Buildings, rooms and beds. Staff assign a bed for a term; one bed holds one person. A room can be
+4. **Dorms (135.4).** Buildings, rooms and beds. Staff assign a bed for a term; one bed holds one person. A room can be
    for men or for women. The dorm charge goes on the student's account.
 
 Each step is usable and tested before the next starts.

@@ -206,8 +206,8 @@ Read this before starting work.
   - [x] 134.8 Visitor statistics with the site's own measurement number
   - [x] 134.8a The first site: the agreement people accept at sign-up, partner descriptions and links that led to the home page are restored (found 2026-12-29)
   - [x] 134.8b The first site's shop: flat rate for banners, local pickup, USPS services and the old tax rates by ZIP; the old quantity rule was empty (2026-12-29; USPS keys are the owner's to enter)
-  - [x] 134.8c Postal prices to other countries, and sales tax looked up for any address as the old shop did (done 2026-12-30): Oklahoma's files are loaded on the shop and agree with the old shop's rates; USPS prices are tried under 139
-  - [ ] 134.9 A second site, a training school, brought over in full onto the first test site (owner, 2026-12-29)
+  - [x] 134.8c Postal prices to other countries, and sales tax looked up for any address as the old shop did (done 2026-12-30): Oklahoma's files are loaded on the shop and agree with the old shop's rates; USPS prices are tried under 140
+  - [x] 134.9 A second site, a training school, brought over in full onto the first test site (owner, 2026-12-29)
     - [x] 134.9j A menu link, page or file can be for one program's students; the Student Portal links are (owner, 2026-12-30)
     - [x] 134.9i Visitors see what the library holds, but only those with it get a link to a lecture, in the list and in search (owner, 2026-12-30)
     - [x] 134.9h Library videos show thumbnails, kept by the site so an unlisted video's address is not given away (owner, 2026-12-30)
@@ -252,29 +252,29 @@ Read this before starting work.
   - [x] 134.35 The training school's course questions and answers, 20 there (found 2026-12-30; done 2026-12-30: students ask under a lesson or course and only they and staff see it, staff answer under Learning, Questions; 27 old questions and 31 answers brought over)
   - [x] 134.36 The training school's two practicum counselee records (found 2026-12-30; done 2026-12-30: they had already come over with the past form entries, 134.27; the student, status and session number were added to those entries. Any added there before the switch come with a fresh form export)
 
-### Testing by the owner (after building, and after the first site is rebuilt: owner, 2026-12-28)
-- [ ] 135. Owner runs the setup wizard on a fresh test site
-- [ ] 136. Owner tries a real sign-up, a form notice, a PayPal test payment and a set of monthly payments with real mail and keys
-- [ ] 137. Check the site and the installed app on a real phone
-- [ ] 138. Owner connects a real Pirate Ship account and an order makes the round trip (101)
-- [ ] 139. Owner tries USPS rates with real keys, at home and abroad, and checks an exact city tax rate; the ten postal code rates copied from the old shop are then removed (97, 134.8c)
-- [ ] 140. Owner sends a product from one live site to another (99)
-- [ ] 141. Owner tries two live sites together: one sign-in, sending pages, courses and a theme, and orders across sites (32, 33, 113, 125)
-- [ ] 142. Owner tries an update from the Updates screen on a real host, and reads the emails in their mail program (17, 44)
-- [ ] 143. Owner tries machine translation with a real key, and sending a wording fix to the repository (37, 65)
-- [ ] 144. Owner connects a real email service account and a newsletter reaches a test list (128)
-- [ ] 145. Owner tries the companion with a real OpenRouter key: a content change, a restyle, a piece of code, one change on a second site of a circle, and undoing each (129, 130, 131)
-- [ ] 146. Owner makes an app icon and a picture with a real OpenRouter key, and keeps one (132)
-- [ ] 147. Owner connects Claude to a live site with a personal key and has it make a change, then undoes it (133)
-- [ ] 148. Owner compares the rebuilt pages with the old ones; the members-only pages and editing a brought page in the builder are checked while signed in (was 134.2c)
-- [ ] 149. At the switch: old web addresses are tried and lead to the new ones (was 134.6)
-- [ ] 150. Owner enters PayPal keys and pays for a shop order by card (was 134.7; the checkout uses PayPal, not Square)
-- [ ] 151. A rehearsal of the last copy with fresh exports from both old sites, and its list of changes read through (134.33)
-- [ ] 152. Before the switch: the old school site still has 4 PayPal subscriptions billing; the owner decides how each is moved or ended, so nobody is charged for access this site does not know about (found 2026-12-30, was 134.38)
+### Academy and seminary (owner, 2026-12-30; for later sites; built before the testing block)
+- [ ] 135. An academy module a site can turn on, building on courses, programs and payments ([plan](ACADEMY.md), agreed by the owner)
+  - [x] 135.1 Terms and classes: what is taught when, who teaches it, who is registered, attendance
+  - [ ] 135.2 Assignments, tests, grades for each class and term, and a transcript
+  - [ ] 135.3 Tuition and fees: charged by term or credit, paid at once or in set payments, with what is owed shown to student and staff
+  - [ ] 135.4 Dorms: buildings, rooms and beds, and who is assigned where for each term
 
-### Academy and seminary (owner, 2026-12-30; for later sites, so it holds up neither the switch nor its testing)
-- [ ] 153. An academy module a site can turn on, building on courses, programs and payments ([plan](ACADEMY.md), waiting for the owner's yes)
-  - [x] 153.1 Terms and classes: what is taught when, who teaches it, who is registered, attendance
-  - [ ] 153.2 Assignments, tests, grades for each class and term, and a transcript
-  - [ ] 153.3 Tuition and fees: charged by term or credit, paid at once or in set payments, with what is owed shown to student and staff
-  - [ ] 153.4 Dorms: buildings, rooms and beds, and who is assigned where for each term
+### Testing by the owner (last, after all building, and after the first site is rebuilt: owner, 2026-12-28)
+- [ ] 136. Owner runs the setup wizard on a fresh test site
+- [ ] 137. Owner tries a real sign-up, a form notice, a PayPal test payment and a set of monthly payments with real mail and keys
+- [ ] 138. Check the site and the installed app on a real phone
+- [ ] 139. Owner connects a real Pirate Ship account and an order makes the round trip (101)
+- [ ] 140. Owner tries USPS rates with real keys, at home and abroad, and checks an exact city tax rate; the ten postal code rates copied from the old shop are then removed (97, 134.8c)
+- [ ] 141. Owner sends a product from one live site to another (99)
+- [ ] 142. Owner tries two live sites together: one sign-in, sending pages, courses and a theme, and orders across sites (32, 33, 113, 125)
+- [ ] 143. Owner tries an update from the Updates screen on a real host, and reads the emails in their mail program (17, 44)
+- [ ] 144. Owner tries machine translation with a real key, and sending a wording fix to the repository (37, 65)
+- [ ] 145. Owner connects a real email service account and a newsletter reaches a test list (128)
+- [ ] 146. Owner tries the companion with a real OpenRouter key: a content change, a restyle, a piece of code, one change on a second site of a circle, and undoing each (129, 130, 131)
+- [ ] 147. Owner makes an app icon and a picture with a real OpenRouter key, and keeps one (132)
+- [ ] 148. Owner connects Claude to a live site with a personal key and has it make a change, then undoes it (133)
+- [ ] 149. Owner compares the rebuilt pages with the old ones; the members-only pages and editing a brought page in the builder are checked while signed in (was 134.2c)
+- [ ] 150. At the switch: old web addresses are tried and lead to the new ones (was 134.6)
+- [ ] 151. Owner enters PayPal keys and pays for a shop order by card (was 134.7; the checkout uses PayPal, not Square)
+- [ ] 152. A rehearsal of the last copy with fresh exports from both old sites, and its list of changes read through (134.33)
+- [ ] 153. Before the switch: the old school site still has 4 PayPal subscriptions billing; the owner decides how each is moved or ended, so nobody is charged for access this site does not know about (found 2026-12-30, was 134.38)
