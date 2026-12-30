@@ -15,9 +15,10 @@ use RuntimeException;
  * The folder holds final.json:
  *   {"site": "https://old.example", "since": "2030-01-31", "user": "admin", "number_field": "",
  *    "only": ["media", "pages", "members", "products", "orders", "events"],
- *    "tutor": {"export": "courses.zip", "plan": "plan.json"}, "history": "plan.json", "ticks": "ticks.json"}
- * "since" is the day of the first copy. "tutor", "history" and "ticks" are left out where the old
- * site has none. ticks.json is {"email": [old lesson numbers marked done]}.
+ *    "tutor": {"export": "courses.zip", "plan": "plan.json"}, "history": "plan.json", "ticks": "ticks.json",
+ *    "payments": "orders.csv", "timezone": "America/Chicago"}
+ * "since" is the day of the first copy. "tutor", "history", "ticks" and "payments" are left out where
+ * the old site has none. ticks.json is {"email": [old lesson numbers marked done]}.
  */
 class FinalCopy
 {
@@ -35,7 +36,7 @@ class FinalCopy
         }
 
         // Everything named is looked for before anything is brought.
-        $files = array_filter([$plan['tutor']['export'] ?? null, $plan['tutor']['plan'] ?? null, $plan['ticks'] ?? null, isset($plan['history']) ? 'plan.json' : null]);
+        $files = array_filter([$plan['tutor']['export'] ?? null, $plan['tutor']['plan'] ?? null, $plan['ticks'] ?? null, $plan['payments'] ?? null, isset($plan['history']) ? 'plan.json' : null]);
 
         foreach ($files as $name) {
             if (! is_file("$folder/".basename($name))) {
@@ -77,6 +78,10 @@ class FinalCopy
             }
 
             $counts['courses'] = (new TutorImport($this->old))->run("$folder/".basename($plan['tutor']['export']), $tutor)['counts'];
+        }
+
+        if (isset($plan['payments'])) {
+            $counts['payments'] = app(PaymentImport::class)->run("$folder/".basename($plan['payments']), $plan['timezone'] ?? 'UTC');
         }
 
         if (isset($plan['history'])) {
