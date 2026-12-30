@@ -202,7 +202,7 @@ Read this before starting work.
   - [x] 134.8 Visitor statistics with the site's own measurement number
   - [x] 134.8a The first site: the agreement people accept at sign-up, partner descriptions and links that led to the home page are restored (found 2026-12-29)
   - [x] 134.8b The first site's shop: flat rate for banners, local pickup, USPS services and the old tax rates by ZIP; the old quantity rule was empty (2026-12-29; USPS keys are the owner's to enter)
-  - [ ] 134.8c Postal prices to other countries, and sales tax looked up for any address as the old shop did (found 2026-12-29): built 2026-12-30 and tested with made-up files; Oklahoma's real files are not yet fetched on the shop, and USPS keys are the owner's to enter
+  - [x] 134.8c Postal prices to other countries, and sales tax looked up for any address as the old shop did (done 2026-12-30): Oklahoma's files are loaded on the shop and agree with the old shop's rates; USPS prices are tried under 139
   - [ ] 134.9 A second site, a training school, brought over in full onto the first test site (owner, 2026-12-29)
     - [ ] 134.9a Its media, pages, menus and events
     - [x] 134.9b Its courses with their parts, lessons, tests, questions and assignments
@@ -242,7 +242,7 @@ Read this before starting work.
 - [ ] 136. Owner tries a real sign-up, a form notice, a PayPal test payment and a set of monthly payments with real mail and keys
 - [ ] 137. Check the site and the installed app on a real phone
 - [ ] 138. Owner connects a real Pirate Ship account and an order makes the round trip (101)
-- [ ] 139. Owner tries USPS rates with real keys (97)
+- [ ] 139. Owner tries USPS rates with real keys, at home and abroad, and checks an exact city tax rate; the ten postal code rates copied from the old shop are then removed (97, 134.8c)
 - [ ] 140. Owner sends a product from one live site to another (99)
 - [ ] 141. Owner tries two live sites together: one sign-in, sending pages, courses and a theme, and orders across sites (32, 33, 113, 125)
 - [ ] 142. Owner tries an update from the Updates screen on a real host, and reads the emails in their mail program (17, 44)
