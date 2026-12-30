@@ -9,6 +9,7 @@ use App\Models\Setting;
 use App\Models\Translation;
 use App\Services\AiLog;
 use App\Services\Languages;
+use App\Services\ContentTranslator;
 use App\Services\MachineTranslator;
 use App\Services\StringCatalog;
 use App\Support\Notice;
@@ -157,6 +158,14 @@ class TranslationsController extends Controller
                 $saved += $done;
                 $budget -= count($batch);
                 $left += count($waiting) - $done;
+            }
+
+            // With the wording done, whatever this press has left over goes on the site's pages and the rest.
+            if (Languages::others() !== []) {
+                [$pages, $waiting] = AiLog::record(__('Translated the content of pages'), 'translator',
+                    fn () => app(ContentTranslator::class)->missing(max(0, $budget)), Setting::group('translator')['model'] ?? MachineTranslator::DEFAULT_MODEL);
+                $saved += $pages;
+                $left += $waiting;
             }
 
             Notice::stay(__(':saved translated, :left still to do', ['saved' => $saved, 'left' => $left]));

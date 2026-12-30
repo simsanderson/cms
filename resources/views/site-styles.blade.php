@@ -17,6 +17,22 @@
         header .name { color: inherit; font-family: var(--font-heading); font-weight: var(--text-heading-weight); text-decoration: none; margin-inline-end: auto; }
         header nav a, footer a { color: inherit; }
         .avatar { display: inline-flex; align-items: center; justify-content: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; object-fit: cover; background: var(--color-accent); color: var(--color-on-accent, #fff); font-size: var(--text-small); font-weight: 700; flex: none; }
+        .language-menu { position: relative; }
+        .language-menu summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .65rem; border: 1px solid var(--color-line); border-radius: 2rem; font-size: var(--text-small); line-height: 1.4; }
+        .language-menu summary::-webkit-details-marker { display: none; }
+        .language-menu summary::after { content: ""; width: .35rem; height: .35rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg) translateY(-2px); }
+        .language-menu summary:hover, .language-menu[open] summary { border-color: var(--color-accent); }
+        .language-menu ul { position: absolute; top: calc(100% + var(--space-2)); inset-inline-end: 0; z-index: 60; min-width: 10rem; margin: 0; padding: var(--space-2) 0; list-style: none; background: linear-gradient(var(--color-header, transparent), var(--color-header, transparent)), var(--color-surface); color: var(--color-on-header, var(--color-text)); border: 1px solid var(--color-line); border-top: 3px solid var(--color-accent); border-radius: 0 0 var(--corner-small) var(--corner-small); box-shadow: var(--shadow-raised); text-align: start; font-weight: 400; font-size: var(--text-small); }
+        .language-menu ul a { display: block; padding: .5rem var(--space-4); color: inherit; text-decoration: none; }
+        .language-menu ul a:hover { background: color-mix(in srgb, var(--color-accent) 22%, transparent); }
+        .language-menu ul a[aria-current] { font-weight: 700; }
+        .language-menu .short { display: none; }
+        @media (max-width: 40rem) {
+            .language-menu .full { display: none; }
+            .language-menu .short { display: inline; }
+            .language-menu summary { padding: .3rem .45rem; }
+            .language-menu summary svg { display: none; }
+        }
         .account-menu { position: relative; }
         .account-menu summary { list-style: none; cursor: pointer; display: flex; border-radius: 50%; }
         .account-menu summary::-webkit-details-marker { display: none; }
@@ -35,7 +51,14 @@
         .cta { display: flex; flex-wrap: wrap; gap: var(--space-2); flex: none; max-width: 100%; }
         .member-number { font-weight: 700; white-space: nowrap; }
         .cta .btn, header .cta .signout .btn { display: inline-block; font: inherit; font-weight: var(--button-weight); font-size: var(--text-small); line-height: 1.4; padding: .3rem .85rem; border: var(--button-line) solid; border-radius: var(--button-corner); color: inherit; text-decoration: none; cursor: pointer; background: none; }
-        @media (max-width: 40rem) { header .sign-in { order: 1; } }
+        header .sign-in svg { display: none; }
+        /* On a phone the way in is a small person, so the header stays on one line. */
+        @media (max-width: 40rem) {
+            header .sign-in { order: 1; }
+            header .sign-in .btn { display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; padding: 0; border-color: transparent; }
+            header .sign-in svg { display: block; }
+            header .sign-in span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+        }
         .announce { display: flex; gap: var(--space-3); align-items: center; justify-content: center; color: #fff; padding: .45rem var(--space-4); text-align: center; }
         .announce p { margin: 0; }
         .announce a { color: #fff; font-weight: 700; white-space: nowrap; }
@@ -202,7 +225,10 @@
         .search button { font: inherit; font-weight: var(--button-weight); padding: var(--button-space); border: 0; border-radius: var(--button-corner); background: var(--color-accent); color: var(--color-on-accent); cursor: pointer; }
         header .name img { display: block; max-height: 3.5rem; width: auto; }
         header .name.large img { max-height: 7rem; }
-        @media (max-width: 40rem) { header .name.large img { max-height: 4rem; } }
+        @media (max-width: 40rem) {
+            header { column-gap: var(--space-2); }
+            header .name img, header .name.large img { max-height: 3rem; max-width: 7rem; object-fit: contain; }
+        }
         .top.sticky { position: sticky; top: 0; z-index: 20; background: var(--color-background); box-shadow: var(--shadow-raised); }
         /* Rows and other blocks put in the header or footer take the whole width. */
         header > .blk { flex: 1 0 100%; padding-block: var(--space-1); }

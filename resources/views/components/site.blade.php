@@ -32,7 +32,7 @@
             @endif
             {{-- And a visitor always has the way in, unless the header's menu already offers it. --}}
             @if (auth()->guest() && ! str_contains($header, 'href="'.url('/login').'"'))
-                <div class="cta sign-in"><a class="btn" href="{{ url('/login') }}">{{ __('Sign in') }}</a></div>
+                <div class="cta sign-in"><a class="btn" href="{{ url('/login') }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>{{ __('Sign in') }}</span></a></div>
             @endif
         </header>
     </div>

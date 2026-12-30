@@ -167,6 +167,8 @@ for each picture. Choices you do not keep are thrown away after a day.
 ## Languages
 
 Add languages under **Settings, Languages**. **Translations** holds every word the site shows.
+With a translation service key, **Translate what is missing** there does that wording and then pages, posts,
+products, courses and lessons, a batch at a press; wording already written is left alone.
 
 Write your content in English; other languages are added on top of it.
 
