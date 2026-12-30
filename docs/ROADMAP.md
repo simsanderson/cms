@@ -245,7 +245,7 @@ Read this before starting work.
   - [x] 134.37 My account is laid out for phones: cards, courses first with a full-width Continue button (reported 2026-12-30)
   - [x] 134.33 Final copy at the switch: one run that brings only what is new or changed on the old sites since the first copy, without doubling anything (courses would be doubled today), keeping the work done here (asked 2026-12-30; built as `cms:final-copy`, not yet rehearsed on the real old sites: that is in the testing block)
   - [x] 134.34 The training school's payment history: 407 payments there, none here (found 2026-12-30; done 2026-12-30: 191 taken payments brought over as past orders, 4 of them given back; free joinings and tries never paid are left out)
-  - [ ] 134.35 The training school's course questions and answers, 20 there (found 2026-12-30)
+  - [x] 134.35 The training school's course questions and answers, 20 there (found 2026-12-30; done 2026-12-30: students ask under a lesson or course and only they and staff see it, staff answer under Learning, Questions; 27 old questions and 31 answers brought over)
   - [ ] 134.36 The training school's two practicum counselee records (found 2026-12-30)
   - [ ] 134.38 Before the switch: the old school site still has 4 PayPal subscriptions billing; decide how each is moved or ended, so nobody is charged for access this site does not know about (found 2026-12-30)
 
