@@ -204,6 +204,7 @@ Read this before starting work.
   - [x] 134.8b The first site's shop: flat rate for banners, local pickup, USPS services and the old tax rates by ZIP; the old quantity rule was empty (2026-12-29; USPS keys are the owner's to enter)
   - [x] 134.8c Postal prices to other countries, and sales tax looked up for any address as the old shop did (done 2026-12-30): Oklahoma's files are loaded on the shop and agree with the old shop's rates; USPS prices are tried under 139
   - [ ] 134.9 A second site, a training school, brought over in full onto the first test site (owner, 2026-12-29)
+    - [x] 134.9j A menu link, page or file can be for one program's students; the Student Portal links are (owner, 2026-12-30)
     - [x] 134.9i Visitors see what the library holds, but only those with it get a link to a lecture, in the list and in search (owner, 2026-12-30)
     - [x] 134.9h Library videos show thumbnails, kept by the site so an unlisted video's address is not given away (owner, 2026-12-30)
     - [x] 134.9g Every site shows a visitor a Sign in button in its header (owner, 2026-12-30)

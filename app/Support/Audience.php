@@ -4,6 +4,8 @@ namespace App\Support;
 
 use App\Models\Enrollment;
 use App\Models\MemberLevel;
+use App\Models\Program;
+use App\Models\ProgramStudent;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -30,8 +32,16 @@ class Audience
             $this->user === null => false,
             $audience === 'members' || $this->user->role->editsContent() => true,
             $audience === 'staff' => false,
+            str_starts_with($audience, 'program:') => $this->studies((int) substr($audience, strlen('program:'))),
             default => $this->reaches((int) substr($audience, strlen('level:'))),
         };
+    }
+
+    /** Enrolled in the program now, or has finished it. */
+    private function studies(int $program): bool
+    {
+        return Enrollment::running()->where('user_id', $this->user->id)->where('program_id', $program)->exists()
+            || ProgramStudent::where('user_id', $this->user->id)->where('program_id', $program)->whereNotNull('finished_at')->exists();
     }
 
     /** @return Collection<int, MemberLevel> the memberships to be joined that would open this */
@@ -65,6 +75,7 @@ class Audience
         return ['all' => __('Everyone'), 'members' => __('Only people signed in')]
             + ($visitors ? ['visitors' => __('Only visitors not signed in')] : [])
             + ['staff' => __('Only staff')]
-            + MemberLevel::orderBy('rank')->get()->mapWithKeys(fn (MemberLevel $level) => ["level:{$level->id}" => __(':level and higher', ['level' => $level->name])])->all();
+            + MemberLevel::orderBy('rank')->get()->mapWithKeys(fn (MemberLevel $level) => ["level:{$level->id}" => __(':level and higher', ['level' => $level->name])])->all()
+            + Program::orderBy('title')->get()->mapWithKeys(fn (Program $program) => ["program:{$program->id}" => __('Students of :program', ['program' => $program->title])])->all();
     }
 }
