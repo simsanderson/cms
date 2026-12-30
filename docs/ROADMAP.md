@@ -230,7 +230,7 @@ Read this before starting work.
   - [x] 134.25 Lessons held back as before: in order, or some days after joining (asked 2026-12-29)
   - [x] 134.26 Not needed: the free video pages are retired (owner, 2026-12-29)
   - [ ] 134.27 Past form entries brought over, both sites (found 2026-12-29)
-  - [ ] 134.28 Students' own notes on lessons: a notes box, and the old notes brought over (found 2026-12-29)
+  - [ ] 134.28 Students' own notes on lessons: a notes box (done 2026-12-29), and the old notes brought over (waiting on the owner's yes)
   - [x] 134.29 Forms: each sends the sender and staff what the old one did, sign-in-only as before; the two practicum forms made (2026-12-29; the old practicum dashboard, only on a test page, is not rebuilt)
   - [x] 134.30 Pop-ups: the getting-started video is on the home page; the other two had no button that opened them (2026-12-29)
   - [x] 134.31 Mailing lists: registered users are all members; the certification students are a group (2026-12-29)

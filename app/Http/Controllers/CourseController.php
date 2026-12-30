@@ -102,6 +102,29 @@ class CourseController extends Controller
         ])->header('Cache-Control', 'private, no-store');
     }
 
+    /** Keeps the student's own note on a lesson; saving it empty removes it. */
+    public function note(Request $request, string $slug, int $lesson, Progress $progress)
+    {
+        $course = Course::where('slug', $slug)->firstOrFail();
+
+        if ($this->shut($course)) {
+            abort(403);
+        }
+
+        $lessons = $this->lessons($course);
+        abort_unless($lessons->contains('id', $lesson) && $progress->open($course, $request->user(), $lessons)->contains($lesson), 404);
+        $body = trim((string) ($request->validate(['note' => ['nullable', 'string', 'max:20000']])['note'] ?? ''));
+        $mine = DB::table('lesson_notes')->where('lesson_id', $lesson)->where('user_id', $request->user()->id);
+
+        if ($body === '') {
+            $mine->delete();
+        } else {
+            DB::table('lesson_notes')->updateOrInsert(['lesson_id' => $lesson, 'user_id' => $request->user()->id], ['body' => $body, 'updated_at' => now()]);
+        }
+
+        return redirect("/courses/{$course->slug}/{$lesson}#notes")->with('note_saved', true);
+    }
+
     /** The student says they have finished a lesson, or takes it back. */
     public function finished(Request $request, string $slug, int $lesson, Progress $progress)
     {

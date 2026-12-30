@@ -83,3 +83,12 @@ test('only YouTube and Vimeo are ever framed', function () {
         ->and(VideoLink::embed('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=4'))->toBe('https://www.youtube.com/embed/dQw4w9WgXcQ')
         ->and(VideoLink::embed('https://evil.test/?u=https://youtu.be/dQw4w9WgXcQ'))->toBeNull();
 });
+
+test('a student keeps a note on a lesson that nobody else sees', function () {
+    [, $one] = courseWith();
+    $this->actingAs(person(App\Enums\Role::Member));
+    $this->post("/courses/grief/{$one->id}/note", ['note' => 'Read it again'])->assertRedirect("/courses/grief/{$one->id}#notes");
+    $this->get("/courses/grief/{$one->id}")->assertSee('Read it again');
+
+    $this->actingAs(person(App\Enums\Role::Member))->get("/courses/grief/{$one->id}")->assertDontSee('Read it again');
+});

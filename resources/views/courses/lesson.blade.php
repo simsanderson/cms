@@ -37,6 +37,19 @@
         @foreach ($works as $one)
             <p><a class="big-button" href="{{ url('/courses/'.$course->slug.'/work/'.$one->id) }}">{{ $one->kind === 'test' ? __('Test') : __('Assignment') }}: {{ $one->shown('title') }}</a></p>
         @endforeach
+        @auth
+            @php($note = \Illuminate\Support\Facades\DB::table('lesson_notes')->where('lesson_id', $lesson->id)->where('user_id', auth()->id())->value('body'))
+            <details class="form notes" id="notes" @if ($note || session('note_saved')) open @endif>
+                <summary>{{ __('My notes') }}</summary>
+                <form method="post" action="{{ url('/courses/'.$course->slug.'/'.$lesson->id.'/note') }}">
+                    @csrf
+                    <label for="note">{{ __('Only you can see these.') }}</label>
+                    <textarea id="note" name="note" rows="6" maxlength="20000">{{ $note }}</textarea>
+                    @if (session('note_saved'))<p class="sent" role="status">{{ __('Saved') }}</p>@endif
+                    <button type="submit">{{ __('Save note') }}</button>
+                </form>
+            </details>
+        @endauth
         <nav class="steps" aria-label="{{ __('Lessons') }}">
             @if ($before)<a class="prev" rel="prev" href="{{ url('/courses/'.$course->slug.'/'.$before->id) }}" title="{{ $before->shown('title') }}">← {{ __('Previous') }}</a>@else<span></span>@endif
             @auth
