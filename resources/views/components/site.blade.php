@@ -30,6 +30,10 @@
             @if (auth()->check() && ! str_contains($header, 'account-menu'))
                 @include('blocks.member-number')
             @endif
+            {{-- And a visitor always has the way in, unless the header's menu already offers it. --}}
+            @if (auth()->guest() && ! str_contains($header, 'href="'.url('/login').'"'))
+                <div class="cta sign-in"><a class="btn" href="{{ url('/login') }}">{{ __('Sign in') }}</a></div>
+            @endif
         </header>
     </div>
     <main @class(['blocks' => $blocks])>

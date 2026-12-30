@@ -35,6 +35,7 @@
         .cta { display: flex; flex-wrap: wrap; gap: var(--space-2); flex: none; max-width: 100%; }
         .member-number { font-weight: 700; white-space: nowrap; }
         .cta .btn, header .cta .signout .btn { display: inline-block; font: inherit; font-weight: var(--button-weight); font-size: var(--text-small); line-height: 1.4; padding: .3rem .85rem; border: var(--button-line) solid; border-radius: var(--button-corner); color: inherit; text-decoration: none; cursor: pointer; background: none; }
+        @media (max-width: 40rem) { header .sign-in { order: 1; } }
         .announce { display: flex; gap: var(--space-3); align-items: center; justify-content: center; color: #fff; padding: .45rem var(--space-4); text-align: center; }
         .announce p { margin: 0; }
         .announce a { color: #fff; font-weight: 700; white-space: nowrap; }
