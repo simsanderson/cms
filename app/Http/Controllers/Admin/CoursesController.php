@@ -123,6 +123,7 @@ class CoursesController extends ListController
             'audience' => ['required', Rule::in(array_keys(Audience::options()))],
             'published' => ['boolean'],
             'in_order' => ['boolean'],
+            'opens_after_days' => ['nullable', 'integer', 'min:0', 'max:3650'],
             'certificate' => ['boolean'],
             'library' => ['boolean'],
             'library_months' => ['nullable', 'integer', 'min:0', 'max:600'],
@@ -180,7 +181,7 @@ class CoursesController extends ListController
             'id' => $course->id,
             'record' => [
                 'title' => $course->title ?? '', 'slug' => $course->slug ?? '', 'excerpt' => $course->excerpt ?? '', 'category' => $course->category ?? '', 'body' => $course->body ?? '',
-                'image_id' => $course->image_id, 'audience' => $course->audience, 'published' => (bool) $course->published, 'in_order' => (bool) $course->in_order, 'certificate' => (bool) $course->certificate, 'library' => (bool) $course->library, 'library_months' => $course->exists ? $course->library_months ?? '' : 0,
+                'image_id' => $course->image_id, 'audience' => $course->audience, 'published' => (bool) $course->published, 'in_order' => (bool) $course->in_order, 'opens_after_days' => $course->opens_after_days ?: '', 'certificate' => (bool) $course->certificate, 'library' => (bool) $course->library, 'library_months' => $course->exists ? $course->library_months ?? '' : 0,
                 'price' => Money::typed($course->price), 'months' => $course->months ?? '', 'approval' => (bool) $course->approval,
                 'translations' => self::words($course->translations),
                 'markers' => $course->markers ?? [],

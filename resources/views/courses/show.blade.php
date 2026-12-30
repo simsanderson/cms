@@ -17,6 +17,7 @@
                 @if ($lessons->isEmpty())<p>{{ __('There are no lessons yet.') }}</p>@endif
                 @if ($o->lessons->isNotEmpty() || $o->works->isNotEmpty())
                     <h2>{{ __('Course contents') }}</h2>
+                    @if ($opensOn)<p class="sent">{{ __('The lessons open on :date.', ['date' => $opensOn->translatedFormat('j F Y')]) }}</p>@endif
                     @if ($course->in_order)<p class="note">{{ __('These lessons are taken in order: each opens when the one before it is finished.') }}</p>@endif
                     <div class="card-box">@include('courses.curriculum')</div>
                 @endif
@@ -30,7 +31,7 @@
                 @endif
                 @if ($open && $next)
                     <a class="big-button" href="{{ url('/courses/'.$course->slug.'/'.$next->id) }}">{{ $done->isEmpty() ? __('Start the first lesson') : __('Go on to the next lesson') }}</a>
-                @elseif ($open && $lessons->isNotEmpty())
+                @elseif ($open && $lessons->isNotEmpty() && ! $opensOn)
                     <a class="big-button" href="{{ url('/courses/'.$course->slug.'/'.$lessons->first()->id) }}">{{ __('Look through the lessons again') }}</a>
                 @endif
                 @include('courses.enroll', ['what' => $course, 'path' => '/courses/'.$course->slug])

@@ -2,7 +2,7 @@
 @php($row = function ($work) use ($o) {
     $mine = $o->handed->get($work->id);
 
-    return (object) ['work' => $work, 'mine' => $mine, 'passed' => $mine?->status === 'passed', 'shut' => ! $o->open || ($work->lesson_id && ! $o->may->contains($work->lesson_id))];
+    return (object) ['work' => $work, 'mine' => $mine, 'passed' => $mine?->status === 'passed', 'shut' => ! $o->open || ! empty($opensOn) || ($work->lesson_id && ! $o->may->contains($work->lesson_id))];
 })
 <ol class="curriculum">
     @foreach ($o->lessons as $lesson)

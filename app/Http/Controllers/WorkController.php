@@ -112,6 +112,7 @@ class WorkController extends Controller
     {
         $work = $course->works()->findOrFail($id);
         abort_unless($work->published || auth()->user()?->role->editsContent(), 404);
+        abort_if(app(Progress::class)->opensOn($course, auth()->user()) !== null, 403, __('These lessons are not open yet.'));
         // In a course taken in order, what follows a lesson waits for that lesson.
         $lessons = $course->lessons()->where('published', true)->get();
         abort_if($work->lesson_id && $lessons->contains('id', $work->lesson_id) && ! app(Progress::class)->open($course, auth()->user(), $lessons)->contains($work->lesson_id), 403, __('Finish the earlier lessons first.'));

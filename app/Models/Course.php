@@ -13,9 +13,9 @@ class Course extends Model
 {
     use HasMainImage, HasTranslations, Searchable;
 
-    protected $fillable = ['category', 'library', 'library_months', 'certificate', 'in_order', 'approval', 'price', 'months', 'title', 'slug', 'excerpt', 'body', 'image_id', 'audience', 'published', 'markers'];
+    protected $fillable = ['category', 'library', 'library_months', 'certificate', 'in_order', 'opens_after_days', 'approval', 'price', 'months', 'title', 'slug', 'excerpt', 'body', 'image_id', 'audience', 'published', 'markers'];
 
-    protected $casts = ['library' => 'boolean', 'library_months' => 'integer', 'certificate' => 'boolean', 'in_order' => 'boolean', 'approval' => 'boolean', 'price' => 'integer', 'months' => 'integer', 'published' => 'boolean', 'markers' => 'array'];
+    protected $casts = ['library' => 'boolean', 'library_months' => 'integer', 'certificate' => 'boolean', 'in_order' => 'boolean', 'opens_after_days' => 'integer', 'approval' => 'boolean', 'price' => 'integer', 'months' => 'integer', 'published' => 'boolean', 'markers' => 'array'];
 
     /** Courses are written in the writing box, not built from blocks. */
     public ?array $blocks = null;

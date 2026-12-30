@@ -179,13 +179,18 @@ class TutorImport
             }
 
             $settings = $this->meta($course, '_tutor_course_settings') ?: [];
+            // Lessons held for some days after joining: the longest wait among them holds the course.
+            $days = ! empty($settings['enable_content_drip']) && ($settings['content_drip_type'] ?? '') === 'specific_days'
+                ? (int) collect($this->items($course))->max(fn (array $pair) => (int) (($this->meta($pair[1], '_content_drip_settings') ?: [])['after_xdays_of_enroll'] ?? 0))
+                : 0;
             $new = Course::create([
                 'title' => $title, 'slug' => $this->slug(Course::class, $course['post_name'] ?? $title),
                 'excerpt' => Str::limit($this->words($course['post_excerpt'] ?? ''), 495, '') ?: null,
                 'body' => $this->body((string) ($course['post_content'] ?? '')),
                 'image_id' => empty($course['thumbnail_url']) ? null : $this->old->picture((string) $course['thumbnail_url'], $title, null),
                 'category' => Str::limit($categories[0] ?? '', 95, '') ?: null, 'audience' => 'members', 'published' => $published,
-                'in_order' => ! empty($settings['enable_content_drip']) && ($settings['content_drip_type'] ?? '') === 'after_finishing_prerequisites',
+                'in_order' => ! empty($settings['enable_content_drip']) && in_array($settings['content_drip_type'] ?? '', ['after_finishing_prerequisites', 'unlock_sequentially'], true),
+                'opens_after_days' => $days ?: null,
             ]);
             $made[$old] = $new;
             $this->counts['courses']++;

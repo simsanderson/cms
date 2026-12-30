@@ -126,7 +126,7 @@ class CourseSharing
         }
 
         return $this->common($course) + [
-            'in_order' => $course->in_order, 'category' => $course->category,
+            'in_order' => $course->in_order, 'opens_after_days' => $course->opens_after_days, 'category' => $course->category,
             'lessons' => $course->lessons()->get()->map(fn ($lesson) => [
                 'id' => $lesson->id, 'title' => $lesson->title, 'body' => $this->content->fromHere($lesson->body), 'video_url' => $lesson->video_url,
                 'published' => $lesson->published, 'position' => $lesson->position, 'minutes' => $lesson->minutes, 'translations' => $this->translations($lesson),
@@ -225,6 +225,7 @@ class CourseSharing
         $this->missing = false;
         [$course, $unpriced] = $this->copy(Course::class, $from, $data);
         $course->in_order = (bool) ($data['in_order'] ?? false);
+        $course->opens_after_days = (int) ($data['opens_after_days'] ?? 0) ?: null;
         $course->category = is_string($data['category'] ?? null) ? mb_substr($data['category'], 0, 100) : null;
 
         // Files are fetched before anything is written, so the database is not held while they come.

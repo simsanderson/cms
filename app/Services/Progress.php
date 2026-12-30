@@ -3,12 +3,14 @@
 namespace App\Services;
 
 use App\Models\Course;
+use App\Models\Enrollment;
 use App\Models\Lesson;
 use App\Models\Program;
 use App\Models\ProgramStudent;
 use App\Models\Submission;
 use App\Models\User;
 use App\Support\VideoLink;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -32,6 +34,31 @@ class Progress
     }
 
     /**
+     * The day a course's lessons open to someone who has not waited long enough since joining;
+     * null when nothing holds them back. Anyone who has already begun is never held.
+     */
+    public function opensOn(Course $course, ?User $user): ?Carbon
+    {
+        if (! $course->opens_after_days || ! $user || $user->role->editsContent()) {
+            return null;
+        }
+
+        $joined = Enrollment::running()->where('user_id', $user->id)
+            ->where(fn ($query) => $query->where('course_id', $course->id)->orWhereIn('program_id', $course->programs()->pluck('programs.id')))
+            ->orderBy('created_at')->first()?->created_at;
+        $on = $joined?->copy()->addDays($course->opens_after_days);
+
+        if (! $on || $on->isPast()) {
+            return null;
+        }
+
+        $begun = $this->lessons($course, $user->id)->isNotEmpty()
+            || Submission::where('user_id', $user->id)->whereIn('work_id', $course->works()->pluck('id'))->exists();
+
+        return $begun ? null : $on;
+    }
+
+    /**
      * The lessons this person may open. Where a course is taken in order, that is every one
      * finished and the first after an unbroken run of them; otherwise all of them.
      *
@@ -40,6 +67,10 @@ class Progress
      */
     public function open(Course $course, ?User $user, Collection $lessons): Collection
     {
+        if ($this->opensOn($course, $user)) {
+            return collect();
+        }
+
         if (! $course->in_order || $user?->role->editsContent()) {
             return $lessons->pluck('id');
         }

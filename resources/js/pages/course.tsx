@@ -15,7 +15,7 @@ import { LeaveGuard } from '@/components/leave-guard';
 type Lesson = { id: number; title: string; published: boolean };
 type Props = {
     title: string; id: number | null; view: string | null; machine: boolean; currency: string;
-    record: Words & { slug: string; image_id: number | null; audience: string; published: boolean; price: string; months: number | string; approval: boolean; in_order: boolean; certificate: boolean; library: boolean; library_months: number | string; translations: Record<string, Words>; markers: number[]; category: string };
+    record: Words & { slug: string; image_id: number | null; audience: string; published: boolean; price: string; months: number | string; approval: boolean; in_order: boolean; opens_after_days: number | string; certificate: boolean; library: boolean; library_months: number | string; translations: Record<string, Words>; markers: number[]; category: string };
     categories: string[];
     works: { id: number; title: string; kind: string; published: boolean }[]; staff: { id: number; name: string }[];
     image: Pick<Media, 'id' | 'thumb_url' | 'title'> | null; lessons: Lesson[];
@@ -111,6 +111,9 @@ export default function CourseEditor({ categories, title, id, currency, view, ma
                         ))}
                     </fieldset>
                     <Toggle label={__('Lessons are taken in order')} help={__('Each opens when the one before is finished. Off: any order.')} checked={form.data.in_order} onChange={(value) => form.setData('in_order', value)} />
+                    <Row label={__('Days after joining before the lessons open')} htmlFor="opens_after_days" error={(form.errors as Record<string, string>).opens_after_days}>
+                        <input id="opens_after_days" type="number" min={0} className={boxed} value={form.data.opens_after_days} onChange={(e) => form.setData('opens_after_days', e.target.value)} />
+                    </Row>
                     <Toggle label={__('Gives a certificate')} help={__('A student gets it on completing it. Set what it says under Settings, Certificates.')} checked={form.data.certificate} onChange={(value) => form.setData('certificate', value)} />
                     <LibraryFields on={form.data.library} months={form.data.library_months} label={__('Months it stays open after they finish')} errors={form.errors as Record<string, string>}
                         onChange={(change) => form.setData((data) => ({ ...data, ...change }))} />

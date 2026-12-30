@@ -2552,5 +2552,8 @@
     "For a program with a payment plan: this many payments of the usual amount, instead of the usual number. Empty leaves the plan as it is.": "Para un programa con plan de pagos: esta cantidad de pagos del importe habitual, en lugar del número habitual. Vacío deja el plan como está.",
     ":count monthly payments": ":count pagos mensuales",
     "Subscribe for :first the first year, then :price a year": "Suscribirse por :first el primer año y después :price al año",
-    "Price for the first year, if different (:currency)": "Precio del primer año, si es distinto (:currency)"
+    "Price for the first year, if different (:currency)": "Precio del primer año, si es distinto (:currency)",
+    "These lessons are not open yet.": "Estas lecciones aún no están abiertas.",
+    "The lessons open on :date.": "Las lecciones se abren el :date.",
+    "Days after joining before the lessons open": "Días desde la inscripción hasta que se abren las lecciones"
 }

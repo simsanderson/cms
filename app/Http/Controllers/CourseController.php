@@ -57,7 +57,7 @@ class CourseController extends Controller
         $may = $progress->open($course, auth()->user(), $lessons);
 
         return response()->view('courses.show', [
-            'may' => $may,
+            'may' => $may, 'opensOn' => $progress->opensOn($course, auth()->user()),
             'progress' => $user ? $progress->course($course, $user) : null, 'done' => $done,
             'next' => $lessons->first(fn (Lesson $one) => $may->contains($one->id) && ! $done->contains($one->id)),
             'course' => $course, 'open' => $open, 'lessons' => $lessons, 'works' => $open ? $this->works($course) : collect(),
