@@ -218,7 +218,7 @@ Read this before starting work.
   - [x] 134.11 Drop-down and phone menus wear the header's colours and the theme's (reported 2026-12-29)
   - [x] 134.12 An avatar in the header, the person's picture or initials, opening their account menu; they can add a picture (owner, 2026-12-29)
   - [x] 134.13 Course and lesson screens like a learning system: lesson list beside the lesson, progress, next and previous, well-fitted video and documents, gentle transitions; checked from start to finish as a student (owner, 2026-12-29)
-  - [ ] 134.14 Transferred students keep part-way lesson progress and their certificates: the Tutor export carries only completed courses and handed-in work (found 2026-12-29) (exact lesson ticks brought over 2026-12-29, the estimates replaced; certificates still to do)
+  - [x] 134.14 Transferred students keep part-way lesson progress and their certificates: the Tutor export carries only completed courses and handed-in work (found 2026-12-29) (exact lesson ticks brought over 2026-12-29, the estimates replaced; certificates given for programs only, not single courses, as the old site gave none for courses: owner, 2026-12-30)
     - [x] 134.14a A certificate prints on letter paper or as a numbered wallet card with a code to scan (owner, 2026-12-30)
     - [x] 134.14b Public forms check that a person is sending them, and a Sign-up form block puts the form on any page (owner, 2026-12-30)
     - [x] 134.14c Shop search, sorting and category counts; product covers shown whole (owner, 2026-12-30)
