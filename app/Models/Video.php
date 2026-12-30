@@ -62,9 +62,14 @@ class Video extends Model
         $key = fn (?string $url, $file) => $file ? "file $file" : (preg_match('~(?:youtu\.be/|[?&]v=|/embed/|/live/|/shorts/|vimeo\.com/(?:video/)?)([\w-]{6,})~', (string) $url, $found) ? $found[1] : trim((string) $url));
         $lessons = [];
 
-        foreach (Lesson::orderByDesc('id')->get(['id', 'video_url', 'video_id']) as $lesson) {
+        // Several courses may teach with one video. The one in a program is the one looked after;
+        // otherwise the first made.
+        $main = Program::with('courses:id')->get()->flatMap->courses->pluck('id')->flip();
+        $found = Lesson::orderByDesc('id')->get(['id', 'course_id', 'video_url', 'video_id'])->sortBy(fn (Lesson $lesson) => $main->has($lesson->course_id) ? 1 : 0);
+
+        // The last one put down for a video wins.
+        foreach ($found as $lesson) {
             if ($lesson->video_url || $lesson->video_id) {
-                // The first made wins where several courses teach with one video.
                 $lessons[$key($lesson->video_url, $lesson->video_id)] = $lesson->id;
             }
         }

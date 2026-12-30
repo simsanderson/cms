@@ -8,6 +8,10 @@ test('a library video that is a lesson video is kept in the lesson only', functi
     $course = Course::create(['title' => 'Listening', 'slug' => 'listening', 'audience' => 'members', 'published' => true]);
     $lesson = $course->lessons()->create(['title' => 'One', 'position' => 1, 'video_url' => 'https://www.youtube.com/watch?v=abcdefghijk', 'published' => true]);
     $video = Video::create(['title' => 'Listening: One', 'slug' => 'one', 'video_url' => 'https://youtu.be/abcdefghijk', 'published' => true]);
+    // The same video taught in a single-class copy made earlier or later: the program's course wins.
+    $copy = Course::create(['title' => 'Listening alone', 'slug' => 'alone', 'audience' => 'members', 'published' => true]);
+    $copy->lessons()->create(['title' => 'One', 'position' => 1, 'video_url' => 'https://www.youtube.com/watch?v=abcdefghijk', 'published' => true]);
+    \App\Models\Program::create(['title' => 'Certificate', 'slug' => 'certificate', 'audience' => 'members'])->courses()->attach($course->id, ['position' => 1]);
     Video::linkLessons();
 
     expect($video->fresh()->getRawOriginal('video_url'))->toBeNull()->and($video->fresh()->lesson_id)->toBe($lesson->id);
