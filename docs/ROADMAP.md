@@ -204,11 +204,11 @@ Read this before starting work.
   - [x] 134.8b The first site's shop: flat rate for banners, local pickup, USPS services and the old tax rates by ZIP; the old quantity rule was empty (2026-12-29; USPS keys are the owner's to enter)
   - [x] 134.8c Postal prices to other countries, and sales tax looked up for any address as the old shop did (done 2026-12-30): Oklahoma's files are loaded on the shop and agree with the old shop's rates; USPS prices are tried under 139
   - [ ] 134.9 A second site, a training school, brought over in full onto the first test site (owner, 2026-12-29)
-    - [ ] 134.9a Its media, pages, menus and events
+    - [x] 134.9a Its media, pages, menus and events (checked 2026-12-30; eight lecture videos too large for the first import copied; not brought: four protected files left from the old store, one text document, one screenshot and theme icons)
     - [x] 134.9b Its courses with their parts, lessons, tests, questions and assignments
-    - [ ] 134.9c Its membership plans, one-time and recurring, and which courses and videos each opens (programs and prices done; payment plans done; lessons held by order or days done, none had a release date)
-    - [ ] 134.9d Its students with their plans, enrollments, progress and results, telling nobody (done; lesson ticks came from the user export) (reopened 2026-12-30: enrollments never checked; the old site lists 463, this one holds 79 plus program places)
-    - [ ] 134.9e Its pages rebuilt as blocks that look like the old ones
+    - [ ] 134.9c Its membership plans, one-time and recurring, and which courses and videos each opens (programs, prices and payment plans checked; open: the old 30-hour plan also opens the video library, the new program does not, asked of the owner 2026-12-30)
+    - [x] 134.9d Its students with their plans, enrollments, progress and results, telling nobody (checked 2026-12-30: all 120 active course enrollments open; 9 video library ones shut, 4 people waiting on 134.9c's question and 3 with only the free account)
+    - [x] 134.9e Its pages rebuilt as blocks that look like the old ones (checked 2026-12-30: words compared signed out, several compared by eye)
   - [x] 134.10 Signed-in staff see a thin bar on the public site: edit what is on screen, add something new, open the admin (owner, 2026-12-29)
   - [x] 134.11 Drop-down and phone menus wear the header's colours and the theme's (reported 2026-12-29)
   - [x] 134.12 An avatar in the header, the person's picture or initials, opening their account menu; they can add a picture (owner, 2026-12-29)
