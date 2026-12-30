@@ -211,7 +211,7 @@ Read this before starting work.
     - [x] 134.9f The paid video library holds every lecture video of the Masters and Doctorate courses, in lecture order (owner, 2026-12-30; 98 Doctorate lectures had their address only in the lesson text and were missing)
     - [x] 134.9a Its media, pages, menus and events (checked 2026-12-30; eight lecture videos too large for the first import copied; not brought: four protected files left from the old store, one text document, one screenshot and theme icons)
     - [x] 134.9b Its courses with their parts, lessons, tests, questions and assignments
-    - [ ] 134.9c Its membership plans, one-time and recurring, and which courses and videos each opens (programs, prices and payment plans checked; open: the old 30-hour plan also opens the video library, the new program does not, asked of the owner 2026-12-30)
+    - [x] 134.9c Its membership plans, one-time and recurring, and which courses and videos each opens (checked 2026-12-30; the video library is for subscribers and the Masters and Doctorate programs only, so the 30 Hour Certificate does not open it, unlike its old plan)
     - [x] 134.9d Its students with their plans, enrollments, progress and results, telling nobody (checked 2026-12-30: all 120 active course enrollments open; 9 video library ones shut, 4 people waiting on 134.9c's question and 3 with only the free account)
     - [x] 134.9e Its pages rebuilt as blocks that look like the old ones (checked 2026-12-30: words compared signed out, several compared by eye)
   - [x] 134.10 Signed-in staff see a thin bar on the public site: edit what is on screen, add something new, open the admin (owner, 2026-12-29)
