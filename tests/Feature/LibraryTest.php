@@ -159,3 +159,9 @@ test('the first year can cost something else than the years after', function () 
         && $request['billing_cycles'][1]['pricing_scheme']['fixed_price']['value'] === '180.00');
     expect(LibrarySubscription::sole()->first_amount)->toBe(16000);
 });
+
+test('a whole YouTube playlist can be shown', function () {
+    expect(App\Support\VideoLink::embed('https://www.youtube.com/playlist?list=PLabcdefghij123'))->toBe('https://www.youtube.com/embed/videoseries?list=PLabcdefghij123')
+        ->and(App\Support\VideoLink::embed('https://www.youtube.com/embed/videoseries?list=PLabcdefghij123'))->toBe('https://www.youtube.com/embed/videoseries?list=PLabcdefghij123')
+        ->and(App\Support\VideoLink::embed('https://youtu.be/dQw4w9WgXcQ'))->toBe('https://www.youtube.com/embed/dQw4w9WgXcQ');
+});

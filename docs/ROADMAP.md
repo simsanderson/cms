@@ -224,6 +224,15 @@ Read this before starting work.
   - [ ] 134.20 Still missing on the second site: single classes bought on their own, the form for testing a new counselee, the remaining lecture videos (found 2026-12-29)
   - [ ] 134.21 A long form can be saved and finished later, as the old application could (found 2026-12-29)
   - [x] 134.22 On phones the header's buttons stay on the top line (reported 2026-12-29)
+  - [x] 134.23 Staff can email someone a password link, or copy one to hand over; old administrators come over as administrators (asked 2026-12-29)
+  - [x] 134.24 The old payment plans in full: set payments on programs, a code with its own number of payments, a first-year price for the video library (asked 2026-12-29)
+  - [x] 134.25 Lessons held back as before: in order, or some days after joining (asked 2026-12-29)
+  - [x] 134.26 Not needed: the free video pages are retired (owner, 2026-12-29)
+  - [ ] 134.27 Past form entries brought over, both sites (found 2026-12-29)
+  - [ ] 134.28 Students' own notes on lessons: a notes box, and the old notes brought over (found 2026-12-29)
+  - [ ] 134.29 The forms not yet rebuilt, each form's confirmation to the sender and who else is told (found 2026-12-29)
+  - [ ] 134.30 The pop-ups that were switched on (found 2026-12-29)
+  - [ ] 134.31 The mailing lists (found 2026-12-29)
 
 ### Testing by the owner (after building, and after the first site is rebuilt: owner, 2026-12-28)
 - [ ] 135. Owner runs the setup wizard on a fresh test site
