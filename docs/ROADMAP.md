@@ -244,7 +244,7 @@ Read this before starting work.
   - [x] 134.32 The video library keeps what each member has watched; the old ticks for it had nowhere to go (found 2026-12-29; done 2026-12-30, 224 old ticks for 18 members brought over)
   - [x] 134.37 My account is laid out for phones: cards, courses first with a full-width Continue button (reported 2026-12-30)
   - [x] 134.33 Final copy at the switch: one run that brings only what is new or changed on the old sites since the first copy, without doubling anything (courses would be doubled today), keeping the work done here (asked 2026-12-30; built as `cms:final-copy`, not yet rehearsed on the real old sites: that is in the testing block)
-  - [ ] 134.34 The training school's payment history: 407 payments there, none here (found 2026-12-30)
+  - [x] 134.34 The training school's payment history: 407 payments there, none here (found 2026-12-30; done 2026-12-30: 191 taken payments brought over as past orders, 4 of them given back; free joinings and tries never paid are left out)
   - [ ] 134.35 The training school's course questions and answers, 20 there (found 2026-12-30)
   - [ ] 134.36 The training school's two practicum counselee records (found 2026-12-30)
 
@@ -266,3 +266,10 @@ Read this before starting work.
 - [ ] 149. At the switch: old web addresses are tried and lead to the new ones (was 134.6)
 - [ ] 150. Owner enters PayPal keys and pays for a shop order by card (was 134.7; the checkout uses PayPal, not Square)
 - [ ] 151. A rehearsal of the last copy with fresh exports from both old sites, and its list of changes read through (134.33)
+
+### Academy and seminary (owner, 2026-12-30; for later sites, so it holds up neither the switch nor its testing)
+- [ ] 152. An academy module a site can turn on, building on courses, programs and payments
+  - [ ] 152.1 Terms and classes: what is taught when, who teaches it, who is registered, attendance
+  - [ ] 152.2 Assignments, tests, grades for each class and term, and a transcript
+  - [ ] 152.3 Tuition and fees: charged by term or credit, paid at once or in set payments, with what is owed shown to student and staff
+  - [ ] 152.4 Dorms: buildings, rooms and beds, and who is assigned where for each term
