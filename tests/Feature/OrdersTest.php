@@ -399,3 +399,13 @@ test('a code for free shipping is taken in the cart and sending then costs nothi
     $this->post("/order/{$order->token}/pay", ['method' => 'Post'])->assertRedirect('https://paypal.example/approve');
     expect($order->fresh()->shipping)->toBe(0)->and($order->fresh()->total)->toBe(1000);
 });
+
+test('a way of sending for one shipping class is offered only when the cart holds it', function () {
+    Setting::saveGroup('store', ['currency' => 'USD', 'shipping' => [
+        ['name' => 'Pick up', 'price' => 0, 'extra' => 0, 'free_over' => null, 'countries' => []],
+        ['name' => 'Flat rate', 'price' => 2500, 'extra' => 0, 'free_over' => null, 'countries' => [], 'only' => 'Banner'],
+    ]]);
+
+    expect(array_column(App\Support\Shipping::for('US', 1, 100), 'name'))->toBe(['Pick up'])
+        ->and(array_column(App\Support\Shipping::for('US', 2, 100, [null, 'banner']), 'name'))->toBe(['Pick up', 'Flat rate']);
+});

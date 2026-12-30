@@ -2564,5 +2564,8 @@
     "Such as a pastor or a parent. Put a short question’s key in braces, such as {name}, to name the sender.": "Como un pastor o un padre. Pon la clave de una pregunta corta entre llaves, como {name}, para nombrar a quien lo envía.",
     "Only people who are signed in": "Solo quienes hayan iniciado sesión",
     "Let them save and finish later": "Permitir guardar y terminar después",
-    "For long forms. What they typed is waiting when they come back; files are attached when they send it.": "Para formularios largos. Lo escrito les espera al volver; los archivos se adjuntan al enviarlo."
+    "For long forms. What they typed is waiting when they come back; files are attached when they send it.": "Para formularios largos. Lo escrito les espera al volver; los archivos se adjuntan al enviarlo.",
+    "Only for this shipping class": "Solo para esta clase de envío",
+    "Shipping class": "Clase de envío",
+    "Shipping class, such as Banner": "Clase de envío, como Pancarta"
 }

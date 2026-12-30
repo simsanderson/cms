@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\DiscountCode;
 use App\Models\Order;
+use App\Models\Product;
 use App\Services\Orders;
 use App\Services\PaymentPlans;
 use App\Services\PayPal;
@@ -102,7 +103,7 @@ class CheckoutController extends Controller
             return back()->withInput()->withErrors(['address.postcode' => __('Enter your ZIP code.')]);
         }
 
-        if ($physical && ! $byUsps && $this->charged($usps) && Shipping::for($country, 1, $subtotal) === []) {
+        if ($physical && ! $byUsps && $this->charged($usps) && Shipping::for($country, 1, $subtotal, $lines->map(fn ($line) => $line->product->ship_class)->all()) === []) {
             return back()->withInput()->withErrors(['address.country' => __('We do not send to that country.')]);
         }
 
@@ -412,7 +413,8 @@ class CheckoutController extends Controller
             return [];
         }
 
-        $methods = Shipping::for($order->address['country'] ?? '', (int) $order->items->where('kind', 'physical')->sum('quantity'), $order->subtotal - $order->discount);
+        $methods = Shipping::for($order->address['country'] ?? '', (int) $order->items->where('kind', 'physical')->sum('quantity'), $order->subtotal - $order->discount,
+            Product::whereKey($order->items->pluck('product_id')->filter())->pluck('ship_class')->all());
 
         // USPS prices are in dollars, and for addresses in the United States.
         if (($order->address['country'] ?? '') === 'US' && $order->currency === 'USD') {

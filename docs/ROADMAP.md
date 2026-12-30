@@ -204,7 +204,8 @@ Read this before starting work.
   - [ ] 134.7 The shop takes cards through PayPal, not Square (owner, 2026-12-29)
   - [x] 134.8 Visitor statistics with the site's own measurement number
   - [x] 134.8a The first site: the agreement people accept at sign-up, partner descriptions and links that led to the home page are restored (found 2026-12-29)
-  - [ ] 134.8b The first site's shop: ways of sending with postal rates and sales tax; check the old shop's quantity pricing (discount codes done 2026-12-29, both sites; codes can give free shipping) (found 2026-12-29)
+  - [x] 134.8b The first site's shop: flat rate for banners, local pickup, USPS services and the old tax rates by ZIP; the old quantity rule was empty (2026-12-29; USPS keys are the owner's to enter)
+  - [ ] 134.8c Postal prices to other countries, and sales tax looked up for any address as the old shop did (found 2026-12-29)
   - [ ] 134.9 A second site, a training school, brought over in full onto the first test site (owner, 2026-12-29)
     - [ ] 134.9a Its media, pages, menus and events
     - [x] 134.9b Its courses with their parts, lessons, tests, questions and assignments
@@ -230,9 +231,9 @@ Read this before starting work.
   - [x] 134.26 Not needed: the free video pages are retired (owner, 2026-12-29)
   - [ ] 134.27 Past form entries brought over, both sites (found 2026-12-29)
   - [ ] 134.28 Students' own notes on lessons: a notes box, and the old notes brought over (found 2026-12-29)
-  - [ ] 134.29 The forms not yet rebuilt, each form's confirmation to the sender and who else is told (found 2026-12-29)
-  - [ ] 134.30 The pop-ups that were switched on (found 2026-12-29)
-  - [ ] 134.31 The mailing lists (found 2026-12-29)
+  - [x] 134.29 Forms: each sends the sender and staff what the old one did, sign-in-only as before; the two practicum forms made (2026-12-29; the old practicum dashboard, only on a test page, is not rebuilt)
+  - [x] 134.30 Pop-ups: the getting-started video is on the home page; the other two had no button that opened them (2026-12-29)
+  - [x] 134.31 Mailing lists: registered users are all members; the certification students are a group (2026-12-29)
 
 ### Testing by the owner (after building, and after the first site is rebuilt: owner, 2026-12-28)
 - [ ] 135. Owner runs the setup wizard on a fresh test site

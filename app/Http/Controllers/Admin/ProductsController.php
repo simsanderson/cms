@@ -222,6 +222,7 @@ class ProductsController extends ListController
             'library_months' => ['nullable', 'integer', 'min:1', 'max:600'],
             'weight' => ['nullable', 'numeric', 'min:0', 'max:1120'],
             'media_mail' => ['boolean'],
+            'ship_class' => ['nullable', 'string', 'max:60'],
             'variants.*.weight' => ['nullable', 'numeric', 'min:0', 'max:1120'],
             'show_to_all' => ['boolean'],
             'audience' => ['sometimes', Rule::in([...array_keys(Audience::options()), $product->audience ?? 'all'])],
@@ -332,7 +333,7 @@ class ProductsController extends ListController
                 'excerpt' => $product->excerpt ?? '', 'body' => $product->body ?? '', 'kind' => $product->kind ?? 'physical',
                 'price' => $product->exists ? Money::typed($product->price) : '', 'was_price' => Money::typed($product->was_price),
                 'sku' => $product->sku ?? '', 'stock' => $product->stock ?? '', 'image_id' => $product->image_id,
-                'pictures' => $product->pictures ?? [], 'file_id' => $product->file_id, 'published' => (bool) $product->published, 'taxable' => $product->taxable ?? true, 'weight' => $product->weight ?? '', 'media_mail' => (bool) $product->media_mail, 'library' => (bool) $product->library, 'library_months' => $product->library_months ?? '', 'audience' => $product->audience ?? 'all', 'show_to_all' => (bool) $product->show_to_all,
+                'pictures' => $product->pictures ?? [], 'file_id' => $product->file_id, 'published' => (bool) $product->published, 'taxable' => $product->taxable ?? true, 'weight' => $product->weight ?? '', 'media_mail' => (bool) $product->media_mail, 'ship_class' => $product->ship_class ?? '', 'library' => (bool) $product->library, 'library_months' => $product->library_months ?? '', 'audience' => $product->audience ?? 'all', 'show_to_all' => (bool) $product->show_to_all,
                 'variants' => $product->variants->map(fn ($one) => ['id' => $one->id, 'name' => $one->name, 'price' => Money::typed($one->price), 'sku' => $one->sku ?? '', 'stock' => $one->stock ?? '', 'weight' => $one->weight ?? '', 'file_id' => $one->file_id, 'digital' => (bool) $one->digital])->all(),
                 'translations' => (object) collect(Languages::others())->map(fn ($name, $code) => [
                     'title' => $product->translations[$code]['title'] ?? '', 'excerpt' => $product->translations[$code]['excerpt'] ?? '',

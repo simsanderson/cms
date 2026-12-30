@@ -20,7 +20,7 @@ type Shown = Pick<Media, 'id' | 'thumb_url' | 'title'> & { open: boolean };
 
 type Props = {
     title: string; id: number | null; source: { name: string; price: string | null; typed: string; was: string; variants: Record<string, string> } | null; currency: string; view: string | null; machine: boolean;
-    record: Words & { slug: string; category: string; also: string; kind: string; price: string; was_price: string; sku: string; stock: number | string; image_id: number | null; pictures: number[]; file_id: number | null; published: boolean; taxable: boolean; weight: number | string; media_mail: boolean; library: boolean; library_months: number | string; audience: string; show_to_all: boolean; variants: Variant[]; translations: Record<string, Words> };
+    record: Words & { slug: string; category: string; also: string; kind: string; price: string; was_price: string; sku: string; stock: number | string; image_id: number | null; pictures: number[]; file_id: number | null; published: boolean; taxable: boolean; weight: number | string; media_mail: boolean; ship_class: string; library: boolean; library_months: number | string; audience: string; show_to_all: boolean; variants: Variant[]; translations: Record<string, Words> };
     image: Shown | null; gallery: Shown[]; file: Shown | null; choiceFiles: Record<number, string>; categories: string[]; audiences: { value: string; label: string }[]; languages: Record<string, string>;
 };
 
@@ -196,6 +196,7 @@ export default function ProductEditor({ title, id, currency, view, source, machi
                             <Input id="weight" type="number" min={0} step="any" className="max-w-40" value={form.data.weight} onChange={(e) => form.setData('weight', e.target.value)} />
                         </Row>
                         <Toggle label={__('Books and media')} help={__('May go by Media Mail, which USPS allows only for books, recordings and the like.')} checked={form.data.media_mail} onChange={(value) => form.setData('media_mail', value)} />
+                        <Input aria-label={__('Shipping class')} placeholder={__('Shipping class, such as Banner')} maxLength={60} value={form.data.ship_class} onChange={(e) => form.setData('ship_class', e.target.value)} />
                     </>
                 )}
                 {form.data.kind === 'download' && (

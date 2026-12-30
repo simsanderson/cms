@@ -164,7 +164,7 @@ class SettingsController extends Controller
             'notify' => $saved['notify'] ?? [], 'emails' => implode("\n", $saved['emails'] ?? []),
             'shipping' => array_map(fn (array $one) => [
                 'name' => $one['name'], 'price' => Money::typed($one['price']), 'extra' => $one['extra'] ? Money::typed($one['extra']) : '',
-                'free_over' => Money::typed($one['free_over']), 'countries' => implode(', ', $one['countries']),
+                'free_over' => Money::typed($one['free_over']), 'countries' => implode(', ', $one['countries']), 'only' => $one['only'] ?? '',
             ], Shipping::methods()),
             'tax_rates' => Tax::written(), 'tax_name' => $saved['tax_name'] ?? '', 'tax_shipping' => Tax::onShipping(),
             'usps' => Usps::options(), 'services' => Usps::SERVICES,
@@ -191,6 +191,7 @@ class SettingsController extends Controller
             'shipping.*.extra' => ['nullable', ...$amount],
             'shipping.*.free_over' => ['nullable', ...$amount],
             'shipping.*.countries' => ['nullable', 'string', 'max:1000'],
+            'shipping.*.only' => ['nullable', 'string', 'max:60'],
         ]);
 
         $shipping = [];
@@ -205,6 +206,7 @@ class SettingsController extends Controller
             $shipping[] = [
                 'name' => $one['name'], 'price' => Money::keep($one['price'], $currency), 'extra' => Money::keep($one['extra'] ?? 0, $currency),
                 'free_over' => filled($one['free_over'] ?? null) ? Money::keep($one['free_over'], $currency) : null, 'countries' => $countries,
+                'only' => trim((string) ($one['only'] ?? '')),
             ];
         }
 

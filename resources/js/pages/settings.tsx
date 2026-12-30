@@ -34,7 +34,7 @@ type Props = {
     statistics: { number: string } | null;
     store: {
         currency: string; currencies: string[]; priced: boolean; people: { id: number; name: string }[]; notify: number[]; emails: string;
-        shipping: { name: string; price: string; extra: string; free_over: string; countries: string }[];
+        shipping: { name: string; price: string; extra: string; free_over: string; countries: string; only: string }[];
         tax_rates: string; tax_name: string; tax_shipping: boolean;
         usps: { origin: string; services: string[]; length: number | string; width: number | string; height: number | string; packing: number | string };
         services: Record<string, string>; keys: { client_id: string; saved: boolean } | null;
@@ -131,12 +131,13 @@ function StoreTab({ store }: { store: NonNullable<Props['store']> }) {
                             <Input inputMode="decimal" aria-label={__('Added for each further item')} placeholder={__('Added for each further item')} value={one.extra} onChange={(e) => setWay(i, { extra: e.target.value.trim() })} />
                             <Input inputMode="decimal" aria-label={__('Free for orders of at least')} placeholder={__('Free for orders of at least')} value={one.free_over} onChange={(e) => setWay(i, { free_over: e.target.value.trim() })} />
                             <Input aria-label={__('Country codes')} placeholder={__('Country codes')} value={one.countries} onChange={(e) => setWay(i, { countries: e.target.value })} />
+                            <Input aria-label={__('Only for this shipping class')} placeholder={__('Only for this shipping class')} maxLength={60} value={one.only} onChange={(e) => setWay(i, { only: e.target.value })} />
                             <div><Button type="button" variant="ghost" size="sm" onClick={() => form.setData('shipping', ways.filter((_, at) => at !== i))}>{__('Remove')}</Button></div>
                             {['name', 'price', 'extra', 'free_over', 'countries'].map((key) => errors[`shipping.${i}.${key}`]).filter(Boolean).map((message) => <p key={message} className="text-destructive text-sm sm:col-span-2">{message}</p>)}
                         </div>
                         ); }}
                     </Sortable>
-                    <div><Button type="button" variant="outline" size="sm" onClick={() => form.setData('shipping', [...ways, { name: '', price: '', extra: '', free_over: '', countries: '' }])}>{__('Add a way of sending')}</Button></div>
+                    <div><Button type="button" variant="outline" size="sm" onClick={() => form.setData('shipping', [...ways, { name: '', price: '', extra: '', free_over: '', countries: '', only: '' }])}>{__('Add a way of sending')}</Button></div>
                 </fieldset>
                 <fieldset className="grid gap-2">
                     <legend className="mb-1 text-sm font-medium">{__('USPS prices at checkout')}</legend>
