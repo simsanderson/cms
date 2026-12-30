@@ -1,6 +1,7 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import { Sparkles, ArrowRightLeft, PenLine, Calendar, Mic, Award, Video, BadgeCheck, Building2, CircleDot, ClipboardCheck, ClipboardList, File, Globe, GraduationCap, Home, Image, Inbox, Languages, Layers, Lock, Megaphone, Menu as MenuIcon, Newspaper, Settings, User, Users, Package, Receipt, Percent } from 'lucide-react';
 import { useState } from 'react';
+import { CompanionButton } from '@/components/companion-button';
 import { Notices } from '@/components/notice';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -85,6 +86,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 {copy && <p className="border-primary bg-primary/10 border-b px-4 py-2 text-center text-sm font-medium">{__('Test site: only staff get email, and search engines are asked not to list it.')}</p>}
                 <main className="mx-auto max-w-6xl p-4 md:p-6">{children}</main>
             </div>
+            <CompanionButton />
             <Notices />
         </div>
     );

@@ -2609,5 +2609,17 @@
     "Price: low to high": "Precio: de menor a mayor",
     "Price: high to low": "Precio: de mayor a menor",
     "Nothing matches that.": "Nada coincide.",
-    "Translated the content of pages": "Se tradujo el contenido de las páginas"
+    "Translated the content of pages": "Se tradujo el contenido de las páginas",
+    "Approve :name (:email). They are told by email.": "Aprobar a :name (:email). Se le avisa por correo.",
+    "Change the name :old to :new": "Cambiar el nombre :old a :new",
+    "Enroll :name in :what": "Inscribir a :name en :what",
+    "Give :name a certificate for :what. They are told by email.": "Dar a :name un certificado de :what. Se le avisa por correo.",
+    "Mark order :number as sent. The buyer is told by email.": "Marcar el pedido :number como enviado. Se avisa al comprador por correo.",
+    "Cancel order :number": "Cancelar el pedido :number",
+    "Publish the draft of :piece, so everyone sees it": "Publicar el borrador de :piece, para que todos lo vean",
+    "That could not be done.": "No se pudo hacer.",
+    "It can change content, design and translations, which can be undone. Anything to do with people, orders, publishing or code waits for your yes. It never sees passwords or keys.": "Puede cambiar contenido, diseño y traducciones, y eso se puede deshacer. Todo lo relacionado con personas, pedidos, publicación o código espera su sí. Nunca ve contraseñas ni claves.",
+    "Ask for a change in your own words: write a page, fix a menu, restyle the site, add something it does not do yet. It can change content, design and translations, which can be undone. Anything to do with people, orders, publishing or code waits for your yes. It never sees passwords or keys.": "Pida un cambio con sus propias palabras: escribir una página, arreglar un menú, cambiar el estilo del sitio, añadir algo que aún no hace. Puede cambiar contenido, diseño y traducciones, y eso se puede deshacer. Todo lo relacionado con personas, pedidos, publicación o código espera su sí. Nunca ve contraseñas ni claves.",
+    "Do this now: :what": "Hacer esto ahora: :what",
+    "Reload this page": "Volver a cargar esta página"
 }

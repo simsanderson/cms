@@ -24,6 +24,7 @@ class HandleInertiaRequests extends Middleware
             'captcha' => fn () => config('captcha.on') && ! $request->user() ? \App\Services\Captcha::challenge() : null,
             'memberNumbers' => fn () => \App\Support\MemberNumber::settings()['on'],
             'canRegister' => fn () => \App\Support\Registration::allowed(),
+            'companion' => fn () => (bool) $user?->can('owner'),
             'appName' => config('app.name'),
             'copy' => fn () => $user?->role->isStaff() && \App\Services\CopyMode::on(),
             'user' => fn () => $user ? ['name' => $user->name, 'email' => $user->email, 'twoStep' => $user->hasTwoStepSignIn()] : null,

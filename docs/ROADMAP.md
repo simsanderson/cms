@@ -222,7 +222,7 @@ Read this before starting work.
     - [x] 134.14a A certificate prints on letter paper or as a numbered wallet card with a code to scan (owner, 2026-12-30)
     - [x] 134.14b Public forms check that a person is sending them, and a Sign-up form block puts the form on any page (owner, 2026-12-30)
     - [x] 134.14c Shop search, sorting and category counts; product covers shown whole (owner, 2026-12-30)
-    - [ ] 134.14d The AI companion is on every page and can do everything an admin can, design included (owner, 2026-12-30)
+    - [x] 134.14d The AI companion is on every page; it reads people and orders and, on a yes, changes them and publishes designs; it translates. Not roles, payments, passwords or keys (owner, 2026-12-30)
     - [x] 134.14e Language is a dropdown, and Translate what is missing also translates pages, posts, products and courses (owner, 2026-12-30)
   - [x] 134.15 A fuller staff bar; the builder has a way to the admin and the page; edit screens ask before unsaved changes are left (owner, 2026-12-29)
   - [ ] 134.16 History that shows what changed between two saves, and history for lessons, courses, products and events, not only pages and posts (owner asked 2026-12-29)

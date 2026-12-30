@@ -6,6 +6,8 @@ use App\Blocks\Blocks;
 use App\Blocks\Templates;
 use App\Models\Setting;
 use App\Services\AiLog;
+use App\Services\ContentTranslator;
+use App\Services\Languages;
 use App\Services\Custom;
 use App\Services\Design;
 use App\Services\Theme;
@@ -25,7 +27,8 @@ class Tools
     public array $pending = [];
 
     /** The other sites it may work on, by the name the AI uses, and which request this is. */
-    public function __construct(private ?Collection $sites = null, private string $ref = '', private string $ask = '') {}
+    // People and orders only when the owner is here talking to it, never from another site.
+    public function __construct(private ?Collection $sites = null, private string $ref = '', private string $ask = '', private bool $office = false) {}
 
     /** @return list<array<string, mixed>> */
     public static function definitions(array $sites = []): array
@@ -51,6 +54,8 @@ class Tools
             $tool('draft_look', 'Changes design values as a draft, which the owner previews and publishes under Settings, Appearance.', ['design' => $object('field => value')], ['design']),
             $tool('read_template', 'The blocks of a template (header, footer, home, post and so on).', ['name' => $text('Template name')], ['name']),
             $tool('draft_template', 'Lays out a template as a draft, which the owner publishes under Settings, Templates.', ['name' => $text('Template name'), 'blocks' => ['type' => 'array', 'items' => ['type' => 'object']]], ['name', 'blocks']),
+            $tool('untranslated', 'The next pieces of wording with no translation yet (pages, products, courses, menus), as key => English.', ['language' => $text('Language code such as es')], ['language']),
+            $tool('save_translations', 'Saves translations under the keys untranslated gave. Keep HTML and :placeholders as they are.', ['language' => $text('Language code'), 'items' => $object('key => translation')], ['language', 'items']),
             $tool('list_files', 'Lists a folder of the program or of custom/.', ['folder' => $text('Such as app/Models or custom')], ['folder']),
             $tool('read_file', 'Reads a file of the program or of custom/.', ['path' => $text('Path from the site folder')], ['path']),
             $tool('write_file', 'Writes a whole file under custom/. site.css applies at once; code waits for the owner to approve it.', ['path' => $text('custom/site.css, custom/site.js, custom/views/..., custom/routes.php or custom/boot.php'), 'contents' => $text('The whole file'), 'why' => $text('One line for the owner: what this does')], ['path', 'contents', 'why']),
@@ -59,6 +64,10 @@ class Tools
 
     public function run(string $name, array $input): array
     {
+        if (in_array($name, Office::TOOLS, true)) {
+            return $this->office($name, $input);
+        }
+
         if (filled($input['site'] ?? null)) {
             return $this->elsewhere($name, $input);
         }
@@ -77,11 +86,43 @@ class Tools
             'draft_look' => $this->draftLook((array) ($input['design'] ?? [])),
             'read_template' => ['live' => Design::live($this->template($input)), 'draft' => Design::draft($this->template($input))],
             'draft_template' => $this->draftTemplate($this->template($input), (array) ($input['blocks'] ?? [])),
+            'untranslated' => $this->untranslated($this->language($input)),
+            'save_translations' => ['saved' => app(ContentTranslator::class)->save($this->language($input), (array) ($input['items'] ?? []))],
             'list_files' => ['files' => $this->files((string) ($input['folder'] ?? ''))],
             'read_file' => ['contents' => $this->file((string) ($input['path'] ?? ''))],
             'write_file' => $this->write((string) ($input['path'] ?? ''), (string) ($input['contents'] ?? ''), (string) ($input['why'] ?? '')),
             default => throw new RuntimeException("There is no tool $name."),
         };
+    }
+
+    private function office(string $name, array $input): array
+    {
+        if (! $this->office || filled($input['site'] ?? null)) {
+            throw new RuntimeException('People and orders can only be worked on here, on this site, by its owner.');
+        }
+
+        if ($name !== 'ask_to') {
+            return app(Office::class)->read($name, $input);
+        }
+
+        $one = app(Office::class)->propose((string) ($input['action'] ?? ''), (array) ($input['values'] ?? []));
+        $this->pending[] = ['id' => bin2hex(random_bytes(6)), 'why' => mb_substr((string) ($input['why'] ?? ''), 0, 300), 'before' => null] + $one;
+
+        return ['waiting' => 'The owner has been asked and must say yes before it happens.'];
+    }
+
+    private function language(array $input): string
+    {
+        $code = (string) ($input['language'] ?? '');
+
+        return isset(Languages::others()[$code]) ? $code : throw new RuntimeException('The other languages are: '.implode(', ', array_keys(Languages::others())));
+    }
+
+    private function untranslated(string $code): array
+    {
+        [$items, $left] = app(ContentTranslator::class)->next($code, 9000);
+
+        return ['items' => $items, 'still_after_these' => $left];
     }
 
     private function elsewhere(string $name, array $input): array

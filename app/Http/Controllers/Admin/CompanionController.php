@@ -8,6 +8,7 @@ use App\Models\Circle;
 use App\Models\Setting;
 use App\Services\AiLog;
 use App\Services\Companion\Companion;
+use App\Services\Companion\Office;
 use App\Services\Companion\OtherSites;
 use App\Services\Custom;
 use App\Support\Notice;
@@ -15,15 +16,23 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 use RuntimeException;
+use Throwable;
 
 class CompanionController extends Controller
 {
     public function index(Request $request)
     {
         $mine = AiConversation::where('user_id', $request->user()->id);
+        $panel = $request->boolean('panel');
         $open = $request->query('conversation') ? (clone $mine)->findOrFail((int) $request->query('conversation')) : null;
 
-        return Inertia::render('companion', [
+        // The little window goes on with what was being talked about, if that was lately.
+        if ($panel && ! $request->has('conversation')) {
+            $open = (clone $mine)->where('updated_at', '>', now()->subHours(2))->latest('updated_at')->first();
+        }
+
+        return Inertia::render($panel ? 'companion-panel' : 'companion', [
+            'on' => $panel ? mb_substr((string) $request->query('on'), 0, 300) : '',
             'ready' => Companion::ready(),
             'twoStep' => $request->user()->hasTwoStepSignIn(),
             'model' => Companion::model(),
@@ -37,12 +46,13 @@ class CompanionController extends Controller
 
     public function say(Request $request, Companion $companion)
     {
-        $data = $request->validate(['message' => ['required', 'string', 'max:20000'], 'conversation' => ['nullable', 'integer'], 'circle' => ['nullable', 'integer', 'exists:circles,id']]);
+        $data = $request->validate(['message' => ['required', 'string', 'max:20000'], 'conversation' => ['nullable', 'integer'], 'circle' => ['nullable', 'integer', 'exists:circles,id'], 'on' => ['nullable', 'string', 'max:300', 'regex:~^/[^\s\[\]]*$~']]);
         $conversation = isset($data['conversation'])
             ? AiConversation::where('user_id', $request->user()->id)->findOrFail($data['conversation'])
             : new AiConversation(['user_id' => $request->user()->id, 'title' => mb_substr($data['message'], 0, 150), 'messages' => []]);
         $conversation->circle_id = $data['circle'] ?? null;
-        $companion->say($conversation, $data['message']);
+        // So "this page" means something.
+        $companion->say($conversation, $data['message'].(empty($data['on']) ? '' : "\n\n[On the page: {$data['on']}]"));
 
         return response()->json($this->shown($conversation));
     }
@@ -77,7 +87,15 @@ class CompanionController extends Controller
         $pending = collect($conversation->pending);
         $one = $pending->firstWhere('id', $data['file']) ?? abort(404);
 
-        if ($data['apply'] && isset($one['site'])) {
+        if ($data['apply'] && isset($one['action'])) {
+            try {
+                app(Office::class)->carryOut($one['action']['name'], $one['action']['values']);
+            } catch (Throwable $e) {
+                report($e);
+
+                return response()->json(['message' => __('That could not be done.').' '.($e instanceof RuntimeException ? $e->getMessage() : '')], 422);
+            }
+        } elseif ($data['apply'] && isset($one['site'])) {
             $site = app(OtherSites::class)->in($conversation->circle_id, $request->user())->firstWhere('id', $one['site']);
 
             try {
@@ -113,7 +131,7 @@ class CompanionController extends Controller
     {
         $this->mine($request, $id)->delete();
 
-        return redirect('/admin/companion');
+        return $request->boolean('panel') ? redirect('/admin/companion?panel=1&conversation=') : redirect('/admin/companion');
     }
 
     public function model(Request $request)
@@ -145,7 +163,7 @@ class CompanionController extends Controller
 
         foreach ($conversation->messages as $message) {
             if (in_array($message['role'], ['user', 'assistant'], true) && filled($message['content'] ?? null)) {
-                $lines[] = ['who' => $message['role'], 'text' => $message['content']];
+                $lines[] = ['who' => $message['role'], 'text' => preg_replace('~\n\n\[On the page: [^\]]*\]$~', '', $message['content'])];
             }
 
             foreach ($message['tool_calls'] ?? [] as $call) {

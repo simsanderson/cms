@@ -9,6 +9,7 @@ import { BlockFields, type FormChoice, StyleFields } from '@/components/block-fi
 import { InlineBlock, inlineStyles } from '@/components/inline-block';
 import { KeepModal, type Library, LibraryModal } from '@/components/library';
 import { Confirm } from '@/components/modal';
+import { CompanionButton } from '@/components/companion-button';
 import { Notices } from '@/components/notice';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
@@ -236,6 +237,7 @@ export default function Builder({ title, path, view, published, drafted, blocks,
             <Confirm open={leaving !== null} danger title={__('Leave without saving')} question={__('What you changed here is not saved and will be lost.')} onClose={() => setLeaving(null)} onYes={() => leaving?.()} />
             <Confirm open={discarding} danger title={__('Discard draft')} question={__('The unpublished changes are thrown away and the page stays as it is now public.')}
                 onClose={() => setDiscarding(false)} onYes={() => router.delete(`${path}/draft`, { preserveState: false })} />
+            <CompanionButton />
             <Notices />
         </Forms.Provider>
         </Top.Provider>

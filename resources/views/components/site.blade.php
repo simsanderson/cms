@@ -46,6 +46,7 @@
         </footer>
     @endif
     @include('menu-script')
+    @include('companion-button')
     @if ($js = \App\Services\Custom::js())<script>{!! $js !!}</script>@endif
 </body>
 </html>
