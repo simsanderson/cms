@@ -37,16 +37,26 @@ class StoreImport
 
         foreach ($this->old->all('wc/v3/products?status=any') as $one) {
             $slug = Str::slug($one['slug'] ?: $one['name']) ?: 'product-'.$one['id'];
-            $product = Product::where('slug', $slug)->first();
+            $known = ImportKeys::get('product', $one['id']);
+            $product = $known ? Product::find($known) : Product::where('slug', $slug)->first();
             $theirs = $one['type'] === 'variable' ? $this->old->all("wc/v3/products/{$one['id']}/variations?status=any") : [];
 
             if ($product) {
                 $had++;
+
+                if ($this->old->since) {
+                    $this->refresh($product, $one, $theirs);
+                }
+            } elseif ($known || $this->old->older($one['date_created_gmt'] ?? null)) {
+                $this->old->leftOut[] = $this->old->words($one['name']);
+
+                continue;
             } else {
                 $product = DB::transaction(fn () => $this->add($slug, $one, $theirs));
                 $added++;
             }
 
+            ImportKeys::put('product', $one['id'], $product->id);
             $this->products[$one['id']] = $product;
 
             foreach ($theirs as $choice) {
@@ -59,6 +69,38 @@ class StoreImport
         $this->read = true;
 
         return compact('added', 'had');
+    }
+
+    /**
+     * Until the switch the old shop sells, so what is on its shelf is what there is. A price is
+     * taken only when it was set there after the product was last touched here.
+     */
+    private function refresh(Product $product, array $one, array $choices): void
+    {
+        $this->old->noteChange($one['date_modified_gmt'] ?? null, $product->title);
+        $newer = ! empty($one['date_modified_gmt']) && CarbonImmutable::parse($one['date_modified_gmt'], 'UTC')->greaterThan($product->updated_at);
+        $set = [];
+
+        if (! $choices && ($one['manage_stock'] ?? false) === true) {
+            $set['stock'] = max(0, (int) $one['stock_quantity']);
+        }
+
+        if ($newer && ! $choices && ($one['price'] ?? '') !== '') {
+            $on = ($one['sale_price'] ?? '') !== '' && (float) $one['price'] < (float) $one['regular_price'];
+            $set += ['price' => Money::keep((float) $one['price']), 'was_price' => $on ? Money::keep((float) $one['regular_price']) : null];
+        }
+
+        if ($set) {
+            $product->update($set);
+        }
+
+        foreach ($choices as $choice) {
+            $variant = $product->variants()->where('name', $this->choiceName($choice))->first();
+
+            if ($variant && ($choice['manage_stock'] ?? false) === true && ! count($choice['downloads'] ?? [])) {
+                $variant->update(['stock' => max(0, (int) $choice['stock_quantity'])]);
+            }
+        }
     }
 
     private function add(string $slug, array $one, array $choices): Product
@@ -128,7 +170,7 @@ class StoreImport
             $this->products();
         }
 
-        $added = $had = 0;
+        $added = $had = $updated = 0;
         $users = User::pluck('id', 'email')->mapWithKeys(fn (int $id, string $email) => [mb_strtolower($email) => $id]);
 
         foreach ($this->old->all('wc/v3/orders?status=any&order=asc') as $one) {
@@ -137,8 +179,9 @@ class StoreImport
                 continue;
             }
 
-            if (Order::where('old_number', (string) $one['number'])->exists()) {
+            if ($there = Order::where('old_number', (string) $one['number'])->first()) {
                 $had++;
+                $updated += (int) $this->moveOn($there, $one);
 
                 continue;
             }
@@ -147,7 +190,39 @@ class StoreImport
             $added++;
         }
 
-        return compact('added', 'had');
+        return $this->old->since ? compact('added', 'had', 'updated') : compact('added', 'had');
+    }
+
+    /** An order that was paid, sent or given back over there since. One changed here later stays as it is. */
+    private function moveOn(Order $order, array $one): bool
+    {
+        if (! $this->old->since || empty($one['date_modified_gmt']) || ! CarbonImmutable::parse($one['date_modified_gmt'], 'UTC')->greaterThan($order->updated_at)) {
+            return false;
+        }
+
+        $changed = CarbonImmutable::parse($one['date_modified_gmt'], 'UTC');
+        $status = $this->status($one['status'], $order->items()->where('kind', 'physical')->exists());
+        $refunded = array_sum(array_map(fn (array $refund) => abs((float) $refund['total']), $one['refunds'] ?? []));
+        $order->timestamps = false;
+        $order->forceFill([
+            'status' => $status,
+            'money_back' => $one['status'] === 'refunded' ? 'all' : ($refunded ? 'part' : null),
+            'paid_at' => empty($one['date_paid_gmt']) ? $order->paid_at : CarbonImmutable::parse($one['date_paid_gmt'], 'UTC'),
+            'sent_at' => $status === 'sent' && ! empty($one['date_completed_gmt']) ? CarbonImmutable::parse($one['date_completed_gmt'], 'UTC') : $order->sent_at,
+            'updated_at' => $changed,
+        ])->save();
+
+        return true;
+    }
+
+    private function status(string $theirs, bool $posted): string
+    {
+        return match ($theirs) {
+            'completed' => $posted ? 'sent' : 'paid',
+            'processing' => 'paid',
+            // Anything not paid for, or given back in full, is over: nothing is waited for or sent.
+            default => 'cancelled',
+        };
     }
 
     private function order(array $one, ?int $user): void
@@ -179,12 +254,7 @@ class StoreImport
 
         $refunded = array_sum(array_map(fn (array $refund) => $cents($refund['total']), $one['refunds'] ?? []));
         $posted = collect($items)->contains('kind', 'physical');
-        $status = match ($one['status']) {
-            'completed' => $posted ? 'sent' : 'paid',
-            'processing' => 'paid',
-            // Anything not paid for, or given back in full, is over: nothing is waited for or sent.
-            default => 'cancelled',
-        };
+        $status = $this->status($one['status'], $posted);
         $made = $at($one['date_created_gmt']);
 
         $order = new Order;
@@ -221,6 +291,15 @@ class StoreImport
 
             foreach ($answer['events'] ?? [] as $one) {
                 $slug = Str::slug($one['slug']) ?: 'event-'.$one['id'];
+                $known = isset($one['id']) ? ImportKeys::get('event', $one['id']) : null;
+
+                if ($known) {
+                    $there = Event::find($known);
+                    $there ? $had++ : $this->old->leftOut[] = $this->old->words($one['title']);
+                    $there && $this->old->noteChange($one['modified_utc'] ?? null, $there->title);
+
+                    continue;
+                }
 
                 // The same series may have one slug for several dates.
                 if (($there = Event::where('slug', $slug)->first()) && ! $there->starts_at->equalTo(CarbonImmutable::parse($one['utc_start_date'], 'UTC'))) {
@@ -230,11 +309,19 @@ class StoreImport
 
                 if ($there) {
                     $had++;
+                    isset($one['id']) && ImportKeys::put('event', $one['id'], $there->id);
 
                     continue;
                 }
 
-                $this->event($slug, $one);
+                if ($this->old->older($one['date_utc'] ?? null)) {
+                    $this->old->leftOut[] = $this->old->words($one['title']);
+
+                    continue;
+                }
+
+                $new = $this->event($slug, $one);
+                isset($one['id']) && ImportKeys::put('event', $one['id'], $new->id);
                 $added++;
             }
         } while ($page++ < (int) ($answer['total_pages'] ?? 1));
@@ -242,7 +329,7 @@ class StoreImport
         return compact('added', 'had');
     }
 
-    private function event(string $slug, array $one): void
+    private function event(string $slug, array $one): Event
     {
         $venue = is_array($one['venue'] ?? null) && isset($one['venue']['venue']) ? $one['venue'] : [];
         $zone = in_array($one['timezone'], DateTimeZone::listIdentifiers(), true) ? $one['timezone'] : config('app.timezone');
@@ -265,7 +352,7 @@ class StoreImport
 
         $words = fn (?string $text, int $most) => Str::limit($this->old->words((string) $text), $most - 3) ?: null;
 
-        Event::create([
+        return Event::create([
             'title' => Str::limit($this->old->words($one['title']), 200, ''), 'slug' => $slug,
             'excerpt' => $words($one['excerpt'] ?: $said, 500), 'body' => $body ?: null,
             'image_id' => empty($one['image']['url']) ? null : $this->old->picture($one['image']['url'], '', null),

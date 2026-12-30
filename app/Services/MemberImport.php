@@ -57,8 +57,21 @@ class MemberImport
                 continue;
             }
 
+            $known = isset($one['id']) ? ImportKeys::get('member', $one['id']) : null;
+
+            // Known from before, whatever address they have now; or closed here since, and left closed.
+            if ($known) {
+                $had++;
+
+                continue;
+            }
+
             if ($email === '' || $held = User::where('email', $email)->first()) {
                 $had += $email === '' ? 0 : 1;
+
+                if ($email !== '' && isset($one['id'])) {
+                    ImportKeys::put('member', $one['id'], $held->id);
+                }
 
                 if ($admin && $email !== '' && $held->role === Role::Member) {
                     $held->forceFill(['role' => Role::Admin, 'pending' => null])->save();
@@ -99,6 +112,10 @@ class MemberImport
             'answers' => $this->answers($billing) ?: null,
             'email_verified_at' => $made, 'created_at' => $made, 'updated_at' => $made,
         ])->save();
+
+        if (isset($one['id'])) {
+            ImportKeys::put('member', $one['id'], $user->id);
+        }
 
         Order::whereNull('user_id')->whereRaw('lower(email) = ?', [$email])->update(['user_id' => $user->id]);
     }

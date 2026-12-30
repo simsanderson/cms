@@ -2637,5 +2637,10 @@
     "Design": "Diseño",
     "Mark as not watched": "Marcar como no visto",
     "Mark as watched": "Marcar como visto",
-    "Watched": "Visto"
+    "Watched": "Visto",
+    "Bring over what is new or changed on an old site before switching to this one": "Traer lo nuevo o cambiado de un sitio antiguo antes de pasar a este",
+    "Changed on the old site and left as it is here; look at these:": "Cambió en el sitio antiguo y aquí se dejó como estaba; revise esto:",
+    "Older than the first copy and not here, so left out:": "Anterior a la primera copia y no está aquí, así que no se trajo:",
+    "Could not be brought:": "No se pudo traer:",
+    ":name no longer has :what there": ":name ya no tiene :what allí"
 }

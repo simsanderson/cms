@@ -10,6 +10,7 @@ use App\Support\Html;
 use DOMDocument;
 use DOMElement;
 use DOMNode;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
@@ -48,6 +49,15 @@ class WordPressImport
     /** @var list<string> what could not be brought, for a person to see to */
     public array $left = [];
 
+    /** The day of the first copy, when this is a later one. */
+    public ?CarbonImmutable $since = null;
+
+    /** @var list<string> what changed over there since, and was left as it is here */
+    public array $changed = [];
+
+    /** @var list<string> what is older than the first copy and not here: left out or removed on purpose */
+    public array $leftOut = [];
+
     private string $site = '';
 
     private ?string $user = null;
@@ -68,6 +78,20 @@ class WordPressImport
         [$this->site, $this->user, $this->password] = [$site, $user, $password];
 
         return $this;
+    }
+
+    /** Whether, on a later copy, something dated so was there for the first one. */
+    public function older(?string $date): bool
+    {
+        return $this->since && $date && CarbonImmutable::parse($date, 'UTC')->lessThan($this->since);
+    }
+
+    /** Notes something edited over there since the first copy. */
+    public function noteChange(?string $date, string $what): void
+    {
+        if ($this->since && $date && CarbonImmutable::parse($date, 'UTC')->greaterThan($this->since)) {
+            $this->changed[] = $what;
+        }
     }
 
     /** @return array{added: int, had: int} */
@@ -102,7 +126,7 @@ class WordPressImport
     public function pages(bool $again = false, array $only = []): array
     {
         $added = $had = $members = 0;
-        $theirs = $this->all('wp/v2/pages?status=publish&_fields=id,slug,link,title,content');
+        $theirs = $this->all('wp/v2/pages?status=publish&_fields=id,slug,link,title,content,date_gmt,modified_gmt');
         // What a visitor who is not signed in is given, to tell which pages are held back from them.
         $open = $this->user ? collect($this->all('wp/v2/pages?status=publish&_fields=id,content', false))->keyBy('id') : collect();
         $front = $this->user ? (int) $this->get('wp/v2/settings')->json('page_on_front') : 0;
@@ -117,12 +141,23 @@ class WordPressImport
             $slug = Str::slug($one['slug']) ?: 'page-'.$one['id'];
             $home = $one['id'] === $front;
             $slug = $home ? 'home' : (in_array($slug, Page::reserved(), true) ? "$slug-page" : $slug);
-            $page = Page::where('slug', $slug)->first();
+            $known = ImportKeys::get('page', $one['id']);
+            $page = $known ? Page::find($known) : Page::where('slug', $slug)->first();
             $this->paths[$this->path((string) $one['link'])] = 0;
             $asked = $only === [] || in_array($one['slug'], $only, true);
 
             if (! $page && ! $asked) {
                 continue;
+            }
+
+            if (! $page && ($known || $this->older($one['date_gmt'] ?? null))) {
+                $this->leftOut[] = $this->words($one['title']['rendered']);
+
+                continue;
+            }
+
+            if ($page) {
+                $this->noteChange($one['modified_gmt'] ?? null, $this->words($one['title']['rendered']));
             }
 
             if ($page && (! $again || ! $asked)) {
@@ -149,6 +184,7 @@ class WordPressImport
                 $styles[$page->id] = fn () => $this->style((int) $one['id']);
             }
 
+            ImportKeys::put('page', $one['id'], $page->id);
             $this->pages[$one['id']] = $page->id;
             $this->paths[$this->path((string) $one['link'])] = $page->id;
 

@@ -243,7 +243,7 @@ Read this before starting work.
   - [x] 134.31 Mailing lists: registered users are all members; the certification students are a group (2026-12-29)
   - [x] 134.32 The video library keeps what each member has watched; the old ticks for it had nowhere to go (found 2026-12-29; done 2026-12-30, 224 old ticks for 18 members brought over)
   - [x] 134.37 My account is laid out for phones: cards, courses first with a full-width Continue button (reported 2026-12-30)
-  - [ ] 134.33 Final copy at the switch: one run that brings only what is new or changed on the old sites since the first copy, without doubling anything (courses would be doubled today), keeping the work done here (asked 2026-12-30)
+  - [x] 134.33 Final copy at the switch: one run that brings only what is new or changed on the old sites since the first copy, without doubling anything (courses would be doubled today), keeping the work done here (asked 2026-12-30; built as `cms:final-copy`, not yet rehearsed on the real old sites: that is in the testing block)
   - [ ] 134.34 The training school's payment history: 407 payments there, none here (found 2026-12-30)
   - [ ] 134.35 The training school's course questions and answers, 20 there (found 2026-12-30)
   - [ ] 134.36 The training school's two practicum counselee records (found 2026-12-30)
@@ -265,3 +265,4 @@ Read this before starting work.
 - [ ] 148. Owner compares the rebuilt pages with the old ones; the members-only pages and editing a brought page in the builder are checked while signed in (was 134.2c)
 - [ ] 149. At the switch: old web addresses are tried and lead to the new ones (was 134.6)
 - [ ] 150. Owner enters PayPal keys and pays for a shop order by card (was 134.7; the checkout uses PayPal, not Square)
+- [ ] 151. A rehearsal of the last copy with fresh exports from both old sites, and its list of changes read through (134.33)

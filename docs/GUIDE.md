@@ -326,3 +326,17 @@ straight to a card printer. The code on the card opens the page that shows the c
 
 Pages, posts, courses, lessons, products and events keep their last 30 saves. **History** on the edit screen
 (**What changed** for pages and posts) shows what each save took out and put in, and **Bring back** returns the words.
+
+## The last copy before switching
+
+On the day of the switch, one run brings what is new since the first copy. It adds members, orders, products,
+pages, events, courses, lessons, progress, handed-in work, past form entries and watched marks, and doubles nothing.
+Words edited here are never written over: what changed on the old site is listed for you to look at. Menus are
+not brought again. A product's stock is taken from the old shop, which was still selling.
+
+Take fresh exports from the old site into one folder, with a `final.json` naming them (see
+`app/Services/FinalCopy.php` for what goes in it), and, while the site is still marked as a test site, run:
+
+    php artisan cms:final-copy /path/to/folder
+
+Back up this site first. Running it again is safe.

@@ -46,12 +46,18 @@ class TutorImport
     /** @var array<int, array<string, mixed>> old assignment or quiz => its old settings */
     private array $settings = [];
 
+    /** @var array<string, true> the places held over there, as this run found them */
+    private array $seen = [];
+
     public function __construct(private WordPressImport $old) {}
 
     /** @return array{counts: array<string, int>, left: list<string>} */
     public function run(string $zip, array $plan): array
     {
-        $this->old->from((string) ($plan['site'] ?? ''));
+        if (! $this->old->since) {
+            $this->old->from((string) ($plan['site'] ?? ''));
+        }
+
         $courses = $this->read($zip);
 
         Model::withoutEvents(function () use ($courses, $plan) {
@@ -63,11 +69,12 @@ class TutorImport
             $programs = $this->programs($plan, $courses, $made);
             $this->plans($plan, $programs);
 
-            foreach ($made as $old => $course) {
+            foreach ($made['all'] as $old => $course) {
                 $this->students($course, $courses[$old]['files']);
             }
 
             $this->finishPrograms($programs);
+            $this->gone();
         });
 
         return ['counts' => $this->counts, 'left' => array_values(array_unique($this->old->left))];
@@ -157,10 +164,10 @@ class TutorImport
         return Str::limit($part !== '' && ! str_contains(mb_strtolower($title), mb_strtolower($part)) ? "$part: $title" : $title, 195, '');
     }
 
-    /** @return array<int, Course> old course => the one made now */
+    /** @return array{all: array<int, Course>, new: array<int, Course>} old course => the one here, and those made now */
     private function courses(array $courses, string $library): array
     {
-        $made = [];
+        $all = $made = [];
 
         foreach ($courses as $old => ['course' => $course]) {
             $categories = $this->categories($course);
@@ -174,7 +181,23 @@ class TutorImport
                 continue;
             }
 
-            if (Course::where('title', $title)->where('slug', 'like', Str::slug($course['post_name'] ?? $title).'%')->exists()) {
+            $known = ImportKeys::get('course', $old);
+            $there = $known ? Course::find($known) : (Course::where('slug', Str::slug($course['post_name'] ?? $title))->first()
+                ?? Course::where('title', $title)->where('slug', 'like', Str::slug($course['post_name'] ?? $title).'%')->first());
+
+            if (! $there && ($known || $this->old->older($course['post_date_gmt'] ?? null))) {
+                $this->old->leftOut[] = $title;
+
+                continue;
+            }
+
+            // Its words may have been worked on here; only what is not yet in it is added.
+            if ($there) {
+                ImportKeys::put('course', $old, $there->id);
+                $this->old->noteChange($course['post_modified_gmt'] ?? null, $there->title);
+                $all[$old] = $there;
+                $this->contents($there, $course);
+
                 continue;
             }
 
@@ -192,25 +215,57 @@ class TutorImport
                 'in_order' => ! empty($settings['enable_content_drip']) && in_array($settings['content_drip_type'] ?? '', ['after_finishing_prerequisites', 'unlock_sequentially'], true),
                 'opens_after_days' => $days ?: null,
             ]);
-            $made[$old] = $new;
+            ImportKeys::put('course', $old, $new->id);
+            $all[$old] = $made[$old] = $new;
             $this->counts['courses']++;
             $this->contents($new, $course);
         }
 
-        return $made;
+        return ['all' => $all, 'new' => $made];
     }
 
     private function contents(Course $course, array $from): void
     {
         $position = 0;
         $lesson = null;
+        // What is in it already and not yet tied to anything over there, by name.
+        $free = [
+            'lesson' => $this->untied('lesson', $course->lessons()->get()),
+            'work' => $this->untied('work', $course->works()->get()),
+        ];
 
         foreach ($this->items($from) as [$part, $item]) {
             $position++;
             $type = $item['post_type'] ?? '';
+            $kind = $type === 'lesson' ? 'lesson' : 'work';
+            $title = $this->title($part, $item);
+            $old = (int) $item['ID'];
+            $known = ImportKeys::get($kind, $old);
+            $there = $known ? ($kind === 'lesson' ? Lesson::find($known) : Work::find($known)) : null;
 
-            if ($type === 'lesson') {
+            if (! $known && ! empty($free[$kind][$title])) {
+                $there = array_shift($free[$kind][$title]);
+                ImportKeys::put($kind, $old, $there->id);
+            }
+
+            if ($there) {
+                $this->old->noteChange($item['post_modified_gmt'] ?? null, "$course->title: $title");
+                $kind === 'lesson' ? $lesson = $there : $this->works[$old] = $there;
+                $kind === 'work' && $this->settings[$old] = ($type === 'tutor_quiz' ? $this->meta($item, 'tutor_quiz_option') : $this->meta($item, 'assignment_option')) ?: [];
+
+                continue;
+            }
+
+            // Deleted here since it was brought, or left out from the start.
+            if ($known || (! $course->wasRecentlyCreated && $this->old->older($item['post_date_gmt'] ?? null))) {
+                $this->old->leftOut[] = "$course->title: $title";
+
+                continue;
+            }
+
+            if ($kind === 'lesson') {
                 $lesson = $this->lesson($course, $part, $item, $position);
+                ImportKeys::put('lesson', $old, $lesson->id);
 
                 continue;
             }
@@ -227,10 +282,19 @@ class TutorImport
                 'attempts' => $test && ! empty($option['limit_attempts_allowed']) ? max(1, (int) ($option['attempts_allowed'] ?? 1)) : null,
                 'published' => ($item['post_status'] ?? '') === 'publish' && (! $test || $questions !== []),
             ]);
-            $this->works[(int) $item['ID']] = $work;
-            $this->settings[(int) $item['ID']] = $option;
+            ImportKeys::put('work', $old, $work->id);
+            $this->works[$old] = $work;
+            $this->settings[$old] = $option;
             $this->counts['works']++;
         }
+    }
+
+    /** @return array<string, list<Model>> those not yet known to be any old thing, by title */
+    private function untied(string $kind, \Illuminate\Support\Collection $rows): array
+    {
+        $tied = DB::table('import_keys')->where('kind', $kind)->whereIn('new_id', $rows->pluck('id'))->pluck('new_id')->flip();
+
+        return $rows->reject(fn (Model $row) => isset($tied[$row->id]))->groupBy('title')->map->all()->all();
     }
 
     private function lesson(Course $course, string $part, array $item, int $position): Lesson
@@ -262,15 +326,29 @@ class TutorImport
             $address = (string) ($video['source_'.($video['source'] ?? '')] ?? '');
             $title = Str::limit($topic.': '.$this->words($item['post_title'] ?? ''), 195, '');
 
-            if (($item['post_type'] ?? '') !== 'lesson' || ! VideoLink::embed($address) || Video::where('title', $title)->exists()) {
+            if (($item['post_type'] ?? '') !== 'lesson' || ! VideoLink::embed($address) || ImportKeys::get('video', $item['ID'])) {
                 continue;
             }
 
-            Video::create([
+            if ($there = Video::where('title', $title)->orWhere('video_url', $address)->first()) {
+                ImportKeys::put('video', $item['ID'], $there->id);
+
+                continue;
+            }
+
+            if ($this->old->older($item['post_date_gmt'] ?? null)) {
+                $this->old->leftOut[] = $title;
+
+                continue;
+            }
+
+            $video = Video::create([
                 'title' => $title, 'slug' => $this->slug(Video::class, $title), 'topic' => Str::limit($topic, 115, ''),
                 'body' => Str::limit($this->words($item['post_content'] ?? ''), 2000, '') ?: null,
                 'video_url' => $address, 'published' => $published,
-            ])->forceFill(['search_text' => mb_strtolower("$title $topic")])->save();
+            ]);
+            $video->forceFill(['search_text' => mb_strtolower("$title $topic")])->save();
+            ImportKeys::put('video', $item['ID'], $video->id);
             $this->counts['videos']++;
         }
     }
@@ -304,9 +382,15 @@ class TutorImport
         $held = [];
 
         foreach ($plan['programs'] ?? [] as $one) {
-            $program = Program::firstWhere('title', $one['title']);
+            $known = ImportKeys::get('program', $one['level']);
+            $program = $known ? Program::find($known) : Program::firstWhere('title', $one['title']);
+            $new = ! $program;
 
-            if (! $program) {
+            if ($new && $known) {
+                continue;
+            }
+
+            if ($new) {
                 $program = Program::create([
                     'title' => $one['title'], 'slug' => $this->slug(Program::class, $one['title']), 'audience' => 'members', 'published' => true,
                     'price' => isset($one['price']) ? Money::keep((string) $one['price']) : null,
@@ -317,15 +401,18 @@ class TutorImport
                 $this->counts['programs']++;
             }
 
-            $mine = collect($made)->filter(fn (Course $course, int $old) => in_array($one['category'] ?? '', $this->categories($courses[$old]['course']), true)
+            ImportKeys::put('program', $one['level'], $program->id);
+            // A program that was here keeps the courses arranged in it; only new ones join.
+            $mine = collect($new ? $made['all'] : $made['new'])->filter(fn (Course $course, int $old) => in_array($one['category'] ?? '', $this->categories($courses[$old]['course']), true)
                 || in_array($this->words($courses[$old]['course']['post_title']), $one['courses'] ?? [], true))->sortBy('title')->values();
-            $program->courses()->syncWithoutDetaching($mine->mapWithKeys(fn (Course $course, int $at) => [$course->id => ['position' => $at]])->all());
+            $after = $new ? 0 : $program->courses()->count();
+            $program->courses()->syncWithoutDetaching($mine->mapWithKeys(fn (Course $course, int $at) => [$course->id => ['position' => $after + $at]])->all());
             $held = array_merge($held, $mine->pluck('id')->all());
             $programs[(int) $one['level']] = ['program' => $program, 'plan' => $one];
         }
 
         // A course in no program would be open to every member. It waits for staff to let someone in.
-        foreach ($made as $course) {
+        foreach ($made['new'] as $course) {
             if (! in_array($course->id, $held, true)) {
                 $course->forceFill(['price' => 0, 'approval' => true])->save();
             }
@@ -344,10 +431,16 @@ class TutorImport
             return;
         }
 
-        $user = User::where('email', $email)->first();
+        $known = ImportKeys::get('person', $person['id']);
+        $user = $known ? User::find($known) : User::where('email', $email)->first();
 
-        // Administrators there are administrators here.
-        if ($admin && $user?->role === Role::Member) {
+        // Closed here since they were brought.
+        if ($known && ! $user) {
+            return;
+        }
+
+        // Administrators there are administrators here, the first time; what is set here then stays.
+        if (! $known && $admin && $user?->role === Role::Member) {
             $user->forceFill(['role' => Role::Admin, 'pending' => null])->save();
         }
 
@@ -364,13 +457,42 @@ class TutorImport
             $this->counts['students']++;
         }
 
+        ImportKeys::put('person', $person['id'], $user->id);
         $this->users[(int) $person['id']] = $user->id;
     }
 
     private function enroll(array $what, ?CarbonImmutable $ends = null): void
     {
-        $row = Enrollment::firstOrCreate($what + ['ended_at' => null], ['ends_at' => $ends]);
-        $this->counts['enrollments'] += $row->wasRecentlyCreated ? 1 : 0;
+        $key = implode(':', array_map(fn (string $column, int $id) => "$column=$id", array_keys($what), $what));
+        $this->seen[$key] = true;
+        // One ended here stays ended.
+        $row = Enrollment::where($what)->orderByRaw('ended_at is null desc')->first();
+
+        if (! $row) {
+            $row = Enrollment::create($what + ['ends_at' => $ends]);
+            $this->counts['enrollments']++;
+        } elseif (! $row->ended_at && $ends && $row->ends_at && $ends->greaterThan($row->ends_at)) {
+            // Paid for again over there.
+            $row->update(['ends_at' => $ends]);
+        }
+
+        ImportKeys::put('held', $key, $row->id);
+    }
+
+    /** Places brought before that the old site no longer holds: a person decides what to do. */
+    private function gone(): void
+    {
+        if (! $this->old->since) {
+            return;
+        }
+
+        foreach (DB::table('import_keys')->where('kind', 'held')->get() as $held) {
+            $row = isset($this->seen[$held->old]) ? null : Enrollment::with(['user', 'course', 'program', 'memberLevel'])->find($held->new_id);
+
+            if ($row && ! $row->ended_at && $row->user) {
+                $this->old->changed[] = __(':name no longer has :what there', ['name' => $row->user->email, 'what' => ($row->course ?? $row->program)?->title ?? $row->memberLevel?->name]);
+            }
+        }
     }
 
     /** What each person held: a program, a request still waiting, or time in the video library. */
@@ -429,7 +551,7 @@ class TutorImport
 
             // Tutor calls a standing enrollment "completed". One in a program already opens it.
             if ($user && ($row['enrollment']['post_status'] ?? '') === 'completed'
-                && ! Enrollment::where('user_id', $user)->whereIn('program_id', $held)->exists()) {
+                && ! Enrollment::where('user_id', $user)->whereIn('program_id', $held)->whereNull('ended_at')->exists()) {
                 $this->enroll(['user_id' => $user, 'course_id' => $course->id]);
             }
         }
@@ -461,7 +583,12 @@ class TutorImport
 
     private function keep(Work $work, int $user, CarbonImmutable $at, array $values): void
     {
-        if (Submission::where('work_id', $work->id)->where('user_id', $user)->where('created_at', $at)->exists()) {
+        if ($there = Submission::where('work_id', $work->id)->where('user_id', $user)->where('created_at', $at)->first()) {
+            // Marked over there since it came; a mark given here is kept.
+            if ($there->status === 'waiting' && ($values['status'] ?? 'waiting') !== 'waiting') {
+                $there->forceFill(array_intersect_key($values, array_flip(['status', 'score', 'comment', 'answers'])))->save();
+            }
+
             return;
         }
 
