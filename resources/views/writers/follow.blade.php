@@ -11,6 +11,7 @@
             <div class="hp" aria-hidden="true"><input type="text" name="hp_web" tabindex="-1" autocomplete="off"></div>
             @if ($errors->has('email'))<p class="errors" role="alert">{{ $errors->first('email') }}</p>@endif
             @guest<label>{{ __('Email') }} <input type="email" name="email" value="{{ old('email') }}" required maxlength="255" autocomplete="email"></label>@endguest
+            <x-captcha />
             <button type="submit">{{ __('Follow by email') }}</button>
         </form>
     @endif

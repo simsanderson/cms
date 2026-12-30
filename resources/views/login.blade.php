@@ -13,6 +13,7 @@
             <label for="password">{{ __('Password') }}</label>
             <input id="password" name="password" type="password" required autocomplete="current-password">
             <label class="check"><input type="checkbox" name="remember" value="1"> {{ __('Remember me') }}</label>
+            <x-captcha />
             <button type="submit">{{ __('Sign in') }}</button>
         </form>
         <p><a href="{{ url('/admin/forgot-password') }}">{{ __('Forgot your password?') }}</a></p>

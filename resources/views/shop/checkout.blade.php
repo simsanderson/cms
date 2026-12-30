@@ -40,6 +40,7 @@
                     @foreach ($countries as $code => $name)<option value="{{ $code }}" @selected(old('address.country') === $code)>{{ $name }}</option>@endforeach
                 </select>
             @endif
+            <x-captcha />
             <button type="submit">{{ __('Continue') }}</button>
         </form>
     </div>

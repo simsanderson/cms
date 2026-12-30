@@ -77,6 +77,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(ApplyUpdates::class);
         $middleware->append(LoadCustomCode::class);
         $middleware->encryptCookies(except: ['locale']);
+        $middleware->web(append: \App\Http\Middleware\CheckCaptcha::class);
         // A changed password signs the account out everywhere else.
         $middleware->authenticateSessions();
         // Again once the session is read, so the language kept with an account counts.

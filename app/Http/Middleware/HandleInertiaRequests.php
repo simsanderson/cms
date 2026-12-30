@@ -20,6 +20,8 @@ class HandleInertiaRequests extends Middleware
 
         return [
             ...parent::share($request),
+            // For the sign-in and password pages: see App\Services\Captcha.
+            'captcha' => fn () => config('captcha.on') && ! $request->user() ? \App\Services\Captcha::challenge() : null,
             'memberNumbers' => fn () => \App\Support\MemberNumber::settings()['on'],
             'canRegister' => fn () => \App\Support\Registration::allowed(),
             'appName' => config('app.name'),

@@ -54,6 +54,7 @@
                 @endguest
                 <label>{{ __('How many are coming') }} <input type="number" name="people" value="{{ old('people', 1) }}" min="1" max="{{ $event->party }}" required></label>
                 <label>{{ __('Anything we should know') }} <textarea name="note" rows="2" maxlength="1000">{{ old('note') }}</textarea></label>
+                <x-captcha />
                 <button type="submit">{{ __('Sign up') }}</button>
             </form>
         </div>

@@ -39,7 +39,7 @@ class Blocks
         Types\Heading::class, Types\Text::class, Types\Image::class, Types\Buttons::class, Types\Video::class, Types\Audio::class,
         Types\Hero::class, Types\Give::class, Types\Products::class, Types\Courses::class, Types\CourseSearch::class, Types\Steps::class, Types\Cards::class, Types\Team::class, Types\Stories::class,
         Types\Questions::class, Types\Downloads::class, Types\Numbers::class, Types\HelpLine::class, Types\Times::class,
-        Types\FormBlock::class, Types\NewsFront::class, Types\AdSpot::class, Types\NewsletterSignup::class, Types\LatestPosts::class, Types\UpcomingEvents::class, Types\LatestSermons::class, Types\Site\SearchBox::class,
+        Types\FormBlock::class, Types\SignupForm::class, Types\NewsFront::class, Types\AdSpot::class, Types\NewsletterSignup::class, Types\LatestPosts::class, Types\UpcomingEvents::class, Types\LatestSermons::class, Types\Site\SearchBox::class,
         Types\Site\PageTitle::class, Types\Site\PageImage::class, Types\Site\PageContent::class,
         Types\Site\SiteName::class, Types\Site\MainMenu::class, Types\Site\HeaderButtons::class, Types\Site\SearchLink::class,
         Types\Site\LanguageSwitch::class, Types\Site\ThemeToggle::class, Types\Site\MemberNumber::class,

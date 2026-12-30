@@ -7,6 +7,7 @@
         <p><label>{{ __('Email') }} <input type="email" name="email" maxlength="50" required autocomplete="email"></label></p>
         @error('email')<p role="alert">{{ $message }}</p>@enderror
         <p class="sr"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></p>
+        <x-captcha />
         <p><button>{{ __('Sign up') }}</button></p>
     </form>
 @endif

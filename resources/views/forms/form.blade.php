@@ -12,6 +12,7 @@
             <input type="hidden" name="_form" value="{{ $form->slug }}">
             <input type="hidden" name="hp_at" value="{{ \Illuminate\Support\Facades\Crypt::encryptString((string) now()->timestamp) }}">
             <div class="hp" aria-hidden="true"><input type="text" name="hp_web" tabindex="-1" autocomplete="off"></div>
+            <x-captcha />
             @if ($mine && $errors->any())
                 <ul class="errors" role="alert">
                     @foreach ($errors->all() as $error)

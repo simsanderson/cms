@@ -2598,5 +2598,9 @@
     "For a card printer": "Para una impresora de tarjetas",
     "On a letter page, to cut out": "En una hoja carta, para recortar",
     "Full-page certificate": "Certificado de página completa",
-    "Number :code": "Número :code"
+    "Number :code": "Número :code",
+    "We could not check that you are a person. Please send it again.": "No pudimos comprobar que es una persona. Envíelo otra vez.",
+    "Turn on JavaScript to send this form.": "Active JavaScript para enviar este formulario.",
+    "Sign-up form": "Formulario de registro",
+    "You already have an account.": "Ya tiene una cuenta."
 }
