@@ -234,6 +234,7 @@ Read this before starting work.
   - [x] 134.29 Forms: each sends the sender and staff what the old one did, sign-in-only as before; the two practicum forms made (2026-12-29; the old practicum dashboard, only on a test page, is not rebuilt)
   - [x] 134.30 Pop-ups: the getting-started video is on the home page; the other two had no button that opened them (2026-12-29)
   - [x] 134.31 Mailing lists: registered users are all members; the certification students are a group (2026-12-29)
+  - [ ] 134.32 The video library keeps what each member has watched; the old ticks for it had nowhere to go (found 2026-12-29)
 
 ### Testing by the owner (after building, and after the first site is rebuilt: owner, 2026-12-28)
 - [ ] 135. Owner runs the setup wizard on a fresh test site
