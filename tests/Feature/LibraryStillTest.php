@@ -13,6 +13,6 @@ test('a video shows a picture the site keeps, without giving away its address', 
     $this->get('/library')->assertOk()->assertSee('/library/hope/still', false)->assertDontSee('dQw4w9WgXcQ', false);
     $this->get('/library/hope/still')->assertOk()->assertHeader('Content-Type', 'image/jpeg');
     $this->get('/library/hope/still')->assertOk();
-    $this->get('/library/draft/still')->assertNotFound();
+    $this->get('/library/none/still')->assertNotFound();
     Http::assertSentCount(1);
 });

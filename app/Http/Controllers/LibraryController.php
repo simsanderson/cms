@@ -27,6 +27,7 @@ class LibraryController extends Controller
         $topic = (string) $request->query('topic');
         $speaker = (string) $request->query('speaker');
 
+        // Everyone sees what is in it, to judge whether to subscribe; only the library opens it.
         $videos = $this->shown()->with('image')
             ->when($search !== '', fn ($query) => $query->where(fn ($query) => Search::orContains($query, 'search_text', mb_strtolower($search))))
             ->when($topic !== '', fn ($query) => $query->where('topic', $topic))
@@ -45,6 +46,10 @@ class LibraryController extends Controller
     public function show(Request $request, string $slug, Library $library, Subscriptions $subscriptions)
     {
         $video = $this->shown()->where('slug', $slug)->firstOrFail();
+
+        if (! $library->access($request->user())->open) {
+            return redirect('/library');
+        }
 
         return $this->page('library.show', ['video' => $video, 'embed' => VideoLink::embed($video->video_url)], $request, $library, $subscriptions);
     }

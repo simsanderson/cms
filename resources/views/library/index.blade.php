@@ -1,6 +1,7 @@
 <x-templated type="library" :title="__('Video library')">
     @if (session('subscribed'))<p class="sent" role="status">{{ $access->open ? __('You are subscribed.') : __('PayPal has not sent the first payment yet. The library opens as soon as it does.') }}</p>@endif
     @include('library.subscribe')
+    @if (! $access->open)<p class="note">{{ __('The video library is for those who have it.') }}</p>@endif
     <form method="get" action="{{ url('/library') }}" class="library-find form" role="search">
         <label>{{ __('Search') }} <input type="search" name="search" value="{{ $search }}"></label>
         @if ($topics->isNotEmpty())
@@ -19,12 +20,13 @@
         <ul class="videos">
             @foreach ($group as $video)
                 <li>
-                    <a href="{{ url('/library/'.$video->slug) }}">
-                        <span class="video-still">@if ($video->image)<img src="{{ $video->image->url }}" alt="" loading="lazy">@elseif (\App\Services\Stills::has($video))<img src="{{ url('/library/'.$video->slug.'/still') }}" alt="" loading="lazy">@endif<span aria-hidden="true">▶</span></span>
+                    {{-- Without the library the card is not a link. --}}
+                    <{{ $access->open ? 'a href='.url('/library/'.$video->slug) : 'div' }}>
+                        <span class="video-still">@if ($video->image)<img src="{{ $video->image->url }}" alt="" loading="lazy">@elseif (\App\Services\Stills::has($video))<img src="{{ url('/library/'.$video->slug.'/still') }}" alt="" loading="lazy">@endif @if ($access->open)<span aria-hidden="true">▶</span>@endif</span>
                         <strong>{{ $video->shown('title') }}</strong>
                         @if ($video->speaker)<span class="note">{{ $video->speaker }}</span>@endif
-                        <span class="video-watch">{{ __('Watch') }}</span>
-                    </a>
+                        @if ($access->open)<span class="video-watch">{{ __('Watch') }}</span>@endif
+                    </{{ $access->open ? 'a' : 'div' }}>
                 </li>
             @endforeach
         </ul>

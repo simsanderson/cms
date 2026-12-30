@@ -27,19 +27,25 @@ test('the library lists by topic and speaker, and only those who have it can pla
     video(['title' => 'Unfinished', 'slug' => 'draft', 'published' => false]);
     video(['title' => 'On anger', 'slug' => 'anger', 'topic' => 'Anger', 'speaker' => 'B. Other']);
 
+    // Without the library: the contents are listed, but nothing opens them.
+    $this->get('/library')->assertOk()->assertSee('for those who have it')->assertSee('On hope')->assertDontSee('/library/hope"', false)->assertDontSee('/library/hope>', false);
+    $this->get('/library/hope')->assertRedirect('/library');
+    $this->get('/search?q=hope')->assertOk()->assertDontSee('On hope');
+
+    $level = MemberLevel::create(['name' => 'Viewers', 'rank' => 1, 'library' => true]);
+    $user = person(Role::Member);
+    $user->update(['member_level_id' => $level->id]);
+    $this->actingAs($user)->get('/search?q=hope')->assertSee('On hope');
+    $this->get('/library')->assertSee('/library/hope>', false);
+
     $this->get('/library')->assertOk()->assertSeeInOrder(['On anger', 'On hope'])->assertDontSee('Unfinished');
     video(['title' => 'Hope again', 'slug' => 'again', 'topic' => 'Grief']);
     $this->get('/library')->assertSeeInOrder(['On hope', 'Hope again']);
     $this->get('/library?topic=Grief')->assertSee('On hope')->assertDontSee('On anger');
     $this->get('/library?speaker=B.+Other')->assertDontSee('On hope');
     $this->get('/library?search=anger')->assertSee('On anger')->assertDontSee('On hope');
-    $this->get('/library/hope')->assertOk()->assertSee('for those who have the library')->assertDontSee('<iframe', false);
     $this->get('/library/draft')->assertNotFound();
-
-    $level = MemberLevel::create(['name' => 'Viewers', 'rank' => 1, 'library' => true]);
-    $user = person(Role::Member);
-    $user->update(['member_level_id' => $level->id]);
-    $this->actingAs($user)->get('/library/hope')->assertSee('<iframe', false);
+    $this->get('/library/hope')->assertSee('<iframe', false);
 });
 
 test('a program opens the library while studying and afterwards for as long as it says', function () {

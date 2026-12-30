@@ -236,6 +236,7 @@ leaving a date out or deleting a published event tells those signed up. Reminder
 
 **Learning, Videos** holds the library: each video has a title, a topic, a speaker, and a YouTube or Vimeo link or an
 uploaded file. Visitors find them at `/library` (add it to a menu) by topic, speaker and search.
+Everyone sees what it holds; only those with the library can open a video.
 
 Under **Settings, Video library** set the price a month and a year; PayPal keys are needed. A subscription is charged
 until the person stops it from My account, or staff stop it under **Learning, Library subscriptions**.

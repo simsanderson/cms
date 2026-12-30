@@ -35,7 +35,14 @@ class SiteSearch
         $allowed = array_values(array_filter(array_keys(Audience::options()), $audience->allows(...)));
         $found = collect();
 
+        $library = app(Library::class)->access($user)->open;
+
         foreach ([Page::class, Post::class, Product::class, Course::class, Program::class, Event::class, Sermon::class, BlogEntry::class, Video::class] as $model) {
+            // A search result is a link, and those are for who has the library.
+            if ($model === Video::class && ! $library) {
+                continue;
+            }
+
             $records = $model::where('published', true)
                 ->when($model === Post::class, fn ($query) => $query->out())
                 // Sermons are open to all and have no such column.

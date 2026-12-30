@@ -23,6 +23,14 @@ class Video extends Model
         });
     }
 
+    /** Found by who and the topic too. */
+    public function words(string $language): string
+    {
+        $mine = $this->translations[$language] ?? [];
+
+        return Page::plain(implode(' ', [($mine['title'] ?? null) ?: $this->title, ($mine['body'] ?? null) ?: $this->body, $this->speaker, $this->topic]));
+    }
+
     public function video(): BelongsTo
     {
         return $this->belongsTo(Media::class, 'video_id');
