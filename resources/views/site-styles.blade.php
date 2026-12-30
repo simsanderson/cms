@@ -17,7 +17,8 @@
         header .name { color: inherit; font-family: var(--font-heading); font-weight: var(--text-heading-weight); text-decoration: none; margin-inline-end: auto; }
         header nav a, footer a { color: inherit; }
         .avatar { display: inline-flex; align-items: center; justify-content: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; object-fit: cover; background: var(--color-accent); color: var(--color-on-accent, #fff); font-size: var(--text-small); font-weight: 700; flex: none; }
-        .language-menu { position: relative; }
+        .language-menu { position: relative; display: inline-block; }
+        footer .language-menu ul { top: auto; bottom: calc(100% + var(--space-2)); inset-inline: auto; inset-inline-start: 50%; translate: -50%; }
         .language-menu summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .65rem; border: 1px solid var(--color-line); border-radius: 2rem; font-size: var(--text-small); line-height: 1.4; }
         .language-menu summary::-webkit-details-marker { display: none; }
         .language-menu summary::after { content: ""; width: .35rem; height: .35rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg) translateY(-2px); }
@@ -55,7 +56,7 @@
         /* On a phone the way in is a small person, so the header stays on one line. */
         @media (max-width: 40rem) {
             header .sign-in { order: 1; }
-            header .sign-in .btn { display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; padding: 0; border-color: transparent; }
+            header .sign-in .btn { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; padding: 0; border-color: transparent; }
             header .sign-in svg { display: block; }
             header .sign-in span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
         }
@@ -227,7 +228,8 @@
         header .name.large img { max-height: 7rem; }
         @media (max-width: 40rem) {
             header { column-gap: var(--space-2); }
-            header .name img, header .name.large img { max-height: 3rem; max-width: 7rem; object-fit: contain; }
+            header .name img, header .name.large img { max-height: 3rem; max-width: 5.5rem; object-fit: contain; }
+            header .cta:not(.sign-in) .btn { padding-inline: .6rem; }
         }
         .top.sticky { position: sticky; top: 0; z-index: 20; background: var(--color-background); box-shadow: var(--shadow-raised); }
         /* Rows and other blocks put in the header or footer take the whole width. */
