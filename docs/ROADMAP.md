@@ -241,7 +241,7 @@ Read this before starting work.
   - [x] 134.29 Forms: each sends the sender and staff what the old one did, sign-in-only as before; the two practicum forms made (2026-12-29; the old practicum dashboard, only on a test page, is not rebuilt)
   - [x] 134.30 Pop-ups: the getting-started video is on the home page; the other two had no button that opened them (2026-12-29)
   - [x] 134.31 Mailing lists: registered users are all members; the certification students are a group (2026-12-29)
-  - [ ] 134.32 The video library keeps what each member has watched; the old ticks for it had nowhere to go (found 2026-12-29)
+  - [x] 134.32 The video library keeps what each member has watched; the old ticks for it had nowhere to go (found 2026-12-29; done 2026-12-30, 224 old ticks for 18 members brought over)
   - [x] 134.37 My account is laid out for phones: cards, courses first with a full-width Continue button (reported 2026-12-30)
   - [ ] 134.33 Final copy at the switch: one run that brings only what is new or changed on the old sites since the first copy, without doubling anything (courses would be doubled today), keeping the work done here (asked 2026-12-30)
   - [ ] 134.34 The training school's payment history: 407 payments there, none here (found 2026-12-30)
