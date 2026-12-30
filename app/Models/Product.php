@@ -13,6 +13,11 @@ use Illuminate\Support\Collection;
 /** Something for sale: shipped, or a file to download. */
 class Product extends Model
 {
+    use HasHistory;
+
+    /** What history holds of it, and brings back. */
+    public const KEEPS = ['title', 'excerpt', 'body', 'price', 'was_price', 'translations'];
+
     use HasMainImage, HasTranslations, Searchable;
 
     public const KINDS = ['physical', 'download'];

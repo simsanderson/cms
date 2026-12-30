@@ -57,6 +57,7 @@ export default function LessonEditor({ title, id, course, view, machine, record,
             <div className="flex flex-wrap items-center gap-2">
                 <h1 className="me-auto text-2xl font-bold">{title}</h1>
                 <Button asChild variant="ghost"><Link href={`/admin/courses/${course.id}/edit`}>{__('Back')}</Link></Button>
+                {id && <Button asChild variant="ghost"><Link href={`/admin/lessons/${id}/history`}>{__('History')}</Link></Button>}
                 {view && <Button asChild variant="outline"><a href={view} target="_blank" rel="noreferrer">{__('View')}</a></Button>}
                 <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
             </div>

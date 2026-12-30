@@ -225,7 +225,7 @@ Read this before starting work.
     - [x] 134.14d The AI companion is on every page; it reads people and orders and, on a yes, changes them and publishes designs; it translates. Not roles, payments, passwords or keys (owner, 2026-12-30)
     - [x] 134.14e Language is a dropdown, and Translate what is missing also translates pages, posts, products and courses (owner, 2026-12-30)
   - [x] 134.15 A fuller staff bar; the builder has a way to the admin and the page; edit screens ask before unsaved changes are left (owner, 2026-12-29)
-  - [ ] 134.16 History that shows what changed between two saves, and history for lessons, courses, products and events, not only pages and posts (owner asked 2026-12-29)
+  - [x] 134.16 History that shows what changed between two saves, and history for lessons, courses, products and events, not only pages and posts (owner asked 2026-12-29)
   - [x] 134.17 A sign-in page on the public site; signed-in people are not sent to the admin from sign-in or sign-up (reported 2026-12-29)
   - [x] 134.18 A long application can be what a site asks at sign-up, held for approval (owner, 2026-12-29)
   - [x] 134.19 The second site's certification page: course options two to a row, tighter spacing (owner, 2026-12-29)

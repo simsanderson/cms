@@ -320,3 +320,8 @@ Delete the export and the plan file afterwards, as both name people.
 Tick **Gives a certificate** on a course or program. Each certificate has its own number and address. From that
 page it prints on letter paper, or as a business-card-size wallet card, either on a letter page to cut out or
 straight to a card printer. The code on the card opens the page that shows the certificate is real.
+
+## History
+
+Pages, posts, courses, lessons, products and events keep their last 30 saves. **History** on the edit screen
+(**What changed** for pages and posts) shows what each save took out and put in, and **Bring back** returns the words.

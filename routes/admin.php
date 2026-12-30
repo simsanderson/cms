@@ -31,6 +31,7 @@ use App\Http\Controllers\Admin\EnrollmentsController;
 use App\Http\Controllers\Admin\AdsController;
 use App\Http\Controllers\Admin\AiChangesController;
 use App\Http\Controllers\Admin\CompanionController;
+use App\Http\Controllers\Admin\HistoryController;
 use App\Http\Controllers\Admin\NewsletterSetupController;
 use App\Http\Controllers\Admin\NewslettersController;
 use App\Http\Controllers\Admin\BylinesController;
@@ -155,6 +156,8 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::post('/products/{id}/send', [ProductsController::class, 'send'])->middleware('can:sites');
         Route::resource('discounts', DiscountsController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['discounts' => 'id']);
         Route::resource('products', ProductsController::class)->except('show')->parameters(['products' => 'id']);
+        Route::get('/products/{id}/history', [HistoryController::class, 'index'])->whereNumber('id');
+        Route::post('/products/{id}/history/{revision}', [HistoryController::class, 'restore'])->whereNumber(['id', 'revision']);
     });
 
     Route::middleware('can:mark')->group(function () {
@@ -201,6 +204,8 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::get('/events/{id}/edit', [EventsController::class, 'edit'])->whereNumber('id');
         Route::put('/events/{id}', [EventsController::class, 'update'])->whereNumber('id');
         Route::delete('/events/{id}', [EventsController::class, 'destroy'])->whereNumber('id');
+        Route::get('/events/{id}/history', [HistoryController::class, 'index'])->whereNumber('id');
+        Route::post('/events/{id}/history/{revision}', [HistoryController::class, 'restore'])->whereNumber(['id', 'revision']);
         Route::get('/events/{id}/signups', [EventsController::class, 'signups'])->whereNumber('id');
         Route::delete('/events/{id}/signups/{signup}', [EventsController::class, 'remove'])->whereNumber(['id', 'signup']);
         Route::get('/sermons', [SermonsController::class, 'index']);
@@ -231,12 +236,16 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::put('/program-students/{id}', [ProgramsController::class, 'student'])->whereNumber('id');
         Route::delete('/program-students/{id}', [ProgramsController::class, 'removeStudent'])->whereNumber('id');
         Route::resource('courses', CoursesController::class)->except('show')->parameters(['courses' => 'id']);
+        Route::get('/courses/{id}/history', [HistoryController::class, 'index'])->whereNumber('id');
+        Route::post('/courses/{id}/history/{revision}', [HistoryController::class, 'restore'])->whereNumber(['id', 'revision']);
         Route::get('/courses/{course}/lessons/create', [LessonsController::class, 'create'])->whereNumber('course');
         Route::post('/courses/{course}/lessons', [LessonsController::class, 'store'])->whereNumber('course');
         Route::get('/lessons/{id}/edit', [LessonsController::class, 'edit'])->whereNumber('id');
         Route::put('/lessons/{id}', [LessonsController::class, 'update'])->whereNumber('id');
         Route::post('/lessons/{id}/move', [LessonsController::class, 'move'])->whereNumber('id');
         Route::delete('/lessons/{id}', [LessonsController::class, 'destroy'])->whereNumber('id');
+        Route::get('/lessons/{id}/history', [HistoryController::class, 'index'])->whereNumber('id');
+        Route::post('/lessons/{id}/history/{revision}', [HistoryController::class, 'restore'])->whereNumber(['id', 'revision']);
         Route::resource('sections', SectionsController::class)->only('index', 'store', 'update', 'destroy')->parameters(['sections' => 'id']);
         Route::resource('newsletters', NewslettersController::class)->only('index', 'store', 'update', 'destroy')->parameters(['newsletters' => 'id']);
         Route::get('/newsletters/{id}/preview', [NewslettersController::class, 'preview']);
@@ -249,6 +258,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
             Route::put("/$path/{id}/blocks", [$controller, 'saveBlocks']);
             Route::delete("/$path/{id}/draft", [$controller, 'discardDraft']);
             Route::get("/$path/{id}/preview", [$controller, 'preview']);
+            Route::get("/$path/{id}/history", [HistoryController::class, 'index'])->whereNumber('id');
             Route::get("/$path/{id}/history/{revision}", [$controller, 'version']);
             Route::post("/$path/{id}/history/{revision}", [$controller, 'restore']);
             Route::resource($path, $controller)->except('show')->parameters([$path => 'id']);

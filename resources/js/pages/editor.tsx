@@ -121,6 +121,7 @@ export default function Editor({ title, path, prefix, kind, id, record, image, v
                 <h1 className="me-auto text-2xl font-bold">{title}</h1>
                 <Button asChild variant="ghost"><Link href={path}>{__('Back')}</Link></Button>
                 {history.length > 0 && <Button type="button" variant="outline" onClick={() => setLooking(true)}>{__('History')}</Button>}
+                {history.length > 1 && <Button asChild variant="ghost"><Link href={`${path}/${id}/history`}>{__('What changed')}</Link></Button>}
                 {view && <Button asChild variant="outline"><a href={view} target="_blank" rel="noopener">{__('View')}</a></Button>}
                 <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
             </div>

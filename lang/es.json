@@ -2621,5 +2621,18 @@
     "It can change content, design and translations, which can be undone. Anything to do with people, orders, publishing or code waits for your yes. It never sees passwords or keys.": "Puede cambiar contenido, diseño y traducciones, y eso se puede deshacer. Todo lo relacionado con personas, pedidos, publicación o código espera su sí. Nunca ve contraseñas ni claves.",
     "Ask for a change in your own words: write a page, fix a menu, restyle the site, add something it does not do yet. It can change content, design and translations, which can be undone. Anything to do with people, orders, publishing or code waits for your yes. It never sees passwords or keys.": "Pida un cambio con sus propias palabras: escribir una página, arreglar un menú, cambiar el estilo del sitio, añadir algo que aún no hace. Puede cambiar contenido, diseño y traducciones, y eso se puede deshacer. Todo lo relacionado con personas, pedidos, publicación o código espera su sí. Nunca ve contraseñas ni claves.",
     "Do this now: :what": "Hacer esto ahora: :what",
-    "Reload this page": "Volver a cargar esta página"
+    "Reload this page": "Volver a cargar esta página",
+    "Price before": "Precio anterior",
+    "The layout or settings of the blocks changed.": "Cambió la disposición o los ajustes de los bloques.",
+    "The design changed.": "Cambió el diseño.",
+    "History of :name": "Historial de :name",
+    "Each save, newest first, with what it changed. Red was taken out, green was put in.": "Cada guardado, del más reciente al más antiguo, con lo que cambió. En rojo lo que se quitó, en verde lo que se puso.",
+    "Nothing has been saved since history began.": "No se ha guardado nada desde que comenzó el historial.",
+    "As it is now": "Como está ahora",
+    "The first version kept.": "La primera versión guardada.",
+    "No words changed.": "No cambió ninguna palabra.",
+    "Added:": "Añadido:",
+    "Removed:": "Quitado:",
+    "The words go back to how they were then, at once. What is there now stays in the history.": "El texto vuelve enseguida a como estaba entonces. Lo que hay ahora queda en el historial.",
+    "Design": "Diseño"
 }

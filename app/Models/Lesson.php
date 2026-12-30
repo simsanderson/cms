@@ -10,6 +10,11 @@ use Illuminate\Support\Collection;
 /** Any of written words, documents, audio and video, alone or together. */
 class Lesson extends Model
 {
+    use HasHistory;
+
+    /** What history holds of it, and brings back. */
+    public const KEEPS = ['title', 'body', 'video_url', 'translations'];
+
     use HasTranslations;
 
     protected $fillable = ['minutes', 'title', 'body', 'video_url', 'video_id', 'audio_id', 'files', 'published', 'position'];

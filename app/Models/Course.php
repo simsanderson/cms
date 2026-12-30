@@ -11,6 +11,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** A course: lessons taken in order. */
 class Course extends Model
 {
+    use HasHistory;
+
+    /** What history holds of it, and brings back. */
+    public const KEEPS = ['title', 'excerpt', 'body', 'translations'];
+
     use HasMainImage, HasTranslations, Searchable;
 
     protected $fillable = ['category', 'library', 'library_months', 'certificate', 'in_order', 'opens_after_days', 'approval', 'price', 'months', 'title', 'slug', 'excerpt', 'body', 'image_id', 'audience', 'published', 'markers'];

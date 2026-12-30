@@ -9,6 +9,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** Something happening at a time and perhaps a place, once or on a repeating day. */
 class Event extends Model
 {
+    use HasHistory;
+
+    /** What history holds of it, and brings back. */
+    public const KEEPS = ['title', 'excerpt', 'body', 'place', 'address', 'translations'];
+
     use HasMainImage, HasTranslations, Searchable;
 
     public const REPEATS = ['weekly', 'fortnightly', 'monthly', 'monthly_weekday'];

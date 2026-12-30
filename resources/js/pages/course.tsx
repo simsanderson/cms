@@ -51,6 +51,7 @@ export default function CourseEditor({ categories, title, id, currency, view, ma
                 <div className="flex flex-wrap items-center gap-2">
                     <h1 className="me-auto text-2xl font-bold">{title}</h1>
                     <Button asChild variant="ghost"><Link href="/admin/courses">{__('Back')}</Link></Button>
+                    {id && <Button asChild variant="ghost"><Link href={`/admin/courses/${id}/history`}>{__('History')}</Link></Button>}
                     {view && <Button asChild variant="outline"><a href={view} target="_blank" rel="noreferrer">{__('View')}</a></Button>}
                     <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
                 </div>

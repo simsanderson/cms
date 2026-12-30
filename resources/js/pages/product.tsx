@@ -84,6 +84,7 @@ export default function ProductEditor({ title, id, currency, view, source, machi
             <div className="flex flex-wrap items-center gap-2">
                 <h1 className="me-auto text-2xl font-bold">{title}</h1>
                 <Button asChild variant="ghost"><Link href="/admin/products">{__('Back')}</Link></Button>
+                {id && <Button asChild variant="ghost"><Link href={`/admin/products/${id}/history`}>{__('History')}</Link></Button>}
                 {view && <Button asChild variant="outline"><a href={view} target="_blank" rel="noopener">{__('View')}</a></Button>}
                 <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
             </div>
