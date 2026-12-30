@@ -45,7 +45,7 @@ class FormsController extends ListController
 
     protected function columns(): array
     {
-        return ['name' => __('Name'), 'code' => __('Code for a page'), 'entries' => __('Entries'), 'unread' => __('Unread'), 'open' => __('Open'), 'told' => __('Who is told')];
+        return ['name' => __('Name'), 'code' => __('Code to put on a page'), 'entries' => __('Entries'), 'unread' => __('Unread'), 'open' => __('Open'), 'told' => __('Who is told')];
     }
 
     protected function cells(Model $form): array

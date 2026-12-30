@@ -47,12 +47,12 @@ export default function EntryEditor({ title, id, view, machine, library, sent, p
         <form onSubmit={save} className="grid max-w-3xl gap-4">
             <Head title={title} />
             <LeaveGuard dirty={form.isDirty} />
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="bg-background sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-2 border-b px-1 py-2">
                 <div className="me-auto">
                     <p className="text-muted-foreground text-sm">{blog.name}</p>
                     <h1 className="text-2xl font-bold">{title}</h1>
                 </div>
-                <Button asChild variant="ghost"><Link href={back}>{__('Back')}</Link></Button>
+                <Button asChild variant="ghost"><Link href={back}>{__('Back to the list')}</Link></Button>
                 {view && <Button asChild variant="outline"><a href={view} target="_blank" rel="noreferrer">{__('View')}</a></Button>}
                 <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
             </div>
@@ -69,7 +69,7 @@ export default function EntryEditor({ title, id, view, machine, library, sent, p
                 <Row label={__('Summary')} htmlFor="excerpt" error={errors.excerpt}>
                     <textarea id="excerpt" className={boxed} rows={2} maxLength={500} value={form.data.excerpt} onChange={(e) => form.setData('excerpt', e.target.value)} />
                 </Row>
-                <Row label={__('Words')} error={errors.body}>
+                <Row label={__('Text')} error={errors.body}>
                     <RichText value={form.data.body} onChange={(body) => form.setData('body', body)} images={library} />
                 </Row>
                 {file('pdf', __('PDF'), 'application/pdf', pdf && <span className="text-sm">{pdf}</span>, __('Shown on the page, with a link to download it. Up to 20 MB.'))}
@@ -77,7 +77,7 @@ export default function EntryEditor({ title, id, view, machine, library, sent, p
                 <Row label={__('Web address')} htmlFor="slug" help={__('Small letters, numbers and dashes. Leave it empty to make it from the title.')} error={errors.slug}>
                     <Input id="slug" value={form.data.slug} onChange={(e) => form.setData('slug', e.target.value)} />
                 </Row>
-                <Toggle label={__('Published')} help={__('Off keeps it from everyone but editors.')} checked={form.data.published} onChange={(on) => form.setData('published', on)} />
+                <Toggle label={__('Published')} help={__('When off, only editors can see it.')} checked={form.data.published} onChange={(on) => form.setData('published', on)} />
                 {!sent && <Toggle label={__('Email followers when it is published')} checked={form.data.notify} onChange={(on) => form.setData('notify', on)} />}
             </div>
         </form>

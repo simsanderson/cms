@@ -37,7 +37,7 @@ class AdsController extends SimpleController
 
     protected function columns(): array
     {
-        return ['name' => __('Name'), 'advertiser' => __('Advertiser'), 'spot' => __('Spot'), 'state' => __('Status'), 'ends_on' => __('Ends'), 'views' => __('Views'), 'clicks' => __('Clicks')];
+        return ['name' => __('Name'), 'advertiser' => __('Advertiser'), 'spot' => __('Where it shows'), 'state' => __('Status'), 'ends_on' => __('Ends'), 'views' => __('Views'), 'clicks' => __('Clicks')];
     }
 
     protected function cells(Model $ad): array
@@ -53,11 +53,11 @@ class AdsController extends SimpleController
         return [
             Field::make('name', __('Name'), help: __('Read out to people who cannot see the picture.')),
             Field::make('advertiser', __('Advertiser')),
-            Field::make('spot', __('Spot'), 'select', Ad::spots()),
+            Field::make('spot', __('Where it shows'), 'select', Ad::spots()),
             ['list' => 'pictures'] + Field::make('image_id', __('Picture'), 'select', help: __('Upload it under Media first.')),
             Field::make('url', __('Link'), help: __('A full web address.')),
-            Field::make('starts_on', __('First day'), 'date', help: __('Empty starts at once.')),
-            Field::make('ends_on', __('Last day'), 'date', help: __('Empty runs until paused.')),
+            Field::make('starts_on', __('First day'), 'date', help: __('Leave empty to start now.')),
+            Field::make('ends_on', __('Last day'), 'date', help: __('Leave empty to run until you pause it.')),
             Field::make('paused', __('Paused'), 'select', ['0' => __('No'), '1' => __('Yes')]),
         ];
     }

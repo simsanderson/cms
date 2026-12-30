@@ -81,9 +81,9 @@ export default function ProductEditor({ title, id, currency, view, source, machi
         <form onSubmit={save} className="grid max-w-3xl gap-4">
             <Head title={title} />
             <LeaveGuard dirty={form.isDirty} />
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="bg-background sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-2 border-b px-1 py-2">
                 <h1 className="me-auto text-2xl font-bold">{title}</h1>
-                <Button asChild variant="ghost"><Link href="/admin/products">{__('Back')}</Link></Button>
+                <Button asChild variant="ghost"><Link href="/admin/products">{__('All products')}</Link></Button>
                 {id && <Button asChild variant="ghost"><Link href={`/admin/products/${id}/history`}>{__('History')}</Link></Button>}
                 {view && <Button asChild variant="outline"><a href={view} target="_blank" rel="noopener">{__('View')}</a></Button>}
                 <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
@@ -126,7 +126,7 @@ export default function ProductEditor({ title, id, currency, view, source, machi
                     <Input id="title" required={!words} value={form.data.title} onChange={(e) => form.setData('title', e.target.value)}
                         onBlur={() => !form.data.slug && form.setData('slug', slugify(form.data.title))} />
                 </Row>
-                <Row label={__('Address')} htmlFor="slug" help={__('Small letters, numbers and dashes.')} error={errors.slug}>
+                <Row label={__('Web address')} htmlFor="slug" help={__('Small letters, numbers and dashes.')} error={errors.slug}>
                     <div className="flex items-center gap-1">
                         <span className="text-muted-foreground text-sm">/shop/</span>
                         <Input id="slug" required={!words} value={form.data.slug} onChange={(e) => form.setData('slug', e.target.value)} />
@@ -149,30 +149,30 @@ export default function ProductEditor({ title, id, currency, view, source, machi
                     <Row label={__('Earlier price')} htmlFor="was_price" help={__('Shown struck through, for a sale.')} error={errors.was_price}>
                         <Input id="was_price" inputMode="decimal" value={form.data.was_price} onChange={(e) => form.setData('was_price', e.target.value.trim())} />
                     </Row>
-                    <Row label={__('Stock code')} htmlFor="sku" error={errors.sku}>
+                    <Row label={__('Item number (SKU)')} htmlFor="sku" error={errors.sku}>
                         <Input id="sku" value={form.data.sku} onChange={(e) => form.setData('sku', e.target.value)} />
                     </Row>
-                    <Row label={__('In stock')} htmlFor="stock" help={__('Empty means no limit.')} error={errors.stock}>
+                    <Row label={__('In stock')} htmlFor="stock" help={__('Leave empty for no limit.')} error={errors.stock}>
                         <Input id="stock" type="number" min={0} disabled={variants.length > 0} value={form.data.stock} onChange={(e) => form.setData('stock', e.target.value)} />
                     </Row>
                 </div>
                 <fieldset className="grid gap-2">
-                    <legend className="mb-1 text-sm font-medium">{__('Choices')}</legend>
+                    <legend className="mb-1 text-sm font-medium">{__('Options (size, colour…)')}</legend>
                     <p className="text-muted-foreground text-sm">{__('Such as sizes or colours. Each can have its own price and stock; an empty price means the one above.')}</p>
                     <Sortable ids={variants.map((_, i) => String(i))} onMove={(from, to) => form.setData('variants', arrayMove(variants, from, to))}>
                         {(i) => { const one = variants[i]; return (
                         <div className="grid gap-1">
                             <div className="flex flex-wrap items-center gap-2">
-                                <Input className="min-w-40 flex-1" aria-label={__('Name of the choice')} placeholder={__('Name of the choice')} required={!words} value={one.name} onChange={(e) => setVariant(i, { name: e.target.value })} />
+                                <Input className="min-w-40 flex-1" aria-label={__('Option name')} placeholder={__('Option name')} required={!words} value={one.name} onChange={(e) => setVariant(i, { name: e.target.value })} />
                                 <Input className="w-28" inputMode="decimal" aria-label={__('Price (:currency)', { currency })} placeholder={form.data.price || __('Price')} value={one.price} onChange={(e) => setVariant(i, { price: e.target.value.trim() })} />
-                                <Input className="w-28" aria-label={__('Stock code')} placeholder={__('Stock code')} value={one.sku} onChange={(e) => setVariant(i, { sku: e.target.value })} />
+                                <Input className="w-28" aria-label={__('Item number (SKU)')} placeholder={__('Item number (SKU)')} value={one.sku} onChange={(e) => setVariant(i, { sku: e.target.value })} />
                                 <Input className="w-24" type="number" min={0} aria-label={__('In stock')} placeholder={__('In stock')} value={one.stock} onChange={(e) => setVariant(i, { stock: e.target.value })} />
-                                {form.data.kind === 'physical' && <Input className="w-24" type="number" min={0} step="any" aria-label={__('Weight (ounces)')} placeholder={__('Ounces')} value={one.weight} onChange={(e) => setVariant(i, { weight: e.target.value })} />}
+                                {form.data.kind === 'physical' && <Input className="w-24" type="number" min={0} step="any" aria-label={__('Shipping weight (ounces)')} placeholder={__('Ounces')} value={one.weight} onChange={(e) => setVariant(i, { weight: e.target.value })} />}
                                 <Button type="button" variant="ghost" size="sm" onClick={() => form.setData('variants', variants.filter((_, at) => at !== i))}>{__('Remove')}</Button>
                             </div>
                             <div className="flex flex-wrap items-center gap-3 text-sm">
                                 {one.file_id && <span>{named[one.file_id]}</span>}
-                                <Button type="button" variant="ghost" size="sm" onClick={() => { setChoiceAt(i); setPicking('choice'); }}>{__('File for this choice')}</Button>
+                                <Button type="button" variant="ghost" size="sm" onClick={() => { setChoiceAt(i); setPicking('choice'); }}>{__('File for this option')}</Button>
                                 {one.file_id && <Button type="button" variant="ghost" size="sm" onClick={() => setVariant(i, { file_id: null })}>{__('Remove the file')}</Button>}
                                 <label className="flex items-center gap-2"><input type="checkbox" checked={one.digital} onChange={(e) => setVariant(i, { digital: e.target.checked })} />{__('Nothing to send')}</label>
                             </div>
@@ -180,12 +180,12 @@ export default function ProductEditor({ title, id, currency, view, source, machi
                         </div>
                         ); }}
                     </Sortable>
-                    <div><Button type="button" variant="outline" size="sm" onClick={() => form.setData('variants', [...variants, { id: null, name: '', price: '', sku: '', stock: '', weight: '', file_id: null, digital: false }])}>{__('Add a choice')}</Button></div>
+                    <div><Button type="button" variant="outline" size="sm" onClick={() => form.setData('variants', [...variants, { id: null, name: '', price: '', sku: '', stock: '', weight: '', file_id: null, digital: false }])}>{__('Add an option')}</Button></div>
                 </fieldset>
                 <Row label={__('Also listed under')} htmlFor="also" help={__('Other categories, with commas between them.')} error={errors.also}>
                     <Input id="also" value={form.data.also} onChange={(e) => form.setData('also', e.target.value)} />
                 </Row>
-                <Row label={__('What is it')} htmlFor="kind" error={errors.kind}>
+                <Row label={__('Type')} htmlFor="kind" error={errors.kind}>
                     <select id="kind" className={boxed} value={form.data.kind} onChange={(e) => form.setData('kind', e.target.value)}>
                         <option value="physical">{__('Something to send')}</option>
                         <option value="download">{__('A file to download')}</option>
@@ -193,7 +193,7 @@ export default function ProductEditor({ title, id, currency, view, source, machi
                 </Row>
                 {form.data.kind === 'physical' && (
                     <>
-                        <Row label={__('Weight (ounces)')} htmlFor="weight" help={__('Needed for USPS prices. A choice with its own weight uses that.')} error={errors.weight}>
+                        <Row label={__('Shipping weight (ounces)')} htmlFor="weight" help={__('Needed for USPS prices. A choice with its own weight uses that.')} error={errors.weight}>
                             <Input id="weight" type="number" min={0} step="any" className="max-w-40" value={form.data.weight} onChange={(e) => form.setData('weight', e.target.value)} />
                         </Row>
                         <Toggle label={__('Books and media')} help={__('May go by Media Mail, which USPS allows only for books, recordings and the like.')} checked={form.data.media_mail} onChange={(value) => form.setData('media_mail', value)} />

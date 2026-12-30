@@ -60,7 +60,7 @@ class PaymentPlansController extends ListController
     {
         return [
             auth()->user()->can('users') ? Act::go(__('Order'), "/admin/orders/{$plan->order_id}") : null,
-            $plan->running() ? Act::send(__('Check now'), "/admin/payment-plans/{$plan->id}/check") : null,
+            $plan->running() ? Act::send(__('Check with PayPal'), "/admin/payment-plans/{$plan->id}/check") : null,
             $plan->running() ? Act::send(__('Stop the payments'), "/admin/payment-plans/{$plan->id}", 'delete', __('Take no more payments? What was paid is not given back, and the enrollment stays until you end it under Enrollments.'), true) : null,
         ];
     }

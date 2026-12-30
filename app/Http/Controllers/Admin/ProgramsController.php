@@ -49,7 +49,7 @@ class ProgramsController extends ListController
 
     protected function columns(): array
     {
-        return ['title' => __('Title'), 'courses' => __('Courses'), 'requires' => __('Finish first'), 'audience' => __('Who can take it'), 'published' => __('Published')];
+        return ['title' => __('Title'), 'courses' => __('Courses'), 'requires' => __('Required before this program'), 'audience' => __('Who can take it'), 'published' => __('Published')];
     }
 
     protected function cells(Model $program): array

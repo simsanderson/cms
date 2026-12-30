@@ -19,9 +19,9 @@ export default function FormEntries({ form, group, entries, page, lastPage }: { 
     return (
         <div className="grid max-w-2xl gap-4">
             <Head title={form.name} />
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="bg-background sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-2 border-b px-1 py-2">
                 <h1 className="me-auto text-2xl font-bold">{form.name}</h1>
-                <Button asChild variant="ghost"><Link href="/admin/forms">{__('Back')}</Link></Button>
+                <Button asChild variant="ghost"><Link href="/admin/forms">{__('All forms')}</Link></Button>
                 {entries.length > 0 && <Button asChild variant="outline"><a href={`/admin/forms/${form.id}/export`} download>{__('Download spreadsheet')}</a></Button>}
             </div>
             {entries.length === 0 && <p className="text-muted-foreground">{__('Nothing here yet.')}</p>}

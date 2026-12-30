@@ -971,6 +971,7 @@ export default function Settings({ academy, copy, sermons, library, certificate,
                     ))}
                 </nav>
                 <div className="grid min-w-0 gap-4">
+            <h2 className="text-lg font-semibold">{shown.find(([key]) => key === current)?.[1]}</h2>
             {current === 'notifications' && (
                 <Card>
                     <DeviceNotifications />

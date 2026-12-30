@@ -65,9 +65,9 @@ export default function SermonEditor({ labels, shows, usualService, title, id, v
         <form onSubmit={save} className="grid max-w-3xl gap-4">
             <Head title={title} />
             <LeaveGuard dirty={form.isDirty} />
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="bg-background sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-2 border-b px-1 py-2">
                 <h1 className="me-auto text-2xl font-bold">{title}</h1>
-                <Button asChild variant="ghost"><Link href="/admin/sermons">{__('Back')}</Link></Button>
+                <Button asChild variant="ghost"><Link href="/admin/sermons">{__('Back to the list')}</Link></Button>
                 {view && <Button asChild variant="outline"><a href={view} target="_blank" rel="noreferrer">{__('View')}</a></Button>}
                 <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
             </div>
@@ -102,7 +102,7 @@ export default function SermonEditor({ labels, shows, usualService, title, id, v
                     </div>
                 </Row>
                 {input('slug', __('Web address'), 'text', __('Small letters, numbers and dashes. Leave it empty to make it from the title.'))}
-                <Toggle label={__('Published')} help={__('Off keeps it from everyone but editors.')} checked={form.data.published} onChange={(value) => form.setData('published', value)} />
+                <Toggle label={__('Published')} help={__('When off, only editors can see it.')} checked={form.data.published} onChange={(value) => form.setData('published', value)} />
             </div>
             {picking && <MediaPicker any={picking !== 'image_id'} onClose={() => setPicking(null)} onPick={(picked) => {
                 if (picking === 'image_id') setStill(picked);

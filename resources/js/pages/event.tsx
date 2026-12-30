@@ -45,9 +45,9 @@ export default function EventEditor({ title, id, view, machine, zones, staff, au
         <form onSubmit={save} className="grid max-w-3xl gap-4">
             <Head title={title} />
             <LeaveGuard dirty={form.isDirty} />
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="bg-background sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-2 border-b px-1 py-2">
                 <h1 className="me-auto text-2xl font-bold">{title}</h1>
-                <Button asChild variant="ghost"><Link href="/admin/events">{__('Back')}</Link></Button>
+                <Button asChild variant="ghost"><Link href="/admin/events">{__('All events')}</Link></Button>
                 {id && <Button asChild variant="ghost"><Link href={`/admin/events/${id}/history`}>{__('History')}</Link></Button>}
                 {view && <Button asChild variant="outline"><a href={view} target="_blank" rel="noreferrer">{__('View')}</a></Button>}
                 <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
@@ -61,7 +61,7 @@ export default function EventEditor({ title, id, view, machine, zones, staff, au
                 <div className="grid gap-4 sm:grid-cols-2">
                     {input('start_date', __('Starts on'), 'date')}
                     {!form.data.all_day && input('start_time', __('Starts at'), 'time')}
-                    {input('end_date', __('Ends on'), 'date', __('Empty: the same day.'))}
+                    {input('end_date', __('Ends on'), 'date', __('Leave empty if it ends the same day.'))}
                     {!form.data.all_day && input('end_time', __('Ends at'), 'time')}
                 </div>
                 <Row label={__('Time zone')} htmlFor="timezone" error={errors.timezone}>
@@ -80,7 +80,7 @@ export default function EventEditor({ title, id, view, machine, zones, staff, au
                 </Row>
                 {form.data.repeats && (
                     <>
-                        {input('repeat_until', __('Repeats until'), 'date', __('Empty: with no end.'))}
+                        {input('repeat_until', __('Repeats until'), 'date', __('Leave empty to repeat with no end.'))}
                         <Row label={__('Dates it is not held')} htmlFor="skipped" help={__('One date a line, as year-month-day. Those signed up for one are told.')} error={errors.skipped}>
                             <textarea id="skipped" className={boxed} rows={3} value={form.data.skipped} onChange={(e) => form.setData('skipped', e.target.value)} />
                         </Row>
@@ -112,7 +112,7 @@ export default function EventEditor({ title, id, view, machine, zones, staff, au
                 {form.data.signup && (
                     <>
                         <div className="grid gap-4 sm:grid-cols-2">
-                            {input('capacity', __('Places on each date'), 'number', __('Empty: no limit.'))}
+                            {input('capacity', __('Places on each date'), 'number', __('Leave empty for no limit.'))}
                             {input('party', __('Most one person can sign up'), 'number')}
                         </div>
                         <Row label={__('Staff told of each sign-up')} error={errors.notify}>
@@ -134,7 +134,7 @@ export default function EventEditor({ title, id, view, machine, zones, staff, au
                     </select>
                 </Row>
                 {input('slug', __('Web address'), 'text', __('Small letters, numbers and dashes. Leave it empty to make it from the title.'))}
-                <Toggle label={__('Published')} help={__('Off keeps it from everyone but editors.')} checked={form.data.published} onChange={(value) => form.setData('published', value)} />
+                <Toggle label={__('Published')} help={__('When off, only editors can see it.')} checked={form.data.published} onChange={(value) => form.setData('published', value)} />
             </div>
             {picking && <MediaPicker onClose={() => setPicking(false)} onPick={(file) => { setStill(file); form.setData('image_id', file.id); setPicking(false); }} />}
         </form>

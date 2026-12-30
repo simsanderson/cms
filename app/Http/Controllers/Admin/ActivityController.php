@@ -29,7 +29,7 @@ class ActivityController extends ListController
     {
         return [
             'when' => __('When'), 'site' => __('From site'), 'actor' => __('Who (as that site reports)'),
-            'method' => __('Method'), 'path' => __('Path'), 'status' => __('Status'),
+            'method' => __('Action'), 'path' => __('Where'), 'status' => __('Status'),
         ];
     }
 

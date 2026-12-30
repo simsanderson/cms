@@ -59,9 +59,9 @@ export default function ProgramEditor({ title, id, currency, view, machine, reco
             <form onSubmit={save} className="grid gap-4">
                 <Head title={title} />
                 <LeaveGuard dirty={form.isDirty} />
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="bg-background sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-2 border-b px-1 py-2">
                     <h1 className="me-auto text-2xl font-bold">{title}</h1>
-                    <Button asChild variant="ghost"><Link href="/admin/programs">{__('Back')}</Link></Button>
+                    <Button asChild variant="ghost"><Link href="/admin/programs">{__('All programs')}</Link></Button>
                     {view && <Button asChild variant="outline"><a href={view} target="_blank" rel="noreferrer">{__('View')}</a></Button>}
                     <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
                 </div>
@@ -73,7 +73,7 @@ export default function ProgramEditor({ title, id, currency, view, machine, reco
                         <Input id="title" required={!words} value={form.data.title} onChange={(e) => form.setData('title', e.target.value)}
                             onBlur={() => !form.data.slug && form.setData('slug', slugify(form.data.title))} />
                     </Row>
-                    <Row label={__('Address')} htmlFor="slug" help={__('Small letters, numbers and dashes.')} error={errors.slug}>
+                    <Row label={__('Web address')} htmlFor="slug" help={__('Small letters, numbers and dashes.')} error={errors.slug}>
                         <div className="flex items-center gap-1">
                             <span className="text-muted-foreground text-sm">/programs/</span>
                             <Input id="slug" required={!words} value={form.data.slug} onChange={(e) => form.setData('slug', e.target.value)} />
@@ -103,7 +103,7 @@ export default function ProgramEditor({ title, id, currency, view, machine, reco
                             {courses.filter((one) => !chosen.includes(one.id)).map((one) => <option key={one.id} value={one.id}>{one.title}</option>)}
                         </select>
                     </fieldset>
-                    <Row label={__('Finish first')} htmlFor="requires" help={__('Another program a student has to finish before starting this one. You can let a student skip it.')} error={errors.requires_id}>
+                    <Row label={__('Required before this program')} htmlFor="requires" help={__('Another program a student has to finish before starting this one. You can let a student skip it.')} error={errors.requires_id}>
                         <select id="requires" className={boxed} value={form.data.requires_id ?? ''} onChange={(e) => form.setData('requires_id', e.target.value ? Number(e.target.value) : null)}>
                             <option value="">{__('Nothing')}</option>
                             {others.map((one) => <option key={one.id} value={one.id}>{one.title}</option>)}
@@ -117,15 +117,15 @@ export default function ProgramEditor({ title, id, currency, view, machine, reco
                         </div>
                     </Row>
                     <div className="grid items-start gap-4 sm:grid-cols-2">
-                        <Row label={__('Price to enroll (:currency)').replace(':currency', currency)} htmlFor="price" help={__('Empty: nobody has to enroll. 0: they enroll free.')} error={errors.price}>
+                        <Row label={__('Price to enroll (:currency)').replace(':currency', currency)} htmlFor="price" help={__('Leave empty if no one needs to enroll. Enter 0 to let them enroll free.')} error={errors.price}>
                             <Input id="price" inputMode="decimal" value={form.data.price} onChange={(e) => form.setData('price', e.target.value.trim())} />
                         </Row>
-                        <Row label={__('Months it stays open')} htmlFor="months" help={__('Empty means for good.')} error={errors.months}>
+                        <Row label={__('Months it stays open')} htmlFor="months" help={__('Leave empty to keep it open for good.')} error={errors.months}>
                             <Input id="months" type="number" min={1} max={600} value={form.data.months} onChange={(e) => form.setData('months', e.target.value)} />
                         </Row>
                     </div>
                     <div className="grid items-start gap-4 sm:grid-cols-2">
-                        <Row label={__('Or in this many monthly payments')} htmlFor="payments" help={__('Empty: only in full. PayPal takes one each month, the first at once.')} error={errors.payments}>
+                        <Row label={__('Monthly payments')} htmlFor="payments" help={__('Leave empty to require full payment. PayPal takes one each month, starting right away.')} error={errors.payments}>
                             <Input id="payments" type="number" min={2} max={60} value={form.data.payments} onChange={(e) => form.setData('payments', e.target.value)} />
                         </Row>
                         <Row label={__('Each payment (:currency)').replace(':currency', currency)} htmlFor="payment-amount" help={__('A discount code takes the same share off each one.')} error={errors.payment_amount}>
@@ -135,7 +135,7 @@ export default function ProgramEditor({ title, id, currency, view, machine, reco
                     <Toggle label={__('Gives a certificate')} help={__('A student gets it on completing it. Set what it says under Settings, Certificates.')} checked={form.data.certificate} onChange={(value) => form.setData('certificate', value)} />
                     <LibraryFields on={form.data.library} months={form.data.library_months} label={__('Months it stays open after they finish')} errors={form.errors as Record<string, string>}
                         onChange={(change) => form.setData((data) => ({ ...data, ...change }))} />
-                    <Toggle label={__('Staff approve each person first')} help={__('They apply on its page. Approving sends them the link to pay, and paying enrolls them. Needs a price, or 0.')}
+                    <Toggle label={__('Staff approve each student first')} help={__('They apply on its page. Approving sends them the link to pay, and paying enrolls them. Needs a price, or 0.')}
                         checked={form.data.approval} onChange={(value) => form.setData('approval', value)} />
                     {errors.approval && <p role="alert" className="text-destructive text-sm">{errors.approval}</p>}
                     <Row label={__('Who can take it')} htmlFor="audience" help={__('Anyone else does not see it in the list or in search. To sell to people who have no account yet, choose Everyone.')} error={errors.audience}>
@@ -144,13 +144,13 @@ export default function ProgramEditor({ title, id, currency, view, machine, reco
                             {!audiences.some((choice) => choice.value === form.data.audience) && <option value={form.data.audience}>{__('a level that was removed')}</option>}
                         </select>
                     </Row>
-                    <Toggle label={__('Published')} help={__('Off keeps it from everyone but editors.')} checked={form.data.published} onChange={(value) => form.setData('published', value)} />
+                    <Toggle label={__('Published')} help={__('When off, only editors can see it.')} checked={form.data.published} onChange={(value) => form.setData('published', value)} />
                 </div>
             </form>
             {id && (
                 <section className="grid gap-2">
                     <h2 className="text-lg font-bold">{__('Students')}</h2>
-                    <p className="text-muted-foreground text-sm">{__('Add someone here to mark them as finished, or to let them skip what has to be finished first.')}</p>
+                    <p className="text-muted-foreground text-sm">{__('Add a student to record that they finished, or to let them skip the required program.')}</p>
                     <form onSubmit={add} className="flex flex-wrap items-start gap-2">
                         <div className="grid min-w-60 flex-1 gap-1">
                             <Input type="email" required aria-label={__('Email of their account')} placeholder={__('Email of their account')} value={adding.data.email} onChange={(e) => adding.setData('email', e.target.value)} />
@@ -166,7 +166,7 @@ export default function ProgramEditor({ title, id, currency, view, machine, reco
                                     <Button type="button" variant="ghost" size="sm" onClick={() => setRemoving(one)}>{__('Remove')}</Button>
                                 </div>
                                 <Toggle label={__('Finished')} checked={one.finished} onChange={(finished) => router.put(`/admin/program-students/${one.id}`, { finished }, stay)} />
-                                {record.requires_id !== null && <Toggle label={__('May skip what is required first')} checked={one.skip} onChange={(skip) => router.put(`/admin/program-students/${one.id}`, { skip }, stay)} />}
+                                {record.requires_id !== null && <Toggle label={__('May skip the required program')} checked={one.skip} onChange={(skip) => router.put(`/admin/program-students/${one.id}`, { skip }, stay)} />}
                             </li>
                         ))}
                     </ul>

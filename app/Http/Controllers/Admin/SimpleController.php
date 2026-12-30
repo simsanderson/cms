@@ -49,7 +49,7 @@ abstract class SimpleController extends ListController
         $url = "{$this->path}/{$record->getKey()}";
 
         return [
-            Act::form(__('Edit'), $url, $this->fields(), $this->values($record), 'put'),
+            Act::form(__('Edit'), $url, $this->fields(), $this->values($record), 'put', heading: __('Edit :name', ['name' => $record->name ?? $record->code ?? $record->getKey()])),
             Act::delete($url, __('Delete :name?', ['name' => $record->name])),
         ];
     }

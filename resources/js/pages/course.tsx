@@ -51,9 +51,9 @@ export default function CourseEditor({ categories, title, id, currency, view, ma
             <form onSubmit={save} className="grid gap-4">
                 <Head title={title} />
                 <LeaveGuard dirty={form.isDirty} />
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="bg-background sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-2 border-b px-1 py-2">
                     <h1 className="me-auto text-2xl font-bold">{title}</h1>
-                    <Button asChild variant="ghost"><Link href="/admin/courses">{__('Back')}</Link></Button>
+                    <Button asChild variant="ghost"><Link href="/admin/courses">{__('All courses')}</Link></Button>
                     {id && <Button asChild variant="ghost"><Link href={`/admin/courses/${id}/history`}>{__('History')}</Link></Button>}
                     {view && <Button asChild variant="outline"><a href={view} target="_blank" rel="noreferrer">{__('View')}</a></Button>}
                     <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
@@ -75,7 +75,7 @@ export default function CourseEditor({ categories, title, id, currency, view, ma
                         <Input id="title" required={!words} value={form.data.title} onChange={(e) => form.setData('title', e.target.value)}
                             onBlur={() => !form.data.slug && form.setData('slug', slugify(form.data.title))} />
                     </Row>
-                    <Row label={__('Address')} htmlFor="slug" help={__('Small letters, numbers and dashes.')} error={errors.slug}>
+                    <Row label={__('Web address')} htmlFor="slug" help={__('Small letters, numbers and dashes.')} error={errors.slug}>
                         <div className="flex items-center gap-1">
                             <span className="text-muted-foreground text-sm">/courses/</span>
                             <Input id="slug" required={!words} value={form.data.slug} onChange={(e) => form.setData('slug', e.target.value)} />
@@ -99,14 +99,14 @@ export default function CourseEditor({ categories, title, id, currency, view, ma
                         </div>
                     </Row>
                     <div className="grid items-start gap-4 sm:grid-cols-2">
-                        <Row label={__('Price to enroll (:currency)').replace(':currency', currency)} htmlFor="price" help={__('Empty: nobody has to enroll. 0: they enroll free.')} error={errors.price}>
+                        <Row label={__('Price to enroll (:currency)').replace(':currency', currency)} htmlFor="price" help={__('Leave empty if no one needs to enroll. Enter 0 to let them enroll free.')} error={errors.price}>
                             <Input id="price" inputMode="decimal" value={form.data.price} onChange={(e) => form.setData('price', e.target.value.trim())} />
                         </Row>
-                        <Row label={__('Months it stays open')} htmlFor="months" help={__('Empty means for good.')} error={errors.months}>
+                        <Row label={__('Months it stays open')} htmlFor="months" help={__('Leave empty to keep it open for good.')} error={errors.months}>
                             <Input id="months" type="number" min={1} max={600} value={form.data.months} onChange={(e) => form.setData('months', e.target.value)} />
                         </Row>
                     </div>
-                    <Toggle label={__('Staff approve each person first')} help={__('They apply on its page. Approving sends them the link to pay, and paying enrolls them. Needs a price, or 0.')}
+                    <Toggle label={__('Staff approve each student first')} help={__('They apply on its page. Approving sends them the link to pay, and paying enrolls them. Needs a price, or 0.')}
                         checked={form.data.approval} onChange={(value) => form.setData('approval', value)} />
                     {errors.approval && <p role="alert" className="text-destructive text-sm">{errors.approval}</p>}
                     <Row label={__('Who can take it')} htmlFor="audience" help={__('Anyone else does not see it in the list or in search. To sell to people who have no account yet, choose Everyone.')} error={errors.audience}>
@@ -130,7 +130,7 @@ export default function CourseEditor({ categories, title, id, currency, view, ma
                     <Toggle label={__('Gives a certificate')} help={__('A student gets it on completing it. Set what it says under Settings, Certificates.')} checked={form.data.certificate} onChange={(value) => form.setData('certificate', value)} />
                     <LibraryFields on={form.data.library} months={form.data.library_months} label={__('Months it stays open after they finish')} errors={form.errors as Record<string, string>}
                         onChange={(change) => form.setData((data) => ({ ...data, ...change }))} />
-                    <Toggle label={__('Published')} help={__('Off keeps it from everyone but editors.')} checked={form.data.published} onChange={(value) => form.setData('published', value)} />
+                    <Toggle label={__('Published')} help={__('When off, only editors can see it.')} checked={form.data.published} onChange={(value) => form.setData('published', value)} />
                 </div>
                 </div>
             </form>

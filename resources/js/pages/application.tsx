@@ -41,10 +41,10 @@ export default function Application({ title, applied, status, at, note, person, 
     return (
         <div className="grid max-w-3xl gap-4">
             <Head title={title} />
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="bg-background sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-2 border-b px-1 py-2">
                 <h1 className="me-auto text-2xl font-bold">{title}</h1>
                 {actions.map((action) => <ActionButton key={action.label} action={action} size="default" variant={action.url?.endsWith('/approve') ? 'default' : 'outline'} />)}
-                <Button asChild variant="ghost"><Link href="/admin/applications">{__('Back')}</Link></Button>
+                <Button asChild variant="ghost"><Link href="/admin/applications">{__('All applications')}</Link></Button>
             </div>
             <p className="text-muted-foreground text-sm">{[applied, at, status].join(' · ')}</p>
             <Card title={person.name}>

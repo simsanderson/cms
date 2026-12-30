@@ -38,14 +38,14 @@ class CertificatesController extends ListController
 
     protected function columns(): array
     {
-        return ['name' => __('Name on it'), 'what' => __('For'), 'id' => __('Given'), 'code' => __('Number'), 'status' => __('Status')];
+        return ['name' => __('Name on certificate'), 'what' => __('For'), 'id' => __('Given'), 'code' => __('Number'), 'status' => __('Status')];
     }
 
     protected function cells(Model $one): array
     {
         return [
             'name' => $one->name, 'what' => $one->title, 'id' => $one->issued_at->translatedFormat('j F Y'), 'code' => $one->code,
-            'status' => $one->withdrawn_at ? __('Withdrawn') : __('Good'),
+            'status' => $one->withdrawn_at ? __('Withdrawn') : __('Valid'),
         ];
     }
 
@@ -57,7 +57,7 @@ class CertificatesController extends ListController
         return [$choices ? Act::form(__('Give a certificate'), '/admin/certificates', [
             Field::make('email', __('Email of their account'), 'email'),
             Field::make('what', __('For'), 'select', $choices),
-        ], ['email' => '', 'what' => array_key_first($choices)], submit: __('Give it')) : null];
+        ], ['email' => '', 'what' => array_key_first($choices)], submit: __('Give certificate')) : null];
     }
 
     protected function actions(Model $one): array
@@ -66,7 +66,7 @@ class CertificatesController extends ListController
             Act::go(__('View'), "/certificate/{$one->code}", true),
             Act::go(__('Wallet card'), "/certificate/{$one->code}?as=sheet", true),
             Act::form(__('Correct the name'), "/admin/certificates/{$one->id}/name", [
-                Field::make('name', __('Name on it'), 'text'),
+                Field::make('name', __('Name on certificate'), 'text'),
             ], ['name' => $one->name], submit: __('Save')),
             $one->withdrawn_at
                 ? Act::send(__('Restore'), "/admin/certificates/{$one->id}/restore")

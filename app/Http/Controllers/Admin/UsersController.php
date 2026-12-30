@@ -118,7 +118,7 @@ class UsersController extends ListController
             $mayChange ? Act::form(__('Edit'), "/admin/users/{$user->id}", $this->fields(false, $user), [
                 'name' => $user->name, 'email' => $user->email, 'password' => '', 'role' => $user->role->value,
                 'member_level_id' => (string) $user->member_level_id, 'number' => (string) $user->number,
-            ], 'put') : null,
+            ], 'put', heading: __('Edit :name', ['name' => $user->name])) : null,
             $mayChange && ! $user->is($mine) ? Act::delete("/admin/users/{$user->id}", __('Delete :name?', ['name' => $user->name])) : null,
         ];
     }

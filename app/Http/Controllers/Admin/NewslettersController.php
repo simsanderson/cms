@@ -78,7 +78,7 @@ class NewslettersController extends SimpleController
             Services::ready() ? Act::send(__('Send'), "$url/send", 'post', $one->send_at?->isFuture()
                 ? __('Hand this to the email service to send on :date?', ['date' => $one->send_at->translatedFormat('j M Y, H:i')])
                 : __('Send this to everyone on the list now?')) : null,
-            Act::form(__('Edit'), $url, $this->fields(), $this->values($one), 'put'),
+            Act::form(__('Edit'), $url, $this->fields(), $this->values($one), 'put', heading: __('Edit :name', ['name' => $one->subject])),
             Act::delete($url, __('Delete :name?', ['name' => $one->subject])),
         ];
     }
@@ -90,7 +90,7 @@ class NewslettersController extends SimpleController
             Field::make('intro', __('Opening words'), 'textarea'),
             ['list' => 'posts'] + Field::make('post_ids', __('Posts'), 'multiselect', help: __('In the order you pick them. Only posts anyone can read are offered.')),
             ['list' => 'ads'] + Field::make('ad_id', __('Ad'), 'select'),
-            Field::make('send_at', __('Send at'), 'datetime', help: __('Empty sends when you press Send.')),
+            Field::make('send_at', __('Send at'), 'datetime', help: __('Leave empty to send when you press Send.')),
         ];
     }
 

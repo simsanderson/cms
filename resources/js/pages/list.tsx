@@ -129,7 +129,7 @@ export default function List({ title, about, columns, rows, headerActions, filte
                         </tr>
                     </thead>
                     <tbody className="max-xl:grid max-xl:grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))] max-xl:gap-3">
-                        {rows.length === 0 && <tr className="max-xl:col-span-full max-xl:block"><td colSpan={columns.length + 2} className="text-muted-foreground p-6 text-center max-xl:block">{__('Nothing here yet.')}</td></tr>}
+                        {rows.length === 0 && <tr className="max-xl:col-span-full max-xl:block"><td colSpan={columns.length + 2} className="text-muted-foreground p-6 text-center max-xl:block">{search || filters.some((one) => one.value !== 'all') ? __('Nothing matches. Change the search or the filters.') : headerActions.length > 0 ? __('Nothing here yet. Add the first one with the button at the top.') : __('Nothing here yet.')}</td></tr>}
                         {rows.map((row) => (
                             <tr key={row.id} className={`max-xl:bg-card max-xl:block max-xl:rounded-xl max-xl:border max-xl:py-2 xl:border-b xl:last:border-0 ${opens(row.actions) ? 'hover:bg-muted/50 cursor-pointer' : ''}`} onClick={(event) => open(event, row.actions)}>
                                 {bulk.length > 0 && (

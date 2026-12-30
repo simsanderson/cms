@@ -52,9 +52,9 @@ export default function FormEditor({ title, id, record, people, manager, groups,
         <form onSubmit={save} className="grid max-w-2xl gap-4">
             <Head title={title} />
             <LeaveGuard dirty={form.isDirty} />
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="bg-background sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-2 border-b px-1 py-2">
                 <h1 className="me-auto text-2xl font-bold">{title}</h1>
-                <Button asChild variant="ghost"><Link href="/admin/forms">{__('Back')}</Link></Button>
+                <Button asChild variant="ghost"><Link href="/admin/forms">{__('All forms')}</Link></Button>
                 <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
             </div>
             {Object.keys(errors).length > 0 && <p className="text-destructive text-sm" role="alert">{Object.values(errors)[0]}</p>}
@@ -62,19 +62,19 @@ export default function FormEditor({ title, id, record, people, manager, groups,
                 <Input id="name" required maxLength={200} value={form.data.name} onChange={(e) => form.setData('name', e.target.value)}
                     onBlur={() => !form.data.slug && form.setData('slug', slugify(form.data.name))} />
             </Row>
-            <Row label={__('Address')} htmlFor="slug" help={__('Put it on a page with the form button in the editor, or link to /form/ and this address.')} error={errors.slug}>
+            <Row label={__('Web address')} htmlFor="slug" help={__('To show it, use the form button in the page editor, or link to /form/ followed by this address.')} error={errors.slug}>
                 <Input id="slug" required maxLength={100} value={form.data.slug} onChange={(e) => form.setData('slug', e.target.value)} />
             </Row>
             <h2 className="font-bold">{__('Questions')}</h2>
             <QuestionList fields={form.data.fields} least={1} onChange={setFields} priced={payment.on && payment.type === 'count'} />
-            <Row label={__('Words on the send button')} htmlFor="button" error={errors.button}>
+            <Row label={__('Send button text')} htmlFor="button" error={errors.button}>
                 <Input id="button" maxLength={100} placeholder={__('Send')} value={form.data.button} onChange={(e) => form.setData('button', e.target.value)} />
             </Row>
-            <Row label={__('Shown after sending')} htmlFor="thanks" error={errors.thanks}>
+            <Row label={__('Message after sending')} htmlFor="thanks" error={errors.thanks}>
                 <textarea id="thanks" className={boxed} rows={2} maxLength={1000} placeholder={__('Thank you. Your message has been sent.')} value={form.data.thanks} onChange={(e) => form.setData('thanks', e.target.value)} />
             </Row>
             <fieldset className="grid gap-2">
-                <legend className="mb-2 text-sm font-medium">{__('Tell these people by email and push')}</legend>
+                <legend className="mb-2 text-sm font-medium">{__('Who is told (email and app notice)')}</legend>
                 {people.map((person) => (
                     <Toggle key={person.id} label={person.name} checked={form.data.notify.includes(person.id)}
                         onChange={(on) => form.setData('notify', on ? [...form.data.notify, person.id] : form.data.notify.filter((other) => other !== person.id))} />
@@ -143,7 +143,7 @@ export default function FormEditor({ title, id, record, people, manager, groups,
                 </Section>
             )}
             {manager && (
-                <Section title={__('Depending on the answer')}>
+                <Section title={__('Tell others depending on an answer')}>
                     <p className="text-muted-foreground text-sm">{__('Particular answers can also go to particular people or email addresses.')}</p>
                     {routes.map((route, index) => {
                         const asked = form.data.fields.find((field) => field.key === route.field);
@@ -228,7 +228,7 @@ export default function FormEditor({ title, id, record, people, manager, groups,
             {form.data.members && (
                 <Toggle label={__('Let them save and finish later')} help={__('For long forms. What they typed is waiting when they come back; files are attached when they send it.')} checked={form.data.drafts} onChange={(drafts) => form.setData('drafts', drafts)} />
             )}
-            <Toggle label={__('Open')} help={__('Off takes the form off the site; its entries are kept.')} checked={form.data.open} onChange={(open) => form.setData('open', open)} />
+            <Toggle label={__('Open')} help={__('Turning this off removes the form from the site. What was sent is kept.')} checked={form.data.open} onChange={(open) => form.setData('open', open)} />
         </form>
     );
 }

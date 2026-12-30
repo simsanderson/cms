@@ -25,9 +25,9 @@ export default function BlogEditor({ title, id, view, editor, picture, staff, re
         <form onSubmit={save} className="grid max-w-3xl gap-4">
             <Head title={title} />
             <LeaveGuard dirty={form.isDirty} />
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="bg-background sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-2 border-b px-1 py-2">
                 <h1 className="me-auto text-2xl font-bold">{title}</h1>
-                <Button asChild variant="ghost"><Link href="/admin/blogs">{__('Back')}</Link></Button>
+                <Button asChild variant="ghost"><Link href="/admin/blogs">{__('All blogs')}</Link></Button>
                 {view && <Button asChild variant="outline"><a href={view} target="_blank" rel="noreferrer">{__('View')}</a></Button>}
                 <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
             </div>
@@ -56,7 +56,7 @@ export default function BlogEditor({ title, id, view, editor, picture, staff, re
                     <Row label={__('Web address')} htmlFor="slug" help={__('Small letters, numbers and dashes. Leave it empty to make it from the title.')} error={errors.slug}>
                         <Input id="slug" value={form.data.slug} onChange={(e) => form.setData('slug', e.target.value)} />
                     </Row>
-                    <Toggle label={__('Published')} help={__('Off keeps it from everyone but editors.')} checked={form.data.published} onChange={(on) => form.setData('published', on)} />
+                    <Toggle label={__('Published')} help={__('When off, only editors can see it.')} checked={form.data.published} onChange={(on) => form.setData('published', on)} />
                 </>
             )}
         </form>

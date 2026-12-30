@@ -25,7 +25,7 @@ class ConnectedSitesController extends ListController
 
     protected function title(): string
     {
-        return __('Connected Sites');
+        return __('Connected sites');
     }
 
     // A person sees only the sites they were granted.

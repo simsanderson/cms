@@ -60,14 +60,14 @@ class Menu
             [__('People'), [
                 $item('users', __('Users'), '/admin/users', 'users'),
                 $item('users', __('Groups'), '/admin/groups', 'building'),
-                $item('users', __('Member Levels'), '/admin/member-levels', 'badge'),
+                $item('users', __('Member levels'), '/admin/member-levels', 'badge'),
             ]],
             [__('Site'), [
                 $item('content', __('Menus'), '/admin/menus', 'menu'),
                 $item('users', __('Translations'), '/admin/translations', 'languages'),
             ]],
             [__('Connected sites'), [
-                $item('sites', __('Connected Sites'), '/admin/connected-sites', 'globe'),
+                $item('sites', __('Connected sites'), '/admin/connected-sites', 'globe'),
                 $item('owner-sites', __('Circles'), '/admin/circles', 'circles'),
                 $item('owner-sites', __('Activity'), '/admin/activity', 'clipboard'),
                 $item('owner', __('AI changes'), '/admin/ai-changes', 'clipboard'),

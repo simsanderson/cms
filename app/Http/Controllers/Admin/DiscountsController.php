@@ -61,7 +61,7 @@ class DiscountsController extends ListController
             Field::make('free_shipping', __('Free shipping'), 'toggle', help: __('Sending costs nothing. It may be used alone or with money off.')),
             Field::make('payments', __('Monthly payments with this code'), 'number', help: __('For a program with a payment plan: this many payments of the usual amount, instead of the usual number. Empty leaves the plan as it is.')),
             Field::make('minimum', __('Only for orders of at least')),
-            Field::make('most_uses', __('How many times it can be used'), 'number', help: __('Empty means no limit.')),
+            Field::make('most_uses', __('How many times it can be used'), 'number', help: __('Leave empty for no limit.')),
             Field::make('ends', __('Last day'), 'date'),
             Field::make('products', __('Only these products'), 'multiselect', Product::orderBy('title')->pluck('title', 'id')->all(), help: __('With nothing chosen here or below, the code is good on everything.')),
             Field::make('courses', __('Only these courses'), 'multiselect', Course::orderBy('title')->pluck('title', 'id')->all()),
@@ -89,7 +89,7 @@ class DiscountsController extends ListController
     protected function actions(Model $code): array
     {
         return [
-            Act::form(__('Edit'), "/admin/discounts/{$code->id}", $this->fields(), $this->values($code), 'put'),
+            Act::form(__('Edit'), "/admin/discounts/{$code->id}", $this->fields(), $this->values($code), 'put', heading: __('Edit :name', ['name' => $code->code])),
             Act::delete("/admin/discounts/{$code->id}", __('Delete :name?', ['name' => $code->code])),
         ];
     }

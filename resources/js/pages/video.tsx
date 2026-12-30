@@ -44,9 +44,9 @@ export default function VideoEditor({ title, id, view, machine, topics, speakers
         <form onSubmit={save} className="grid max-w-3xl gap-4">
             <Head title={title} />
             <LeaveGuard dirty={form.isDirty} />
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="bg-background sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-2 border-b px-1 py-2">
                 <h1 className="me-auto text-2xl font-bold">{title}</h1>
-                <Button asChild variant="ghost"><Link href="/admin/videos">{__('Back')}</Link></Button>
+                <Button asChild variant="ghost"><Link href="/admin/videos">{__('All videos')}</Link></Button>
                 {view && <Button asChild variant="outline"><a href={view} target="_blank" rel="noreferrer">{__('View')}</a></Button>}
                 <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
             </div>
@@ -57,7 +57,7 @@ export default function VideoEditor({ title, id, view, machine, topics, speakers
                 <Row label={__('Title')} htmlFor="title" error={errors.title}>
                     <Input id="title" required={!words} value={form.data.title} onChange={(e) => form.setData('title', e.target.value)} />
                 </Row>
-                <Row label={__('Address')} htmlFor="slug" help={__('Small letters, numbers and dashes. Leave it empty to make it from the title.')} error={errors.slug}>
+                <Row label={__('Web address')} htmlFor="slug" help={__('Small letters, numbers and dashes. Leave it empty to make it from the title.')} error={errors.slug}>
                     <Input id="slug" value={form.data.slug} onChange={(e) => form.setData('slug', e.target.value)} />
                 </Row>
                 {suggested('topic', __('Topic'), topics, __('Videos are grouped by topic on the site.'))}
@@ -91,7 +91,7 @@ export default function VideoEditor({ title, id, view, machine, topics, speakers
                 <Row label={__('Description')} error={errors.body}>
                     <RichText value={form.data.body} onChange={(body) => form.setData('body', body)} />
                 </Row>
-                <Toggle label={__('Published')} help={__('Off keeps it from everyone but editors.')} checked={form.data.published} onChange={(value) => form.setData('published', value)} />
+                <Toggle label={__('Published')} help={__('When off, only editors can see it.')} checked={form.data.published} onChange={(value) => form.setData('published', value)} />
             </div>
             {picking && <MediaPicker any={picking === 'video'} onClose={() => setPicking(null)} onPick={(file) => {
                 if (picking === 'video') { setFilm(file); form.setData('video_id', file.id); }

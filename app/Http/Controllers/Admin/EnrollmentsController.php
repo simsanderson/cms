@@ -49,7 +49,7 @@ class EnrollmentsController extends ListController
 
     protected function columns(): array
     {
-        return ['student' => __('Student'), 'what' => __('Enrolled in'), 'progress' => __('Progress'), 'id' => __('Since'), 'ends_at' => __('Until'), 'how' => __('How'), 'status' => __('Status')];
+        return ['student' => __('Student'), 'what' => __('Enrolled in'), 'progress' => __('Progress'), 'id' => __('Since'), 'ends_at' => __('Until'), 'how' => __('Paid by'), 'status' => __('Status')];
     }
 
     protected function cells(Model $one): array
@@ -63,7 +63,7 @@ class EnrollmentsController extends ListController
             'how' => $one->order ? __('Order :number', ['number' => $one->order->number()]) : __('Without payment'),
             'status' => match (true) {
                 $one->ended_at !== null => __('Ended'),
-                (bool) $one->ends_at?->isPast() => __('Run out'),
+                (bool) $one->ends_at?->isPast() => __('Expired'),
                 default => __('Running'),
             },
         ];
@@ -106,7 +106,7 @@ class EnrollmentsController extends ListController
 
         return [
             $one->order && auth()->user()->can('users') ? Act::go(__('Order'), "/admin/orders/{$one->order_id}") : null,
-            $running ? Act::send(__('End now'), "/admin/enrollments/{$one->id}", 'delete', $one->order?->plan?->running() ? __('End this enrollment now? Any payment is not given back, and the payments still to come are stopped.') : __('End this enrollment now? Any payment is not given back.'), true) : null,
+            $running ? Act::send(__('End enrollment'), "/admin/enrollments/{$one->id}", 'delete', $one->order?->plan?->running() ? __('End this enrollment now? Any payment is not given back, and the payments still to come are stopped.') : __('End this enrollment now? Any payment is not given back.'), true) : null,
         ];
     }
 

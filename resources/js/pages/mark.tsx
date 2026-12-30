@@ -17,9 +17,9 @@ export default function Mark({ title, id, kind, course, instructions, student, h
     return (
         <div className="grid max-w-3xl gap-4">
             <Head title={title} />
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="bg-background sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-2 border-b px-1 py-2">
                 <h1 className="me-auto text-2xl font-bold">{title}</h1>
-                <Button asChild variant="ghost"><Link href="/admin/marking">{__('Back')}</Link></Button>
+                <Button asChild variant="ghost"><Link href="/admin/marking">{__('All grading')}</Link></Button>
             </div>
             <p className="text-muted-foreground text-sm">{student.name} ({student.email}) · {course} · {handed} · {current}</p>
             {instructions && <div className="rich bg-muted rounded-md p-3 text-sm" dangerouslySetInnerHTML={{ __html: instructions }} />}

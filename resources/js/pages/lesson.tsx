@@ -54,9 +54,9 @@ export default function LessonEditor({ title, id, course, view, machine, record,
         <form onSubmit={save} className="grid max-w-3xl gap-4">
             <Head title={title} />
             <LeaveGuard dirty={form.isDirty} />
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="bg-background sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-2 border-b px-1 py-2">
                 <h1 className="me-auto text-2xl font-bold">{title}</h1>
-                <Button asChild variant="ghost"><Link href={`/admin/courses/${course.id}/edit`}>{__('Back')}</Link></Button>
+                <Button asChild variant="ghost"><Link href={`/admin/courses/${course.id}/edit`}>{__('Back to the course')}</Link></Button>
                 {id && <Button asChild variant="ghost"><Link href={`/admin/lessons/${id}/history`}>{__('History')}</Link></Button>}
                 {view && <Button asChild variant="outline"><a href={view} target="_blank" rel="noreferrer">{__('View')}</a></Button>}
                 <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
@@ -69,7 +69,7 @@ export default function LessonEditor({ title, id, course, view, machine, record,
                 <Row label={__('Title')} htmlFor="title" error={errors.title}>
                     <Input id="title" required={!words} value={form.data.title} onChange={(e) => form.setData('title', e.target.value)} />
                 </Row>
-                <p className="text-muted-foreground text-sm">{__('A lesson can be any of these, alone or together.')}</p>
+                <p className="text-muted-foreground text-sm">{__('Add text, video, audio or files, in any combination.')}</p>
                 <Row label={__('Written text')} error={errors.body}>
                     <RichText value={form.data.body} onChange={(body) => form.setData('body', body)} />
                 </Row>
@@ -92,7 +92,7 @@ export default function LessonEditor({ title, id, course, view, machine, record,
                 <Row label={__('Length in minutes')} htmlFor="minutes" help={__('Shown in the list of lessons. Leave empty not to show it.')} error={errors.minutes}>
                     <Input id="minutes" type="number" min={1} max={6000} className="max-w-40" value={form.data.minutes} onChange={(e) => form.setData('minutes', e.target.value)} />
                 </Row>
-                <Toggle label={__('Published')} help={__('Off keeps it from everyone but editors.')} checked={form.data.published} onChange={(value) => form.setData('published', value)} />
+                <Toggle label={__('Published')} help={__('When off, only editors can see it.')} checked={form.data.published} onChange={(value) => form.setData('published', value)} />
             </div>
             {picking && <MediaPicker any onClose={() => setPicking(null)} onPick={pick} />}
         </form>

@@ -117,9 +117,9 @@ export default function Editor({ title, path, prefix, kind, id, record, image, v
         <form onSubmit={save} className="grid max-w-3xl gap-4">
             <Head title={title} />
             <LeaveGuard dirty={form.isDirty} />
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="bg-background sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-2 border-b px-1 py-2">
                 <h1 className="me-auto text-2xl font-bold">{title}</h1>
-                <Button asChild variant="ghost"><Link href={path}>{__('Back')}</Link></Button>
+                <Button asChild variant="ghost"><Link href={path}>{__('Back to the list')}</Link></Button>
                 {history.length > 0 && <Button type="button" variant="outline" onClick={() => setLooking(true)}>{__('History')}</Button>}
                 {history.length > 1 && <Button asChild variant="ghost"><Link href={`${path}/${id}/history`}>{__('What changed')}</Link></Button>}
                 {view && <Button asChild variant="outline"><a href={view} target="_blank" rel="noopener">{__('View')}</a></Button>}
@@ -183,7 +183,7 @@ export default function Editor({ title, path, prefix, kind, id, record, image, v
                     // Suggest an address from the title, never overwriting one already there.
                     onBlur={() => !form.data.slug && form.setData('slug', slugify(form.data.title))} />
             </Row>
-            <Row label={__('Address')} htmlFor="slug" help={__('Small letters, numbers and dashes.')} error={form.errors.slug}>
+            <Row label={__('Web address')} htmlFor="slug" help={__('Small letters, numbers and dashes.')} error={form.errors.slug}>
                 <div className="flex items-center gap-1">
                     <span className="text-muted-foreground text-sm">{prefix}</span>
                     <Input id="slug" required={!words} value={form.data.slug} onChange={(e) => form.setData('slug', e.target.value)} />
@@ -237,11 +237,11 @@ export default function Editor({ title, path, prefix, kind, id, record, image, v
                 </Row>
             )}
             {kind === 'post' && (
-                <Row label={__('Publish on')} htmlFor="published_at" help={__('A later time holds a published post back until then.')} error={form.errors.published_at}>
+                <Row label={__('Publish on')} htmlFor="published_at" help={__('Pick a later time to publish it then.')} error={form.errors.published_at}>
                     <Input id="published_at" type="datetime-local" value={local(form.data.published_at)} onChange={(e) => form.setData('published_at', e.target.value ? new Date(e.target.value).toISOString() : '')} />
                 </Row>
             )}
-            <Toggle label={__('Published')} help={__('Off keeps it a draft.')} checked={form.data.published} onChange={(value) => form.setData('published', value)} />
+            <Toggle label={__('Published')} help={__('Leave off to keep it as a draft.')} checked={form.data.published} onChange={(value) => form.setData('published', value)} />
             <Row label={__('Who can read it')} htmlFor="audience" error={form.errors.audience}>
                 <select id="audience" className={boxed} value={form.data.audience} onChange={(e) => form.setData('audience', e.target.value)}>
                     {audiences.map((choice) => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
@@ -270,7 +270,7 @@ export default function Editor({ title, path, prefix, kind, id, record, image, v
             <Confirm open={unblocking} danger title={__('Use the writing box instead')} question={__('Only the words in text blocks are kept. Other blocks and the layout are lost when you save.')}
                 onClose={() => setUnblocking(false)} onYes={useWriting} />
             {choosing && <LibraryModal library={library} onClose={() => setChoosing(false)} onAdd={(added) => form.setData('blocks', [...(blocks ?? []), ...added])} />}
-            <Modal open={looking} onClose={() => setLooking(false)} title={__('History')} description={__('How it read after each save, newest first.')}>
+            <Modal open={looking} onClose={() => setLooking(false)} title={__('History')} description={__('Earlier versions, newest first.')}>
                 <ul className="grid gap-1">
                     {history.map((one, i) => (
                         <li key={one.id} className="flex flex-wrap items-center gap-2 text-sm">

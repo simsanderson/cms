@@ -86,8 +86,8 @@ class ClassesController extends SimpleController
         $url = "{$this->path}/{$class->id}";
 
         return array_values(array_filter([
-            Act::go(__('Class list and attendance'), $url),
-            Gate::allows('content') ? Act::form(__('Edit'), $url, $this->fields(), $this->values($class), 'put') : null,
+            Act::go(__('Attendance'), $url),
+            Gate::allows('content') ? Act::form(__('Edit'), $url, $this->fields(), $this->values($class), 'put', heading: __('Edit :name', ['name' => $class->name()])) : null,
             Gate::allows('content') ? Act::delete($url, __('Delete :name? Its class list and attendance go with it.', ['name' => $class->name()])) : null,
         ]));
     }
@@ -107,7 +107,7 @@ class ClassesController extends SimpleController
             Field::make('room', __('Room')),
             Field::make('seats', __('Seats'), 'number', help: __('Leave empty for no limit.')),
             Field::make('credits', __('Credits'), 'number'),
-            Field::make('requires_course_id', __('Must have finished'), 'select', ['' => __('Nothing')] + $courses),
+            Field::make('requires_course_id', __('Required course'), 'select', ['' => __('Nothing')] + $courses),
             Field::make('published', __('Students can see it'), 'toggle'),
         ];
     }

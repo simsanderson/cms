@@ -14,7 +14,7 @@ export default function History({ title, back, restore, view, versions }: Props)
     return (
         <div className="grid max-w-3xl gap-4">
             <Head title={__('History')} />
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="bg-background sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-2 border-b px-1 py-2">
                 <h1 className="me-auto text-2xl font-bold break-words">{__('History of :name', { name: title })}</h1>
                 <Button asChild variant="ghost"><Link href={back}>{__('Back')}</Link></Button>
             </div>

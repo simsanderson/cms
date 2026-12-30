@@ -25,7 +25,7 @@ class MemberLevelsController extends SimpleController
 
     protected function title(): string
     {
-        return __('Member Levels');
+        return __('Member levels');
     }
 
     protected function newLabel(): string
@@ -40,7 +40,7 @@ class MemberLevelsController extends SimpleController
 
     protected function columns(): array
     {
-        return ['name' => __('Name'), 'rank' => __('Rank'), 'price' => __('To join')];
+        return ['name' => __('Name'), 'rank' => __('Rank'), 'price' => __('Price to join')];
     }
 
     protected function cells(Model $level): array
@@ -57,7 +57,7 @@ class MemberLevelsController extends SimpleController
             Field::make('months', __('How many months it lasts'), 'number', help: __('Leave empty for good.')),
             Field::make('about', __('What members get'), 'textarea'),
             Field::make('library', __('Includes the video library'), 'toggle'),
-            Field::make('library_months', __('Months the library stays open after the membership ends'), 'number', help: __('Empty means for good.')),
+            Field::make('library_months', __('Months the library stays open after the membership ends'), 'number', help: __('Leave empty to keep it open for good.')),
         ];
     }
 

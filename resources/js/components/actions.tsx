@@ -18,7 +18,7 @@ function FormModal({ action, onClose }: { action: Action; onClose: () => void })
     };
 
     return (
-        <Modal open onClose={onClose} title={action.label}>
+        <Modal open onClose={onClose} title={action.heading ?? action.label}>
             <form onSubmit={submit} className="grid gap-4">
                 {action.fields!.filter((field) => !field.hideWhen || !form.data[field.hideWhen]).map((field) => (
                     <FieldInput key={field.name} field={field} value={form.data[field.name]}
