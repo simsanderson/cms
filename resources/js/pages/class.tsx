@@ -33,7 +33,7 @@ export default function SchoolClass({ title, id, about, seats, manage, date, fro
             <p className="text-muted-foreground text-sm">{about.join(' · ')}</p>
 
             <section className="bg-card grid gap-3 rounded-lg border p-4">
-                <div className="flex flex-wrap items-end gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                     <h2 className="me-auto text-lg font-semibold">{__('Attendance')}</h2>
                     <label className="grid gap-1 text-sm">{__('Day')}
                         <Input type="date" min={from} max={to} value={date} onChange={(e) => e.target.value && router.get(`/admin/academy/classes/${id}`, { date: e.target.value }, { preserveScroll: true })} />

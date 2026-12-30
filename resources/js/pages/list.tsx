@@ -42,15 +42,16 @@ export default function List({ title, columns, rows, headerActions, searchable, 
 
     const sorted = (key: string) => `${path}?${new URLSearchParams({ ...(search ? { search } : {}), sort: key, direction: sort === key && direction === 'asc' ? 'desc' : 'asc' })}`;
 
-    // Pressing anywhere on a row opens it, as its Open or Edit button does.
-    const opens = (actions: Action[]) => actions.find((action) => action.href && !action.newTab)?.href;
+    // Pressing anywhere on a row opens it, as its Open or Edit button does: a page, or a pop-up.
+    const opens = (actions: Action[]) => actions.find((action) => action.href && !action.newTab)
+        ?? actions.find((action) => action.fields && action.method === 'put');
     const open = (event: React.MouseEvent<HTMLTableRowElement>, actions: Action[]) => {
         const target = event.target as HTMLElement;
-        const href = opens(actions);
+        const found = opens(actions);
         // Not its own buttons and links, nor a pop-up one of them opened, nor text being picked out.
-        if (href && event.currentTarget.contains(target) && !target.closest('a, button, input, label') && !window.getSelection()?.toString()) {
-            router.visit(href);
-        }
+        if (!found || !event.currentTarget.contains(target) || target.closest('a, button, input, label') || window.getSelection()?.toString()) return;
+        if (found.href) router.visit(found.href);
+        else [...event.currentTarget.querySelectorAll('button')].find((button) => button.textContent === found.label)?.click();
     };
 
     return (
