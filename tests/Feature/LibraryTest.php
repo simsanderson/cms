@@ -28,6 +28,8 @@ test('the library lists by topic and speaker, and only those who have it can pla
     video(['title' => 'On anger', 'slug' => 'anger', 'topic' => 'Anger', 'speaker' => 'B. Other']);
 
     $this->get('/library')->assertOk()->assertSeeInOrder(['On anger', 'On hope'])->assertDontSee('Unfinished');
+    video(['title' => 'Hope again', 'slug' => 'again', 'topic' => 'Grief']);
+    $this->get('/library')->assertSeeInOrder(['On hope', 'Hope again']);
     $this->get('/library?topic=Grief')->assertSee('On hope')->assertDontSee('On anger');
     $this->get('/library?speaker=B.+Other')->assertDontSee('On hope');
     $this->get('/library?search=anger')->assertSee('On anger')->assertDontSee('On hope');

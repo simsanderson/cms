@@ -30,8 +30,9 @@ class LibraryController extends Controller
             ->when($search !== '', fn ($query) => $query->where(fn ($query) => Search::orContains($query, 'search_text', mb_strtolower($search))))
             ->when($topic !== '', fn ($query) => $query->where('topic', $topic))
             ->when($speaker !== '', fn ($query) => $query->where('speaker', $speaker))
-            // By topic, those with none last.
-            ->orderByRaw('topic is null')->orderBy('topic')->latest('id')->paginate(48)->withQueryString();
+            // By topic, those with none last. A topic is a series, so it runs from the first lecture;
+            // videos in no topic show the newest first.
+            ->orderByRaw('topic is null')->orderBy('topic')->orderByRaw('case when topic is null then -id else id end')->paginate(48)->withQueryString();
 
         return $this->page('library.index', [
             'videos' => $videos, 'search' => $search, 'topic' => $topic, 'speaker' => $speaker,
