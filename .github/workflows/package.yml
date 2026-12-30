@@ -21,6 +21,9 @@ jobs:
         with:
           node-version: 22
       - name: Test
+        env:
+          # Its debugging add-on turns a date it cannot read, which Laravel expects, into a crash.
+          XDEBUG_MODE: 'off'
         run: |
           composer install --no-interaction
           php artisan test
