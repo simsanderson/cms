@@ -49,4 +49,9 @@ class PostsController extends ContentController
             'published_at' => ['nullable', 'date'],
         ];
     }
+
+    protected function about(): ?string
+    {
+        return __('News and articles, newest first.');
+    }
 }

@@ -183,4 +183,9 @@ class SermonsController extends ListController
             'usualService' => SermonSection::label('service') === __('Service'),
         ]);
     }
+
+    protected function about(): ?string
+    {
+        return __('Recorded messages, by date.');
+    }
 }

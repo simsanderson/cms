@@ -180,4 +180,20 @@ class VideosController extends ListController
             'view' => $video->exists ? url("library/{$video->slug}") : null,
         ]);
     }
+
+    protected function filters(): array
+    {
+        $topics = Video::whereNotNull('topic')->distinct()->orderBy('topic')->pluck('topic');
+
+        return [
+            'topic' => ['label' => __('Topic'), 'options' => $topics->mapWithKeys(fn (string $one) => [$one => $one])->all(),
+                'apply' => fn ($query, string $value) => $query->where('topic', $value)],
+            'published' => $this->publishedFilter(),
+        ];
+    }
+
+    protected function about(): ?string
+    {
+        return __('The video library.');
+    }
 }

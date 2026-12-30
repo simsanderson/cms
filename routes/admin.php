@@ -63,7 +63,7 @@ Route::prefix('admin')->middleware('auth')->group(function () {
 });
 
 Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
-    Route::get('/', fn () => Inertia::render('dashboard'))->name('dashboard');
+    Route::get('/', \App\Http\Controllers\Admin\DashboardController::class)->name('dashboard');
     Route::get('/settings', [SettingsController::class, 'index']);
     Route::post('/settings/test-notification', [SettingsController::class, 'testNotification']);
     Route::middleware('can:users')->group(function () {
@@ -244,6 +244,8 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::delete('/certificates/{id}', [CertificatesController::class, 'destroy'])->whereNumber('id');
         Route::get('/applications', [ApplicationsController::class, 'index']);
         Route::get('/applications/{id}', [ApplicationsController::class, 'show'])->whereNumber('id');
+        Route::post('/applications/approve', [ApplicationsController::class, 'approveMany']);
+        Route::post('/applications/decline', [ApplicationsController::class, 'declineMany']);
         Route::post('/applications/{id}/approve', [ApplicationsController::class, 'approve'])->whereNumber('id');
         Route::post('/applications/{id}/decline', [ApplicationsController::class, 'decline'])->whereNumber('id');
         Route::resource('enrollments', EnrollmentsController::class)->only(['index', 'store', 'destroy'])->parameters(['enrollments' => 'id']);

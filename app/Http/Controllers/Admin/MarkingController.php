@@ -8,6 +8,8 @@ use App\Support\Act;
 use App\Support\Notice;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Course;
+use App\Models\Work;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -25,12 +27,12 @@ class MarkingController extends ListController
 
     protected function title(): string
     {
-        return __('Marking');
+        return __('Grading');
     }
 
     protected function query(Request $request): Builder
     {
-        return Submission::query()->with(['user', 'work.course'])->when(! $request->boolean('all'), fn ($query) => $query->where('status', 'waiting'));
+        return Submission::query()->with(['user', 'work.course']);
     }
 
     protected function searchMore(Builder $query, string $search): void
@@ -53,16 +55,21 @@ class MarkingController extends ListController
         ];
     }
 
-    protected function headerActions(): array
+    protected function filters(): array
     {
-        return [request()->boolean('all')
-            ? Act::go(__('Only what is waiting'), '/admin/marking')
-            : Act::go(__('Everything handed in'), '/admin/marking?all=1')];
+        return [
+            'status' => ['label' => __('Status'), 'default' => 'waiting',
+                'options' => ['waiting' => __('Waiting to be graded'), 'done' => __('Graded')],
+                'apply' => fn ($query, string $value) => $value === 'waiting' ? $query->where('status', 'waiting') : $query->where('status', '!=', 'waiting')],
+            'course' => ['label' => __('Course'),
+                'options' => Course::whereIn('id', Work::whereIn('id', Submission::select('work_id'))->select('course_id'))->orderBy('title')->pluck('title', 'id')->all(),
+                'apply' => fn ($query, string $value) => $query->whereHas('work', fn ($work) => $work->where('course_id', (int) $value))],
+        ];
     }
 
     protected function actions(Model $one): array
     {
-        return [Act::go($one->status === 'waiting' ? __('Mark') : __('Open'), "/admin/marking/{$one->id}")];
+        return [Act::go($one->status === 'waiting' ? __('Grade') : __('Open'), "/admin/marking/{$one->id}")];
     }
 
     public function show(int $id)
@@ -102,9 +109,16 @@ class MarkingController extends ListController
         $one->update($data + ['marked_by' => $request->user()->id, 'marked_at' => now()]);
 
         ($failed = $coursework->tellStudent($one))
-            ? Notice::error(__('Marked, but they could not be told'), implode(', ', $failed))
-            : Notice::success(__('Marked'));
+            ? Notice::error(__('Graded, but they could not be told'), implode(', ', $failed))
+            : Notice::success(__('Graded'));
 
         return redirect('/admin/marking');
+    }
+
+
+
+    protected function about(): ?string
+    {
+        return __('Assignments and written answers students handed in.');
     }
 }

@@ -147,4 +147,20 @@ class EnrollmentsController extends ListController
 
         return back();
     }
+
+    protected function filters(): array
+    {
+        return [
+            'status' => ['label' => __('Status'), 'options' => ['running' => __('Running'), 'ended' => __('Ended')],
+                'apply' => fn ($query, string $value) => $value === 'running' ? $query->running() : $query->whereNotIn('id', Enrollment::running()->select('id'))],
+            'course' => ['label' => __('Course'),
+                'options' => \App\Models\Course::whereIn('id', Enrollment::select('course_id'))->orderBy('title')->pluck('title', 'id')->all(),
+                'apply' => fn ($query, string $value) => $query->where('course_id', (int) $value)],
+        ];
+    }
+
+    protected function about(): ?string
+    {
+        return __('Who is in which course, and how far they have got.');
+    }
 }

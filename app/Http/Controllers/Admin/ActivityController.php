@@ -40,4 +40,9 @@ class ActivityController extends ListController
             'method' => $call->method, 'path' => $call->path, 'status' => $call->status,
         ];
     }
+
+    protected function about(): ?string
+    {
+        return __('What connected sites asked this one to do.');
+    }
 }

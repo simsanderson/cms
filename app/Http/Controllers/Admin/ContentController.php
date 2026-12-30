@@ -473,4 +473,9 @@ abstract class ContentController extends ListController
             'translations.*.current' => ['boolean'],
         ] + $this->extraRules());
     }
+
+    protected function filters(): array
+    {
+        return ['published' => $this->publishedFilter()];
+    }
 }

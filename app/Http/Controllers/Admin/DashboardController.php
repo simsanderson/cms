@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Application;
+use App\Models\CourseQuestion;
+use App\Models\FormEntry;
+use App\Models\Order;
+use App\Models\Submission;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+
+/** The first screen: what is waiting for this person, and the things they start most. */
+class DashboardController extends Controller
+{
+    public function __invoke(Request $request)
+    {
+        $user = $request->user();
+        $waiting = [
+            ['content', __('Applications to answer'), '/admin/applications', fn () => Application::where('status', 'waiting')->count()],
+            ['mark', __('Work to grade'), '/admin/marking', fn () => Submission::where('status', 'waiting')->count()],
+            ['mark', __('Questions to answer'), '/admin/questions', fn () => CourseQuestion::whereNull('parent_id')->whereNull('answered_at')->count()],
+            ['users', __('Orders to send'), '/admin/orders?status=paid', fn () => Order::real()->with('items')->where('status', 'paid')->get()->filter->shipped()->count()],
+            ['content', __('New form entries'), '/admin/forms', fn () => FormEntry::whereNull('read_at')->count()],
+            ['users', __('Accounts to approve'), '/admin/users?status=approval', fn () => User::where('pending', 'approval')->count()],
+        ];
+        $start = [
+            ['content', __('New page'), '/admin/pages/create'],
+            ['content', __('New post'), '/admin/posts/create'],
+            ['content', __('New event'), '/admin/events/create'],
+            ['content', __('New course'), '/admin/courses/create'],
+            ['users', __('New product'), '/admin/products/create'],
+            ['content', __('Upload a file'), '/admin/media'],
+        ];
+
+        return Inertia::render('dashboard', [
+            'waiting' => collect($waiting)->filter(fn (array $one) => $user->can($one[0]))
+                ->map(fn (array $one) => ['label' => $one[1], 'url' => $one[2], 'count' => $one[3]()])->filter(fn (array $one) => $one['count'] > 0)->values(),
+            'start' => collect($start)->filter(fn (array $one) => $user->can($one[0]))->map(fn (array $one) => ['label' => $one[1], 'url' => $one[2]])->values(),
+        ]);
+    }
+}

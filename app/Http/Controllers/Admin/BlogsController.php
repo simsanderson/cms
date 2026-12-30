@@ -206,4 +206,9 @@ class BlogsController extends ListController
             'view' => $blog->exists ? url("blogs/{$blog->slug}") : null,
         ]);
     }
+
+    protected function about(): ?string
+    {
+        return __('Each writer’s own blog or letter.');
+    }
 }

@@ -935,21 +935,42 @@ export default function Settings({ academy, copy, sermons, library, certificate,
         ['updates', __('Updates'), updates !== null],
     ] as const;
     const shown = tabs.filter(([, , allowed]) => allowed);
-    const current = shown.some(([key]) => key === tab) ? tab : 'notifications';
+    const current = shown.some(([key]) => key === tab) ? tab : (shown.some(([key]) => key === 'appearance') ? 'appearance' : 'notifications');
+
+    const groups: [string, string[]][] = [
+        [__('Your site'), ['appearance', 'templates', 'icon', 'languages']],
+        [__('What the site does'), ['store', 'payments', 'certificates', 'academy', 'library', 'sermons', 'ads', 'newsletter', 'statistics']],
+        [__('People and messages'), ['accounts', 'mail', 'notifications']],
+        [__('System'), ['updates']],
+    ];
 
     return (
-        <div className="grid max-w-2xl gap-4">
+        <div className="grid gap-4">
             <Head title={__('Settings')} />
             <h1 className="text-2xl font-bold">{__('Settings')}</h1>
             {exposed && <p className="border-destructive text-destructive rounded-md border p-3 text-sm">{__('This host lets anyone read the files in the site folder. Ask your host to point the site at the public folder.')}</p>}
-            <nav className="flex flex-wrap gap-x-1 border-b">
-                {shown.map(([key, label]) => (
-                    <Link key={key} href={'/admin/settings?tab=' + key} preserveScroll aria-current={current === key ? 'page' : undefined}
-                        className={'-mb-px border-b-2 px-3 py-2 text-sm whitespace-nowrap ' + (current === key ? 'border-primary text-primary font-medium' : 'border-transparent')}>
-                        {label}
-                    </Link>
+            <select aria-label={__('Settings')} className={boxed + ' md:hidden'} value={current} onChange={(e) => router.get('/admin/settings', { tab: e.target.value })}>
+                {groups.map(([name, keys]) => (
+                    <optgroup key={name} label={name}>
+                        {shown.filter(([key]) => keys.includes(key)).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                    </optgroup>
                 ))}
-            </nav>
+            </select>
+            <div className="grid items-start gap-6 md:grid-cols-[12rem_minmax(0,42rem)]">
+                <nav className="hidden gap-4 md:grid">
+                    {groups.map(([name, keys]) => shown.some(([key]) => keys.includes(key)) && (
+                        <div key={name} className="grid gap-0.5">
+                            <p className="text-muted-foreground px-2 text-xs font-semibold tracking-wide uppercase">{name}</p>
+                            {shown.filter(([key]) => keys.includes(key)).map(([key, label]) => (
+                                <Link key={key} href={'/admin/settings?tab=' + key} preserveScroll aria-current={current === key ? 'page' : undefined}
+                                    className={'rounded-md px-2 py-1.5 text-sm ' + (current === key ? 'bg-accent text-primary font-medium' : 'hover:bg-accent')}>
+                                    {label}
+                                </Link>
+                            ))}
+                        </div>
+                    ))}
+                </nav>
+                <div className="grid min-w-0 gap-4">
             {current === 'notifications' && (
                 <Card>
                     <DeviceNotifications />
@@ -974,6 +995,8 @@ export default function Settings({ academy, copy, sermons, library, certificate,
             {current === 'payments' && paypal && <PaymentsTab paypal={paypal} />}
             {current === 'languages' && languageChoices && <LanguagesTab github={github} choices={languageChoices} translator={translator} />}
             {current === 'updates' && updates && <UpdatesTab updates={updates} />}
+                </div>
+            </div>
         </div>
     );
 }

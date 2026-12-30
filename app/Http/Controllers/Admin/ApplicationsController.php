@@ -5,10 +5,13 @@ namespace App\Http\Controllers\Admin;
 use App\Models\Application;
 use App\Models\Enrollment;
 use App\Models\FormEntry;
+use App\Models\Course;
+use App\Models\Program;
 use App\Services\Admissions;
 use App\Support\Act;
 use App\Support\Field;
 use App\Support\Notice;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -32,7 +35,7 @@ class ApplicationsController extends ListController
 
     protected function query(Request $request): Builder
     {
-        return Application::query()->with(['user', 'course', 'program'])->when(! $request->boolean('all'), fn ($query) => $query->where('status', 'waiting'));
+        return Application::query()->with(['user', 'course', 'program']);
     }
 
     protected function searchMore(Builder $query, string $search): void
@@ -56,11 +59,56 @@ class ApplicationsController extends ListController
         ];
     }
 
-    protected function headerActions(): array
+    protected function filters(): array
     {
-        return [request()->boolean('all')
-            ? Act::go(__('Only what is waiting'), '/admin/applications')
-            : Act::go(__('Every application'), '/admin/applications?all=1')];
+        $courses = Course::whereIn('id', Application::whereNotNull('course_id')->select('course_id'))->pluck('title', 'id');
+        $programs = Program::whereIn('id', Application::whereNotNull('program_id')->select('program_id'))->pluck('title', 'id');
+
+        return [
+            'status' => ['label' => __('Status'), 'default' => 'waiting',
+                'options' => ['waiting' => __('Waiting for an answer'), 'approved' => __('Approved'), 'declined' => __('Not approved')],
+                'apply' => fn ($query, string $value) => $query->where('status', $value)],
+            'for' => ['label' => __('Applied for'),
+                'options' => $programs->mapWithKeys(fn ($title, $id) => ["p$id" => $title])->all() + $courses->mapWithKeys(fn ($title, $id) => ["c$id" => $title])->all(),
+                'apply' => fn ($query, string $value) => $query->where($value[0] === 'p' ? 'program_id' : 'course_id', (int) substr($value, 1))],
+        ];
+    }
+
+    protected function bulk(): array
+    {
+        return [
+            ['label' => __('Approve'), 'url' => '/admin/applications/approve', 'confirm' => __('Approve everyone ticked? Each is told, and sent the link to pay where there is a price.')],
+            ['label' => __('Decline'), 'url' => '/admin/applications/decline', 'confirm' => __('Decline everyone ticked? Each is told by email.')],
+        ];
+    }
+
+    public function approveMany(Request $request, Admissions $admissions)
+    {
+        return $this->many($request, fn (Application $one) => $admissions->approve($one, $request->user()->id)[1]);
+    }
+
+    public function declineMany(Request $request, Admissions $admissions)
+    {
+        return $this->many($request, fn (Application $one) => $admissions->decline($one, $request->user()->id, null));
+    }
+
+    private function many(Request $request, Closure $answer)
+    {
+        $ids = $request->validate(['ids' => ['required', 'array', 'max:100'], 'ids.*' => ['integer']])['ids'];
+        $done = 0;
+        $failed = [];
+
+        // Only those still waiting: one already answered is not answered again.
+        foreach (Application::with(['user', 'course', 'program'])->whereKey($ids)->where('status', 'waiting')->get() as $one) {
+            $failed = [...$failed, ...$answer($one)];
+            $done++;
+        }
+
+        $failed === []
+            ? Notice::success(trans_choice(':count application answered|:count applications answered', $done))
+            : Notice::error(__('Answered, but some emails were not sent'), implode(', ', array_unique($failed)));
+
+        return back();
     }
 
     protected function actions(Model $one): array
@@ -133,5 +181,10 @@ class ApplicationsController extends ListController
         $failed ? Notice::error(__('Declined, but the email to them was not sent'), implode(', ', $failed)) : Notice::success(__('Declined'));
 
         return back();
+    }
+
+    protected function about(): ?string
+    {
+        return __('People asking to join a course or program. Read, then approve or decline.');
     }
 }

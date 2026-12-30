@@ -262,3 +262,6 @@ Route::get('/{slug}', [PageController::class, 'show'])
 // Last of all: one sermon, where the site has given that section an address of its own.
 Route::get('/{section}/{slug}', [SermonController::class, 'under'])
     ->where(['section' => '(?!(?:'.implode('|', Page::RESERVED).')(?![a-z0-9-]))[a-z0-9-]+', 'slug' => '[a-z0-9-]+']);
+// Anything else is not found, but still knows who is asking.
+// The API keeps its own answers, such as "that method is not allowed".
+Route::fallback(fn () => abort(404))->where('fallbackPlaceholder', '(?!api(?:/|$)).*');

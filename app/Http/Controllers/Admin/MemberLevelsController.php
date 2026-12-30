@@ -99,4 +99,9 @@ class MemberLevelsController extends SimpleController
 
         return $actions;
     }
+
+    protected function about(): ?string
+    {
+        return __('Kinds of membership and what each may see.');
+    }
 }

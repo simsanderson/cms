@@ -149,4 +149,9 @@ class DiscountsController extends ListController
 
         return back();
     }
+
+    protected function about(): ?string
+    {
+        return __('Codes that take money off at checkout.');
+    }
 }

@@ -92,4 +92,9 @@ class TermsController extends SimpleController
 
         return parent::destroy($id);
     }
+
+    protected function about(): ?string
+    {
+        return __('The stretches of the school year, and when registration is open.');
+    }
 }

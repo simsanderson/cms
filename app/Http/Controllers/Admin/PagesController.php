@@ -42,4 +42,9 @@ class PagesController extends ContentController
     {
         return ['is_home' => ['boolean']];
     }
+
+    protected function about(): ?string
+    {
+        return __('The fixed pages of your site, such as Home, About and Contact.');
+    }
 }

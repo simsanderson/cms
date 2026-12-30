@@ -353,4 +353,20 @@ class ProductsController extends ListController
                 'variants' => (object) $product->variants->whereNotNull('source_id')->mapWithKeys(fn ($one) => [$one->id => $one->source_price === null ? '' : Money::typed($one->source_price)])->all()] : null,
         ]);
     }
+
+    protected function filters(): array
+    {
+        $categories = Product::whereNotNull('category')->distinct()->orderBy('category')->pluck('category');
+
+        return [
+            'category' => ['label' => __('Category'), 'options' => $categories->mapWithKeys(fn (string $one) => [$one => $one])->all(),
+                'apply' => fn ($query, string $value) => $query->where('category', $value)],
+            'published' => $this->publishedFilter(),
+        ];
+    }
+
+    protected function about(): ?string
+    {
+        return __('What your shop sells.');
+    }
 }

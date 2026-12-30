@@ -453,4 +453,19 @@ class UsersController extends ListController
 
         return $data;
     }
+
+    protected function filters(): array
+    {
+        return [
+            'role' => ['label' => __('Role'), 'options' => collect(Role::cases())->mapWithKeys(fn (Role $role) => [$role->value => $role->label()])->all(),
+                'apply' => fn ($query, string $value) => $query->where('role', $value)],
+            'status' => ['label' => __('Status'), 'options' => ['active' => __('Active'), 'approval' => __('Waiting for approval'), 'invite' => __('Invited')],
+                'apply' => fn ($query, string $value) => $value === 'active' ? $query->whereNull('pending') : $query->where('pending', $value)],
+        ];
+    }
+
+    protected function about(): ?string
+    {
+        return __('Everyone with an account.');
+    }
 }

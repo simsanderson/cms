@@ -90,4 +90,9 @@ class AdsController extends SimpleController
             'paused' => ['boolean'],
         ];
     }
+
+    protected function about(): ?string
+    {
+        return __('Paid or house adverts and where they show.');
+    }
 }

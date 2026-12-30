@@ -189,4 +189,9 @@ class ConnectedSitesController extends ListController
 
         return back();
     }
+
+    protected function about(): ?string
+    {
+        return __('Your other sites that this one works with.');
+    }
 }

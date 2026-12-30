@@ -255,4 +255,9 @@ class ProgramsController extends ListController
             'view' => $program->exists ? url("programs/{$program->slug}") : null,
         ]);
     }
+
+    protected function about(): ?string
+    {
+        return __('Courses grouped into a track, such as a certificate.');
+    }
 }

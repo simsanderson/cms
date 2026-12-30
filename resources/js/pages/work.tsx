@@ -50,7 +50,7 @@ export default function WorkEditor({ title, id, course, lessons, view, machine, 
             <div className={words ? 'hidden' : 'contents'}>
                 <Row label={__('What is it')} htmlFor="kind" error={errors.kind}>
                     <select id="kind" className={boxed} value={form.data.kind} onChange={(e) => form.setData('kind', e.target.value)}>
-                        <option value="assignment">{__('Assignment, marked by staff')}</option>
+                        <option value="assignment">{__('Assignment, graded by staff')}</option>
                         <option value="test">{__('Test')}</option>
                     </select>
                 </Row>

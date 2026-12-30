@@ -176,4 +176,9 @@ class NewslettersController extends SimpleController
 
         return back();
     }
+
+    protected function about(): ?string
+    {
+        return __('Emails sent to the people on your list.');
+    }
 }

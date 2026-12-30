@@ -66,4 +66,9 @@ class CirclesController extends SimpleController
     {
         $circle->sites()->sync($data['sites'] ?? []);
     }
+
+    protected function about(): ?string
+    {
+        return __('Which connected sites share with each other.');
+    }
 }

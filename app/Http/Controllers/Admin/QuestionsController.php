@@ -8,6 +8,7 @@ use App\Support\Act;
 use App\Support\Notice;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Course;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -29,8 +30,7 @@ class QuestionsController extends ListController
 
     protected function query(Request $request): Builder
     {
-        return CourseQuestion::query()->with('course')->whereNull('parent_id')
-            ->when(! $request->boolean('all'), fn ($query) => $query->whereNull('answered_at'));
+        return CourseQuestion::query()->with('course')->whereNull('parent_id');
     }
 
     protected function columns(): array
@@ -46,11 +46,16 @@ class QuestionsController extends ListController
         ];
     }
 
-    protected function headerActions(): array
+    protected function filters(): array
     {
-        return [request()->boolean('all')
-            ? Act::go(__('Only what is waiting'), '/admin/questions')
-            : Act::go(__('Every question'), '/admin/questions?all=1')];
+        return [
+            'status' => ['label' => __('Status'), 'default' => 'waiting',
+                'options' => ['waiting' => __('Waiting'), 'answered' => __('Answered')],
+                'apply' => fn ($query, string $value) => $value === 'waiting' ? $query->whereNull('answered_at') : $query->whereNotNull('answered_at')],
+            'course' => ['label' => __('Course'),
+                'options' => Course::whereIn('id', CourseQuestion::select('course_id'))->orderBy('title')->pluck('title', 'id')->all(),
+                'apply' => fn ($query, string $value) => $query->where('course_id', (int) $value)],
+        ];
     }
 
     protected function actions(Model $one): array
@@ -105,5 +110,12 @@ class QuestionsController extends ListController
         Notice::success(__('Deleted'));
 
         return redirect('/admin/questions');
+    }
+
+
+
+    protected function about(): ?string
+    {
+        return __('What students asked under a lesson.');
     }
 }

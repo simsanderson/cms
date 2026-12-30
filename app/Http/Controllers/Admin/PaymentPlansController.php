@@ -82,4 +82,9 @@ class PaymentPlansController extends ListController
 
         return back();
     }
+
+    protected function about(): ?string
+    {
+        return __('Students paying over several months.');
+    }
 }

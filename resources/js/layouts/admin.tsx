@@ -1,5 +1,5 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { Sparkles, ArrowRightLeft, PenLine, Calendar, Mic, Award, Video, BadgeCheck, Building2, CircleDot, ClipboardCheck, ClipboardList, File, Globe, GraduationCap, Home, Image, Inbox, Languages, Layers, Lock, Megaphone, Menu as MenuIcon, Newspaper, Settings, User, Users, Package, Receipt, Percent } from 'lucide-react';
+import { ChevronDown, Sparkles, ArrowRightLeft, PenLine, Calendar, Mic, Award, Video, BadgeCheck, Building2, CircleDot, ClipboardCheck, ClipboardList, File, Globe, GraduationCap, Home, Image, Inbox, Languages, Layers, Lock, Megaphone, Menu as MenuIcon, Newspaper, Settings, User, Users, Package, Receipt, Percent } from 'lucide-react';
 import { useState } from 'react';
 import { CompanionButton } from '@/components/companion-button';
 import { Notices } from '@/components/notice';
@@ -13,28 +13,49 @@ import type { Shared } from '@/types';
 
 const icons = { sparkles: Sparkles, pen: PenLine, mic: Mic, calendar: Calendar, check: ClipboardCheck, layers: Layers, graduation: GraduationCap, megaphone: Megaphone, inbox: Inbox, home: Home, menu: MenuIcon, file: File, newspaper: Newspaper, image: Image, languages: Languages, users: Users, building: Building2, badge: BadgeCheck, award: Award, video: Video, globe: Globe, circles: CircleDot, package: Package, receipt: Receipt, percent: Percent, clipboard: ClipboardList, lock: Lock, settings: Settings };
 
+const stored = (): Record<string, boolean> => {
+    try { return JSON.parse(localStorage.getItem('menu-groups') ?? '{}'); } catch { return {}; }
+};
+
 function Nav({ onGo }: { onGo?: () => void }) {
     const { menu } = usePage<Shared>().props;
     const path = usePage().url.split('?')[0];
+    const [chosen, setChosen] = useState(stored);
+    const here = (url: string) => (url === '/admin' ? path === '/admin' : path === url || path.startsWith(url + '/'));
+    const toggle = (label: string, open: boolean) => {
+        const next = { ...chosen, [label]: open };
+        setChosen(next);
+        localStorage.setItem('menu-groups', JSON.stringify(next));
+    };
 
     return (
-        <nav className="grid gap-4 p-3">
-            {menu.map((group, index) => (
-                <div key={index} className="grid gap-0.5">
-                    {group.label && <p className="text-muted-foreground px-2 py-1 text-xs font-medium">{group.label}</p>}
-                    {group.items.map((item) => {
-                        const Icon = icons[item.icon as keyof typeof icons] ?? File;
-                        const active = item.url === '/admin' ? path === '/admin' : path === item.url || path.startsWith(item.url + '/');
+        <nav className="grid content-start gap-1 p-3">
+            {menu.map((group, index) => {
+                // Folded unless opened here before; the one holding this screen is always open.
+                const open = !group.label || group.items.some((item) => here(item.url)) || (chosen[group.label] ?? false);
 
-                        return (
-                            <Link key={item.label} href={item.url} onClick={onGo} aria-current={active ? 'page' : undefined}
-                                className={'flex items-center gap-2 rounded-md px-2 py-2 text-sm ' + (active ? 'bg-accent text-primary font-medium' : 'hover:bg-accent')}>
-                                <Icon className="size-4 shrink-0" /> {item.label}
-                            </Link>
-                        );
-                    })}
-                </div>
-            ))}
+                return (
+                    <div key={index} className="grid gap-0.5">
+                        {group.label && (
+                            <button type="button" aria-expanded={open} onClick={() => toggle(group.label!, !open)}
+                                className="text-muted-foreground hover:bg-accent flex items-center justify-between rounded-md px-2 py-2 text-xs font-semibold tracking-wide uppercase">
+                                {group.label}
+                                <ChevronDown className={'size-4 transition-transform ' + (open ? '' : '-rotate-90')} />
+                            </button>
+                        )}
+                        {open && group.items.map((item) => {
+                            const Icon = icons[item.icon as keyof typeof icons] ?? File;
+
+                            return (
+                                <Link key={item.label} href={item.url} onClick={onGo} aria-current={here(item.url) ? 'page' : undefined}
+                                    className={'flex items-center gap-2 rounded-md px-2 py-2 text-sm ' + (here(item.url) ? 'bg-accent text-primary font-medium' : 'hover:bg-accent')}>
+                                    <Icon className="size-4 shrink-0" /> {item.label}
+                                </Link>
+                            );
+                        })}
+                    </div>
+                );
+            })}
         </nav>
     );
 }
@@ -46,9 +67,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
     return (
         <div className="md:grid md:min-h-screen md:grid-cols-[15rem_1fr]">
-            <aside className="bg-card hidden border-e md:block">
+            {/* Stays put and scrolls on its own; the page beside it scrolls separately. */}
+            <aside className="bg-card sticky top-0 hidden h-screen flex-col border-e md:flex">
                 <p className="text-primary border-b px-4 py-4 font-bold">{appName}</p>
-                <Nav />
+                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain"><Nav /></div>
             </aside>
             <Sheet open={open} onOpenChange={setOpen}>
                 <SheetContent side="left" className="w-64 overflow-y-auto">

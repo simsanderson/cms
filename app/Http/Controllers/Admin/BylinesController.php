@@ -85,4 +85,9 @@ class BylinesController extends SimpleController
 
         return $data;
     }
+
+    protected function about(): ?string
+    {
+        return __('The names posts can be signed with.');
+    }
 }

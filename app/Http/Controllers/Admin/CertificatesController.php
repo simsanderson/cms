@@ -114,4 +114,9 @@ class CertificatesController extends ListController
 
         return back();
     }
+
+    protected function about(): ?string
+    {
+        return __('Certificates given out, each with its number.');
+    }
 }

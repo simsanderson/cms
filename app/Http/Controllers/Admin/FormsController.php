@@ -45,12 +45,13 @@ class FormsController extends ListController
 
     protected function columns(): array
     {
-        return ['name' => __('Name'), 'code' => __('Code for a page'), 'entries' => __('Entries'), 'unread' => __('Unread'), 'open' => __('Open')];
+        return ['name' => __('Name'), 'code' => __('Code for a page'), 'entries' => __('Entries'), 'unread' => __('Unread'), 'open' => __('Open'), 'told' => __('Who is told')];
     }
 
     protected function cells(Model $form): array
     {
-        return ['name' => $form->name, 'code' => "[form:{$form->slug}]", 'entries' => $form->entries_count, 'unread' => $form->unread_count, 'open' => $form->open];
+        return [
+            'told' => User::whereIn('id', $form->notify ?? [])->orderBy('name')->pluck('name')->concat($form->automations['also'] ?? [])->implode(', ') ?: __('Nobody'),'name' => $form->name, 'code' => "[form:{$form->slug}]", 'entries' => $form->entries_count, 'unread' => $form->unread_count, 'open' => $form->open];
     }
 
     protected function headerActions(): array
@@ -385,5 +386,10 @@ class FormsController extends ListController
         $data['drafts'] = ($data['members'] ?? false) && ($data['drafts'] ?? false);
 
         return Arr::except($data, ['reply', 'second', 'routes', 'webhook', 'also']);
+    }
+
+    protected function about(): ?string
+    {
+        return __('Forms people fill in, what they sent, and who is told.');
     }
 }

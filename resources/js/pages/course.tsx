@@ -29,6 +29,9 @@ export default function CourseEditor({ categories, title, id, currency, view, ma
     const [picture, setPicture] = useState(image);
     const [picking, setPicking] = useState(false);
     const [language, setLanguage] = useState('en');
+    // A saved course opens on its lessons, which is what is worked on; a new one on its details.
+    const [part, setPart] = useState<'lessons' | 'work' | 'details'>(() => (id ? ((sessionStorage.getItem('course-part') as 'lessons') ?? 'lessons') : 'details'));
+    const show = (next: 'lessons' | 'work' | 'details') => { setPart(next); sessionStorage.setItem('course-part', next); };
     const [removing, setRemoving] = useState<Lesson | null>(null);
     const [dropping, setDropping] = useState<{ id: number; title: string } | null>(null);
     const words = form.data.translations[language];
@@ -44,7 +47,7 @@ export default function CourseEditor({ categories, title, id, currency, view, ma
     };
 
     return (
-        <div className="grid max-w-3xl gap-6">
+        <div className="grid max-w-3xl gap-4">
             <form onSubmit={save} className="grid gap-4">
                 <Head title={title} />
                 <LeaveGuard dirty={form.isDirty} />
@@ -55,6 +58,15 @@ export default function CourseEditor({ categories, title, id, currency, view, ma
                     {view && <Button asChild variant="outline"><a href={view} target="_blank" rel="noreferrer">{__('View')}</a></Button>}
                     <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
                 </div>
+                {id && (
+                    <div role="tablist" className="flex flex-wrap gap-1 border-b">
+                        {([['lessons', `${__('Lessons')} (${lessons.length})`], ['work', `${__('Assignments and tests')} (${works.length})`], ['details', __('Course details')]] as const).map(([key, label]) => (
+                            <button key={key} type="button" role="tab" aria-selected={part === key} onClick={() => show(key)}
+                                className={'-mb-px border-b-2 px-3 py-2 text-sm ' + (part === key ? 'border-primary text-primary font-medium' : 'border-transparent')}>{label}</button>
+                        ))}
+                    </div>
+                )}
+                <div className={part === 'details' ? 'contents' : 'hidden'}>
                 <LanguageTabs languages={languages} value={language} onChange={setLanguage} />
                 {words && <Translated key={language} language={language} words={words} original={form.data} summary machine={machine} errors={errors}
                     onChange={(change) => form.setData((data) => ({ ...data, translations: { ...data.translations, [language]: { ...data.translations[language], ...change } } }))} />}
@@ -105,7 +117,7 @@ export default function CourseEditor({ categories, title, id, currency, view, ma
                     </Row>
                     <fieldset className="grid gap-1">
                         <legend className="mb-1 text-sm font-medium">{__('Who is told when work is handed in')}</legend>
-                        <p className="text-muted-foreground text-sm">{__('With nobody ticked, everyone who can mark is told.')}</p>
+                        <p className="text-muted-foreground text-sm">{__('With nobody ticked, everyone who can grade is told.')}</p>
                         {staff.map((one) => (
                             <Toggle key={one.id} label={one.name} checked={form.data.markers.includes(one.id)}
                                 onChange={(on) => form.setData('markers', on ? [...form.data.markers, one.id] : form.data.markers.filter((other) => other !== one.id))} />
@@ -120,8 +132,9 @@ export default function CourseEditor({ categories, title, id, currency, view, ma
                         onChange={(change) => form.setData((data) => ({ ...data, ...change }))} />
                     <Toggle label={__('Published')} help={__('Off keeps it from everyone but editors.')} checked={form.data.published} onChange={(value) => form.setData('published', value)} />
                 </div>
+                </div>
             </form>
-            <section className="grid gap-2">
+            <section className={part === 'lessons' || !id ? 'grid gap-2' : 'hidden'}>
                 <div className="flex flex-wrap items-center gap-2">
                     <h2 className="me-auto text-lg font-bold">{__('Lessons')}</h2>
                     {id && <Button asChild variant="outline"><Link href={`/admin/courses/${id}/lessons/create`}>{__('Add a lesson')}</Link></Button>}
@@ -139,7 +152,7 @@ export default function CourseEditor({ categories, title, id, currency, view, ma
                     ); }}
                 </Sortable>
             </section>
-            {id && (
+            {id && part === 'work' && (
                 <section className="grid gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                         <h2 className="me-auto text-lg font-bold">{__('Assignments and tests')}</h2>

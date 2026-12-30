@@ -29,7 +29,7 @@
                 <a href="{{ url('/admin/products/create') }}">{{ __('Product') }}</a>
             </div>
         </details>
-        @if ($waiting)<a href="{{ url('/admin/marking') }}">{{ __('To mark: :count', ['count' => $waiting]) }}</a>@endif
+        @if ($waiting)<a href="{{ url('/admin/marking') }}">{{ __('To grade: :count', ['count' => $waiting]) }}</a>@endif
         <span class="staff-who">{{ $staff->name }}</span>
     </nav>
     <script>

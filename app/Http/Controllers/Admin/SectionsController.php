@@ -80,4 +80,9 @@ class SectionsController extends SimpleController
 
         return $data;
     }
+
+    protected function about(): ?string
+    {
+        return __('The groups your posts are filed in.');
+    }
 }

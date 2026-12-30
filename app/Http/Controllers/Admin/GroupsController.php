@@ -78,4 +78,9 @@ class GroupsController extends SimpleController
     {
         $group->users()->sync($data['users'] ?? []);
     }
+
+    protected function about(): ?string
+    {
+        return __('People you handle together.');
+    }
 }

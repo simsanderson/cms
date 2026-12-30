@@ -277,4 +277,9 @@ class EventsController extends ListController
             'view' => $event->exists ? url("events/{$event->slug}") : null,
         ]);
     }
+
+    protected function about(): ?string
+    {
+        return __('What is coming up, and who has signed up.');
+    }
 }

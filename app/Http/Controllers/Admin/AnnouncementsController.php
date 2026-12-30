@@ -107,4 +107,9 @@ class AnnouncementsController extends SimpleController
     {
         return ['strip' => __('Strip above the header'), 'modal' => __('Pop-up')];
     }
+
+    protected function about(): ?string
+    {
+        return __('Notices shown across the top of the site or in a pop-up.');
+    }
 }

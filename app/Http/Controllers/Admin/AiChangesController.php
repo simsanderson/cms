@@ -119,4 +119,9 @@ class AiChangesController extends ListController
 
         return [$before === null ? __('None') : $tell($before), $after === null ? __('Removed') : $tell($after)];
     }
+
+    protected function about(): ?string
+    {
+        return __('Changes the Companion made, which you can undo.');
+    }
 }

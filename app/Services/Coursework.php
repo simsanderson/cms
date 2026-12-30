@@ -55,7 +55,7 @@ class Coursework
 
         $this->notifier->send(
             $chosen,
-            fn () => __('Work to mark'),
+            fn () => __('Work to grade'),
             fn () => __(':name handed in “:work” in :course.', ['name' => $submission->user->name, 'work' => $submission->work->title, 'course' => $course->title]),
             url('/admin/marking/'.$submission->id), kind: 'marking'
         );
@@ -68,7 +68,7 @@ class Coursework
 
         return $this->notifier->send(
             [$submission->user],
-            fn () => __('Your work has been marked'),
+            fn () => __('Your work has been graded'),
             fn () => trim(__('“:work”: :result', ['work' => $work->shown('title'), 'result' => $submission->statusLabel()])."\n".$submission->comment),
             url('/courses/'.$work->course->slug.'/work/'.$work->id), kind: 'marked'
         );

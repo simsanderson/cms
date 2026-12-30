@@ -198,4 +198,20 @@ class CoursesController extends ListController
             'view' => $course->exists ? url("courses/{$course->slug}") : null,
         ]);
     }
+
+    protected function filters(): array
+    {
+        $categories = Course::whereNotNull('category')->distinct()->orderBy('category')->pluck('category');
+
+        return [
+            'category' => ['label' => __('Category'), 'options' => $categories->mapWithKeys(fn (string $one) => [$one => $one])->all(),
+                'apply' => fn ($query, string $value) => $query->where('category', $value)],
+            'published' => $this->publishedFilter(),
+        ];
+    }
+
+    protected function about(): ?string
+    {
+        return __('Courses and their lessons.');
+    }
 }

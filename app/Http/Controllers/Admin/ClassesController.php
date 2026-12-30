@@ -251,4 +251,9 @@ class ClassesController extends SimpleController
 
         return min(max($date, $class->term->starts_on->toDateString()), $class->term->ends_on->toDateString());
     }
+
+    protected function about(): ?string
+    {
+        return __('Classes taught this term: who, when and who is registered.');
+    }
 }

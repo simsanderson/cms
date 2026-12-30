@@ -35,7 +35,7 @@ class Submission extends Model
     public function statusLabel(): string
     {
         return match ($this->status) {
-            'waiting' => __('Waiting to be marked'),
+            'waiting' => __('Waiting to be graded'),
             'passed' => __('Passed'),
             default => $this->work->kind === 'test' ? __('Not passed') : __('Needs more work'),
         };

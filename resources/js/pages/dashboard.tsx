@@ -1,20 +1,41 @@
 import { Head, Link, usePage } from '@inertiajs/react';
+import { ArrowRight, Plus } from 'lucide-react';
 import { __ } from '@/lib/words';
 import type { Shared } from '@/types';
 
-export default function Dashboard() {
-    const { user, menu } = usePage<Shared>().props;
-    const shortcuts = menu.flatMap((group) => group.items).filter((item) => item.url !== '/admin' && item.icon !== 'lock');
+type Props = { waiting: { label: string; url: string; count: number }[]; start: { label: string; url: string }[] };
+
+export default function Dashboard({ waiting, start }: Props) {
+    const { user } = usePage<Shared>().props;
 
     return (
-        <>
+        <div className="grid gap-8">
             <Head title={__('Dashboard')} />
             <h1 className="text-2xl font-bold">{__('Welcome, :name', { name: user?.name ?? '' })}</h1>
-            <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {shortcuts.map((item) => (
-                    <Link key={item.url} href={item.url} className="bg-card hover:bg-accent rounded-xl border p-4 font-medium">{item.label}</Link>
-                ))}
-            </div>
-        </>
+            <section className="grid gap-3">
+                <h2 className="text-lg font-semibold">{__('Waiting for you')}</h2>
+                {waiting.length === 0 ? <p className="text-muted-foreground">{__('Nothing is waiting. All caught up.')}</p> : (
+                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                        {waiting.map((one) => (
+                            <Link key={one.url} href={one.url} className="bg-card hover:border-primary group flex items-center gap-4 rounded-xl border p-4">
+                                <span className="text-primary text-3xl font-bold tabular-nums">{one.count}</span>
+                                <span className="me-auto font-medium">{one.label}</span>
+                                <ArrowRight className="text-muted-foreground group-hover:text-primary size-4" />
+                            </Link>
+                        ))}
+                    </div>
+                )}
+            </section>
+            {start.length > 0 && (
+                <section className="grid gap-3">
+                    <h2 className="text-lg font-semibold">{__('Start something')}</h2>
+                    <div className="flex flex-wrap gap-2">
+                        {start.map((one) => (
+                            <Link key={one.url} href={one.url} className="bg-card hover:bg-accent flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium"><Plus className="size-4" />{one.label}</Link>
+                        ))}
+                    </div>
+                </section>
+            )}
+        </div>
     );
 }

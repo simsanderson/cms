@@ -255,4 +255,15 @@ class OrdersController extends ListController
 
         return redirect('/admin/orders');
     }
+
+    protected function filters(): array
+    {
+        return ['status' => ['label' => __('Status'), 'options' => ['paid' => __('Paid'), 'sent' => __('Sent'), 'held' => __('Held by PayPal'), 'new' => __('Not paid'), 'cancelled' => __('Cancelled')],
+            'apply' => fn ($query, string $value) => $query->where('status', $value)]];
+    }
+
+    protected function about(): ?string
+    {
+        return __('Everything bought on the site. Open one to send it or refund it.');
+    }
 }

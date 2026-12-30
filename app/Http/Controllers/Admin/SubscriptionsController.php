@@ -68,4 +68,9 @@ class SubscriptionsController extends ListController
 
         return back();
     }
+
+    protected function about(): ?string
+    {
+        return __('Who pays to watch the video library.');
+    }
 }
