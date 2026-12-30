@@ -6,7 +6,6 @@ use App\Models\Course;
 use App\Models\CourseQuestion;
 use App\Models\User;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 
 /**
@@ -51,8 +50,13 @@ class QuestionImport
                 continue;
             }
 
-            $user = $users->get(mb_strtolower(trim($one['author_email'] ?? '')));
-            $staff = $root !== null && ($user ? Gate::forUser($user)->allows('mark') || $user->id !== $root->user_id : true);
+            // Their number there, where an earlier import tied it to an account; else their address, which some
+            // gave as their name.
+            $number = $one['author'] ?? 0;
+            $known = $number ? ImportKeys::get('person', $number) ?? ImportKeys::get('member', $number) : null;
+            $user = $known ? User::find($known) : $users->get(mb_strtolower(trim(($one['author_email'] ?? '') ?: ($one['author_name'] ?? ''))));
+            // Anyone under a question who did not ask it answers it.
+            $staff = $root !== null && $this->who($one) !== $this->who($top);
             $at = CarbonImmutable::parse($one['date_gmt'], 'UTC')->setTimezone(config('app.timezone'));
 
             $new = new CourseQuestion;
@@ -69,6 +73,11 @@ class QuestionImport
         }
 
         return compact('added', 'had');
+    }
+
+    private function who(array $comment): int|string
+    {
+        return ($comment['author'] ?? 0) ?: mb_strtolower($comment['author_email'] ?? '');
     }
 
     private function course(?array $theirs, int $old): ?Course
