@@ -243,6 +243,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::post('/certificates/{id}/restore', [CertificatesController::class, 'restore'])->whereNumber('id');
         Route::delete('/certificates/{id}', [CertificatesController::class, 'destroy'])->whereNumber('id');
         Route::get('/applications', [ApplicationsController::class, 'index']);
+        Route::get('/applications/{id}', [ApplicationsController::class, 'show'])->whereNumber('id');
         Route::post('/applications/{id}/approve', [ApplicationsController::class, 'approve'])->whereNumber('id');
         Route::post('/applications/{id}/decline', [ApplicationsController::class, 'decline'])->whereNumber('id');
         Route::resource('enrollments', EnrollmentsController::class)->only(['index', 'store', 'destroy'])->parameters(['enrollments' => 'id']);

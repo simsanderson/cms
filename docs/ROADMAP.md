@@ -183,7 +183,7 @@ Read this before starting work.
 
 ### Migration (owner: after the system is built)
 - [ ] 134.39 The video library uses the lessons' own videos, one place to edit, no second copy (owner, again 2026-12-30)
-- [ ] 134.40 An application can be opened and read before it is answered (owner, 2026-12-30)
+- [x] 134.40 An application can be opened and read before it is answered; pressing a row on any list opens it (owner, 2026-12-30)
 - [ ] 134. Rebuild an existing WordPress site in full here, with its pages, posts, media, members and the numbers they already have, forms, events and store (owner, 2026-12-26)
   - [x] 134.1 A copy being worked on is safe: hidden from search engines, and mail goes to staff only
   - [x] 134.2 Bring over media, pages and menus, rebuilding builder pages as blocks that look like the old ones (reopened 2026-12-29: the design had not been carried over)

@@ -27,7 +27,7 @@ test('a term, a class, registration with seats and a waiting list, and attendanc
     $this->actingAs($editor)->post('/admin/settings/academy', ['on' => true])->assertForbidden();
     $this->actingAs(person(Role::Owner, true))->post('/admin/settings/academy', ['on' => true])->assertRedirect();
 
-    $this->actingAs($editor)->post('/admin/academy/terms', ['name' => 'Fall', 'starts_on' => now()->subDay()->toDateString(), 'ends_on' => now()->addMonth()->toDateString()])->assertSessionHasNoErrors();
+    $this->actingAs($editor)->post('/admin/academy/terms', ['name' => 'Fall', 'starts_on' => now()->subDay()->toDateString(), 'ends_on' => now()->addMonth()->toDateString()])->assertRedirect()->assertSessionHasNoErrors();
     $term = Term::sole();
     $this->actingAs($editor)->post('/admin/academy/classes', ['term_id' => $term->id, 'course_id' => $course->id, 'teachers' => [(string) $teacher->id], 'days' => ['mon', 'wed'], 'starts_at' => '09:00', 'ends_at' => '10:30', 'seats' => 1, 'credits' => 3, 'published' => true])->assertSessionHasNoErrors();
     $class = SchoolClass::sole();

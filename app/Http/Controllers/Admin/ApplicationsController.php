@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Models\Application;
+use App\Models\Enrollment;
+use App\Models\FormEntry;
 use App\Services\Admissions;
 use App\Support\Act;
 use App\Support\Field;
@@ -10,6 +12,7 @@ use App\Support\Notice;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 class ApplicationsController extends ListController
 {
@@ -63,12 +66,50 @@ class ApplicationsController extends ListController
     protected function actions(Model $one): array
     {
         return [
+            Act::go(__('Open'), "/admin/applications/{$one->id}"),
+            ...$this->answers($one),
+        ];
+    }
+
+    /** @return list<array<string, mixed>|null> */
+    private function answers(Model $one): array
+    {
+        return [
             $one->status !== 'approved' ? Act::send(__('Approve'), "/admin/applications/{$one->id}/approve") : null,
             $one->status !== 'declined' ? Act::form(__('Decline'), "/admin/applications/{$one->id}/decline", [
                 Field::make('about', __('What happens'), 'note', help: __('They are told by email that it was not approved.')),
                 Field::make('reason', __('What to tell them (optional)'), 'textarea'),
             ], ['reason' => ''], submit: __('Decline')) : null,
         ];
+    }
+
+    /** Everything known about who is asking, to be read before answering. */
+    public function show(Request $request, int $id)
+    {
+        $one = Application::with(['user', 'course', 'program'])->findOrFail($id);
+        $user = $one->user;
+        $said = fn (?array $answers, string $base) => collect($answers)->map(fn (array $answer) => [
+            'label' => $answer['label'], 'value' => (string) $answer['value'],
+            'url' => isset($answer['file']) ? "$base/{$answer['key']}" : null,
+        ])->values();
+        // Forms sent with their address, for those who may read forms.
+        $forms = $request->user()->can('content')
+            ? FormEntry::with('form')->where('answers', 'like', '%'.addcslashes(json_encode($user->email), '%_\\').'%')->latest('id')->limit(20)->get()
+            : collect();
+
+        return Inertia::render('application', [
+            'title' => __('Application'),
+            'applied' => $one->what()->title, 'status' => $one->statusLabel(), 'note' => $one->note,
+            'at' => $one->created_at->translatedFormat('j F Y'),
+            'person' => ['name' => $user->name, 'email' => $user->email, 'since' => __('Account made :date', ['date' => $user->created_at->translatedFormat('j F Y')])],
+            'answers' => $said($user->answers, "/admin/users/{$user->id}/files"),
+            'forms' => $forms->map(fn (FormEntry $entry) => [
+                'id' => $entry->id, 'name' => $entry->form->name, 'at' => $entry->created_at->translatedFormat('j F Y'),
+                'answers' => $said($entry->answers, "/admin/forms/{$entry->form_id}/entries/{$entry->id}/files"),
+            ])->values(),
+            'courses' => Enrollment::running()->where('user_id', $user->id)->with('course')->get()->pluck('course.title')->filter()->unique()->values(),
+            'actions' => array_values(array_filter($this->answers($one))),
+        ]);
     }
 
     public function approve(Request $request, int $id, Admissions $admissions)

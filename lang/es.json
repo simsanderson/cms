@@ -2745,5 +2745,9 @@
     "Academy": "Academia",
     "For a site that runs a school: terms, classes, registration and attendance. It adds an Academy group to the menu, and students register at /academy.": "Para un sitio con una escuela: períodos, clases, inscripción y asistencia. Agrega el grupo Academia al menú, y los estudiantes se inscriben en /academy.",
     "Use the academy": "Usar la academia",
-    "Off hides it. Nothing already entered is lost.": "Apagada se oculta. No se pierde nada de lo ya ingresado."
+    "Off hides it. Nothing already entered is lost.": "Apagada se oculta. No se pierde nada de lo ya ingresado.",
+    "Already enrolled in: :list": "Ya está inscrito en: :list",
+    "They sent nothing with this application.": "No envió nada con esta solicitud.",
+    "Account made :date": "Cuenta creada el :date",
+    "Application": "Solicitud"
 }

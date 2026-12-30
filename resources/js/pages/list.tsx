@@ -42,6 +42,17 @@ export default function List({ title, columns, rows, headerActions, searchable, 
 
     const sorted = (key: string) => `${path}?${new URLSearchParams({ ...(search ? { search } : {}), sort: key, direction: sort === key && direction === 'asc' ? 'desc' : 'asc' })}`;
 
+    // Pressing anywhere on a row opens it, as its Open or Edit button does.
+    const opens = (actions: Action[]) => actions.find((action) => action.href && !action.newTab)?.href;
+    const open = (event: React.MouseEvent<HTMLTableRowElement>, actions: Action[]) => {
+        const target = event.target as HTMLElement;
+        const href = opens(actions);
+        // Not its own buttons and links, nor a pop-up one of them opened, nor text being picked out.
+        if (href && event.currentTarget.contains(target) && !target.closest('a, button, input, label') && !window.getSelection()?.toString()) {
+            router.visit(href);
+        }
+    };
+
     return (
         <>
             <Head title={title} />
@@ -74,7 +85,7 @@ export default function List({ title, columns, rows, headerActions, searchable, 
                     <tbody>
                         {rows.length === 0 && <tr><td colSpan={columns.length + 1} className="text-muted-foreground p-6 text-center">{__('Nothing here yet.')}</td></tr>}
                         {rows.map((row) => (
-                            <tr key={row.id} className="border-b last:border-0">
+                            <tr key={row.id} className={`border-b last:border-0 ${opens(row.actions) ? 'hover:bg-muted/50 cursor-pointer' : ''}`} onClick={(event) => open(event, row.actions)}>
                                 {columns.map((column) => <td key={column.key} className="px-3 py-2 break-words whitespace-pre-line"><Cell value={row.cells[column.key]} /></td>)}
                                 <td className="px-3 py-1.5">
                                     <span className="flex justify-end gap-1">
