@@ -184,10 +184,9 @@ Read this before starting work.
 ### Migration (owner: after the system is built)
 - [ ] 134. Rebuild an existing WordPress site in full here, with its pages, posts, media, members and the numbers they already have, forms, events and store (owner, 2026-12-26)
   - [x] 134.1 A copy being worked on is safe: hidden from search engines, and mail goes to staff only
-  - [ ] 134.2 Bring over media, pages and menus, rebuilding builder pages as blocks that look like the old ones (reopened 2026-12-29: the design had not been carried over)
+  - [x] 134.2 Bring over media, pages and menus, rebuilding builder pages as blocks that look like the old ones (reopened 2026-12-29: the design had not been carried over)
     - [x] 134.2a A slideshow block for rotating banners
     - [x] 134.2b Builder pages come over as blocks that can be clicked and changed, with settings in the builder for the old look
-    - [ ] 134.2c Owner compares the pages; the members-only pages and editing a brought page in the builder are checked while signed in
   - [x] 134.3 Forms take a file upload, for sign-ups that ask for a document
   - [x] 134.4 Bring over products, their options and who may see them, past orders and events (reopened 2026-12-29: events came without their registration forms)
     - [x] 134.4a Forms can charge a price for each of a number asked for, offer paying later, and sit on an event
@@ -200,8 +199,6 @@ Read this before starting work.
   - [x] 134.5d Files larger than 20 MB can be added through the Media screen, as some sold files are (found 2026-12-29)
   - [x] 134.5e A Downloads block: files in folding groups, and the printable resources page rebuilt with it (reported 2026-12-29)
   - [x] 134.5f The training page rebuilt with its videos, which did not come over (found 2026-12-29)
-  - [ ] 134.6 Old web addresses lead to the new ones (waits for the switch, owner 2026-12-29)
-  - [ ] 134.7 The shop takes cards through PayPal, not Square (owner, 2026-12-29)
   - [x] 134.8 Visitor statistics with the site's own measurement number
   - [x] 134.8a The first site: the agreement people accept at sign-up, partner descriptions and links that led to the home page are restored (found 2026-12-29)
   - [x] 134.8b The first site's shop: flat rate for banners, local pickup, USPS services and the old tax rates by ZIP; the old quantity rule was empty (2026-12-29; USPS keys are the owner's to enter)
@@ -210,7 +207,7 @@ Read this before starting work.
     - [ ] 134.9a Its media, pages, menus and events
     - [x] 134.9b Its courses with their parts, lessons, tests, questions and assignments
     - [ ] 134.9c Its membership plans, one-time and recurring, and which courses and videos each opens (programs and prices done; payment plans done; lessons held by order or days done, none had a release date)
-    - [ ] 134.9d Its students with their plans, enrollments, progress and results, telling nobody (done; lesson ticks came from the user export)
+    - [ ] 134.9d Its students with their plans, enrollments, progress and results, telling nobody (done; lesson ticks came from the user export) (reopened 2026-12-30: enrollments never checked; the old site lists 463, this one holds 79 plus program places)
     - [ ] 134.9e Its pages rebuilt as blocks that look like the old ones
   - [x] 134.10 Signed-in staff see a thin bar on the public site: edit what is on screen, add something new, open the admin (owner, 2026-12-29)
   - [x] 134.11 Drop-down and phone menus wear the header's colours and the theme's (reported 2026-12-29)
@@ -235,6 +232,10 @@ Read this before starting work.
   - [x] 134.30 Pop-ups: the getting-started video is on the home page; the other two had no button that opened them (2026-12-29)
   - [x] 134.31 Mailing lists: registered users are all members; the certification students are a group (2026-12-29)
   - [ ] 134.32 The video library keeps what each member has watched; the old ticks for it had nowhere to go (found 2026-12-29)
+  - [ ] 134.33 Final copy at the switch: one run that brings only what is new or changed on the old sites since the first copy, without doubling anything (courses would be doubled today), keeping the work done here (asked 2026-12-30)
+  - [ ] 134.34 The training school's payment history: 407 payments there, none here (found 2026-12-30)
+  - [ ] 134.35 The training school's course questions and answers, 20 there (found 2026-12-30)
+  - [ ] 134.36 The training school's two practicum counselee records (found 2026-12-30)
 
 ### Testing by the owner (after building, and after the first site is rebuilt: owner, 2026-12-28)
 - [ ] 135. Owner runs the setup wizard on a fresh test site
@@ -250,3 +251,6 @@ Read this before starting work.
 - [ ] 145. Owner tries the companion with a real OpenRouter key: a content change, a restyle, a piece of code, one change on a second site of a circle, and undoing each (129, 130, 131)
 - [ ] 146. Owner makes an app icon and a picture with a real OpenRouter key, and keeps one (132)
 - [ ] 147. Owner connects Claude to a live site with a personal key and has it make a change, then undoes it (133)
+- [ ] 148. Owner compares the rebuilt pages with the old ones; the members-only pages and editing a brought page in the builder are checked while signed in (was 134.2c)
+- [ ] 149. At the switch: old web addresses are tried and lead to the new ones (was 134.6)
+- [ ] 150. Owner enters PayPal keys and pays for a shop order by card (was 134.7; the checkout uses PayPal, not Square)
