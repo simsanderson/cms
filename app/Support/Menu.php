@@ -52,6 +52,11 @@ class Menu
                 $item('content', __('Programs'), '/admin/programs', 'layers'),
                 $item('content', __('Videos'), '/admin/videos', 'video'),
             ]],
+            // Only where the site runs a school.
+            [__('Academy'), \App\Services\Academy::on() ? [
+                $item('mark', __('Classes'), '/admin/academy/classes', 'graduation'),
+                $item('content', __('Terms'), '/admin/academy/terms', 'calendar'),
+            ] : []],
             [__('People'), [
                 $item('users', __('Users'), '/admin/users', 'users'),
                 $item('users', __('Groups'), '/admin/groups', 'building'),

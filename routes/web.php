@@ -100,6 +100,11 @@ Route::match(['get', 'post'], '/membership/{id}/join', [MembershipController::cl
 Route::get('/programs', [ProgramController::class, 'index']);
 Route::get('/programs/{slug}', [ProgramController::class, 'show']);
 Route::get('/certificate/{code}', [CertificateController::class, 'show'])->where('code', '[A-Za-z0-9]+')->middleware('throttle:60,1');
+Route::middleware([\App\Http\Middleware\AcademyOn::class, 'auth'])->group(function () {
+    Route::get('/academy', [\App\Http\Controllers\AcademyController::class, 'index']);
+    Route::post('/academy/{id}/register', [\App\Http\Controllers\AcademyController::class, 'register'])->whereNumber('id')->middleware('throttle:20,1');
+    Route::post('/academy/{id}/drop', [\App\Http\Controllers\AcademyController::class, 'drop'])->whereNumber('id')->middleware('throttle:20,1');
+});
 Route::get('/courses', [CourseController::class, 'index']);
 Route::get('/courses/{slug}', [CourseController::class, 'show']);
 Route::match(['get', 'post'], '/courses/{slug}/apply', [EnrollController::class, 'applyCourse'])->middleware(['auth', 'throttle:10,1']);

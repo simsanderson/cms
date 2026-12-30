@@ -91,6 +91,7 @@ class SettingsController extends Controller
             'certificate' => $user->can('users') ? $this->certificate() : null,
             'library' => $user->can('users') ? $this->library() : null,
             'sermons' => $user->can('users') ? $this->sermons() : null,
+            'academy' => $user->can('users') ? ['on' => \App\Services\Academy::on()] : null,
             'mail' => $user->can('owner') ? $this->mailValues() : null,
             'copy' => $user->can('owner') && CopyMode::on(),
             'templates' => $user->can('users') ? $this->templates() : null,
@@ -499,6 +500,14 @@ class SettingsController extends Controller
         }
 
         Setting::saveGroup('ads', $saved);
+        Notice::success(__('Saved'));
+
+        return back();
+    }
+
+    public function saveAcademy(Request $request)
+    {
+        Setting::saveGroup('academy', $request->validate(['on' => ['required', 'boolean']]));
         Notice::success(__('Saved'));
 
         return back();

@@ -147,6 +147,7 @@
             </ul>
             </section>
         @endif
+            @if (\App\Services\Academy::on())@include('academy.account')@endif
             <section class="card-box" id="orders">
         <h2>{{ __('My orders') }}</h2>
         @if ($orders->isEmpty())

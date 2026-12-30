@@ -29,6 +29,7 @@ type Props = {
     library: LibraryValues | null;
     sermons: SermonValues | null;
     tab: string;
+    academy: { on: boolean } | null;
     templates: { key: string; label: string; changed: boolean; drafted: boolean; history: Version[]; at: string | null }[] | null;
     stickyHeader: boolean;
     statistics: { number: string } | null;
@@ -743,6 +744,20 @@ type SermonValues = {
     defaults: Record<'name' | 'speaker' | 'passage' | 'series' | 'service', string>; address: string;
 };
 
+function AcademyTab({ academy }: { academy: { on: boolean } }) {
+    const form = useForm({ on: academy.on });
+
+    return (
+        <Card>
+            <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/academy', { preserveScroll: true }); }}>
+                <p className="text-muted-foreground text-sm">{__('For a site that runs a school: terms, classes, registration and attendance. It adds an Academy group to the menu, and students register at /academy.')}</p>
+                <Toggle label={__('Use the academy')} help={__('Off hides it. Nothing already entered is lost.')} checked={form.data.on} onChange={(on) => form.setData('on', on)} />
+                <div><Button type="submit" disabled={form.processing}>{__('Save')}</Button></div>
+            </form>
+        </Card>
+    );
+}
+
 function SermonsTab({ sermons }: { sermons: SermonValues }) {
     const form = useForm({
         name: sermons.name, speaker: sermons.speaker, passage: sermons.passage, series: sermons.series, service: sermons.service,
@@ -899,7 +914,7 @@ function UpdatesTab({ updates }: { updates: NonNullable<Props['updates']> }) {
     );
 }
 
-export default function Settings({ copy, sermons, library, certificate, store, stickyHeader, templates, appearance, ads, newsletter, icon, statistics, github, exposed, tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
+export default function Settings({ academy, copy, sermons, library, certificate, store, stickyHeader, templates, appearance, ads, newsletter, icon, statistics, github, exposed, tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
     const tabs = [
         ['notifications', __('Notifications'), true],
         ['appearance', __('Appearance'), appearance !== null],
@@ -908,6 +923,7 @@ export default function Settings({ copy, sermons, library, certificate, store, s
         ['certificates', __('Certificates'), certificate !== null],
         ['library', __('Video library'), library !== null],
         ['sermons', sermons?.name || sermons?.defaults.name || '', sermons !== null],
+        ['academy', __('Academy'), academy !== null],
         ['ads', __('Ads'), ads !== null],
         ['newsletter', __('Newsletter'), newsletter !== null],
         ['icon', __('Name and icon'), icon !== null],
@@ -949,6 +965,7 @@ export default function Settings({ copy, sermons, library, certificate, store, s
             {current === 'ads' && ads && <AdsTab ads={ads} />}
             {current === 'newsletter' && newsletter && <NewsletterTab newsletter={newsletter} />}
             {current === 'certificates' && certificate && <CertificatesTab certificate={certificate} />}
+            {current === 'academy' && academy && <AcademyTab academy={academy} />}
             {current === 'library' && library && <LibraryTab library={library} />}
             {current === 'sermons' && sermons && <SermonsTab sermons={sermons} />}
             {current === 'icon' && icon && <IconTab icon={icon} />}

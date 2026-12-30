@@ -182,6 +182,8 @@ Read this before starting work.
 - [x] 133. MCP, within a user's permissions
 
 ### Migration (owner: after the system is built)
+- [ ] 134.39 The video library uses the lessons' own videos, one place to edit, no second copy (owner, again 2026-12-30)
+- [ ] 134.40 An application can be opened and read before it is answered (owner, 2026-12-30)
 - [ ] 134. Rebuild an existing WordPress site in full here, with its pages, posts, media, members and the numbers they already have, forms, events and store (owner, 2026-12-26)
   - [x] 134.1 A copy being worked on is safe: hidden from search engines, and mail goes to staff only
   - [x] 134.2 Bring over media, pages and menus, rebuilding builder pages as blocks that look like the old ones (reopened 2026-12-29: the design had not been carried over)
@@ -270,7 +272,7 @@ Read this before starting work.
 
 ### Academy and seminary (owner, 2026-12-30; for later sites, so it holds up neither the switch nor its testing)
 - [ ] 153. An academy module a site can turn on, building on courses, programs and payments ([plan](ACADEMY.md), waiting for the owner's yes)
-  - [ ] 153.1 Terms and classes: what is taught when, who teaches it, who is registered, attendance
+  - [x] 153.1 Terms and classes: what is taught when, who teaches it, who is registered, attendance
   - [ ] 153.2 Assignments, tests, grades for each class and term, and a transcript
   - [ ] 153.3 Tuition and fees: charged by term or credit, paid at once or in set payments, with what is owed shown to student and staff
   - [ ] 153.4 Dorms: buildings, rooms and beds, and who is assigned where for each term

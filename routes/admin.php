@@ -26,6 +26,8 @@ use App\Http\Controllers\Admin\PostsController;
 use App\Http\Controllers\Admin\CoursesController;
 use App\Http\Controllers\Admin\LessonsController;
 use App\Http\Controllers\Admin\MarkingController;
+use App\Http\Controllers\Admin\ClassesController;
+use App\Http\Controllers\Admin\TermsController;
 use App\Http\Controllers\Admin\QuestionsController;
 use App\Http\Controllers\Admin\ApplicationsController;
 use App\Http\Controllers\Admin\EnrollmentsController;
@@ -79,6 +81,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::post('/settings/certificate', [SettingsController::class, 'saveCertificate']);
         Route::post('/settings/library', [SettingsController::class, 'saveLibrary']);
         Route::post('/settings/sermons', [SettingsController::class, 'saveSermons']);
+        Route::post('/settings/academy', [SettingsController::class, 'saveAcademy']);
         Route::post('/settings/store', [SettingsController::class, 'saveStore']);
         Route::post('/settings/languages', [SettingsController::class, 'addLanguage']);
         Route::put('/settings/languages/site', [SettingsController::class, 'siteLanguage']);
@@ -161,6 +164,21 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::post('/products/{id}/history/{revision}', [HistoryController::class, 'restore'])->whereNumber(['id', 'revision']);
     });
 
+    Route::middleware(\App\Http\Middleware\AcademyOn::class)->prefix('academy')->group(function () {
+        Route::middleware('can:mark')->group(function () {
+            Route::get('/classes', [ClassesController::class, 'index']);
+            Route::get('/classes/{id}', [ClassesController::class, 'show'])->whereNumber('id');
+            Route::post('/classes/{id}/attendance', [ClassesController::class, 'attendance'])->whereNumber('id');
+        });
+        Route::middleware('can:content')->group(function () {
+            Route::post('/classes', [ClassesController::class, 'store']);
+            Route::put('/classes/{id}', [ClassesController::class, 'update'])->whereNumber('id');
+            Route::delete('/classes/{id}', [ClassesController::class, 'destroy'])->whereNumber('id');
+            Route::post('/classes/{id}/students', [ClassesController::class, 'add'])->whereNumber('id');
+            Route::delete('/classes/{id}/students/{place}', [ClassesController::class, 'remove'])->whereNumber(['id', 'place']);
+            Route::resource('terms', TermsController::class)->only('index', 'store', 'update', 'destroy')->parameters(['terms' => 'id']);
+        });
+    });
     Route::middleware('can:mark')->group(function () {
         Route::get('/questions', [QuestionsController::class, 'index']);
         Route::get('/questions/{id}', [QuestionsController::class, 'show'])->whereNumber('id');

@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class Page extends Model
 {
     /** Addresses the system itself uses, so no page may take them. */
-    public const RESERVED = ['admin', 'api', 'setup', 'up', 'livewire', 'storage', 'vendor', 'css', 'js', 'fonts', 'language', 'account', 'menus', 'offline', 'register', 'app-manifest', 'admin-manifest', 'push-subscription', 'blog', 'blogs', 'form', 'invite', 'uploads', 'private', 'build', 'app-icons', 'search', 'shop', 'cart', 'checkout', 'order', 'courses', 'programs', 'my-work', 'library', 'events', 'membership', 'certificate', 'feed', 'ad', 'newsletter', 'custom'];
+    public const RESERVED = ['admin', 'api', 'setup', 'up', 'livewire', 'storage', 'vendor', 'css', 'js', 'fonts', 'language', 'account', 'menus', 'offline', 'register', 'app-manifest', 'admin-manifest', 'push-subscription', 'blog', 'blogs', 'form', 'invite', 'uploads', 'private', 'build', 'app-icons', 'search', 'shop', 'cart', 'checkout', 'order', 'courses', 'programs', 'my-work', 'library', 'events', 'membership', 'certificate', 'feed', 'ad', 'newsletter', 'custom', 'academy'];
 
     /** @return list<string> those, and whatever the sermon section has been named. */
     public static function reserved(): array

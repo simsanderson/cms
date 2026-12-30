@@ -347,3 +347,9 @@ Take fresh exports from the old site into one folder, with a `final.json` naming
     php artisan cms:final-copy /path/to/folder
 
 Back up this site first. Running it again is safe.
+
+## Academy
+
+Settings, Academy turns it on. Under Academy, add a term, then classes in it (a course, its teachers, days, seats). Students
+register at `/academy` (add it to a menu) and see their classes on My account. A full class has a waiting list. A teacher
+sees their own classes and takes attendance.
