@@ -247,6 +247,7 @@ Read this before starting work.
   - [x] 134.34 The training school's payment history: 407 payments there, none here (found 2026-12-30; done 2026-12-30: 191 taken payments brought over as past orders, 4 of them given back; free joinings and tries never paid are left out)
   - [ ] 134.35 The training school's course questions and answers, 20 there (found 2026-12-30)
   - [ ] 134.36 The training school's two practicum counselee records (found 2026-12-30)
+  - [ ] 134.38 Before the switch: the old school site still has 4 PayPal subscriptions billing; decide how each is moved or ended, so nobody is charged for access this site does not know about (found 2026-12-30)
 
 ### Testing by the owner (after building, and after the first site is rebuilt: owner, 2026-12-28)
 - [ ] 135. Owner runs the setup wizard on a fresh test site
