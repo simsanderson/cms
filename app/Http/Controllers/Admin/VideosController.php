@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Models\Lesson;
 use App\Models\Media;
 use App\Models\Video;
 use App\Services\FileAccess;
@@ -114,7 +115,8 @@ class VideosController extends ListController
             'body' => ['nullable', 'string', 'max:100000'],
             'speaker' => ['nullable', 'string', 'max:120'],
             'topic' => ['nullable', 'string', 'max:120'],
-            'video_url' => ['nullable', 'required_without:video_id', 'string', 'max:500', function (string $name, mixed $value, Closure $fail) {
+            'lesson_id' => ['nullable', 'integer', Rule::exists('lessons', 'id')->where(fn ($query) => $query->whereNotNull('video_url')->orWhereNotNull('video_id'))],
+            'video_url' => ['nullable', Rule::requiredIf(fn () => ! $request->filled('lesson_id') && ! $request->filled('video_id')), 'string', 'max:500', function (string $name, mixed $value, Closure $fail) {
                 if (! VideoLink::embed($value)) {
                     $fail(__('Use the address of a YouTube or Vimeo video.'));
                 }
@@ -130,11 +132,17 @@ class VideosController extends ListController
             'translations.*.title' => ['nullable', 'string', 'max:200'],
             'translations.*.body' => ['nullable', 'string', 'max:100000'],
         ], [
-            'video_url.required_without' => __('Give a link or choose a video file.'),
+            'video_url.required' => __('Give a link or choose a video file.'),
             'video_id.exists' => __('Choose a video file.'),
         ]);
 
+        // One place to keep it: the lesson's, where there is one.
+        if (! empty($data['lesson_id'])) {
+            $data['video_url'] = $data['video_id'] = null;
+        }
+
         $video->fill(array_diff_key($data, ['translations' => 1]));
+        $video->unsetRelation('lesson');
         $video->translations = CoursesController::translations($data, ['title', 'body']);
 
         // A public address to the file would let anyone watch it.
@@ -156,11 +164,14 @@ class VideosController extends ListController
             'title' => $video->exists ? $video->title : __('New video'),
             'id' => $video->id,
             'record' => [
-                'title' => $video->title ?? '', 'slug' => $video->slug ?? '', 'body' => $video->body ?? '', 'speaker' => $video->speaker ?? '',
-                'topic' => $video->topic ?? '', 'video_url' => $video->video_url ?? '', 'video_id' => $video->video_id, 'image_id' => $video->image_id,
+                'lesson_id' => $video->lesson_id, 'title' => $video->title ?? '', 'slug' => $video->slug ?? '', 'body' => $video->body ?? '', 'speaker' => $video->speaker ?? '',
+                'topic' => $video->topic ?? '', 'video_url' => $video->lesson_id ? '' : ($video->video_url ?? ''), 'video_id' => $video->lesson_id ? null : $video->video_id, 'image_id' => $video->image_id,
                 'published' => (bool) $video->published, 'translations' => CoursesController::words($video->translations),
             ],
-            'video' => $video->video?->only(['id', 'title', 'ext']),
+            'video' => $video->lesson_id ? null : $video->video?->only(['id', 'title', 'ext']),
+            'lessons' => Lesson::with('course')->where(fn ($query) => $query->whereNotNull('video_url')->orWhereNotNull('video_id'))->get()
+                ->map(fn (Lesson $lesson) => ['id' => $lesson->id, 'label' => $lesson->course->title.' › '.$lesson->title])
+                ->sortBy('label', SORT_NATURAL | SORT_FLAG_CASE)->values(),
             'image' => $video->image?->only(['id', 'title', 'thumb_url']),
             'topics' => $words('topic'),
             'speakers' => $words('speaker'),

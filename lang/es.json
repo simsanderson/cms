@@ -2749,5 +2749,9 @@
     "Already enrolled in: :list": "Ya está inscrito en: :list",
     "They sent nothing with this application.": "No envió nada con esta solicitud.",
     "Account made :date": "Cuenta creada el :date",
-    "Application": "Solicitud"
+    "Application": "Solicitud",
+    "Lesson video": "Video de lección",
+    "Plays that lesson's video. Change it in the lesson and it changes here too.": "Reproduce el video de esa lección. Cámbielo en la lección y cambiará aquí también.",
+    "None: this video is only in the library": "Ninguna: este video solo está en la videoteca",
+    "Edit the lesson": "Editar la lección"
 }

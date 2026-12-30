@@ -10,9 +10,11 @@ class Video extends Model
 {
     use HasTranslations;
 
-    protected $fillable = ['title', 'slug', 'body', 'speaker', 'topic', 'video_url', 'video_id', 'image_id', 'published'];
+    protected $fillable = ['title', 'slug', 'body', 'speaker', 'topic', 'video_url', 'video_id', 'image_id', 'published', 'lesson_id'];
 
-    protected $casts = ['published' => 'boolean', 'video_id' => 'integer', 'image_id' => 'integer'];
+    protected $casts = ['published' => 'boolean', 'video_id' => 'integer', 'image_id' => 'integer', 'lesson_id' => 'integer'];
+
+    protected $with = ['lesson:id,course_id,title,video_url,video_id'];
 
     public ?array $blocks = null;
 
@@ -34,6 +36,50 @@ class Video extends Model
     public function video(): BelongsTo
     {
         return $this->belongsTo(Media::class, 'video_id');
+    }
+
+    /** Where this is a lesson's video, it is kept there and nowhere else. */
+    public function lesson(): BelongsTo
+    {
+        return $this->belongsTo(Lesson::class);
+    }
+
+    public function getVideoUrlAttribute(?string $value): ?string
+    {
+        return $this->lesson_id ? $this->lesson?->video_url : $value;
+    }
+
+    public function getVideoIdAttribute($value): ?int
+    {
+        $id = $this->lesson_id ? $this->lesson?->video_id : $value;
+
+        return $id === null ? null : (int) $id;
+    }
+
+    /** Points each video that holds a copy of a lesson's video at that lesson. */
+    public static function linkLessons(): void
+    {
+        $key = fn (?string $url, $file) => $file ? "file $file" : (preg_match('~(?:youtu\.be/|[?&]v=|/embed/|/live/|/shorts/|vimeo\.com/(?:video/)?)([\w-]{6,})~', (string) $url, $found) ? $found[1] : trim((string) $url));
+        $lessons = [];
+
+        foreach (Lesson::orderByDesc('id')->get(['id', 'video_url', 'video_id']) as $lesson) {
+            if ($lesson->video_url || $lesson->video_id) {
+                // The first made wins where several courses teach with one video.
+                $lessons[$key($lesson->video_url, $lesson->video_id)] = $lesson->id;
+            }
+        }
+
+        foreach (static::whereNull('lesson_id')->get() as $video) {
+            if (($video->video_url || $video->video_id) && ($id = $lessons[$key($video->video_url, $video->video_id)] ?? null)) {
+                static::whereKey($video->id)->update(['lesson_id' => $id, 'video_url' => null, 'video_id' => null]);
+            }
+        }
+    }
+
+    /** Takes the lesson's video as its own, for when the lesson is going away. */
+    public function keepOwnCopy(): void
+    {
+        static::whereKey($this->id)->update(['video_url' => $this->video_url, 'video_id' => $this->video_id, 'lesson_id' => null]);
     }
 
     public function image(): BelongsTo

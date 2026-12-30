@@ -23,6 +23,12 @@ class Lesson extends Model
 
     public ?array $blocks = null;
 
+    protected static function booted(): void
+    {
+        // The library keeps what it showed.
+        static::deleting(fn (Lesson $lesson) => Video::where('lesson_id', $lesson->id)->get()->each->keepOwnCopy());
+    }
+
     public function course(): BelongsTo
     {
         return $this->belongsTo(Course::class);

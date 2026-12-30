@@ -11,6 +11,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** A course: lessons taken in order. */
 class Course extends Model
 {
+    protected static function booted(): void
+    {
+        // Its lessons go with it in the database, unannounced: the library keeps what it showed first.
+        static::deleting(fn (Course $course) => Video::whereIn('lesson_id', Lesson::where('course_id', $course->id)->select('id'))->get()->each->keepOwnCopy());
+    }
+
     use HasHistory;
 
     /** What history holds of it, and brings back. */

@@ -85,8 +85,8 @@ class AdsController extends SimpleController
             'spot' => ['required', Rule::in(array_keys(Ad::spots()))],
             'image_id' => ['required', Rule::exists('media', 'id')->where(fn ($query) => $query->where('type', 'like', 'image/%')->where('disk', '!=', 'local'))],
             'url' => ['required', 'url:http,https', 'max:500'],
-            'starts_on' => ['nullable', 'date'],
-            'ends_on' => ['nullable', 'date', 'after_or_equal:starts_on'],
+            'starts_on' => ['nullable', 'date_format:Y-m-d'],
+            'ends_on' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:starts_on'],
             'paused' => ['boolean'],
         ];
     }

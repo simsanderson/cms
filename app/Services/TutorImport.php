@@ -77,6 +77,9 @@ class TutorImport
             $this->gone();
         });
 
+        // A watching set holds the same videos the lessons do: keep them in one place.
+        Video::linkLessons();
+
         return ['counts' => $this->counts, 'left' => array_values(array_unique($this->old->left))];
     }
 

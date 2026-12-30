@@ -73,10 +73,10 @@ class TermsController extends SimpleController
     {
         return [
             'name' => ['required', 'string', 'max:120'],
-            'starts_on' => ['required', 'date'],
-            'ends_on' => ['required', 'date', 'after_or_equal:starts_on'],
-            'registration_opens' => ['nullable', 'date'],
-            'registration_closes' => ['nullable', 'date', 'after_or_equal:registration_opens'],
+            'starts_on' => ['required', 'date_format:Y-m-d'],
+            'ends_on' => ['required', 'date_format:Y-m-d', 'after_or_equal:starts_on'],
+            'registration_opens' => ['nullable', 'date_format:Y-m-d'],
+            'registration_closes' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:registration_opens'],
         ];
     }
 

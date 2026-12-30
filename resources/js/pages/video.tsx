@@ -1,6 +1,6 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import { useState } from 'react';
-import { Row, Toggle } from '@/components/field';
+import { boxed, Row, Toggle } from '@/components/field';
 import { MediaPicker, type Media } from '@/components/media-picker';
 import { RichText } from '@/components/rich-text';
 import { LanguageTabs, Translated, type Words } from '@/components/translated';
@@ -11,14 +11,16 @@ import { LeaveGuard } from '@/components/leave-guard';
 
 type Props = {
     title: string; id: number | null; view: string | null; machine: boolean; topics: string[]; speakers: string[];
-    record: { title: string; slug: string; body: string; speaker: string; topic: string; video_url: string; video_id: number | null; image_id: number | null; published: boolean; translations: Record<string, Words> };
+    lessons: { id: number; label: string }[];
+    record: { title: string; slug: string; body: string; speaker: string; topic: string; video_url: string; video_id: number | null; lesson_id: number | null; image_id: number | null; published: boolean; translations: Record<string, Words> };
     video: Pick<Media, 'id' | 'title' | 'ext'> | null; image: Pick<Media, 'id' | 'title' | 'thumb_url'> | null; languages: Record<string, string>;
 };
 
-export default function VideoEditor({ title, id, view, machine, topics, speakers, record, video, image, languages }: Props) {
+export default function VideoEditor({ title, id, view, machine, topics, speakers, record, video, image, languages, lessons }: Props) {
     const form = useForm(record);
     const [film, setFilm] = useState(video);
     const [still, setStill] = useState(image);
+    const lesson = lessons.find((one) => one.id === form.data.lesson_id);
     const [picking, setPicking] = useState<'video' | 'image' | null>(null);
     const [language, setLanguage] = useState('en');
     const words = form.data.translations[language];
@@ -60,6 +62,14 @@ export default function VideoEditor({ title, id, view, machine, topics, speakers
                 </Row>
                 {suggested('topic', __('Topic'), topics, __('Videos are grouped by topic on the site.'))}
                 {suggested('speaker', __('Speaker'), speakers)}
+                <Row label={__('Lesson video')} htmlFor="lesson_id" help={__('Plays that lesson\'s video. Change it in the lesson and it changes here too.')} error={errors.lesson_id}>
+                    <select id="lesson_id" className={boxed} value={form.data.lesson_id ?? ''} onChange={(e) => form.setData('lesson_id', e.target.value ? Number(e.target.value) : null)}>
+                        <option value="">{__('None: this video is only in the library')}</option>
+                        {lessons.map((one) => <option key={one.id} value={one.id}>{one.label}</option>)}
+                    </select>
+                    {lesson && <Link className="text-sm underline" href={`/admin/lessons/${lesson.id}/edit`}>{__('Edit the lesson')}</Link>}
+                </Row>
+                {!form.data.lesson_id && <>
                 <Row label={__('YouTube or Vimeo link')} htmlFor="video_url" error={errors.video_url}>
                     <Input id="video_url" type="url" value={form.data.video_url} onChange={(e) => form.setData('video_url', e.target.value.trim())} />
                 </Row>
@@ -70,6 +80,7 @@ export default function VideoEditor({ title, id, view, machine, topics, speakers
                         {film && <Button type="button" variant="ghost" onClick={() => { setFilm(null); form.setData('video_id', null); }}>{__('Remove')}</Button>}
                     </div>
                 </Row>
+                </>}
                 <Row label={__('Still picture')} error={errors.image_id}>
                     <div className="flex flex-wrap items-center gap-3">
                         {still && <img src={still.thumb_url ?? undefined} alt="" className="h-16 rounded-md border object-cover" />}
