@@ -229,7 +229,7 @@ Read this before starting work.
   - [x] 134.17 A sign-in page on the public site; signed-in people are not sent to the admin from sign-in or sign-up (reported 2026-12-29)
   - [x] 134.18 A long application can be what a site asks at sign-up, held for approval (owner, 2026-12-29)
   - [x] 134.19 The training school's certification page: course options two to a row, tighter spacing (owner, 2026-12-29)
-  - [ ] 134.20 Still missing on the training school's site: single classes bought on their own, the form for testing a new counselee, the remaining lecture videos (found 2026-12-29)
+  - [x] 134.20 Still missing on the training school's site: single classes bought on their own, the form for testing a new counselee, the remaining lecture videos (found 2026-12-29; done 2026-12-30: the full courses are sold singly at the old price, the practicum forms are on a members' page, the videos were copied earlier; card payment waits for the PayPal keys)
   - [x] 134.21 A long form can be saved and finished later, by signed-in people; forms can be for signed-in people only and can write to a second address they name (2026-12-29)
   - [x] 134.22 On phones the header's buttons stay on the top line (reported 2026-12-29)
   - [x] 134.23 Staff can email someone a password link, or copy one to hand over; old administrators come over as administrators (asked 2026-12-29)
