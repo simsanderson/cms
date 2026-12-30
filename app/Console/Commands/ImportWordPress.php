@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Services\CopyMode;
 use App\Services\MemberImport;
+use App\Services\QuestionImport;
 use App\Services\StoreImport;
 use App\Services\WordPressImport;
 use Illuminate\Console\Command;
@@ -14,7 +15,7 @@ class ImportWordPress extends Command
 {
     protected $signature = 'cms:import-wordpress {address : The old site, starting with https://}
         {--user= : A user there, to see what only they may} {--password-stdin : Read the application password from standard input}
-        {--only=media,pages,menus : What to bring: media, pages, menus, products, orders, events, members}
+        {--only=media,pages,menus : What to bring: media, pages, menus, products, orders, events, members, questions}
         {--number-field= : With members, the old account field that holds each member number} {--again : Write over pages brought before} {--page=* : Only these pages, by the name in their old address}';
 
     public function getDescription(): string
@@ -63,6 +64,10 @@ class ImportWordPress extends Command
             // Before orders, so each past order finds its account.
             if (in_array('members', $only, true)) {
                 $this->info(__('Members: :added brought, :had already here.', (new MemberImport($import))->members($this->option('number-field'))));
+            }
+
+            if (in_array('questions', $only, true)) {
+                $this->info(__('Questions and answers: :added brought, :had already here.', (new QuestionImport($import))->questions()));
             }
 
             if (array_intersect($only, ['products', 'orders', 'events'])) {

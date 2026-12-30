@@ -27,7 +27,7 @@ test('each person is written to in their own language, by the ways they left on'
 
 test('a person chooses their language and notices on their profile', function () {
     $user = person(Role::Editor);
-    $this->actingAs($user)->get('/admin/profile')->assertInertia(fn ($screen) => $screen->where('notices.0.kind', 'form')->has('notices', 8));
+    $this->actingAs($user)->get('/admin/profile')->assertInertia(fn ($screen) => $screen->where('notices.0.kind', 'form')->has('notices', 10));
 
     $this->put('/admin/profile/notices', ['language' => 'es', 'notices' => [['kind' => 'form', 'mail' => false, 'push' => true]]])->assertSessionHasNoErrors();
     expect($user->fresh()->only('locale', 'notices'))->toBe(['locale' => 'es', 'notices' => ['form' => ['mail' => false, 'push' => true]]])

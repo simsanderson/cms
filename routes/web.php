@@ -109,6 +109,7 @@ Route::match(['get', 'post'], '/programs/{slug}/enroll', [EnrollController::clas
 Route::get('/courses/{slug}/work/{work}', [WorkController::class, 'show'])->whereNumber('work');
 Route::post('/courses/{slug}/work/{work}', [WorkController::class, 'store'])->whereNumber('work')->middleware(['auth', 'throttle:10,1']);
 Route::get('/my-work/{submission}/file', [WorkController::class, 'file'])->middleware('auth');
+Route::post('/courses/{slug}/questions', [\App\Http\Controllers\CourseQuestionController::class, 'store'])->middleware(['auth', 'throttle:10,1']);
 Route::get('/courses/{slug}/{lesson}', [CourseController::class, 'lesson'])->whereNumber('lesson');
 Route::post('/courses/{slug}/{lesson}/finished', [CourseController::class, 'finished'])->whereNumber('lesson')->middleware(['auth', 'throttle:60,1']);
 Route::post('/courses/{slug}/{lesson}/watched', [CourseController::class, 'watched'])->whereNumber('lesson')->middleware(['auth', 'throttle:240,1']);

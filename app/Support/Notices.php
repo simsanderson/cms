@@ -24,7 +24,9 @@ class Notices
             'application' => Gate::forUser($user)->allows('content') ? __('Someone applies') : null,
             'marking' => Gate::forUser($user)->allows('mark') ? __('Work is handed in to mark') : null,
             'payments' => Gate::forUser($user)->allows('content') ? __('A payment plan or subscription needs a look') : null,
+            'question' => Gate::forUser($user)->allows('mark') ? __('A student asks a question') : null,
             'marked' => __('My work is marked'),
+            'answered' => __('My question is answered'),
             'certificate' => __('I earn a certificate'),
             'reminder' => __('An event I signed up for is coming'),
         ]);

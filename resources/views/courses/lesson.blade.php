@@ -50,6 +50,7 @@
                 </form>
             </details>
         @endauth
+        @include('courses.questions')
         <nav class="steps" aria-label="{{ __('Lessons') }}">
             @if ($before)<a class="prev" rel="prev" href="{{ url('/courses/'.$course->slug.'/'.$before->id) }}" title="{{ $before->shown('title') }}">← {{ __('Previous') }}</a>@else<span></span>@endif
             @auth

@@ -26,6 +26,7 @@ use App\Http\Controllers\Admin\PostsController;
 use App\Http\Controllers\Admin\CoursesController;
 use App\Http\Controllers\Admin\LessonsController;
 use App\Http\Controllers\Admin\MarkingController;
+use App\Http\Controllers\Admin\QuestionsController;
 use App\Http\Controllers\Admin\ApplicationsController;
 use App\Http\Controllers\Admin\EnrollmentsController;
 use App\Http\Controllers\Admin\AdsController;
@@ -161,6 +162,10 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
     });
 
     Route::middleware('can:mark')->group(function () {
+        Route::get('/questions', [QuestionsController::class, 'index']);
+        Route::get('/questions/{id}', [QuestionsController::class, 'show'])->whereNumber('id');
+        Route::post('/questions/{id}', [QuestionsController::class, 'answer'])->whereNumber('id');
+        Route::delete('/questions/{id}', [QuestionsController::class, 'destroy'])->whereNumber('id');
         Route::get('/marking', [MarkingController::class, 'index']);
         Route::get('/marking/{id}', [MarkingController::class, 'show'])->whereNumber('id');
         Route::put('/marking/{id}', [MarkingController::class, 'update'])->whereNumber('id');

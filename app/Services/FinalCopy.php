@@ -22,7 +22,7 @@ use RuntimeException;
  */
 class FinalCopy
 {
-    public const PARTS = ['media', 'pages', 'members', 'products', 'orders', 'events'];
+    public const PARTS = ['media', 'pages', 'members', 'products', 'orders', 'events', 'questions'];
 
     public function __construct(private WordPressImport $old) {}
 
@@ -78,6 +78,11 @@ class FinalCopy
             }
 
             $counts['courses'] = (new TutorImport($this->old))->run("$folder/".basename($plan['tutor']['export']), $tutor)['counts'];
+        }
+
+        // After the courses, so each question finds the one it was asked on.
+        if (in_array('questions', $only, true)) {
+            $counts['questions'] = (new QuestionImport($this->old))->questions();
         }
 
         if (isset($plan['payments'])) {

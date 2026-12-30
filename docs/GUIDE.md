@@ -316,6 +316,13 @@ a test site, then run `php artisan cms:import-tutor export.zip plan.json`. Video
 the video library. Lesson-by-lesson progress is not in Tutor's export: finished courses come over as finished.
 Delete the export and the plan file afterwards, as both name people.
 
+## Course questions
+
+A signed-in student can ask a question under a lesson, or on the course page. Only that student and staff see it. Staff
+answer under Learning, Questions; each side is told of the other by email and push, unless they turned that off.
+`cms:import-wordpress --only=questions --user=NAME` brings old Tutor LMS questions over.
+
+
 ## Certificates
 
 Tick **Gives a certificate** on a course or program. Each certificate has its own number and address. From that

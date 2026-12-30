@@ -22,6 +22,7 @@
                     <div class="card-box">@include('courses.curriculum')</div>
                 @endif
                 <p><a href="{{ url('/courses') }}">{{ __('All courses') }}</a></p>
+                @if ($open)@include('courses.questions', ['lesson' => null])@endif
             </div>
             <aside class="course-card card-box">
                 @if ($course->image)<img src="{{ $course->image->url }}" alt="">@endif
