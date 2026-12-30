@@ -2602,5 +2602,11 @@
     "We could not check that you are a person. Please send it again.": "No pudimos comprobar que es una persona. Envíelo otra vez.",
     "Turn on JavaScript to send this form.": "Active JavaScript para enviar este formulario.",
     "Sign-up form": "Formulario de registro",
-    "You already have an account.": "Ya tiene una cuenta."
+    "You already have an account.": "Ya tiene una cuenta.",
+    "Search the shop": "Buscar en la tienda",
+    "Sort by": "Ordenar por",
+    "Newest first": "Más recientes primero",
+    "Price: low to high": "Precio: de menor a mayor",
+    "Price: high to low": "Precio: de mayor a menor",
+    "Nothing matches that.": "Nada coincide."
 }

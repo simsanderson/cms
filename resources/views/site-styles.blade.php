@@ -140,8 +140,20 @@
         .price { font-weight: 600; }
         .price s { color: var(--color-muted); font-weight: 400; margin-inline-end: var(--space-2); }
         .price-large { font-size: 1.5rem; }
-        .shop-filter { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-bottom: var(--space-5); }
-        .shop-filter [aria-current] { font-weight: 600; text-decoration: none; }
+        .shop-find { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4); }
+        .shop-find input, .shop-find select, .shop-find button { font: inherit; padding: var(--space-2) .65rem; border: 1px solid var(--color-field-line); border-radius: var(--corner-small); background: var(--color-field); color: var(--color-text); }
+        .shop-find input { flex: 1 1 14rem; }
+        .shop-find button { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-on-accent); cursor: pointer; }
+        .shop-filter { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-5); }
+        .shop-filter a { padding: .3rem .8rem; border: 1px solid var(--color-line); border-radius: 2rem; text-decoration: none; color: var(--color-text); }
+        .shop-filter a:hover { border-color: var(--color-accent); }
+        .shop-filter a span { color: var(--color-muted); font-size: var(--text-tiny); }
+        .shop-filter [aria-current] { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-on-accent); }
+        .shop-filter [aria-current] span { color: inherit; }
+        /* Covers are shown whole, and a long description does not stretch its row. */
+        .shop.products li { display: flex; flex-direction: column; }
+        .shop.products img { object-fit: contain; background: #fff; border: 1px solid var(--color-line); border-radius: var(--corner-small); }
+        .shop.products li > p:not(.price) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; color: var(--color-muted); }
         .product-picture img { display: block; max-width: 100%; max-height: min(28rem, 60vh); width: auto; height: auto; margin-inline: auto; }
         .shop-pictures { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
         .shop-pictures img { width: 6rem; height: 6rem; object-fit: cover; }

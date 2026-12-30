@@ -221,6 +221,8 @@ Read this before starting work.
   - [ ] 134.14 Transferred students keep part-way lesson progress and their certificates: the Tutor export carries only completed courses and handed-in work (found 2026-12-29) (exact lesson ticks brought over 2026-12-29, the estimates replaced; certificates still to do)
     - [x] 134.14a A certificate prints on letter paper or as a numbered wallet card with a code to scan (owner, 2026-12-30)
     - [x] 134.14b Public forms check that a person is sending them, and a Sign-up form block puts the form on any page (owner, 2026-12-30)
+    - [x] 134.14c Shop search, sorting and category counts; product covers shown whole (owner, 2026-12-30)
+    - [ ] 134.14d The AI companion is on every page and can do everything an admin can, design included (owner, 2026-12-30)
   - [x] 134.15 A fuller staff bar; the builder has a way to the admin and the page; edit screens ask before unsaved changes are left (owner, 2026-12-29)
   - [ ] 134.16 History that shows what changed between two saves, and history for lessons, courses, products and events, not only pages and posts (owner asked 2026-12-29)
   - [x] 134.17 A sign-in page on the public site; signed-in people are not sent to the admin from sign-in or sign-up (reported 2026-12-29)

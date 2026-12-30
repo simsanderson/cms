@@ -29,7 +29,7 @@ function quiz(Course $course, array $more = []): Work
 test('a test with fixed answers marks itself, never says which was right, and counts the tries', function () {
     $work = quiz(courseForWork(), ['attempts' => 2]);
     $address = "/courses/grief/work/{$work->id}";
-    $this->get($address)->assertRedirect('/admin/login');
+    $this->get($address)->assertRedirect('/login');
     $this->actingAs(person(Role::Member))->get($address)->assertOk()->assertSee('Pick one')->assertDontSee('Zanzibar');
 
     $this->post($address, ['a' => ['q1' => '1']])->assertSessionHasErrors('a.q2');

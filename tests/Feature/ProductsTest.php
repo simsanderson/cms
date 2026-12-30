@@ -115,7 +115,7 @@ test('a product for registered people is kept from visitors, in the shop, by add
 
     $this->get('/shop')->assertOk()->assertSee('Bookmark')->assertDontSee('Study Bible')->assertDontSee('category=Books', false);
     $this->get('/search?q=margins')->assertDontSee('/shop/study-bible', false);
-    $this->get('/shop/study-bible')->assertRedirect(route('login'));
+    $this->get('/shop/study-bible')->assertRedirect('/login');
 
     $this->actingAs(person(Role::Member))->get('/shop')->assertSee('Study Bible')->assertSee('Bookmark');
     $this->get('/shop/study-bible')->assertOk()->assertSee('Wide margins.', false);

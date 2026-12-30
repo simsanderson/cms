@@ -24,6 +24,9 @@ class ProductList extends SiteBlock
 
     public function data(array $props): array
     {
-        return ['products' => Context::get('products'), 'categories' => Context::get('categories') ?? [], 'category' => Context::get('category')];
+        return [
+            'products' => Context::get('products'), 'categories' => Context::get('categories') ?? [], 'category' => Context::get('category'),
+            'total' => Context::get('total') ?? 0, 'search' => (string) Context::get('search'), 'sort' => Context::get('sort') ?? 'new',
+        ];
     }
 }

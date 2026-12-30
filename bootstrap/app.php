@@ -77,6 +77,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(ApplyUpdates::class);
         $middleware->append(LoadCustomCode::class);
         $middleware->encryptCookies(except: ['locale']);
+        // A visitor on the site signs in on the site's own page; the admin keeps its own.
+        $middleware->redirectGuestsTo(fn (Request $request) => url($request->is('admin', 'admin/*') ? '/admin/login' : '/login'));
         $middleware->web(append: \App\Http\Middleware\CheckCaptcha::class);
         // A changed password signs the account out everywhere else.
         $middleware->authenticateSessions();

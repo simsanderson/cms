@@ -13,7 +13,7 @@ class PrivateFileController extends Controller
     {
         if (! (new Audience(auth()->user()))->allows($media->audience)) {
             if (auth()->guest()) {
-                return redirect()->guest(route('login'));
+                return redirect()->guest(url('/login'));
             }
 
             abort_if(Audience::opening($media->audience)->isEmpty(), 403, __('This is for other members.'));

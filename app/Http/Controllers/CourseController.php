@@ -81,7 +81,7 @@ class CourseController extends Controller
 
         // Taken in order, and not there yet.
         if (! $may->contains($lesson)) {
-            return $user ? redirect('/courses/'.$course->slug) : redirect()->guest(route('login'));
+            return $user ? redirect('/courses/'.$course->slug) : redirect()->guest(url('/login'));
         }
 
         // So their own page can take them back to where they were.

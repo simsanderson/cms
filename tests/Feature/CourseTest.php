@@ -31,8 +31,8 @@ test('a lesson shows its words, video, audio and documents, to those the course 
     $address = "/courses/grief/{$lesson->id}";
 
     $this->get('/courses')->assertOk()->assertDontSee('Grief');
-    $this->get($address)->assertRedirect('/admin/login');
-    $this->get("{$address}/file/{$paper->id}")->assertRedirect('/admin/login');
+    $this->get($address)->assertRedirect('/login');
+    $this->get("{$address}/file/{$paper->id}")->assertRedirect('/login');
 
     $member = person(Role::Member);
     $this->actingAs($member)->get('/courses')->assertSee('Grief');

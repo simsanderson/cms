@@ -11,16 +11,31 @@ class ShopController extends Controller
 {
     use ReadsContent;
 
+    private const SORTS = ['new' => ['id', 'desc'], 'name' => ['title', 'asc'], 'low' => ['price', 'asc'], 'high' => ['price', 'desc']];
+
     public function index(Request $request)
     {
         $category = $request->query('category');
         $category = is_string($category) && $category !== '' ? $category : null;
+        $search = $request->query('q');
+        $search = is_string($search) ? mb_substr(trim($search), 0, 80) : '';
+        $sort = $request->query('sort');
+        $sort = is_string($sort) && isset(self::SORTS[$sort]) ? $sort : 'new';
+        $like = '%'.addcslashes($search, '%_\\').'%';
+
+        // How many are under each name, counted from what this visitor may see.
+        $all = $this->offered()->get(['category', 'also']);
+        $categories = $all->flatMap(fn (Product $one) => array_unique($one->categories()))->countBy()->sortKeys()->all();
 
         return view('shop.index', [
             'products' => $this->offered()->when($category, fn ($query) => $query->in($category))
-                ->with(['image', 'variants'])->latest('id')->simplePaginate(24)->withQueryString(),
-            'categories' => $this->offered()->get(['category', 'also'])->flatMap(fn (Product $one) => $one->categories())->unique()->sort()->values()->all(),
+                ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query->whereLike('title', $like)->orWhereLike('excerpt', $like)->orWhereLike('sku', $like)))
+                ->with(['image', 'variants'])->orderBy(...self::SORTS[$sort])->orderBy('id')->simplePaginate(24)->withQueryString(),
+            'categories' => $categories,
+            'total' => $all->count(),
             'category' => $category,
+            'search' => $search,
+            'sort' => $sort,
         ]);
     }
 

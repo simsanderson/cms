@@ -1,20 +1,33 @@
 @if ($products)
+    @if ($total > 1 || $search !== '')
+        <form class="shop-find" method="get" action="{{ url('shop') }}" role="search">
+            @if ($category)<input type="hidden" name="category" value="{{ $category }}">@endif
+            <input type="search" name="q" value="{{ $search }}" maxlength="80" placeholder="{{ __('Search the shop') }}" aria-label="{{ __('Search the shop') }}">
+            <select name="sort" aria-label="{{ __('Sort by') }}" onchange="this.form.submit()">
+                @foreach (['new' => __('Newest first'), 'name' => __('Name'), 'low' => __('Price: low to high'), 'high' => __('Price: high to low')] as $key => $label)
+                    <option value="{{ $key }}" @selected($sort === $key)>{{ $label }}</option>
+                @endforeach
+            </select>
+            <button type="submit">{{ __('Search') }}</button>
+        </form>
+    @endif
     @if (count($categories) > 0)
+        @php($to = fn (?string $one) => url('shop').(($with = http_build_query(array_filter(['category' => $one, 'q' => $search, 'sort' => $sort === 'new' ? null : $sort]))) === '' ? '' : '?'.$with))
         <nav class="shop-filter" aria-label="{{ __('Category') }}">
-            <a href="{{ url('shop') }}" @if (! $category) aria-current="page" @endif>{{ __('All') }}</a>
-            @foreach ($categories as $one)
-                <a href="{{ url('shop') }}?category={{ urlencode($one) }}" @if ($category === $one) aria-current="page" @endif>{{ \App\Support\Own::t($one) }}</a>
+            <a href="{{ $to(null) }}" @if (! $category) aria-current="page" @endif>{{ __('All') }} <span>{{ $total }}</span></a>
+            @foreach ($categories as $one => $count)
+                <a href="{{ $to((string) $one) }}" @if ($category === (string) $one) aria-current="page" @endif>{{ \App\Support\Own::t((string) $one) }} <span>{{ $count }}</span></a>
             @endforeach
         </nav>
     @endif
     @if ($products->count())
-        <ul class="shop">
+        <ul class="shop products">
             @foreach ($products as $product)
                 @include('shop.card')
             @endforeach
         </ul>
         {{ $products->links('pagination') }}
     @else
-        <p>{{ __('Nothing is for sale yet.') }}</p>
+        <p>{{ $search !== '' ? __('Nothing matches that.') : __('Nothing is for sale yet.') }}</p>
     @endif
 @endif

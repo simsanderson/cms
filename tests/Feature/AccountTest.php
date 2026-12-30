@@ -3,7 +3,7 @@
 use App\Enums\Role;
 
 test('a member has their own page, reached from the header, where this device\'s notices are turned off', function () {
-    $this->get('/account')->assertRedirect('/admin/login');
+    $this->get('/account')->assertRedirect('/login');
 
     $member = person(Role::Member);
     $member->forceFill(['number' => 'M-7'])->save();

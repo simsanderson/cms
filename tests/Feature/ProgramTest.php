@@ -15,7 +15,7 @@ test('a course in a program that requires another stays shut until it is finishe
     $address = "/courses/advanced/{$lesson->id}";
 
     $this->get('/programs')->assertOk()->assertDontSee('Masters');
-    $this->get($address)->assertRedirect('/admin/login');
+    $this->get($address)->assertRedirect('/login');
     $this->actingAs($member)->get('/programs/masters')->assertOk()->assertSee('Finish this program first:')->assertSee('Certificate');
     $this->get('/courses/advanced')->assertForbidden()->assertSee('Certificate');
     $this->get($address)->assertForbidden();

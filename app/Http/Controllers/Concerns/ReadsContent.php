@@ -35,6 +35,6 @@ trait ReadsContent
             ], 403)->header('Cache-Control', 'private, no-store');
         }
 
-        return auth()->guest() ? redirect()->guest(route('login')) : abort(403, __('This is for other members.'));
+        return auth()->guest() ? redirect()->guest(url('/login')) : abort(403, __('This is for other members.'));
     }
 }

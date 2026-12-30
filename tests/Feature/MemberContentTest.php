@@ -15,7 +15,7 @@ test('a members page asks a visitor to sign in, and is left out of menus and the
     Post::create(['title' => 'Gold letter', 'slug' => 'gold', 'body' => '<p>G</p>', 'published' => true, 'audience' => "level:{$gold->id}"]);
     MenuItem::create(['location' => 'header', 'page_id' => $page->id, 'position' => 0]);
 
-    $this->get('/room')->assertRedirect('/admin/login');
+    $this->get('/room')->assertRedirect('/login');
     $this->get('/blog')->assertDontSee('Gold letter');
     expect(MenuItem::tree('header'))->toHaveCount(0);
 
@@ -44,7 +44,7 @@ test('a members file leaves the public folder, links follow it, and only they ca
     expect($media->url)->toBe("/private/{$media->id}/file")->and($page->fresh()->body)->toContain("/private/{$media->id}/file");
 
     auth()->logout();
-    $this->get($media->url)->assertRedirect('/admin/login');
+    $this->get($media->url)->assertRedirect('/login');
     $this->actingAs(person(Role::Member))->get($media->url)->assertOk()->assertHeader('Cache-Control', 'no-store, private');
 
     $this->actingAs($admin)->put("/admin/media/{$media->id}", ['audience' => 'all']);

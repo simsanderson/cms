@@ -22,7 +22,7 @@ trait OpensCourses
             $open => null,
             // Its own page is where one enrolls.
             $buy => redirect('/courses/'.$course->slug),
-            auth()->guest() => redirect()->guest(route('login')),
+            auth()->guest() => redirect()->guest(url('/login')),
             $first === null => abort(403, __('This is for other members.')),
             default => response()->view('courses.shut', ['course' => $course, 'first' => $first], 403),
         };

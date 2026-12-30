@@ -27,7 +27,7 @@ test('a course with a price is shut until it is paid for, and shut again when th
     $lesson = $course->lessons()->sole();
     $this->get('/courses/grief')->assertOk()->assertSee('25.00')->assertSee('Sign in to enroll')->assertDontSee('Start the first lesson');
     $this->get("/courses/grief/{$lesson->id}")->assertRedirect('/courses/grief');
-    $this->get('/courses/grief/enroll')->assertRedirect('/admin/login');
+    $this->get('/courses/grief/enroll')->assertRedirect('/login');
 
     $member = person(Role::Member);
     $this->actingAs($member)->get('/courses/grief')->assertSee('Enroll');
