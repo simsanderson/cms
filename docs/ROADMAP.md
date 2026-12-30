@@ -229,8 +229,8 @@ Read this before starting work.
   - [x] 134.24 The old payment plans in full: set payments on programs, a code with its own number of payments, a first-year price for the video library (asked 2026-12-29)
   - [x] 134.25 Lessons held back as before: in order, or some days after joining (asked 2026-12-29)
   - [x] 134.26 Not needed: the free video pages are retired (owner, 2026-12-29)
-  - [ ] 134.27 Past form entries brought over, both sites (found 2026-12-29)
-  - [ ] 134.28 Students' own notes on lessons: a notes box (done 2026-12-29), and the old notes brought over (waiting on the owner's yes)
+  - [ ] 134.27 Past form entries brought over, both sites (found 2026-12-29): owner said yes 2026-12-30; importer built (`cms:import-history`), the old entries not yet fetched
+  - [ ] 134.28 Students' own notes on lessons: a notes box (done 2026-12-29), and the old notes brought over (owner said yes 2026-12-30; importer built, the old notes not yet fetched)
   - [x] 134.29 Forms: each sends the sender and staff what the old one did, sign-in-only as before; the two practicum forms made (2026-12-29; the old practicum dashboard, only on a test page, is not rebuilt)
   - [x] 134.30 Pop-ups: the getting-started video is on the home page; the other two had no button that opened them (2026-12-29)
   - [x] 134.31 Mailing lists: registered users are all members; the certification students are a group (2026-12-29)

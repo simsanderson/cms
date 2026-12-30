@@ -2570,5 +2570,9 @@
     "Shipping class, such as Banner": "Clase de envío, como Pancarta",
     "My notes": "Mis notas",
     "Only you can see these.": "Solo tú puedes verlas.",
-    "Save note": "Guardar nota"
+    "Save note": "Guardar nota",
+    "The export could not be read: :name": "No se pudo leer la exportación: :name",
+    "There is no form at :slug": "No hay ningún formulario en :slug",
+    "Old site: :title": "Sitio anterior: :title",
+    "Bring past form entries and lesson notes over from an old site": "Traer de un sitio anterior las respuestas de formularios y las notas de lecciones"
 }
