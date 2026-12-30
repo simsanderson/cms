@@ -59,3 +59,12 @@ test('what certificates say is set in settings', function () {
     $this->actingAs(person(Role::Owner))->post('/admin/settings/certificate', ['organization' => 'The School', 'signer' => 'A. Teacher'])->assertSessionHasNoErrors();
     expect(\App\Services\Certificates::wording())->toMatchArray(['organization' => 'The School', 'signer' => 'A. Teacher', 'heading' => 'Certificate of completion']);
 });
+
+test('a certificate prints as a numbered wallet card, and not once withdrawn', function () {
+    $one = Certificate::create(['code' => 'ABC123DEF456', 'user_id' => person(Role::Member)->id, 'name' => 'A. Student', 'title' => 'Grief', 'issued_at' => now()]);
+
+    $this->get('/certificate/ABC123DEF456?as=sheet')->assertOk()->assertSee('Number ABC123DEF456')->assertSee('<svg', false)->assertSee('letter portrait', false);
+    $this->get('/certificate/ABC123DEF456?as=card')->assertOk()->assertSee('3.5in 2in', false);
+    $one->update(['withdrawn_at' => now()]);
+    $this->get('/certificate/ABC123DEF456?as=card')->assertOk()->assertSee('withdrawn')->assertDontSee('A. Student');
+});

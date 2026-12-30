@@ -311,3 +311,9 @@ the course categories that make up each program, the old membership levels and t
 a test site, then run `php artisan cms:import-tutor export.zip plan.json`. Video-only courses arrive in
 the video library. Lesson-by-lesson progress is not in Tutor's export: finished courses come over as finished.
 Delete the export and the plan file afterwards, as both name people.
+
+## Certificates
+
+Tick **Gives a certificate** on a course or program. Each certificate has its own number and address. From that
+page it prints on letter paper, or as a business-card-size wallet card, either on a letter page to cut out or
+straight to a card printer. The code on the card opens the page that shows the certificate is real.

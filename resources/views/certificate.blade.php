@@ -23,7 +23,7 @@
         .foot img { max-height: 4rem; max-width: 14rem; }
         .check { font-family: system-ui, sans-serif; font-size: .75rem; margin-top: 2rem; color: #55534d; overflow-wrap: anywhere; }
         .gone { text-align: center; font-family: system-ui, sans-serif; margin-top: 3rem; }
-        @page { size: landscape; margin: 1cm; }
+        @page { size: letter landscape; margin: .4in; }
         @media print { body { background: #fff; padding: 0; } .tools { display: none; } .paper { max-width: none; } * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
     </style>
 </head>
@@ -33,6 +33,7 @@
     @else
         <div class="tools">
             <button type="button" onclick="print()">{{ __('Print or save as PDF') }}</button>
+            <a href="{{ $certificate->url() }}?as=sheet">{{ __('Wallet card') }}</a>
             <a href="{{ url('/account') }}">{{ __('My account') }}</a>
         </div>
         <main class="paper">

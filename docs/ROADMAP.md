@@ -219,6 +219,7 @@ Read this before starting work.
   - [x] 134.12 An avatar in the header, the person's picture or initials, opening their account menu; they can add a picture (owner, 2026-12-29)
   - [x] 134.13 Course and lesson screens like a learning system: lesson list beside the lesson, progress, next and previous, well-fitted video and documents, gentle transitions; checked from start to finish as a student (owner, 2026-12-29)
   - [ ] 134.14 Transferred students keep part-way lesson progress and their certificates: the Tutor export carries only completed courses and handed-in work (found 2026-12-29) (exact lesson ticks brought over 2026-12-29, the estimates replaced; certificates still to do)
+    - [x] 134.14a A certificate prints on letter paper or as a numbered wallet card with a code to scan (owner, 2026-12-30)
   - [x] 134.15 A fuller staff bar; the builder has a way to the admin and the page; edit screens ask before unsaved changes are left (owner, 2026-12-29)
   - [ ] 134.16 History that shows what changed between two saves, and history for lessons, courses, products and events, not only pages and posts (owner asked 2026-12-29)
   - [x] 134.17 A sign-in page on the public site; signed-in people are not sent to the admin from sign-in or sign-up (reported 2026-12-29)

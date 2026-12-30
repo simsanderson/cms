@@ -64,6 +64,7 @@ class CertificatesController extends ListController
     {
         return [
             Act::go(__('View'), "/certificate/{$one->code}", true),
+            Act::go(__('Wallet card'), "/certificate/{$one->code}?as=sheet", true),
             Act::form(__('Correct the name'), "/admin/certificates/{$one->id}/name", [
                 Field::make('name', __('Name on it'), 'text'),
             ], ['name' => $one->name], submit: __('Save')),

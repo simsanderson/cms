@@ -60,7 +60,8 @@ class Certificates
         DB::table('lesson_progress')->whereIn('lesson_id', $what->lessons()->pluck('id'))->pluck('user_id')
             ->merge(Submission::whereIn('work_id', $what->works()->pluck('id'))->pluck('user_id'))->unique()
             ->filter(fn ($user) => $progress->course($what, (int) $user)->complete)
-            ->each(fn ($user) => $this->award($what, (int) $user, false));
+            // Dated the day they finished the last lesson, not the day this ran.
+            ->each(fn ($user) => $this->award($what, (int) $user, false, ($last = DB::table('lesson_progress')->whereIn('lesson_id', $what->lessons()->pluck('id'))->where('user_id', $user)->max('finished_at')) ? new \DateTimeImmutable($last) : null));
     }
 
     /**
