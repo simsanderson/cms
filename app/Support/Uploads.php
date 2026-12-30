@@ -14,9 +14,17 @@ class Uploads
 {
     public const KINDS = ['pdf', 'doc', 'docx', 'odt', 'rtf', 'txt', 'jpg', 'jpeg', 'png'];
 
-    public const MAX_KILOBYTES = 10240;
+    public const MAX_KILOBYTES = 51200;
 
     private const FOLDER = 'answers';
+
+    /** The most one file may be here: ours, or less where the server takes less. */
+    public static function limit(): int
+    {
+        $server = intdiv(ini_parse_quantity((string) ini_get('upload_max_filesize')), 1024);
+
+        return $server > 0 ? min(self::MAX_KILOBYTES, $server) : self::MAX_KILOBYTES;
+    }
 
     /** Puts away what has been checked and is about to be kept. @return array<int, array<string, string>> */
     public static function keep(array $answers): array

@@ -66,7 +66,7 @@ class Questions
                     'select' => [Rule::in($field['options'])],
                     'checkbox' => [],
                     // Both what it is called and what is in it have to agree.
-                    'file' => ['file', 'max:'.Uploads::MAX_KILOBYTES, 'mimes:'.implode(',', Uploads::KINDS), 'extensions:'.implode(',', Uploads::KINDS)],
+                    'file' => ['file', 'max:'.Uploads::limit(), 'mimes:'.implode(',', Uploads::KINDS), 'extensions:'.implode(',', Uploads::KINDS)],
                     default => ['string', 'max:500'],
                 },
             );

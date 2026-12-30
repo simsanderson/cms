@@ -54,7 +54,7 @@ Make one under **Forms**, then put `[form:its-address]` on a page or link to `/f
 - Choose who is told: people with accounts, and other email addresses.
 - Rules can tell a particular person or address when an answer matches.
 - The sender can get a reply; each entry can be sent on to another service.
-- A question can ask for a file (a document or picture, up to 10 MB), on forms and at sign-up. It is kept away
+- A question can ask for a file (a document or picture, up to 50 MB, or less if the server takes less), on forms and at sign-up. It is kept away
   from the public site; staff download it from the entry, or under **Users**. It goes when the entry or account does.
 - A form can take a PayPal payment (keys go in **Settings, Payments**).
 - Entries are kept, and download as a spreadsheet file.
