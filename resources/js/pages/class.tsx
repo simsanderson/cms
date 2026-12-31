@@ -8,11 +8,11 @@ import { __ } from '@/lib/words';
 
 type Student = { place: number; user: number; name: string; email: string; waiting: boolean; state: string | null; came: number; missed: number };
 type Props = {
-    title: string; id: number; about: string[]; seats: { taken: number; of: number | null }; manage: boolean;
+    title: string; id: number; about: string[]; seats: { taken: number; of: number | null }; manage: boolean; grades: boolean; writes: number | null;
     date: string; from: string; to: string; held: string[]; students: Student[];
 };
 
-export default function SchoolClass({ title, id, about, seats, manage, date, from, to, held, students }: Props) {
+export default function SchoolClass({ title, id, about, seats, manage, grades, writes, date, from, to, held, students }: Props) {
     const here = students.filter((one) => !one.waiting);
     const waiting = students.filter((one) => one.waiting);
     // Everyone is present until said otherwise, so only the absent need a press.
@@ -29,7 +29,8 @@ export default function SchoolClass({ title, id, about, seats, manage, date, fro
             <div className="bg-background sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-2 border-b px-1 py-2">
                 <h1 className="me-auto text-2xl font-bold">{title}</h1>
                 <Button asChild variant="ghost"><Link href="/admin/academy/classes">{__('All classes')}</Link></Button>
-                <Button asChild variant="outline"><Link href={`/admin/academy/classes/${id}/grades`}>{__('Grades')}</Link></Button>
+                {writes && <Button asChild variant="outline"><Link href={`/admin/courses/${writes}/edit`}>{__('Lessons and tests')}</Link></Button>}
+                {grades && <Button asChild variant="outline"><Link href={`/admin/academy/classes/${id}/grades`}>{__('Grades')}</Link></Button>}
             </div>
             <p className="text-muted-foreground text-sm">{about.join(' · ')}</p>
 
@@ -54,6 +55,7 @@ export default function SchoolClass({ title, id, about, seats, manage, date, fro
                                         onChange={(e) => form.setData('marks', { ...form.data.marks, [one.user]: e.target.value })}>
                                         {states.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                                     </select>
+                                    {manage && <Button asChild variant="ghost" size="sm"><a href={`/admin/academy/transcripts/${one.user}`}>{__('Transcript')}</a></Button>}
                                     {manage && <Button type="button" variant="ghost" size="sm" onClick={() => setRemoving(one)}>{__('Remove')}</Button>}
                                 </li>
                             ))}

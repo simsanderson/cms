@@ -14,6 +14,7 @@ use App\Support\Reorder;
 use App\Support\VideoLink;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
@@ -130,7 +131,7 @@ class LessonsController extends Controller
             'audio' => $media($lesson->audio),
             'documents' => $lesson->documents()->map($media)->all(),
             'languages' => (object) Languages::others(),
-            'machine' => MachineTranslator::ready(),
+            'machine' => MachineTranslator::ready() && Gate::allows('content'),
             'view' => $lesson->exists ? url("courses/{$course->slug}/{$lesson->id}") : null,
         ]);
     }

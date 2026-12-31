@@ -27,7 +27,7 @@ class User extends Authenticatable implements HasLocalePreference
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
 
-    protected $fillable = ['name', 'email', 'password', 'role', 'member_level_id', 'number'];
+    protected $fillable = ['name', 'email', 'password', 'role', 'member_level_id', 'number', 'also'];
 
     protected $hidden = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'];
 
@@ -39,6 +39,7 @@ class User extends Authenticatable implements HasLocalePreference
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'role' => Role::class,
+            'also' => 'array',
             'answers' => 'array',
             'notices' => 'array',
             'two_factor_confirmed_at' => 'datetime',
@@ -158,5 +159,30 @@ class User extends Authenticatable implements HasLocalePreference
                 $user->remember_token = Str::random(60);
             }
         });
+    }
+
+    /** Whether their main role, or another job they hold, is one of these. */
+    public function holds(Role ...$roles): bool
+    {
+        // Someone who is not staff holds nothing, whatever is left over in the list.
+        return $this->role->isStaff() && (in_array($this->role, $roles, true)
+            || array_intersect((array) $this->also, array_map(fn (Role $role) => $role->value, $roles)) !== []);
+    }
+
+    /** @return list<int> courses they teach in a term that is not over */
+    public function teaching(): array
+    {
+        if (! \App\Services\Academy::on() || ! $this->holds(Role::Instructor, Role::Principal)) {
+            return [];
+        }
+
+        return SchoolClass::whereJsonContains('teachers', $this->id)->whereHas('term', fn ($query) => $query->current())
+            ->pluck('course_id')->map(intval(...))->unique()->values()->all();
+    }
+
+    /** Whether they write this course's lessons, assignments and tests. */
+    public function writes(int $course): bool
+    {
+        return $this->role->editsContent() || $this->holds(Role::Principal) || in_array($course, $this->teaching(), true);
     }
 }

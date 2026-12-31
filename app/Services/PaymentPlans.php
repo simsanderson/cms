@@ -241,7 +241,7 @@ class PaymentPlans
     private function tellStaff(PaymentPlan $plan, Order $order, \Closure $title): void
     {
         $this->notifier->send(
-            User::where('role', '!=', 'member')->get()->filter(fn (User $one) => Gate::forUser($one)->allows('content')),
+            User::where('role', '!=', 'member')->get()->filter(fn (User $one) => Gate::forUser($one)->allows('money')),
             $title,
             fn () => $order->name.' — '.$order->items->first()->title."\n".$plan->progress(),
             url('/admin/payment-plans'), kind: 'payments'

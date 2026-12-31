@@ -19,19 +19,19 @@ class DashboardController extends Controller
     {
         $user = $request->user();
         $waiting = [
-            ['content', __('Applications to answer'), '/admin/applications', fn () => Application::where('status', 'waiting')->count()],
+            ['learning', __('Applications to answer'), '/admin/applications', fn () => Application::where('status', 'waiting')->count()],
             ['mark', __('Work to grade'), '/admin/marking', fn () => Submission::where('status', 'waiting')->count()],
             ['mark', __('Questions to answer'), '/admin/questions', fn () => CourseQuestion::whereNull('parent_id')->whereNull('answered_at')->count()],
-            ['users', __('Orders to send'), '/admin/orders?status=paid', fn () => Order::real()->with('items')->where('status', 'paid')->get()->filter->shipped()->count()],
-            ['content', __('New form entries'), '/admin/forms', fn () => FormEntry::whereNull('read_at')->count()],
+            ['orders', __('Orders to send'), '/admin/orders?status=paid', fn () => Order::real()->with('items')->where('status', 'paid')->get()->filter->shipped()->count()],
+            ['forms', __('New form entries'), '/admin/forms', fn () => FormEntry::whereNull('read_at')->count()],
             ['users', __('Accounts to approve'), '/admin/users?status=approval', fn () => User::where('pending', 'approval')->count()],
         ];
         $start = [
             ['content', __('New page'), '/admin/pages/create'],
             ['content', __('New post'), '/admin/posts/create'],
             ['content', __('New event'), '/admin/events/create'],
-            ['content', __('New course'), '/admin/courses/create'],
-            ['users', __('New product'), '/admin/products/create'],
+            ['courses', __('New course'), '/admin/courses/create'],
+            ['store', __('New product'), '/admin/products/create'],
             ['content', __('Upload a file'), '/admin/media'],
         ];
 

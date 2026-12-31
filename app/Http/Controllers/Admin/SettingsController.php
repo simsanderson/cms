@@ -162,7 +162,7 @@ class SettingsController extends Controller
                 'keys' => ShopKey::latest('id')->get()->map(fn (ShopKey $key) => ['id' => $key->id, 'name' => $key->name, 'used' => $key->last_used_at?->diffForHumans()])->all(),
             ] : null,
             'currency' => Money::currency(), 'currencies' => PayPal::CURRENCIES, 'priced' => Product::exists(),
-            'people' => User::all()->filter(fn (User $user) => Gate::forUser($user)->allows('users'))->map->only(['id', 'name'])->values(),
+            'people' => User::all()->filter(fn (User $user) => Gate::forUser($user)->allows('orders'))->map->only(['id', 'name'])->values(),
             'notify' => $saved['notify'] ?? [], 'emails' => implode("\n", $saved['emails'] ?? []),
             'shipping' => array_map(fn (array $one) => [
                 'name' => $one['name'], 'price' => Money::typed($one['price']), 'extra' => $one['extra'] ? Money::typed($one['extra']) : '',

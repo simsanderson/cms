@@ -14,7 +14,7 @@ import { LeaveGuard } from '@/components/leave-guard';
 
 type Lesson = { id: number; title: string; published: boolean };
 type Props = {
-    title: string; id: number | null; view: string | null; machine: boolean; currency: string;
+    teaching: boolean; title: string; id: number | null; view: string | null; machine: boolean; currency: string;
     record: Words & { slug: string; image_id: number | null; audience: string; published: boolean; price: string; months: number | string; approval: boolean; in_order: boolean; opens_after_days: number | string; certificate: boolean; library: boolean; library_months: number | string; translations: Record<string, Words>; markers: number[]; category: string };
     categories: string[];
     works: { id: number; title: string; kind: string; published: boolean }[]; staff: { id: number; name: string }[];
@@ -24,13 +24,17 @@ type Props = {
 
 const slugify = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
-export default function CourseEditor({ categories, title, id, currency, view, machine, record, image, lessons, works, staff, audiences, languages }: Props) {
+export default function CourseEditor({ categories, title, id, currency, view, machine, record, image, lessons, works, staff, audiences, languages, teaching }: Props) {
     const form = useForm(record);
     const [picture, setPicture] = useState(image);
     const [picking, setPicking] = useState(false);
     const [language, setLanguage] = useState('en');
     // A saved course opens on its lessons, which is what is worked on; a new one on its details.
-    const [part, setPart] = useState<'lessons' | 'work' | 'details'>(() => (id ? ((sessionStorage.getItem('course-part') as 'lessons') ?? 'lessons') : 'details'));
+    const [part, setPart] = useState<'lessons' | 'work' | 'details'>(() => {
+        const kept = id ? ((sessionStorage.getItem('course-part') as 'lessons') ?? 'lessons') : 'details';
+
+        return teaching && kept === 'details' ? 'lessons' : kept;
+    });
     const show = (next: 'lessons' | 'work' | 'details') => { setPart(next); sessionStorage.setItem('course-part', next); };
     const [removing, setRemoving] = useState<Lesson | null>(null);
     const [dropping, setDropping] = useState<{ id: number; title: string } | null>(null);
@@ -53,14 +57,14 @@ export default function CourseEditor({ categories, title, id, currency, view, ma
                 <LeaveGuard dirty={form.isDirty} />
                 <div className="bg-background sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-2 border-b px-1 py-2">
                     <h1 className="me-auto text-2xl font-bold">{title}</h1>
-                    <Button asChild variant="ghost"><Link href="/admin/courses">{__('All courses')}</Link></Button>
-                    {id && <Button asChild variant="ghost"><Link href={`/admin/courses/${id}/history`}>{__('History')}</Link></Button>}
+                    <Button asChild variant="ghost"><Link href={teaching ? '/admin/academy/classes' : '/admin/courses'}>{teaching ? __('All classes') : __('All courses')}</Link></Button>
+                    {id && !teaching && <Button asChild variant="ghost"><Link href={`/admin/courses/${id}/history`}>{__('History')}</Link></Button>}
                     {view && <Button asChild variant="outline"><a href={view} target="_blank" rel="noreferrer">{__('View')}</a></Button>}
-                    <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
+                    {!teaching && <Button type="submit" disabled={form.processing}>{__('Save')}</Button>}
                 </div>
                 {id && (
                     <div role="tablist" className="flex flex-wrap gap-1 border-b">
-                        {([['lessons', `${__('Lessons')} (${lessons.length})`], ['work', `${__('Assignments and tests')} (${works.length})`], ['details', __('Course details')]] as const).map(([key, label]) => (
+                        {([['lessons', `${__('Lessons')} (${lessons.length})`], ['work', `${__('Assignments and tests')} (${works.length})`], ...(teaching ? [] : [['details', __('Course details')] as const])] as const).map(([key, label]) => (
                             <button key={key} type="button" role="tab" aria-selected={part === key} onClick={() => show(key)}
                                 className={'-mb-px border-b-2 px-3 py-2 text-sm ' + (part === key ? 'border-primary text-primary font-medium' : 'border-transparent')}>{label}</button>
                         ))}

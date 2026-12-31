@@ -17,13 +17,13 @@ class Notices
     public static function for(User $user): array
     {
         return array_filter([
-            'form' => Gate::forUser($user)->allows('content') ? __('Someone sends a form') : null,
-            'order' => Gate::forUser($user)->allows('users') ? __('Someone buys something') : null,
+            'form' => Gate::forUser($user)->allows('forms') ? __('Someone sends a form') : null,
+            'order' => Gate::forUser($user)->allows('orders') ? __('Someone buys something') : null,
             'signup' => in_array($user->role, Registration::STAFF, true) ? __('Someone makes an account') : null,
             'event-signup' => Gate::forUser($user)->allows('content') ? __('Someone signs up for an event') : null,
-            'application' => Gate::forUser($user)->allows('content') ? __('Someone applies') : null,
+            'application' => Gate::forUser($user)->allows('learning') ? __('Someone applies') : null,
             'marking' => Gate::forUser($user)->allows('mark') ? __('Work is handed in to grade') : null,
-            'payments' => Gate::forUser($user)->allows('content') ? __('A payment plan or subscription needs a look') : null,
+            'payments' => Gate::forUser($user)->allows('money') ? __('A payment plan or subscription needs a look') : null,
             'question' => Gate::forUser($user)->allows('mark') ? __('A student asks a question') : null,
             'marked' => __('My work is graded'),
             'answered' => __('My question is answered'),

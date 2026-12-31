@@ -145,7 +145,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::post('/settings/updates/install', [SettingsController::class, 'update']);
     });
 
-    Route::middleware('can:users')->group(function () {
+    Route::middleware('can:orders')->group(function () {
         Route::get('/orders', [OrdersController::class, 'index']);
         Route::get('/orders/all', [SiteOrdersController::class, 'all'])->middleware('can:sites');
         Route::get('/connected-sites/{id}/orders', [SiteOrdersController::class, 'one'])->whereNumber('id')->middleware('can:sites');
@@ -156,6 +156,8 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::post('/orders/{id}/cancel', [OrdersController::class, 'cancel']);
         Route::post('/orders/{id}/check', [OrdersController::class, 'check']);
         Route::delete('/orders/{id}', [OrdersController::class, 'destroy']);
+    });
+    Route::middleware('can:store')->group(function () {
         Route::post('/products/send-all', [ProductsController::class, 'sendAll'])->middleware('can:sites');
         Route::post('/products/{id}/send', [ProductsController::class, 'send'])->middleware('can:sites');
         Route::resource('discounts', DiscountsController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['discounts' => 'id']);
@@ -165,10 +167,12 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
     });
 
     Route::middleware(\App\Http\Middleware\AcademyOn::class)->prefix('academy')->group(function () {
-        Route::middleware('can:mark')->group(function () {
+        Route::middleware('can:classes')->group(function () {
             Route::get('/classes', [ClassesController::class, 'index']);
             Route::get('/classes/{id}', [ClassesController::class, 'show'])->whereNumber('id');
             Route::post('/classes/{id}/attendance', [ClassesController::class, 'attendance'])->whereNumber('id');
+        });
+        Route::middleware('can:mark')->group(function () {
             Route::controller(\App\Http\Controllers\Admin\GradebookController::class)->prefix('classes/{id}/grades')->whereNumber('id')->group(function () {
                 Route::get('/', 'show');
                 Route::post('/', 'save');
@@ -179,7 +183,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
                 Route::post('/take-back', 'takeBack');
             });
         });
-        Route::middleware('can:content')->group(function () {
+        Route::middleware('can:learning')->group(function () {
             Route::get('/transcripts/{user}', [\App\Http\Controllers\Admin\GradebookController::class, 'transcript'])->whereNumber('user');
             Route::post('/classes', [ClassesController::class, 'store']);
             Route::put('/classes/{id}', [ClassesController::class, 'update'])->whereNumber('id');
@@ -197,6 +201,80 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::get('/marking', [MarkingController::class, 'index']);
         Route::get('/marking/{id}', [MarkingController::class, 'show'])->whereNumber('id');
         Route::put('/marking/{id}', [MarkingController::class, 'update'])->whereNumber('id');
+    });
+
+    Route::middleware('can:money')->group(function () {
+        Route::get('/payment-plans', [PaymentPlansController::class, 'index']);
+        Route::post('/payment-plans/{id}/check', [PaymentPlansController::class, 'check'])->whereNumber('id');
+        Route::delete('/payment-plans/{id}', [PaymentPlansController::class, 'destroy'])->whereNumber('id');
+        Route::get('/subscriptions', [SubscriptionsController::class, 'index']);
+        Route::delete('/subscriptions/{id}', [SubscriptionsController::class, 'destroy'])->whereNumber('id');
+    });
+    Route::middleware('can:learning')->group(function () {
+        Route::get('/certificates', [CertificatesController::class, 'index']);
+        Route::post('/certificates', [CertificatesController::class, 'store']);
+        Route::post('/certificates/{id}/name', [CertificatesController::class, 'name'])->whereNumber('id');
+        Route::post('/certificates/{id}/restore', [CertificatesController::class, 'restore'])->whereNumber('id');
+        Route::delete('/certificates/{id}', [CertificatesController::class, 'destroy'])->whereNumber('id');
+        Route::get('/applications', [ApplicationsController::class, 'index']);
+        Route::get('/applications/{id}', [ApplicationsController::class, 'show'])->whereNumber('id');
+        Route::post('/applications/approve', [ApplicationsController::class, 'approveMany']);
+        Route::post('/applications/decline', [ApplicationsController::class, 'declineMany']);
+        Route::post('/applications/{id}/approve', [ApplicationsController::class, 'approve'])->whereNumber('id');
+        Route::post('/applications/{id}/decline', [ApplicationsController::class, 'decline'])->whereNumber('id');
+        Route::resource('enrollments', EnrollmentsController::class)->only(['index', 'store', 'destroy'])->parameters(['enrollments' => 'id']);
+    });
+    Route::middleware('can:courses')->group(function () {
+        Route::post('/courses/{id}/send', [CoursesController::class, 'send'])->whereNumber('id')->middleware('can:sites');
+        Route::post('/programs/{id}/send', [ProgramsController::class, 'send'])->whereNumber('id')->middleware('can:sites');
+        Route::get('/videos', [VideosController::class, 'index']);
+        Route::get('/videos/create', [VideosController::class, 'create']);
+        Route::post('/videos', [VideosController::class, 'store']);
+        Route::get('/videos/{id}/edit', [VideosController::class, 'edit'])->whereNumber('id');
+        Route::put('/videos/{id}', [VideosController::class, 'update'])->whereNumber('id');
+        Route::delete('/videos/{id}', [VideosController::class, 'destroy'])->whereNumber('id');
+        Route::resource('programs', ProgramsController::class)->except('show')->parameters(['programs' => 'id']);
+        Route::post('/programs/{id}/students', [ProgramsController::class, 'addStudent'])->whereNumber('id');
+        Route::put('/program-students/{id}', [ProgramsController::class, 'student'])->whereNumber('id');
+        Route::delete('/program-students/{id}', [ProgramsController::class, 'removeStudent'])->whereNumber('id');
+        Route::resource('courses', CoursesController::class)->except('show', 'edit')->parameters(['courses' => 'id']);
+        Route::get('/courses/{id}/history', [HistoryController::class, 'index'])->whereNumber('id');
+        Route::post('/courses/{id}/history/{revision}', [HistoryController::class, 'restore'])->whereNumber(['id', 'revision']);
+    });
+    // The course screen itself, its lessons and its assignments: also for those who teach it.
+    Route::middleware(\App\Http\Middleware\TeachesCourse::class)->group(function () {
+        Route::get('/courses/{id}/edit', [CoursesController::class, 'edit'])->whereNumber('id');
+        Route::post('/courses/{course}/lessons/order', [LessonsController::class, 'order'])->whereNumber('course');
+        Route::post('/courses/{course}/work/order', [WorksController::class, 'order'])->whereNumber('course');
+        Route::get('/courses/{course}/work/create', [WorksController::class, 'create'])->whereNumber('course');
+        Route::post('/courses/{course}/work', [WorksController::class, 'store'])->whereNumber('course');
+        Route::get('/work/{id}/edit', [WorksController::class, 'edit'])->whereNumber('id');
+        Route::put('/work/{id}', [WorksController::class, 'update'])->whereNumber('id');
+        Route::post('/work/{id}/move', [WorksController::class, 'move'])->whereNumber('id');
+        Route::delete('/work/{id}', [WorksController::class, 'destroy'])->whereNumber('id');
+        Route::get('/courses/{course}/lessons/create', [LessonsController::class, 'create'])->whereNumber('course');
+        Route::post('/courses/{course}/lessons', [LessonsController::class, 'store'])->whereNumber('course');
+        Route::get('/lessons/{id}/edit', [LessonsController::class, 'edit'])->whereNumber('id');
+        Route::put('/lessons/{id}', [LessonsController::class, 'update'])->whereNumber('id');
+        Route::post('/lessons/{id}/move', [LessonsController::class, 'move'])->whereNumber('id');
+        Route::delete('/lessons/{id}', [LessonsController::class, 'destroy'])->whereNumber('id');
+        Route::get('/lessons/{id}/history', [HistoryController::class, 'index'])->whereNumber('id');
+        Route::post('/lessons/{id}/history/{revision}', [HistoryController::class, 'restore'])->whereNumber(['id', 'revision']);
+    });
+    Route::middleware('can:forms')->group(function () {
+        Route::resource('forms', FormsController::class)->except('show')->parameters(['forms' => 'id']);
+        Route::get('/forms/{id}/entries', [FormsController::class, 'entries']);
+        Route::get('/forms/{id}/export', [FormsController::class, 'export']);
+        Route::get('/forms/{id}/entries/{entry}/files/{key}', [FormsController::class, 'file']);
+        Route::post('/forms/{id}/entries/{entry}/payment', [FormsController::class, 'checkPayment']);
+        Route::delete('/forms/{id}/entries/{entry}', [FormsController::class, 'deleteEntry']);
+        Route::post('/forms/{id}/entries/{entry}/join', [FormsController::class, 'join'])->middleware(['can:users', 'throttle:30,1']);
+        Route::resource('announcements', AnnouncementsController::class)->only('index', 'store', 'update', 'destroy')->parameters(['announcements' => 'id']);
+    });
+    Route::middleware('can:files')->group(function () {
+        Route::get('/media/browse', [MediaController::class, 'browse']);
+        Route::post('/media', [MediaController::class, 'store']);
+        Route::post('/media/piece', [MediaController::class, 'piece']);
     });
 
     // Each of these also checks that the blog is theirs to write on.
@@ -218,19 +296,6 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
     });
 
     Route::middleware('can:content')->group(function () {
-        Route::get('/payment-plans', [PaymentPlansController::class, 'index']);
-        Route::post('/payment-plans/{id}/check', [PaymentPlansController::class, 'check'])->whereNumber('id');
-        Route::delete('/payment-plans/{id}', [PaymentPlansController::class, 'destroy'])->whereNumber('id');
-        Route::post('/courses/{id}/send', [CoursesController::class, 'send'])->whereNumber('id')->middleware('can:sites');
-        Route::post('/programs/{id}/send', [ProgramsController::class, 'send'])->whereNumber('id')->middleware('can:sites');
-        Route::get('/videos', [VideosController::class, 'index']);
-        Route::get('/videos/create', [VideosController::class, 'create']);
-        Route::post('/videos', [VideosController::class, 'store']);
-        Route::get('/videos/{id}/edit', [VideosController::class, 'edit'])->whereNumber('id');
-        Route::put('/videos/{id}', [VideosController::class, 'update'])->whereNumber('id');
-        Route::delete('/videos/{id}', [VideosController::class, 'destroy'])->whereNumber('id');
-        Route::get('/subscriptions', [SubscriptionsController::class, 'index']);
-        Route::delete('/subscriptions/{id}', [SubscriptionsController::class, 'destroy'])->whereNumber('id');
         Route::get('/events', [EventsController::class, 'index']);
         Route::get('/events/create', [EventsController::class, 'create']);
         Route::post('/events', [EventsController::class, 'store']);
@@ -247,41 +312,6 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::get('/sermons/{id}/edit', [SermonsController::class, 'edit'])->whereNumber('id');
         Route::put('/sermons/{id}', [SermonsController::class, 'update'])->whereNumber('id');
         Route::delete('/sermons/{id}', [SermonsController::class, 'destroy'])->whereNumber('id');
-        Route::get('/certificates', [CertificatesController::class, 'index']);
-        Route::post('/certificates', [CertificatesController::class, 'store']);
-        Route::post('/certificates/{id}/name', [CertificatesController::class, 'name'])->whereNumber('id');
-        Route::post('/certificates/{id}/restore', [CertificatesController::class, 'restore'])->whereNumber('id');
-        Route::delete('/certificates/{id}', [CertificatesController::class, 'destroy'])->whereNumber('id');
-        Route::get('/applications', [ApplicationsController::class, 'index']);
-        Route::get('/applications/{id}', [ApplicationsController::class, 'show'])->whereNumber('id');
-        Route::post('/applications/approve', [ApplicationsController::class, 'approveMany']);
-        Route::post('/applications/decline', [ApplicationsController::class, 'declineMany']);
-        Route::post('/applications/{id}/approve', [ApplicationsController::class, 'approve'])->whereNumber('id');
-        Route::post('/applications/{id}/decline', [ApplicationsController::class, 'decline'])->whereNumber('id');
-        Route::resource('enrollments', EnrollmentsController::class)->only(['index', 'store', 'destroy'])->parameters(['enrollments' => 'id']);
-        Route::post('/courses/{course}/lessons/order', [LessonsController::class, 'order'])->whereNumber('course');
-        Route::post('/courses/{course}/work/order', [WorksController::class, 'order'])->whereNumber('course');
-        Route::get('/courses/{course}/work/create', [WorksController::class, 'create'])->whereNumber('course');
-        Route::post('/courses/{course}/work', [WorksController::class, 'store'])->whereNumber('course');
-        Route::get('/work/{id}/edit', [WorksController::class, 'edit'])->whereNumber('id');
-        Route::put('/work/{id}', [WorksController::class, 'update'])->whereNumber('id');
-        Route::post('/work/{id}/move', [WorksController::class, 'move'])->whereNumber('id');
-        Route::delete('/work/{id}', [WorksController::class, 'destroy'])->whereNumber('id');
-        Route::resource('programs', ProgramsController::class)->except('show')->parameters(['programs' => 'id']);
-        Route::post('/programs/{id}/students', [ProgramsController::class, 'addStudent'])->whereNumber('id');
-        Route::put('/program-students/{id}', [ProgramsController::class, 'student'])->whereNumber('id');
-        Route::delete('/program-students/{id}', [ProgramsController::class, 'removeStudent'])->whereNumber('id');
-        Route::resource('courses', CoursesController::class)->except('show')->parameters(['courses' => 'id']);
-        Route::get('/courses/{id}/history', [HistoryController::class, 'index'])->whereNumber('id');
-        Route::post('/courses/{id}/history/{revision}', [HistoryController::class, 'restore'])->whereNumber(['id', 'revision']);
-        Route::get('/courses/{course}/lessons/create', [LessonsController::class, 'create'])->whereNumber('course');
-        Route::post('/courses/{course}/lessons', [LessonsController::class, 'store'])->whereNumber('course');
-        Route::get('/lessons/{id}/edit', [LessonsController::class, 'edit'])->whereNumber('id');
-        Route::put('/lessons/{id}', [LessonsController::class, 'update'])->whereNumber('id');
-        Route::post('/lessons/{id}/move', [LessonsController::class, 'move'])->whereNumber('id');
-        Route::delete('/lessons/{id}', [LessonsController::class, 'destroy'])->whereNumber('id');
-        Route::get('/lessons/{id}/history', [HistoryController::class, 'index'])->whereNumber('id');
-        Route::post('/lessons/{id}/history/{revision}', [HistoryController::class, 'restore'])->whereNumber(['id', 'revision']);
         Route::resource('sections', SectionsController::class)->only('index', 'store', 'update', 'destroy')->parameters(['sections' => 'id']);
         Route::resource('newsletters', NewslettersController::class)->only('index', 'store', 'update', 'destroy')->parameters(['newsletters' => 'id']);
         Route::get('/newsletters/{id}/preview', [NewslettersController::class, 'preview']);
@@ -307,23 +337,12 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         // The builder asks for each block as the public page would draw it.
         Route::post('/blocks/draw', [PagesController::class, 'draw'])->middleware('throttle:600,1');
 
-        Route::resource('forms', FormsController::class)->except('show')->parameters(['forms' => 'id']);
-        Route::get('/forms/{id}/entries', [FormsController::class, 'entries']);
-        Route::get('/forms/{id}/export', [FormsController::class, 'export']);
-        Route::get('/forms/{id}/entries/{entry}/files/{key}', [FormsController::class, 'file']);
-        Route::post('/forms/{id}/entries/{entry}/payment', [FormsController::class, 'checkPayment']);
-        Route::delete('/forms/{id}/entries/{entry}', [FormsController::class, 'deleteEntry']);
-        Route::post('/forms/{id}/entries/{entry}/join', [FormsController::class, 'join'])->middleware(['can:users', 'throttle:30,1']);
 
-        Route::resource('announcements', AnnouncementsController::class)->only('index', 'store', 'update', 'destroy')->parameters(['announcements' => 'id']);
 
         Route::get('/menus', [MenusController::class, 'index']);
         Route::put('/menus/{location}', [MenusController::class, 'update']);
 
         Route::get('/media', [MediaController::class, 'index']);
-        Route::get('/media/browse', [MediaController::class, 'browse']);
-        Route::post('/media', [MediaController::class, 'store']);
-        Route::post('/media/piece', [MediaController::class, 'piece']);
         Route::put('/media/{media}', [MediaController::class, 'update']);
         Route::delete('/media/{media}', [MediaController::class, 'destroy']);
     });

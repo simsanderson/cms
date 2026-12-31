@@ -2895,5 +2895,13 @@
     "Grades not released": "No se publicaron las calificaciones",
     "Grades taken back. Release them again when they are right.": "Calificaciones retiradas. Publíquelas de nuevo cuando estén bien.",
     "Delete :name? Its class list, attendance and gradebook go with it. Released grades stay on transcripts.": "¿Eliminar :name? Se van con ella la lista, la asistencia y las calificaciones. Las publicadas quedan en los expedientes.",
-    "Added": "Agregado"
+    "Added": "Agregado",
+    "Principal": "Director",
+    "Secretary": "Secretaría",
+    "Teacher": "Docente",
+    "Bursar": "Tesorería",
+    "Store manager": "Encargado de la tienda",
+    "Lessons and tests": "Lecciones y pruebas",
+    "Other jobs": "Otras funciones",
+    "For staff who do more than one job, such as a principal who also teaches.": "Para el personal con más de una función, como un director que también enseña."
 }

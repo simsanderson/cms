@@ -97,7 +97,7 @@ class CourseController extends Controller
             'before' => $at > 0 ? $lessons[$at - 1] : null, 'after' => $lessons[$at + 1] ?? null,
             'done' => $user ? $progress->lessons($course, $user->id) : collect(), 'may' => $may,
             // Skipping forward is held back until a video has been watched once. Those who write the course may skip.
-            'held' => $progress->videos($lessons[$at]) !== [] && ! $user?->role->editsContent() && ! ($user && $progress->watched($lessons[$at], $user->id)),
+            'held' => $progress->videos($lessons[$at]) !== [] && ! $user?->writes($course->id) && ! ($user && $progress->watched($lessons[$at], $user->id)),
             'at' => $user ? $progress->positions($lessons[$at], $user->id) : [],
         ])->header('Cache-Control', 'private, no-store');
     }
@@ -144,7 +144,7 @@ class CourseController extends Controller
             return redirect('/courses/'.$course->slug);
         }
 
-        if ($done && ! $user->role->editsContent() && ! $progress->watched($lessons[$at], $user->id)) {
+        if ($done && ! $user->writes($course->id) && ! $progress->watched($lessons[$at], $user->id)) {
             return redirect("/courses/{$course->slug}/{$lesson}")->withErrors(['watch' => __('Watch the video to the end to finish this lesson.')]);
         }
 
@@ -211,11 +211,11 @@ class CourseController extends Controller
 
     private function works(Course $course)
     {
-        return $course->works()->when(! auth()->user()?->role->editsContent(), fn ($query) => $query->where('published', true))->get();
+        return $course->works()->when(! auth()->user()?->writes($course->id), fn ($query) => $query->where('published', true))->get();
     }
 
     private function lessons(Course $course)
     {
-        return $course->lessons()->when(! auth()->user()?->role->editsContent(), fn ($query) => $query->where('published', true))->get();
+        return $course->lessons()->when(! auth()->user()?->writes($course->id), fn ($query) => $query->where('published', true))->get();
     }
 }

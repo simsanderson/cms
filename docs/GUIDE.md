@@ -354,6 +354,17 @@ Settings, Academy turns it on. Under Academy, add a term, then classes in it (a 
 register at `/academy` (add it to a menu) and see their classes on My account. A full class has a waiting list. A teacher
 sees their own classes and takes attendance.
 
+Teachers open a class and press Lessons and tests to write what that course teaches, while the term runs. The course is
+shared, so a change shows to everyone taking it. The price and who sees it stay with those who run courses.
+
+Staff roles, chosen under Users (Other jobs adds more than one):
+
+- Principal: courses and programs, applications, enrollments, classes, terms, grading, certificates, forms and announcements.
+- Secretary: applications, enrollments, classes and their lists, terms, transcripts, certificates, forms and announcements.
+- Teacher: their own classes (attendance, grades, lessons, tests), plus grading and students' questions.
+- Bursar: orders, payment plans and library subscriptions.
+- Store manager: products, orders and discount codes.
+
 Grades: open a class and press Grades. Add the course's assignments and tests, and any mark of your own (participation,
 a paper exam), each with a weight. What students handed in fills itself in; type over a score to change it. Release
 final grades puts them on transcripts and tells the students; take them back to correct one. Students see their scores

@@ -111,7 +111,7 @@ class WorkController extends Controller
     private function find(Course $course, int $id): Work
     {
         $work = $course->works()->findOrFail($id);
-        abort_unless($work->published || auth()->user()?->role->editsContent(), 404);
+        abort_unless($work->published || auth()->user()?->writes($work->course_id), 404);
         abort_if(app(Progress::class)->opensOn($course, auth()->user()) !== null, 403, __('These lessons are not open yet.'));
         // In a course taken in order, what follows a lesson waits for that lesson.
         $lessons = $course->lessons()->where('published', true)->get();

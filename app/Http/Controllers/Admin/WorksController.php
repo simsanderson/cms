@@ -10,6 +10,7 @@ use App\Services\MachineTranslator;
 use App\Support\Notice;
 use App\Support\Reorder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -164,7 +165,7 @@ class WorksController extends Controller
                 'questions' => $work->questions ?? [], 'translations' => CoursesController::words($work->translations),
             ],
             'languages' => (object) Languages::others(),
-            'machine' => MachineTranslator::ready(),
+            'machine' => MachineTranslator::ready() && Gate::allows('content'),
             'view' => $work->exists ? url("courses/{$course->slug}/work/{$work->id}") : null,
         ]);
     }

@@ -243,12 +243,12 @@ class Orders
     private function tellStaff(Order $order, ?\Closure $title = null): void
     {
         $store = Setting::group('store');
-        $chosen = User::whereIn('id', $store['notify'] ?? [])->get()->filter(fn (User $user) => Gate::forUser($user)->allows('users'));
+        $chosen = User::whereIn('id', $store['notify'] ?? [])->get()->filter(fn (User $user) => Gate::forUser($user)->allows('orders'));
         $addresses = $store['emails'] ?? [];
 
         // With nobody chosen, those who run the site are told.
         if ($chosen->isEmpty() && $addresses === []) {
-            $chosen = User::all()->filter(fn (User $user) => Gate::forUser($user)->allows('users'));
+            $chosen = User::all()->filter(fn (User $user) => Gate::forUser($user)->allows('orders'));
         }
 
         app()->setLocale(Languages::site());

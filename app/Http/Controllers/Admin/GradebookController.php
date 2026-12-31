@@ -31,7 +31,7 @@ class GradebookController extends Controller
             'about' => array_values(array_filter([$class->term->name, $class->when(), $class->teacherNames()])),
             'released' => $class->released_at?->translatedFormat('j F Y'),
             'passFail' => $class->pass_fail,
-            'manage' => Gate::allows('content'),
+            'manage' => Gate::allows('learning'),
             'choices' => Gradebook::choices($class),
             'items' => $items->map(fn (GradeItem $item) => [
                 'id' => $item->id, 'title' => $item->title(), 'linked' => $item->work_id !== null, 'weight' => $item->weight,
@@ -143,14 +143,14 @@ class GradebookController extends Controller
     {
         $student = User::findOrFail($user);
 
-        return response()->view('academy.transcript', ['student' => $student, 'record' => $book->transcript($student->id), 'back' => url('/admin/users')])
+        return response()->view('academy.transcript', ['student' => $student, 'record' => $book->transcript($student->id), 'back' => url()->previous(url('/admin/academy/classes'))])
             ->header('Cache-Control', 'private, no-store');
     }
 
     private function mine(Request $request, int $id): SchoolClass
     {
         $class = SchoolClass::with(['course', 'term'])->findOrFail($id);
-        abort_unless(Gate::allows('content') || $class->teaches($request->user()), 403);
+        abort_unless(Gate::allows('courses') || $class->teaches($request->user()), 403);
 
         return $class;
     }

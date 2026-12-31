@@ -50,7 +50,7 @@ class ClassesController extends SimpleController
     {
         return SchoolClass::query()->with(['course', 'term'])
             ->withCount(['registrations as seated' => fn ($query) => $query->where('status', 'registered')])
-            ->when(! Gate::allows('content'), fn ($query) => $query->whereJsonContains('teachers', $request->user()->id));
+            ->when(! Gate::allows('learning'), fn ($query) => $query->whereJsonContains('teachers', $request->user()->id));
     }
 
     protected function searchMore(Builder $query, string $search): void
@@ -73,7 +73,7 @@ class ClassesController extends SimpleController
 
     protected function headerActions(): array
     {
-        if (! Gate::allows('content')) {
+        if (! Gate::allows('learning')) {
             return [];
         }
 
@@ -87,9 +87,10 @@ class ClassesController extends SimpleController
 
         return array_values(array_filter([
             Act::go(__('Attendance'), $url),
-            Act::go(__('Grades'), $url.'/grades'),
-            Gate::allows('content') ? Act::form(__('Edit'), $url, $this->fields(), $this->values($class), 'put', heading: __('Edit :name', ['name' => $class->name()])) : null,
-            Gate::allows('content') ? Act::delete($url, __('Delete :name? Its class list, attendance and gradebook go with it. Released grades stay on transcripts.', ['name' => $class->name()])) : null,
+            Gate::allows('learning') || $class->teaches(auth()->user()) ? (Gate::allows('mark') ? Act::go(__('Grades'), $url.'/grades') : null) : null,
+            auth()->user()->writes($class->course_id) ? Act::go(__('Lessons and tests'), "/admin/courses/{$class->course_id}/edit") : null,
+            Gate::allows('learning') ? Act::form(__('Edit'), $url, $this->fields(), $this->values($class), 'put', heading: __('Edit :name', ['name' => $class->name()])) : null,
+            Gate::allows('learning') ? Act::delete($url, __('Delete :name? Its class list, attendance and gradebook go with it. Released grades stay on transcripts.', ['name' => $class->name()])) : null,
         ]));
     }
 
@@ -184,7 +185,9 @@ class ClassesController extends SimpleController
             'id' => $class->id,
             'about' => array_values(array_filter([$class->term->name, $class->when(), $class->teacherNames()])),
             'seats' => ['taken' => $places->where('status', 'registered')->count(), 'of' => $class->seats],
-            'manage' => Gate::allows('content'),
+            'manage' => Gate::allows('learning'),
+            'grades' => Gate::allows('mark'),
+            'writes' => $request->user()->writes($class->course_id) ? $class->course_id : null,
             'date' => $date,
             'from' => $class->term->starts_on->toDateString(), 'to' => $class->term->ends_on->toDateString(),
             'held' => $days->pluck('date')->unique()->sortDesc()->values(),
@@ -243,7 +246,7 @@ class ClassesController extends SimpleController
     private function mine(Request $request, int $id): SchoolClass
     {
         $class = SchoolClass::with(['course', 'term'])->findOrFail($id);
-        abort_unless(Gate::allows('content') || $class->teaches($request->user()), 403);
+        abort_unless(Gate::allows('learning') || $class->teaches($request->user()), 403);
 
         return $class;
     }

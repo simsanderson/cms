@@ -87,7 +87,19 @@ class AppServiceProvider extends ServiceProvider
         // Who may do what in the admin. Menu entries, routes and screens all ask here.
         Gate::define('staff', fn (User $user) => $user->role->isStaff());
         Gate::define('content', fn (User $user) => $user->role->editsContent());
-        Gate::define('mark', fn (User $user) => $user->role->editsContent() || $user->role === Role::Instructor);
+        // What each job reaches. Editors and above reach all of the content ones; admins and owners all of the rest.
+        $job = fn (Role ...$roles) => fn (User $user) => $user->role->editsContent() || $user->holds(...$roles);
+        $business = fn (Role ...$roles) => fn (User $user) => $user->role->managesUsers() || $user->holds(...$roles);
+        Gate::define('mark', $job(Role::Instructor, Role::Principal));
+        Gate::define('classes', $job(Role::Instructor, Role::Principal, Role::Secretary));
+        Gate::define('learning', $job(Role::Principal, Role::Secretary));
+        Gate::define('courses', $job(Role::Principal));
+        Gate::define('forms', $job(Role::Principal, Role::Secretary));
+        Gate::define('money', $job(Role::Bursar));
+        Gate::define('store', $business(Role::StoreManager));
+        Gate::define('orders', $business(Role::StoreManager, Role::Bursar));
+        // The media library, for those whose work needs a picture or a file.
+        Gate::define('files', fn (User $user) => $user->role->editsContent() || $user->holds(Role::Principal, Role::StoreManager) || $user->teaching() !== []);
         Gate::define('write', fn (User $user) => $user->role->editsContent() || ($user->role->isStaff() && \App\Models\Blog::where('user_id', $user->id)->exists()));
         Gate::define('users', fn (User $user) => $user->role->managesUsers());
         Gate::define('owner', fn (User $user) => $user->role === Role::Owner);

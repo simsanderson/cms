@@ -57,7 +57,7 @@ class FormActions
 
         $addresses = array_values(array_unique($addresses));
 
-        $users = User::whereIn('id', $ids)->get()->filter(fn (User $user) => Gate::forUser($user)->allows('content'));
+        $users = User::whereIn('id', $ids)->get()->filter(fn (User $user) => Gate::forUser($user)->allows('forms'));
 
         if ($users->isEmpty() && $addresses === []) {
             return;

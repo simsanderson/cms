@@ -55,7 +55,7 @@ class Enrollment
     {
         $open = ['open' => true, 'first' => null, 'buy' => false];
 
-        if ($user?->role->editsContent() || $this->of($course, $user)) {
+        if ($user?->writes($course->id) || $this->of($course, $user)) {
             return $open;
         }
 

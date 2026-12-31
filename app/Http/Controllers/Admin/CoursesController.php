@@ -179,6 +179,8 @@ class CoursesController extends ListController
         return Inertia::render('course', [
             'title' => $course->exists ? $course->title : __('New course'),
             'id' => $course->id,
+            // A teacher writes what is taught; the price and who sees it are for those who run courses.
+            'teaching' => ! Gate::allows('courses'),
             'record' => [
                 'title' => $course->title ?? '', 'slug' => $course->slug ?? '', 'excerpt' => $course->excerpt ?? '', 'category' => $course->category ?? '', 'body' => $course->body ?? '',
                 'image_id' => $course->image_id, 'audience' => $course->audience, 'published' => (bool) $course->published, 'in_order' => (bool) $course->in_order, 'opens_after_days' => $course->opens_after_days ?: '', 'certificate' => (bool) $course->certificate, 'library' => (bool) $course->library, 'library_months' => $course->exists ? $course->library_months ?? '' : 0,

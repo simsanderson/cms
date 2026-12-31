@@ -283,7 +283,7 @@ class FormsController extends ListController
     /** Those who may read entries, and so may be told of them. */
     private function staff()
     {
-        return User::orderBy('name')->get()->filter(fn (User $user) => Gate::forUser($user)->allows('content'));
+        return User::orderBy('name')->get()->filter(fn (User $user) => Gate::forUser($user)->allows('forms'));
     }
 
     /** @return array<string, mixed> */

@@ -12,6 +12,8 @@ trait ReadsContent
     private function mayRead(Model $record): bool
     {
         return (bool) auth()->user()?->role->editsContent()
+            // Those who write a course read it before it is out.
+            || ($record instanceof \App\Models\Course && auth()->user()?->writes($record->id))
             || ($this->out($record) && (new Audience(auth()->user()))->allows($record->audience));
     }
 

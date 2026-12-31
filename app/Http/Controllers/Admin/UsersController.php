@@ -62,7 +62,7 @@ class UsersController extends ListController
 
     protected function cells(Model $user): array
     {
-        return ['name' => $user->name, 'number' => $user->number, 'email' => $user->email, 'role' => $user->role->label(), 'level' => $user->memberLevel?->name, 'status' => match ($user->pending) {
+        return ['name' => $user->name, 'number' => $user->number, 'email' => $user->email, 'role' => collect([$user->role, ...array_filter(array_map(Role::tryFrom(...), (array) $user->also))])->map(fn (Role $role) => $role->label())->implode(', '), 'level' => $user->memberLevel?->name, 'status' => match ($user->pending) {
             'approval' => collect([__('Waiting for approval'), $this->duplicates->line($user)])->filter()->implode(' · '),
             'email' => __('Email not confirmed'),
             'invite' => __('Invited'),
@@ -89,7 +89,7 @@ class UsersController extends ListController
             ->map(fn (array $answer) => Act::go(__('Download :name', ['name' => $answer['value']]), "/admin/users/{$user->id}/files/{$answer['key']}", true))->values()->all();
 
         return [
-            ...(\App\Services\Academy::on() && $mine->can('content') && \App\Models\Grade::where('user_id', $user->id)->exists()
+            ...(\App\Services\Academy::on() && $mine->can('learning') && \App\Models\Grade::where('user_id', $user->id)->exists()
                 ? [Act::go(__('Transcript'), "/admin/academy/transcripts/{$user->id}", true)] : []),
             ...($mayChange ? $files : []),
             $sites && $mayChange && ! $user->pending ? Act::form(__('Add to sites'), "/admin/users/{$user->id}/add-to-sites", [
@@ -118,7 +118,7 @@ class UsersController extends ListController
                 'sites' => $user->siteGrants()->whereNotNull('connected_site_id')->pluck('connected_site_id')->map(strval(...))->all(),
             ]) : null,
             $mayChange ? Act::form(__('Edit'), "/admin/users/{$user->id}", $this->fields(false, $user), [
-                'name' => $user->name, 'email' => $user->email, 'password' => '', 'role' => $user->role->value,
+                'name' => $user->name, 'email' => $user->email, 'password' => '', 'role' => $user->role->value, 'also' => (array) $user->also,
                 'member_level_id' => (string) $user->member_level_id, 'number' => (string) $user->number,
             ], 'put', heading: __('Edit :name', ['name' => $user->name])) : null,
             $mayChange && ! $user->is($mine) ? Act::delete("/admin/users/{$user->id}", __('Delete :name?', ['name' => $user->name])) : null,
@@ -425,6 +425,8 @@ class UsersController extends ListController
             Field::make('number', __('Member number'), help: $new && ($next = MemberNumber::preview(new User)) ? __('Leave empty for none. The next number is :number.', ['number' => $next]) : ($new && MemberNumber::settings()['on'] ? __('Leave empty, then use Give number: this site\'s numbers depend on sign-up answers.') : __('Leave empty for none.'))),
             Field::make('password', __('Password'), 'password', help: $new ? __('12 characters or more.') : __('Leave empty to keep the current password.')),
             Field::make('role', __('Role'), 'select', collect($this->roles())->mapWithKeys(fn (Role $role) => [$role->value => $role->label()])->all()),
+            Field::make('also', __('Other jobs'), 'multiselect', collect(Role::jobs())->mapWithKeys(fn (Role $role) => [$role->value => $role->label()])->all(),
+                __('For staff who do more than one job, such as a principal who also teaches.')),
             Field::make('member_level_id', __('Member level'), 'select', ['' => __('None')] + MemberLevel::orderBy('rank')->pluck('name', 'id')->all()),
         ];
     }
@@ -444,13 +446,24 @@ class UsersController extends ListController
             'password' => [$user ? 'nullable' : 'required', 'string', Password::defaults()],
             'role' => ['required', Rule::in(array_map(fn (Role $role) => $role->value, $this->roles()))],
             'member_level_id' => ['nullable', 'exists:member_levels,id'],
+            'also' => ['sometimes', 'array'], 'also.*' => [Rule::in(array_map(fn (Role $role) => $role->value, Role::jobs()))],
             'number' => ['nullable', 'string', 'max:60', 'not_regex:/@/', Rule::unique('users')->ignore($user)],
         ]);
 
         $data['number'] = trim((string) ($data['number'] ?? '')) ?: null;
 
+        $also = array_values(array_diff($data['also'] ?? [], [$data['role']]));
+        unset($data['also']);
+
         if (blank($data['password'] ?? null)) {
             unset($data['password']);
+        }
+
+        // A member holds no job, and a list not sent is left as it was.
+        if ($data['role'] === Role::Member->value) {
+            $data['also'] = null;
+        } elseif ($request->has('also')) {
+            $data['also'] = $also ?: null;
         }
 
         return $data;
@@ -460,7 +473,7 @@ class UsersController extends ListController
     {
         return [
             'role' => ['label' => __('Role'), 'options' => collect(Role::cases())->mapWithKeys(fn (Role $role) => [$role->value => $role->label()])->all(),
-                'apply' => fn ($query, string $value) => $query->where('role', $value)],
+                'apply' => fn ($query, string $value) => $query->where(fn ($query) => $query->where('role', $value)->orWhereJsonContains('also', $value))],
             'status' => ['label' => __('Status'), 'options' => ['active' => __('Active'), 'approval' => __('Waiting for approval'), 'invite' => __('Invited')],
                 'apply' => fn ($query, string $value) => $value === 'active' ? $query->whereNull('pending') : $query->where('pending', $value)],
         ];
