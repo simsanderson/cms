@@ -14,9 +14,9 @@ class SchoolClass extends Model
 
     protected $table = 'academy_classes';
 
-    protected $fillable = ['term_id', 'course_id', 'requires_course_id', 'section', 'days', 'starts_at', 'ends_at', 'room', 'seats', 'credits', 'teachers', 'published'];
+    protected $fillable = ['term_id', 'course_id', 'requires_course_id', 'section', 'days', 'starts_at', 'ends_at', 'room', 'seats', 'credits', 'teachers', 'published', 'pass_fail'];
 
-    protected $casts = ['days' => 'array', 'teachers' => 'array', 'seats' => 'integer', 'credits' => 'float', 'published' => 'boolean', 'term_id' => 'integer', 'course_id' => 'integer', 'requires_course_id' => 'integer'];
+    protected $casts = ['days' => 'array', 'teachers' => 'array', 'seats' => 'integer', 'credits' => 'float', 'published' => 'boolean', 'pass_fail' => 'boolean', 'released_at' => 'datetime', 'term_id' => 'integer', 'course_id' => 'integer', 'requires_course_id' => 'integer'];
 
     public function term(): BelongsTo
     {

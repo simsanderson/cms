@@ -102,6 +102,8 @@ Route::get('/programs/{slug}', [ProgramController::class, 'show']);
 Route::get('/certificate/{code}', [CertificateController::class, 'show'])->where('code', '[A-Za-z0-9]+')->middleware('throttle:60,1');
 Route::middleware([\App\Http\Middleware\AcademyOn::class, 'auth'])->group(function () {
     Route::get('/academy', [\App\Http\Controllers\AcademyController::class, 'index']);
+    Route::get('/academy/grades', [\App\Http\Controllers\AcademyController::class, 'grades']);
+    Route::get('/academy/transcript', [\App\Http\Controllers\AcademyController::class, 'transcript']);
     Route::post('/academy/{id}/register', [\App\Http\Controllers\AcademyController::class, 'register'])->whereNumber('id')->middleware('throttle:20,1');
     Route::post('/academy/{id}/drop', [\App\Http\Controllers\AcademyController::class, 'drop'])->whereNumber('id')->middleware('throttle:20,1');
 });

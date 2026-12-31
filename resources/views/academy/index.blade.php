@@ -2,6 +2,7 @@
     @include('courses.styles')
     <div class="academy">
         @if (session('academy'))<p class="sent" role="status">{{ session('academy') }}</p>@endif
+        <p><a href="{{ url('/academy/grades') }}">{{ __('My grades') }}</a></p>
         @forelse ($terms as $group)
             <section>
                 <h2>{{ $group->term->name }}</h2>
@@ -25,6 +26,7 @@
                             @if ($one->place)
                                 <p class="sent">{{ $one->place->statusLabel() }}@if ($one->ahead !== null) · {{ __('Ahead of you: :count', ['count' => $one->ahead]) }}@endif</p>
                                 @if ($one->place->status === 'registered')<p><a class="big-button" href="{{ url('/courses/'.$one->class->course->slug) }}">{{ __('Open the course') }}</a></p>@endif
+                                @if (! $one->class->released_at)
                                 <details>
                                     <summary>{{ $one->place->status === 'waiting' ? __('Leave the waiting list') : __('Drop this class') }}</summary>
                                     <form method="post" action="{{ url('/academy/'.$one->class->id.'/drop') }}" class="form">
@@ -33,6 +35,7 @@
                                         <button type="submit">{{ __('Yes, drop it') }}</button>
                                     </form>
                                 </details>
+                                @endif
                             @elseif ($one->refusal)
                                 <p class="note">{{ $one->refusal }}</p>
                             @else

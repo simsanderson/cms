@@ -6,6 +6,7 @@ use App\Models\Registration;
 use App\Models\SchoolClass;
 use App\Models\Term;
 use App\Services\Academy;
+use App\Services\Gradebook;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
@@ -38,6 +39,27 @@ class AcademyController extends Controller
         return response()->view('academy.index', ['terms' => $terms])->header('Cache-Control', 'private, no-store');
     }
 
+    public function grades(Request $request, Gradebook $book)
+    {
+        $user = $request->user();
+        // Classes still being taught, with the scores so far.
+        $now = Registration::where('user_id', $user->id)->where('status', 'registered')
+            ->whereHas('schoolClass', fn ($query) => $query->whereNull('released_at'))->with('schoolClass.course', 'schoolClass.term')->get()
+            ->map(fn (Registration $place) => (object) [
+                'class' => $place->schoolClass, 'items' => $book->items($place->schoolClass),
+                'row' => $book->sheet($place->schoolClass, $user->id)->get($user->id),
+            ])->sortBy(fn ($one) => [-$one->class->term->starts_on->timestamp, mb_strtolower($one->class->name())])->values();
+
+        return response()->view('academy.grades', ['now' => $now, 'record' => $book->transcript($user->id), 'book' => $book])
+            ->header('Cache-Control', 'private, no-store');
+    }
+
+    public function transcript(Request $request, Gradebook $book)
+    {
+        return response()->view('academy.transcript', ['student' => $request->user(), 'record' => $book->transcript($request->user()->id), 'back' => url('/academy/grades')])
+            ->header('Cache-Control', 'private, no-store');
+    }
+
     public function register(Request $request, int $id, Academy $academy)
     {
         $class = SchoolClass::with(['course', 'term'])->findOrFail($id);
@@ -58,7 +80,7 @@ class AcademyController extends Controller
         $place = Registration::where('class_id', $id)->where('user_id', $request->user()->id)->whereIn('status', ['registered', 'waiting'])
             ->with('schoolClass.term', 'schoolClass.course')->firstOrFail();
         // A term that is over is a record, not something to leave.
-        abort_if($place->schoolClass->term->ends_on->lt(now()->startOfDay()), 403);
+        abort_if($place->schoolClass->term->ends_on->lt(now()->startOfDay()) || $place->schoolClass->released_at !== null, 403);
         $academy->drop($place);
 
         return redirect('/academy#class-'.$id)->with('academy', __('You have dropped :class.', ['class' => $place->schoolClass->name()]));

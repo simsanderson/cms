@@ -89,6 +89,8 @@ class UsersController extends ListController
             ->map(fn (array $answer) => Act::go(__('Download :name', ['name' => $answer['value']]), "/admin/users/{$user->id}/files/{$answer['key']}", true))->values()->all();
 
         return [
+            ...(\App\Services\Academy::on() && $mine->can('content') && \App\Models\Grade::where('user_id', $user->id)->exists()
+                ? [Act::go(__('Transcript'), "/admin/academy/transcripts/{$user->id}", true)] : []),
             ...($mayChange ? $files : []),
             $sites && $mayChange && ! $user->pending ? Act::form(__('Add to sites'), "/admin/users/{$user->id}/add-to-sites", [
                 Field::make('about', __('What happens'), 'note', help: __('An account is made there with the same name and email. An account already there is not changed.')),

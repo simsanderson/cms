@@ -29,7 +29,7 @@ type Props = {
     library: LibraryValues | null;
     sermons: SermonValues | null;
     tab: string;
-    academy: { on: boolean } | null;
+    academy: { on: boolean; scale: string; pass: number } | null;
     templates: { key: string; label: string; changed: boolean; drafted: boolean; history: Version[]; at: string | null }[] | null;
     stickyHeader: boolean;
     statistics: { number: string } | null;
@@ -744,14 +744,20 @@ type SermonValues = {
     defaults: Record<'name' | 'speaker' | 'passage' | 'series' | 'service', string>; address: string;
 };
 
-function AcademyTab({ academy }: { academy: { on: boolean } }) {
-    const form = useForm({ on: academy.on });
+function AcademyTab({ academy }: { academy: { on: boolean; scale: string; pass: number } }) {
+    const form = useForm({ on: academy.on, scale: academy.scale, pass: String(academy.pass) });
 
     return (
         <Card>
             <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/academy', { preserveScroll: true }); }}>
                 <p className="text-muted-foreground text-sm">{__('For a site that runs a school: terms, classes, registration and attendance. It adds an Academy group to the menu, and students register at /academy.')}</p>
                 <Toggle label={__('Use the academy')} help={__('Off hides it. Nothing already entered is lost.')} checked={form.data.on} onChange={(on) => form.setData('on', on)} />
+                <Row label={__('Letter grades')} htmlFor="scale" help={__('One on each line: letter, lowest percent, grade points.')} error={form.errors.scale}>
+                    <textarea id="scale" rows={6} className={boxed + ' h-auto font-mono'} value={form.data.scale} onChange={(e) => form.setData('scale', e.target.value)} />
+                </Row>
+                <Row label={__('Percent needed to pass')} htmlFor="pass" help={__('For classes graded pass or fail.')} error={form.errors.pass}>
+                    <Input id="pass" type="number" min={0} max={100} step="any" className="max-w-32" value={form.data.pass} onChange={(e) => form.setData('pass', e.target.value)} />
+                </Row>
                 <div><Button type="submit" disabled={form.processing}>{__('Save')}</Button></div>
             </form>
         </Card>

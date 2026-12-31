@@ -87,8 +87,9 @@ class ClassesController extends SimpleController
 
         return array_values(array_filter([
             Act::go(__('Attendance'), $url),
+            Act::go(__('Grades'), $url.'/grades'),
             Gate::allows('content') ? Act::form(__('Edit'), $url, $this->fields(), $this->values($class), 'put', heading: __('Edit :name', ['name' => $class->name()])) : null,
-            Gate::allows('content') ? Act::delete($url, __('Delete :name? Its class list and attendance go with it.', ['name' => $class->name()])) : null,
+            Gate::allows('content') ? Act::delete($url, __('Delete :name? Its class list, attendance and gradebook go with it. Released grades stay on transcripts.', ['name' => $class->name()])) : null,
         ]));
     }
 
@@ -107,6 +108,7 @@ class ClassesController extends SimpleController
             Field::make('room', __('Room')),
             Field::make('seats', __('Seats'), 'number', help: __('Leave empty for no limit.')),
             Field::make('credits', __('Credits'), 'number'),
+            Field::make('pass_fail', __('Pass or fail'), 'toggle', help: __('Off gives letter grades.')),
             Field::make('requires_course_id', __('Required course'), 'select', ['' => __('Nothing')] + $courses),
             Field::make('published', __('Students can see it'), 'toggle'),
         ];
@@ -121,6 +123,7 @@ class ClassesController extends SimpleController
             'starts_at' => $class?->starts_at ?? '', 'ends_at' => $class?->ends_at ?? '', 'room' => $class?->room ?? '',
             'seats' => $class?->seats ?? '', 'credits' => $class?->credits ?? '',
             'requires_course_id' => (string) ($class?->requires_course_id ?? ''), 'published' => $class?->published ?? true,
+            'pass_fail' => $class?->pass_fail ?? false,
         ];
     }
 
@@ -139,6 +142,7 @@ class ClassesController extends SimpleController
             'credits' => ['nullable', 'numeric', 'min:0', 'max:99'],
             'requires_course_id' => ['nullable', Rule::exists('courses', 'id'), 'different:course_id'],
             'published' => ['boolean'],
+            'pass_fail' => ['boolean'],
         ];
     }
 

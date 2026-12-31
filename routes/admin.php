@@ -169,8 +169,18 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
             Route::get('/classes', [ClassesController::class, 'index']);
             Route::get('/classes/{id}', [ClassesController::class, 'show'])->whereNumber('id');
             Route::post('/classes/{id}/attendance', [ClassesController::class, 'attendance'])->whereNumber('id');
+            Route::controller(\App\Http\Controllers\Admin\GradebookController::class)->prefix('classes/{id}/grades')->whereNumber('id')->group(function () {
+                Route::get('/', 'show');
+                Route::post('/', 'save');
+                Route::post('/items', 'add');
+                Route::post('/coursework', 'coursework');
+                Route::delete('/items/{item}', 'remove')->whereNumber('item');
+                Route::post('/release', 'release');
+                Route::post('/take-back', 'takeBack');
+            });
         });
         Route::middleware('can:content')->group(function () {
+            Route::get('/transcripts/{user}', [\App\Http\Controllers\Admin\GradebookController::class, 'transcript'])->whereNumber('user');
             Route::post('/classes', [ClassesController::class, 'store']);
             Route::put('/classes/{id}', [ClassesController::class, 'update'])->whereNumber('id');
             Route::delete('/classes/{id}', [ClassesController::class, 'destroy'])->whereNumber('id');

@@ -1,6 +1,6 @@
 # Academy and seminary (roadmap 135)
 
-A plan for the owner to look over. Nothing here is built. Owner, 2026-12-30: classes, assignments, tuition
+Agreed by the owner. Steps 1 and 2 are built. Owner, 2026-12-30: classes, assignments, tuition
 payments, dorm assignments, for sites to come.
 
 ## What it is
@@ -27,10 +27,12 @@ Self-paced courses stay as they are. A **class** is a course taught in a term, w
 2. **Grades and transcripts (135.2).** Each class has a gradebook: its assignments and tests, plus marks a teacher adds
    (participation, a paper exam), each with a weight. The site sets the letter scale. Final grades are released by the
    teacher, give credits and a grade average, and make a transcript that prints.
-3. **Tuition and fees (135.3).** An account for each student: charges (by credit, by term, one-off fees, dorm) and
+3. **Roles (135.3).** Principal, secretary, teacher, bursar, store manager and dorm supervisor, each reaching only its own
+   work. Teachers write the lessons and tests of the courses they teach.
+4. **Tuition and fees (135.4).** An account for each student: charges (by credit, by term, one-off fees, dorm) and
    payments (PayPal, or cash and check entered by staff), with what is owed. Set payments as programs have now.
    Reminders are sent; nothing is shut off unless the site turns on a hold.
-4. **Dorms (135.4).** Buildings, rooms and beds. Staff assign a bed for a term; one bed holds one person. A room can be
+5. **Dorms (135.5).** Buildings, rooms and beds. Staff assign a bed for a term; one bed holds one person. A room can be
    for men or for women. The dorm charge goes on the student's account.
 
 Each step is usable and tested before the next starts.

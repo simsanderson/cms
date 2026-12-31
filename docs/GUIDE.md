@@ -353,3 +353,8 @@ Back up this site first. Running it again is safe.
 Settings, Academy turns it on. Under Academy, add a term, then classes in it (a course, its teachers, days, seats). Students
 register at `/academy` (add it to a menu) and see their classes on My account. A full class has a waiting list. A teacher
 sees their own classes and takes attendance.
+
+Grades: open a class and press Grades. Add the course's assignments and tests, and any mark of your own (participation,
+a paper exam), each with a weight. What students handed in fills itself in; type over a score to change it. Release
+final grades puts them on transcripts and tells the students; take them back to correct one. Students see their scores
+and grades at `/academy/grades` and print a transcript there. Settings, Academy sets the letter scale and the pass mark.

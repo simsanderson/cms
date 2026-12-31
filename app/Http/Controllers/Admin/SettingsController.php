@@ -91,7 +91,7 @@ class SettingsController extends Controller
             'certificate' => $user->can('users') ? $this->certificate() : null,
             'library' => $user->can('users') ? $this->library() : null,
             'sermons' => $user->can('users') ? $this->sermons() : null,
-            'academy' => $user->can('users') ? ['on' => \App\Services\Academy::on()] : null,
+            'academy' => $user->can('users') ? ['on' => \App\Services\Academy::on(), 'scale' => \App\Services\Gradebook::scaleText(), 'pass' => \App\Services\Gradebook::pass()] : null,
             'mail' => $user->can('owner') ? $this->mailValues() : null,
             'copy' => $user->can('owner') && CopyMode::on(),
             'templates' => $user->can('users') ? $this->templates() : null,
@@ -507,7 +507,17 @@ class SettingsController extends Controller
 
     public function saveAcademy(Request $request)
     {
-        Setting::saveGroup('academy', $request->validate(['on' => ['required', 'boolean']]));
+        $data = $request->validate([
+            'on' => ['required', 'boolean'],
+            'scale' => ['nullable', 'string', 'max:2000', function (string $field, mixed $value, \Closure $fail) {
+                if (\App\Services\Gradebook::parse((string) $value) === null) {
+                    $fail(__('Write each line as letter, lowest percent, points, such as “A 90 4”, ending with a line that starts at 0. I, W and P are taken.'));
+                }
+            }],
+            'pass' => ['nullable', 'numeric', 'min:0', 'max:100'],
+        ]);
+        // What is left empty goes back to the usual.
+        Setting::saveGroup('academy', array_filter($data, fn ($value) => $value !== null && $value !== ''));
         Notice::success(__('Saved'));
 
         return back();
