@@ -56,7 +56,7 @@ class SelfUpdate
                 throw new RuntimeException(__('The download does not match what GitHub published. Nothing was changed.'));
             }
 
-            static::unpack($zip, base_path());
+            Updater::locked(fn () => static::unpack($zip, base_path()));
         } finally {
             File::delete($zip);
         }
@@ -130,6 +130,10 @@ class SelfUpdate
             }
         }
 
+        // Written first: a copy cut off part way is put back on the next visit.
+        File::put("$aside.new", implode("\n", $new));
+        File::put(static::partial(), '');
+
         try {
             $done = $archive->extractTo($into, $names);
         } catch (Throwable $e) {
@@ -140,12 +144,19 @@ class SelfUpdate
         if (! $done) {
             File::delete(array_map(fn (string $name) => "$into/$name", $new));
             File::copyDirectory($aside, $into);
+            File::delete([static::partial(), "$aside.new"]);
 
             throw new RuntimeException(__('Some files could not be written, so the old ones were put back.'));
         }
 
-        // Kept until the database change has worked too.
-        File::put("$aside.new", implode("\n", $new));
+        // The old files are kept until the database change has worked too.
+        File::delete(static::partial());
+    }
+
+    /** There while new files are being copied in. */
+    public static function partial(): string
+    {
+        return storage_path('app/updates/copying');
     }
 
     /** Puts the files from before the last update back. */
@@ -163,7 +174,7 @@ class SelfUpdate
     /** The update is in; the old files are no longer needed. */
     public static function keep(): void
     {
-        File::delete(storage_path('app/updates/previous.new'));
+        File::delete([storage_path('app/updates/previous.new'), static::partial()]);
         File::deleteDirectory(storage_path('app/updates/previous'));
     }
 }

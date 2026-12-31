@@ -1,4 +1,10 @@
 {
+    "Say what time it ends on that day.": "Indique a qué hora termina ese día.",
+    "Refused": "Rechazado",
+    "it has design changes of its own waiting to be published": "tiene cambios de diseño propios pendientes de publicar",
+    "The update did not finish. The details are in storage/logs. If it keeps happening with MySQL, restore the database from your host’s backup.": "La actualización no terminó. Los detalles están en storage/logs. Si sigue ocurriendo con MySQL, restaure la base de datos desde la copia de su alojamiento.",
+    "This server has everything needed.": "Este servidor tiene todo lo necesario.",
+    "Something is missing.": "Falta algo.",
     "Term dates, last days of discount codes and class registers go by the day here.": "Las fechas de los periodos, el último día de los códigos de descuento y la asistencia se cuentan según el día de esta zona.",
     "Use a file you uploaded yourself.": "Use un archivo que usted haya subido.",
     "There are orders under that address. Ask the staff to make this change.": "Hay pedidos con esa dirección. Pida al personal que haga este cambio.",

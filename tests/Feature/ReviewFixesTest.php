@@ -86,3 +86,23 @@ test('a file kept for staff that a lesson holds is not handed to another teacher
 
     $this->actingAs(person(Role::Instructor))->get("/private/{$file->id}/file")->assertForbidden();
 });
+
+test('an address typed at sign-up but never proved does not keep its password when an import finds it', function () {
+    $typed = person(Role::Member);
+    $typed->forceFill(['pending' => 'email', 'password' => 'typed-by-a-stranger-1'])->save();
+    $typed->claimFromImport();
+
+    expect(\Illuminate\Support\Facades\Hash::check('typed-by-a-stranger-1', $typed->fresh()->password))->toBeFalse()
+        ->and($typed->fresh()->pending)->toBeNull();
+
+    $proved = person(Role::Member);
+    $was = $proved->password;
+    $proved->claimFromImport();
+    expect($proved->fresh()->password)->toBe($was);
+});
+
+test('an event ending on another day needs the time it ends', function () {
+    $this->actingAs(person(Role::Admin))->post('/admin/events', [
+        'title' => 'Camp', 'slug' => 'camp', 'start_date' => '2027-06-01', 'start_time' => '09:00', 'end_date' => '2027-06-03', 'timezone' => 'UTC', 'published' => true, 'audience' => 'all', 'party' => 1,
+    ])->assertSessionHasErrors('end_time');
+});

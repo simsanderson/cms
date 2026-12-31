@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Closure;
 use Throwable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Artisan;
@@ -26,20 +27,23 @@ class Updater
         $marker = config('cms.version_file');
         $version = static::version();
 
-        if (@file_get_contents($marker) === $version) {
+        if (@file_get_contents($marker) === $version && ! is_file(SelfUpdate::partial())) {
             return;
         }
 
-        // One request does the work; any others wait here and then find it done.
-        $lock = fopen($marker.'.lock', 'c');
-        flock($lock, LOCK_EX);
+        static::locked(function () use ($marker) {
+            // Copying that was cut off part way is put back before anything runs on it.
+            if (is_file(SelfUpdate::partial())) {
+                SelfUpdate::undo();
+            }
 
-        try {
+            $version = static::version();
+
             if (@file_get_contents($marker) === $version) {
                 return;
             }
 
-            $copy = static::backUpSqlite();
+            $copy = static::backUpSqlite($version);
 
             try {
                 Artisan::call('migrate', ['--force' => true]);
@@ -54,10 +58,22 @@ class Updater
 
                 throw $e;
             }
+
             Artisan::call('view:clear');
             static::removeDroppedFiles();
             SelfUpdate::keep();
             file_put_contents($marker, $version);
+        });
+    }
+
+    /** One at a time: an update being copied in, or its database changes. Others wait. */
+    public static function locked(Closure $work): void
+    {
+        $lock = fopen(config('cms.version_file').'.lock', 'c');
+        flock($lock, LOCK_EX);
+
+        try {
+            $work();
         } finally {
             flock($lock, LOCK_UN);
             fclose($lock);
@@ -89,7 +105,7 @@ class Updater
     }
 
     /** Keeps a copy of a SQLite database before changing it. MySQL is backed up by the host. */
-    private static function backUpSqlite(): ?string
+    private static function backUpSqlite(string $version): ?string
     {
         $database = config('database.connections.sqlite.database');
 
@@ -105,7 +121,8 @@ class Updater
 
         if ($pending) {
             File::ensureDirectoryExists($folder = storage_path('app/backups'));
-            File::copy($database, $copy = $folder.'/before-update-'.now()->format('Ymd-His').'-'.bin2hex(random_bytes(8)).'.sqlite');
+            // One for each version, so a change that keeps failing does not fill the disk.
+            File::copy($database, $copy = $folder.'/before-update-'.substr($version, 0, 16).'.sqlite');
 
             return $copy;
         }

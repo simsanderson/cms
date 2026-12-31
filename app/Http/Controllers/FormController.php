@@ -168,7 +168,15 @@ class FormController extends Controller
             $payments = $paypal->capture($entry->order_id, 'capture-'.$entry->order_id);
         } catch (Throwable $e) {
             report($e);
-            $payments = [];
+
+            // The answer may have been lost after the money moved, so ask what happened.
+            try {
+                $payments = $paypal->order($entry->order_id);
+            } catch (Throwable $again) {
+                report($again);
+
+                return $page->withErrors(['form' => __('We could not confirm the payment. Please do not pay again; we will check it.')])->withInput(['_form' => $form->slug]);
+            }
         }
 
         if (! $entry->settle($payments)) {

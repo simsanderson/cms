@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Today;
 use App\Models\DiscountCode;
 use App\Models\Order;
 use App\Models\Registration;
@@ -132,7 +133,7 @@ class AcademyController extends Controller
         $place = Registration::where('class_id', $id)->where('user_id', $request->user()->id)->whereIn('status', ['registered', 'waiting'])
             ->with('schoolClass.term', 'schoolClass.course')->firstOrFail();
         // A term that is over is a record, not something to leave.
-        abort_if($place->schoolClass->term->ends_on->lt(now()->startOfDay()) || $place->schoolClass->released_at !== null, 403);
+        abort_if($place->schoolClass->term->ends_on->lt(Today::date()) || $place->schoolClass->released_at !== null, 403);
         $academy->drop($place);
 
         return redirect('/academy#class-'.$id)->with('academy', __('You have dropped :class.', ['class' => $place->schoolClass->name()]));

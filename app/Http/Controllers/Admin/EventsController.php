@@ -221,11 +221,15 @@ class EventsController extends ListController
             default => null,
         };
 
+        if (! $end && $endDate !== $data['start_date']) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['end_time' => __('Say what time it ends on that day.')]);
+        }
+
         if ($end && $end->lessThanOrEqualTo($start)) {
             throw \Illuminate\Validation\ValidationException::withMessages(['end_time' => __('It has to end after it starts.')]);
         }
 
-        [$zone, $repeated, $was] = [$event->timezone ?? $data['timezone'], (bool) $event->repeats, $event->exists && $event->published];
+        [$zone, $repeated, $was] = [$event->timezone ?? $data['timezone'], (bool) $event->repeats, $event->exists];
         $event->fill(array_diff_key($data, array_flip(['translations', 'start_date', 'start_time', 'end_date', 'end_time', 'skipped', 'notify'])));
         $event->forceFill([
             'starts_at' => $start, 'ends_at' => $end, 'all_day' => $allDay, 'repeats' => $data['repeats'] ?? null,
@@ -236,7 +240,7 @@ class EventsController extends ListController
         $event->translations = CoursesController::translations($data, Event::TRANSLATED);
         $event->save();
 
-        // Drafts have nobody to tell.
+        // Drafts have nobody to tell; one put back on show still has those who signed up before.
         if ($was && $event->published) {
             $events->follow($event, $zone, $repeated);
         }

@@ -80,7 +80,7 @@ class PaymentPlans
             return $url;
         }
 
-        $product = Cache::rememberForever('paypal-product:'.sha1($this->paypal->token().($this->paypal->live() ? 'live' : 'test')), fn () => $this->paypal->createProduct(config('app.name')));
+        $product = Cache::rememberForever('paypal-product:'.sha1((Setting::group('paypal')['client_id'] ?? '').($this->paypal->live() ? 'live' : 'test')), fn () => $this->paypal->createProduct(config('app.name')));
         $made = $this->paypal->createSubscription(
             $product, $order->items->first()->title, Money::typed($offer['amount'], $order->currency), $order->currency, $offer['count'],
             url("/order/{$order->token}/plan"), url("/order/{$order->token}"), 'plan-'.Str::uuid(),

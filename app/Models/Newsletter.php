@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Languages;
 use Illuminate\Database\Eloquent\Model;
 
 /** One email made from posts. The email service does the sending. */
@@ -26,6 +27,6 @@ class Newsletter extends Model
 
     public function html(): string
     {
-        return view('newsletter.email', ['newsletter' => $this, 'posts' => $this->posts()])->render();
+        return Languages::inSiteLanguage(fn () => view('newsletter.email', ['newsletter' => $this, 'posts' => $this->posts()])->render());
     }
 }

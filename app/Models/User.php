@@ -167,6 +167,17 @@ class User extends Authenticatable implements HasLocalePreference
         });
     }
 
+    /**
+     * An import has found this address among the old site's people. Where nobody ever proved it was
+     * theirs, whoever typed it loses the password: only the mailbox's owner gets in, by a reset link.
+     */
+    public function claimFromImport(): void
+    {
+        if ($this->pending === 'email') {
+            $this->forceFill(['password' => Str::random(40), 'answers' => null, 'pending' => null])->save();
+        }
+    }
+
     /** Whether their main role, or another job they hold, is one of these. */
     public function holds(Role ...$roles): bool
     {

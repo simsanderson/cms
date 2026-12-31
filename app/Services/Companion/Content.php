@@ -2,6 +2,7 @@
 
 namespace App\Services\Companion;
 
+use App\Support\Today;
 use App\Blocks\Blocks;
 use App\Models;
 use App\Services\Theme;
@@ -84,7 +85,7 @@ class Content
 
         // A letter is dated today unless told otherwise.
         if ($type === 'blog_entry' && ! $record->exists) {
-            $values += ['written_on' => now()->toDateString()];
+            $values += ['written_on' => Today::date()->toDateString()];
         }
 
         if (isset($values['blocks'])) {

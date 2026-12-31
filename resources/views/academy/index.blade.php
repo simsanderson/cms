@@ -7,7 +7,7 @@
             <section>
                 <h2>{{ $group->term->name }}</h2>
                 <p class="note">{{ $group->term->starts_on->translatedFormat('j F Y') }} – {{ $group->term->ends_on->translatedFormat('j F Y') }}
-                    @if ($group->term->registration_opens && $group->term->registration_opens->isFuture()) · {{ __('Registration opens :date', ['date' => $group->term->registration_opens->translatedFormat('j F Y')]) }}
+                    @if ($group->term->registration_opens && $group->term->registration_opens->gt(\App\Support\Today::date())) · {{ __('Registration opens :date', ['date' => $group->term->registration_opens->translatedFormat('j F Y')]) }}
                     @elseif ($group->term->registering() && $group->term->registration_closes) · {{ __('Register by :date', ['date' => $group->term->registration_closes->translatedFormat('j F Y')]) }}
                     @elseif (! $group->term->registering()) · {{ __('Registration is closed.') }}
                     @endif</p>

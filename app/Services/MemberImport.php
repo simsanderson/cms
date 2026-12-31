@@ -73,6 +73,10 @@ class MemberImport
                     ImportKeys::put('member', $one['id'], $held->id);
                 }
 
+                if ($email !== '') {
+                    $held->claimFromImport();
+                }
+
                 if ($admin && $email !== '' && $held->role === Role::Member) {
                     $held->forceFill(['role' => Role::Admin, 'pending' => null])->save();
                 }

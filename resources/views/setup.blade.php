@@ -23,13 +23,17 @@
     small { display: block; font-weight: 400; opacity: .75; }
     button.theme { float: right; margin: 0; padding: .25rem .6rem; }
     [hidden] { display: none; }
+    select.language { display: inline-block; width: auto; border-radius: 999px; padding: .4rem .9rem; }
+    summary { cursor: pointer; }
 </style>
 </head>
 <body>
 <main>
     <button type="button" class="back theme" onclick="toggleTheme()" aria-label="{{ __('Light or dark') }}">&#9680;</button>
     <h1>{{ __('Set up your site') }}</h1>
-    <p>@foreach (\App\Services\Languages::all() as $code => $name)<a href="{{ url('/language/'.$code) }}" lang="{{ $code }}" @if(app()->getLocale() === $code) aria-current="true" style="font-weight:700" @endif>{{ $name }}</a>@if (! $loop->last) &middot; @endif @endforeach</p>
+    <p><select class="language" aria-label="{{ __('Language') }}" onchange="location.href = this.value">
+        @foreach (\App\Services\Languages::all() as $code => $name)<option value="{{ url('/language/'.$code) }}" lang="{{ $code }}" @selected(app()->getLocale() === $code)>{{ $name }}</option>@endforeach
+    </select></p>
     <p>{{ __('Finish this now: until you do, anyone who finds this address can set the site up.') }}</p>
 
     @if ($errors->any())
@@ -45,9 +49,13 @@
 
         <fieldset data-step>
             <h2>1. {{ __('Server check') }}</h2>
-            <ul>
-                @foreach ($checks as $label => $ok)<li @class(['bad' => ! $ok])>{{ $label }}{{ $ok ? '' : ' ('.__('missing').')' }}</li>@endforeach
-            </ul>
+            {{-- Folded away when there is nothing to fix. --}}
+            <details @if (! $passed) open @endif>
+                <summary>{{ $passed ? __('This server has everything needed.') : __('Something is missing.') }}</summary>
+                <ul>
+                    @foreach ($checks as $label => $ok)<li @class(['bad' => ! $ok])>{{ $label }}{{ $ok ? '' : ' ('.__('missing').')' }}</li>@endforeach
+                </ul>
+            </details>
             <label>{{ __('Setup code') }} <small>{{ __('Open :file in your host\'s file manager and copy the code in it.', ['file' => 'storage/app/setup-code.php']) }}</small> <input name="code" value="{{ old('code') }}" required autocomplete="off"></label>
             @unless ($passed)<p>{{ __('Ask your host to fix the items marked missing, then reload this page.') }}</p>@endunless
         </fieldset>

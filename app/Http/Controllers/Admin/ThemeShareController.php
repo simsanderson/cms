@@ -61,6 +61,7 @@ class ThemeShareController extends Controller
 
             $refused[] = $site->name.': '.match ($status) {
                 403 => __('it has to allow this one to send pages and posts (Connected Sites, Edit there)'),
+                409 => __('it has design changes of its own waiting to be published'),
                 0 => __('it did not answer'),
                 default => __('it answered with error :code', ['code' => $status]),
             };

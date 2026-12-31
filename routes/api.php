@@ -72,6 +72,8 @@ Route::middleware([ConnectedSiteAuth::class, 'throttle:120,1'])->group(function 
         $from = $request->attributes->get('connected_site');
         abort_unless($from->may_send_content, 403);
         $data = $request->validate(['format' => ['required', 'in:cms-theme'], 'look' => ['required', 'array'], 'templates' => ['present', 'array', 'max:40']]);
+        // Changes someone here is still working on are not written over.
+        abort_if(\App\Models\DesignVersion::where('draft', true)->whereNotNull('user_id')->exists(), 409);
         $package->receive($from, $data);
         $notifier->send(User::where('role', Role::Owner)->get(), fn () => __('A theme arrived'),
             fn () => __(':site sent its theme. It waits as a draft under Settings, Appearance.', ['site' => $from->name]), url('/admin/settings?tab=appearance'));

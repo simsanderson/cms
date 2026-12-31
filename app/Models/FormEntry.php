@@ -43,6 +43,11 @@ class FormEntry extends Model
         };
 
         if (! $status) {
+            // Held before and refused now: it must not go on reading as on its way.
+            if (($this->payment['status'] ?? null) === 'pending' && in_array($capture['status'] ?? null, ['DECLINED', 'FAILED'], true)) {
+                $this->update(['payment' => ['status' => 'failed'] + $this->payment]);
+            }
+
             return false;
         }
 
@@ -58,6 +63,7 @@ class FormEntry extends Model
             'paid' => __('Paid'),
             'later' => __('To be paid later'),
             'pending' => __('Held by PayPal'),
+            'failed' => __('Refused'),
             default => __('Not paid'),
         };
     }

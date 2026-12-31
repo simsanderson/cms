@@ -447,6 +447,10 @@ class TutorImport
             return;
         }
 
+        if (! $known) {
+            $user?->claimFromImport();
+        }
+
         // Administrators there are administrators here, the first time; what is set here then stays.
         if (! $known && $admin && $user?->role === Role::Member) {
             $user->forceFill(['role' => Role::Admin, 'pending' => null])->save();

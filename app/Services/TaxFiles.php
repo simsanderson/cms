@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\Today;
 use App\Models\Setting;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
@@ -50,7 +51,7 @@ class TaxFiles
             return null;
         }
 
-        $today = now()->format('Ymd');
+        $today = Today::date()->format('Ymd');
         $plus4 = preg_match('/^\d{4}$/', (string) $plus4) ? $plus4 : null;
         $number = (int) ($zip.($plus4 ?? '0000'));
         $area = null;
@@ -108,7 +109,7 @@ class TaxFiles
         DB::transaction(function () use ($state, $boundaryFile, &$areas) {
             DB::table('tax_areas')->where('state', $state)->delete();
             $batch = [];
-            $today = now()->format('Ymd');
+            $today = Today::date()->format('Ymd');
 
             foreach ($this->rows($boundaryFile) as $row) {
                 // Street-by-street rows are left out: a ZIP or ZIP+4 is what a buyer's address gives.

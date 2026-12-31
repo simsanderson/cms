@@ -60,7 +60,7 @@ class Subscriptions
         }
 
         $currency = Money::currency();
-        $product = Cache::rememberForever('paypal-product:'.sha1($this->paypal->token().($this->paypal->live() ? 'live' : 'test')), fn () => $this->paypal->createProduct(config('app.name')));
+        $product = Cache::rememberForever('paypal-product:'.sha1((Setting::group('paypal')['client_id'] ?? '').($this->paypal->live() ? 'live' : 'test')), fn () => $this->paypal->createProduct(config('app.name')));
         $first = $every === 'year' ? $this->firstYear() : null;
         $made = $this->paypal->createSubscription(
             $product, __('Video library'), Money::typed($amount, $currency), $currency, 0,
@@ -110,13 +110,8 @@ class Subscriptions
             return;
         }
 
-        // What arrived is what counts. PayPal is only asked for the last year and a bit.
-        $from = max($one->created_at->copy()->subDay(), now()->subMonthsNoOverflow(13));
-        $paid = collect($this->paypal->transactions($one->subscription, $from, now()))
-            ->filter(fn (array $made) => ($made['status'] ?? null) === 'COMPLETED' && isset($made['time'])
-                && Money::keep($made['amount_with_breakdown']['gross_amount']['value'] ?? 0, $one->currency) >= min($one->amount, $one->first_amount ?? $one->amount))
-            ->map(fn (array $made) => Carbon::parse($made['time']))->max();
-        $until = $paid ? ($one->every === 'year' ? $paid->addYearNoOverflow() : $paid->addMonthNoOverflow())->addDays(self::GRACE) : $one->paid_until;
+        $paid = $this->lastPaid($one);
+        $until = $paid ? $this->through($one, $paid) : $one->paid_until;
         $ended = in_array($theirs, ['CANCELLED', 'EXPIRED'], true);
         $first = $one->status === 'pending' && $paid !== null;
 
@@ -159,6 +154,22 @@ class Subscriptions
         }
     }
 
+    /** When money last arrived. PayPal is only asked for the last year and a bit. */
+    private function lastPaid(LibrarySubscription $one): ?Carbon
+    {
+        $from = max($one->created_at->copy()->subDay(), now()->subMonthsNoOverflow(13));
+
+        return collect($this->paypal->transactions($one->subscription, $from, now()))
+            ->filter(fn (array $made) => ($made['status'] ?? null) === 'COMPLETED' && isset($made['time'])
+                && Money::keep($made['amount_with_breakdown']['gross_amount']['value'] ?? 0, $one->currency) >= min($one->amount, $one->first_amount ?? $one->amount))
+            ->map(fn (array $made) => Carbon::parse($made['time']))->max();
+    }
+
+    private function through(LibrarySubscription $one, Carbon $paid): Carbon
+    {
+        return ($one->every === 'year' ? $paid->copy()->addYearNoOverflow() : $paid->copy()->addMonthNoOverflow())->addDays(self::GRACE);
+    }
+
     /** Takes no more; what was paid for stays open. False when PayPal would not do it just now. */
     public function stop(LibrarySubscription $one): bool
     {
@@ -183,7 +194,9 @@ class Subscriptions
             return true;
         }
 
-        $one->update(['status' => 'ended', 'next_at' => null, 'missed_at' => null]);
+        // A renewal not yet looked at is still theirs.
+        $until = rescue(fn () => ($paid = $this->lastPaid($one)) ? $this->through($one, $paid) : null) ?? $one->paid_until;
+        $one->update(['status' => 'ended', 'paid_until' => $until, 'next_at' => null, 'missed_at' => null]);
 
         return true;
     }
@@ -191,7 +204,9 @@ class Subscriptions
     /** What they have just bought includes the library, so they are not charged for it as well. */
     public function covered(int $user): void
     {
-        $stopped = LibrarySubscription::where('user_id', $user)->where('status', 'active')->get()->filter(fn (LibrarySubscription $one) => $this->stop($one));
+        // One not yet paid for the first time would otherwise start charging later.
+        $stopped = LibrarySubscription::where('user_id', $user)->whereIn('status', ['active', 'pending'])->get()
+            ->filter(fn (LibrarySubscription $one) => $one->status === 'active' ? $this->stop($one) : ! $this->stop($one));
         $person = User::find($user);
 
         if ($person && $stopped->isNotEmpty()) {
@@ -212,6 +227,8 @@ class Subscriptions
             ->orderByRaw('checked_at is not null, checked_at')->limit(5);
 
         $due('pending', now()->subMinutes(5))->where('created_at', '>', now()->subDays(30))->get()->each(fn (LibrarySubscription $one) => $this->check($one));
+        // PayPal may collect a first payment much later; older ones are looked at once a day.
+        $due('pending', now()->subDay())->whereBetween('created_at', [now()->subDays(400), now()->subDays(30)])->get()->each(fn (LibrarySubscription $one) => $this->check($one));
         $due('active', now()->subHours(6))->get()->each(fn (LibrarySubscription $one) => $this->check($one));
     }
 

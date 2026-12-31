@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\Today;
 use App\Models\DormAssignment;
 use App\Models\DormRoom;
 use App\Models\Term;
@@ -52,7 +53,7 @@ class DormRoomController extends ListController
     {
         return ['when' => ['label' => __('Term'), 'default' => 'current', 'options' => ['current' => __('Now and coming'), 'past' => __('Over')],
             'apply' => fn (Builder $query, string $value) => $query->whereIn('term_id', $value === 'current'
-                ? Term::current()->select('id') : Term::whereDate('ends_on', '<', now()->toDateString())->select('id'))]];
+                ? Term::current()->select('id') : Term::whereDate('ends_on', '<', Today::date()->toDateString())->select('id'))]];
     }
 
     protected function columns(): array
@@ -67,7 +68,7 @@ class DormRoomController extends ListController
 
     protected function actions(Model $one): array
     {
-        return [$one->term->ends_on->lt(now()->startOfDay()) ? null
+        return [$one->term->ends_on->lt(Today::date()) ? null
             : Act::delete("/admin/academy/dorms/{$one->room_id}/{$one->id}", __('Move :name out of this room?', ['name' => $one->user->name]), __('Move out'))];
     }
 
@@ -113,7 +114,7 @@ class DormRoomController extends ListController
     {
         $one = DormAssignment::with('term')->where('room_id', $room)->findOrFail($assignment);
         // A term that is over is a record.
-        abort_if($one->term->ends_on->lt(now()->startOfDay()), 403);
+        abort_if($one->term->ends_on->lt(Today::date()), 403);
         $dorms->moveOut($one);
         Notice::success(__('Moved out'));
 

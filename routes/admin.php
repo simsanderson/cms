@@ -121,7 +121,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::post('/settings/theme/import', [ThemeShareController::class, 'import']);
         Route::post('/settings/theme/publish', [ThemeShareController::class, 'publish']);
         Route::delete('/settings/theme/drafts', [ThemeShareController::class, 'discard']);
-        Route::post('/settings/theme/send', [ThemeShareController::class, 'send']);
+        Route::post('/settings/theme/send', [ThemeShareController::class, 'send'])->middleware('can:sites');
         Route::post('/settings/look', [DesignController::class, 'save']);
         Route::delete('/settings/look/draft', [DesignController::class, 'discard']);
         Route::post('/settings/name', [SettingsController::class, 'saveName']);

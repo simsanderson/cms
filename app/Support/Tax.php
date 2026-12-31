@@ -53,7 +53,7 @@ class Tax
             }
         }
 
-        if (! $byCode && TaxFiles::covers($country, $region) && preg_match('/^(\d{5})(\d{4})?$/', $postcode, $zip)) {
+        if (! $byCode && TaxFiles::covers($country, $region) && preg_match('/^(\d{5})(\d{4})?/', $postcode, $zip)) {
             $best = TaxFiles::rate($region, $zip[1], $zip[2] ?? $address['zip4'] ?? null) ?? $best;
         }
 

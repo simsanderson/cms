@@ -72,7 +72,7 @@ class RegisterController extends Controller
 
         User::where('pending', 'email')->where('created_at', '<', now()->subDays(7))->get()->each->delete();
 
-        $user = User::where('email', $data['email'])->first();
+        $user = User::where('email', mb_strtolower(trim($data['email'])))->first();
 
         // The same answer whether or not the address has an account, so the form tells nobody
         // who is here. A few emails an hour to one address, whoever is asking.

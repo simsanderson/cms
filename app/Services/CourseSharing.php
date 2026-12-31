@@ -276,10 +276,12 @@ class CourseSharing
         // Only the words of the questions that came with it: a sender may not reword the rest of this site.
         $asked = collect($data['works'] ?? [])->flatMap(fn (array $one) => collect($one['questions'] ?? [])->flatMap(fn (array $q) => [$q['q'] ?? '', ...($q['options'] ?? [])]))->flip();
 
+        $ours = json_decode((string) file_get_contents(lang_path('es.json')), true) ?? [];
+
         foreach (array_intersect_key($data['wording'] ?? [], Languages::AVAILABLE) as $code => $words) {
             foreach (array_intersect_key($words, $asked->all()) as $english => $value) {
                 // Wording this site already has for the same string stays.
-                if (is_string($value) && ! Translation::where(['locale' => $code, 'key_hash' => sha1((string) $english)])->exists()) {
+                if (is_string($value) && ! isset($ours[$english]) && ! Translation::where(['locale' => $code, 'key_hash' => sha1((string) $english)])->exists()) {
                     Translation::put($code, (string) $english, $value, (string) $english);
                 }
             }

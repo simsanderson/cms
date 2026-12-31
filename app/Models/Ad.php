@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Today;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -27,8 +28,8 @@ class Ad extends Model
     public function scopeRunning(Builder $query): void
     {
         $query->where('paused', false)
-            ->where(fn (Builder $query) => $query->whereNull('starts_on')->orWhereDate('starts_on', '<=', today()))
-            ->where(fn (Builder $query) => $query->whereNull('ends_on')->orWhereDate('ends_on', '>=', today()))
+            ->where(fn (Builder $query) => $query->whereNull('starts_on')->orWhereDate('starts_on', '<=', Today::date()->toDateString()))
+            ->where(fn (Builder $query) => $query->whereNull('ends_on')->orWhereDate('ends_on', '>=', Today::date()->toDateString()))
             ->whereHas('image', fn (Builder $query) => $query->where('disk', '!=', 'local'));
     }
 
@@ -36,8 +37,8 @@ class Ad extends Model
     {
         return match (true) {
             $this->paused => __('Paused'),
-            (bool) $this->starts_on?->isAfter(today()) => __('Not started'),
-            (bool) $this->ends_on?->isBefore(today()) => __('Ended'),
+            (bool) $this->starts_on?->isAfter(Today::date()) => __('Not started'),
+            (bool) $this->ends_on?->isBefore(Today::date()) => __('Ended'),
             default => __('Running'),
         };
     }

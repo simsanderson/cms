@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\Today;
 use App\Models\Ad;
 use App\Models\Newsletter;
 use App\Models\Post;
@@ -57,7 +58,7 @@ class NewslettersController extends SimpleController
             'subject' => $one->subject, 'posts' => count($one->post_ids),
             'state' => match (true) {
                 ! $one->sent_at => __('Draft'),
-                (bool) $one->send_at?->isFuture() => __('Set for :date', ['date' => $one->send_at->translatedFormat('j M Y, H:i')]),
+                (bool) $one->send_at?->isFuture() => __('Set for :date', ['date' => $one->send_at->copy()->setTimezone(Today::zone())->translatedFormat('j M Y, H:i')]),
                 default => __('Sent :date', ['date' => ($one->send_at ?? $one->sent_at)->translatedFormat('j M Y')]),
             },
         ];
@@ -76,7 +77,7 @@ class NewslettersController extends SimpleController
         return [
             $preview,
             Services::ready() ? Act::send(__('Send'), "$url/send", 'post', $one->send_at?->isFuture()
-                ? __('Hand this to the email service to send on :date?', ['date' => $one->send_at->translatedFormat('j M Y, H:i')])
+                ? __('Hand this to the email service to send on :date?', ['date' => $one->send_at->copy()->setTimezone(Today::zone())->translatedFormat('j M Y, H:i')])
                 : __('Send this to everyone on the list now?')) : null,
             Act::form(__('Edit'), $url, $this->fields(), $this->values($one), 'put', heading: __('Edit :name', ['name' => $one->subject])),
             Act::delete($url, __('Delete :name?', ['name' => $one->subject])),

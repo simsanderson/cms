@@ -262,7 +262,7 @@ Read this before starting work.
   - [x] 135.5 Dorms: buildings, rooms and beds, and who is assigned where for each term
 
 - [x] 135a. Review of everything built: code (safety, money, correctness), workflow, design, light and dark, phones and Spanish; findings fixed (owner, 2026-12-30; screens were sampled, not every one in every mode)
-- [ ] 135b. Read the parts the review did not reach: theme import, self-update and the installer, the importers for safety, PayPal subscriptions, tax files and USPS, newsletter services, shared courses and products, form and event payments, emails and the setup wizard on screen
+- [x] 135b. Read the parts the review did not reach: theme import, self-update and the installer, the importers for safety, PayPal subscriptions, tax files and USPS, newsletter services, shared courses and products, form and event payments, emails and the setup wizard on screen
 
 ### Testing by the owner (last, after all building, and after the first site is rebuilt: owner, 2026-12-28)
 - [ ] 136. Owner runs the setup wizard on a fresh test site

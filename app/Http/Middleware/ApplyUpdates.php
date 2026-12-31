@@ -17,7 +17,7 @@ class ApplyUpdates
                 Updater::applyIfNeeded();
             } catch (Throwable $e) {
                 report($e);
-                abort(503, __('The update did not finish. The details are in storage/logs.'));
+                abort(503, __('The update did not finish. The details are in storage/logs. If it keeps happening with MySQL, restore the database from your host’s backup.'));
             }
         }
 

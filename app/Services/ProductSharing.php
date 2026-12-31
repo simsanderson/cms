@@ -201,6 +201,11 @@ class ProductSharing
                 if (! empty($one['file'])) {
                     $brought = $this->bringFile($from, $one['file']);
                     $this->missing = $this->missing || ! $brought;
+                    // Put out of stock for want of its file, it is for sale again once that arrives.
+                    if ($brought && ! $variant->file_id && empty($one['counted'])) {
+                        $variant->stock = null;
+                    }
+
                     $variant->file_id = $brought ?? $variant->file_id;
 
                     // A choice that promises a file must not be sold without it.
@@ -223,10 +228,14 @@ class ProductSharing
             }
         });
 
+        // Only the category and the names of choices, and never a string the site's own screens use.
+        $named = array_merge((array) ($data['category'] ?? []), $data['also'] ?? [], array_column($data['variants'] ?? [], 'name'));
+        $ours = json_decode((string) file_get_contents(lang_path('es.json')), true) ?? [];
+
         foreach (array_intersect_key($data['wording'] ?? [], Languages::AVAILABLE) as $code => $words) {
-            foreach ($words as $english => $value) {
+            foreach (array_intersect_key($words, array_flip(array_filter($named, 'is_string'))) as $english => $value) {
                 // Wording this site already has for the same string stays.
-                if (is_string($value) && ! Translation::where(['locale' => $code, 'key_hash' => sha1((string) $english)])->exists()) {
+                if (is_string($value) && ! isset($ours[$english]) && ! Translation::where(['locale' => $code, 'key_hash' => sha1((string) $english)])->exists()) {
                     Translation::put($code, (string) $english, $value, (string) $english);
                 }
             }
@@ -271,13 +280,25 @@ class ProductSharing
         $temp = tempnam(sys_get_temp_dir(), 'cms');
 
         try {
-            $response = Http::timeout(60)->withoutRedirecting()->get($from->url.$file['path']);
+            // Straight to disk: a lesson video is larger than what fits in memory.
+            $limit = MediaLibrary::MAX_LARGE_KILOBYTES * 1024;
+            $response = Http::timeout(600)->withoutRedirecting()->sink($temp)
+                ->withOptions(['progress' => function ($total, $got) use ($limit) {
+                    if ($got > $limit) {
+                        throw new \RuntimeException('The file is too large.');
+                    }
+                }])->get($from->url.$file['path']);
 
-            if (! $response->successful() || strlen($response->body()) > MediaLibrary::MAX_KILOBYTES * 1024) {
+            if (! $response->successful()) {
                 return null;
             }
 
-            file_put_contents($temp, $response->body());
+            // Where nothing is written to the sink, as with a faked answer.
+            clearstatcache();
+
+            if (filesize($temp) === 0) {
+                file_put_contents($temp, $response->body());
+            }
             $upload = new UploadedFile($temp, $file['name'], null, null, true);
 
             if (! isset(MediaLibrary::TYPES[(string) $upload->getMimeType()])) {

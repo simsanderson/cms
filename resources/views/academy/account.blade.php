@@ -1,5 +1,5 @@
 @php($places = \App\Models\Registration::with(['schoolClass.course', 'schoolClass.term'])->where('user_id', auth()->id())->whereIn('status', ['registered', 'waiting'])->get()
-    ->filter(fn ($one) => $one->schoolClass->term->ends_on->gte(now()->startOfDay()))->sortBy(fn ($one) => [$one->schoolClass->term->starts_on->timestamp, mb_strtolower($one->schoolClass->name())]))
+    ->filter(fn ($one) => $one->schoolClass->term->ends_on->gte(\App\Support\Today::date()))->sortBy(fn ($one) => [$one->schoolClass->term->starts_on->timestamp, mb_strtolower($one->schoolClass->name())]))
 @php($came = \Illuminate\Support\Facades\DB::table('academy_attendance')->where('user_id', auth()->id())->whereIn('class_id', $places->pluck('class_id'))->get()->groupBy('class_id'))
 <section class="card-box" id="classes">
     <h2>{{ __('My classes') }}</h2>
