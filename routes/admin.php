@@ -164,6 +164,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::delete('/orders/{id}', [OrdersController::class, 'destroy']);
     });
     Route::middleware('can:store')->group(function () {
+        Route::post('/products/front', [ProductsController::class, 'front']);
         Route::post('/products/send-all', [ProductsController::class, 'sendAll'])->middleware('can:sites');
         Route::post('/products/{id}/send', [ProductsController::class, 'send'])->middleware('can:sites');
         Route::resource('discounts', DiscountsController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['discounts' => 'id']);

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Models\Media;
 use App\Models\Product;
+use App\Models\Setting;
 use App\Services\FileAccess;
 use App\Services\Languages;
 use App\Services\MachineTranslator;
@@ -67,12 +68,23 @@ class ProductsController extends ListController
         $sites = $this->sites();
 
         return [
+            Act::form(__('Shop front'), '/admin/products/front', [
+                Field::make('opens', __('The shop opens on'), 'select', ['products' => __('Every product'), 'categories' => __('Category pictures')]),
+            ], ['opens' => Setting::group('shop')['opens'] ?? 'products'], submit: __('Save')),
             Act::go(__('New product'), '/admin/products/create'),
             $sites ? Act::form(__('Send all to sites'), '/admin/products/send-all', [
                 Field::make('about', __('What happens'), 'note', help: __('Every published product is sent. New ones arrive unpublished; stock and any price changed there stay as they are.')),
                 Field::make('sites', __('Sites'), 'multiselect', $sites),
             ], ['sites' => []], submit: __('Send')) : null,
         ];
+    }
+
+    public function front(Request $request)
+    {
+        Setting::saveGroup('shop', $request->validate(['opens' => ['required', Rule::in(['products', 'categories'])]]) + Setting::group('shop'));
+        Notice::success(__('Saved'));
+
+        return back();
     }
 
     /** @return array<int, string> */

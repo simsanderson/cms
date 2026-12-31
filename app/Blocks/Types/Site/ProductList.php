@@ -27,6 +27,7 @@ class ProductList extends SiteBlock
         return [
             'products' => Context::get('products'), 'categories' => Context::get('categories') ?? [], 'category' => Context::get('category'),
             'total' => Context::get('total') ?? 0, 'search' => (string) Context::get('search'), 'sort' => Context::get('sort') ?? 'new',
+            'byCategory' => (bool) Context::get('byCategory'), 'tiles' => Context::get('tiles') ?? [],
         ];
     }
 }

@@ -191,6 +191,11 @@
         .event-jump a { display: inline-block; padding: var(--button-space); border-radius: var(--button-corner); background: var(--color-accent); color: var(--color-on-accent); font-weight: var(--button-weight); text-decoration: none; }
         .event-register { margin-top: var(--space-5); padding: var(--space-5); border: 1px solid var(--color-line); border-radius: var(--corner-small); scroll-margin-top: var(--space-6); }
         .event-register h2 { margin-top: 0; text-align: center; color: var(--color-accent); }
+        .shop-categories { list-style: none; padding: 0; display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fill, minmax(min(16rem, 45%), 1fr)); text-align: center; }
+        .shop-categories a { display: block; color: inherit; text-decoration: none; font-weight: 600; }
+        .shop-categories img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; margin-bottom: var(--space-2); }
+        .shop-categories a:hover span { text-decoration: underline; }
+        .shop-every { text-align: center; }
         .shop.course-cards img { aspect-ratio: 16 / 9; }
         .shop img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
         .shop-name { display: block; font-weight: 600; margin-top: var(--space-2); }

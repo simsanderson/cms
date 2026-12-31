@@ -7,7 +7,8 @@
         @if ($sermon->video)<video controls preload="metadata" src="{{ $sermon->video->url }}" aria-label="{{ $sermon->shown('title') }}"></video>@endif
         @if (! $embed && ! $sermon->video && $sermon->image)<img src="{{ $sermon->image->url }}" alt="{{ $sermon->image->alt }}">@endif
         @if ($sound = $sermon->audio?->url ?? $sermon->audio_url)
-            <audio controls preload="none" src="{{ $sound }}" aria-label="{{ $sermon->shown('title') }}"></audio>
+            <audio controls preload="none" src="{{ $sound }}" aria-label="{{ $sermon->shown('title') }}" data-player></audio>
+            @include('partials.player')
             <p><a href="{{ $sound }}" download>{{ __('Download the sound') }}</a></p>
         @endif
         {!! \App\Support\Html::clean($sermon->shown('body')) !!}

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\ReadsContent;
 use App\Models\Product;
+use App\Models\Setting;
 use App\Support\Audience;
 use Illuminate\Http\Request;
 
@@ -27,7 +28,13 @@ class ShopController extends Controller
         $all = $this->offered()->get(['category', 'also']);
         $categories = $all->flatMap(fn (Product $one) => array_unique($one->categories()))->countBy()->sortKeys()->all();
 
+        // A shop can open on a picture for each category, leading to what is under it.
+        $byCategory = (Setting::group('shop')['opens'] ?? 'products') === 'categories' && $categories !== [];
+        $tiles = $byCategory && ! $request->hasAny(['category', 'q', 'sort', 'all', 'page']) ? $this->tiles($categories) : [];
+
         return view('shop.index', [
+            'byCategory' => $byCategory,
+            'tiles' => $tiles,
             'products' => $this->offered()->when($category, fn ($query) => $query->in($category))
                 ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query->whereLike('title', $like)->orWhereLike('excerpt', $like)->orWhereLike('sku', $like)))
                 ->with(['image', 'variants'])->orderBy(...self::SORTS[$sort])->orderBy('id')->simplePaginate(24)->withQueryString(),
@@ -37,6 +44,25 @@ class ShopController extends Controller
             'search' => $search,
             'sort' => $sort,
         ]);
+    }
+
+    /**
+     * @param  array<string, int>  $categories
+     * @return list<array{name: string, count: int, picture: ?string}>
+     */
+    private function tiles(array $categories): array
+    {
+        $products = $this->offered()->whereNotNull('image_id')->with('image')->orderByDesc('id')->get();
+        $taken = [];
+
+        return array_map(function (string $name, int $count) use ($products, &$taken) {
+            // Each tile gets a picture of its own where there is one to spare.
+            $under = $products->filter(fn (Product $one) => in_array($name, $one->categories(), true));
+            $one = $under->first(fn (Product $one) => ! isset($taken[$one->image_id])) ?? $under->first();
+            $taken[$one?->image_id] = true;
+
+            return ['name' => $name, 'count' => $count, 'picture' => $one?->image ? $one->image->thumb_url ?? $one->image->url : null];
+        }, array_map('strval', array_keys($categories)), array_values($categories));
     }
 
     public function show(string $slug)

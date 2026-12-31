@@ -11,16 +11,28 @@
             <button type="submit">{{ __('Search') }}</button>
         </form>
     @endif
-    @if (count($categories) > 0)
-        @php($to = fn (?string $one) => url('shop').(($with = http_build_query(array_filter(['category' => $one, 'q' => $search, 'sort' => $sort === 'new' ? null : $sort]))) === '' ? '' : '?'.$with))
+    @if ($tiles ?? [])
+        <ul class="shop-categories">
+            @foreach ($tiles as $tile)
+                <li><a href="{{ url('shop').'?'.http_build_query(['category' => $tile['name']]) }}">
+                    @if ($tile['picture'])<img src="{{ $tile['picture'] }}" alt="" loading="lazy">@endif
+                    <span>{{ \App\Support\Own::t($tile['name']) }} ({{ $tile['count'] }})</span>
+                </a></li>
+            @endforeach
+        </ul>
+        <p class="shop-every"><a href="{{ url('shop?all=1') }}">{{ __('See every product') }} ({{ $total }})</a></p>
+    @elseif (count($categories) > 0)
+        @php($to = fn (?string $one) => url('shop').(($with = http_build_query(array_filter(['category' => $one, 'q' => $search, 'sort' => $sort === 'new' ? null : $sort]) ?: (($byCategory ?? false) && $one === null ? ['all' => 1] : []))) === '' ? '' : '?'.$with))
         <nav class="shop-filter" aria-label="{{ __('Category') }}">
+            @if ($byCategory ?? false)<a href="{{ url('shop') }}">{{ __('Categories') }}</a>@endif
             <a href="{{ $to(null) }}" @if (! $category) aria-current="page" @endif>{{ __('All') }} <span>{{ $total }}</span></a>
             @foreach ($categories as $one => $count)
                 <a href="{{ $to((string) $one) }}" @if ($category === (string) $one) aria-current="page" @endif>{{ \App\Support\Own::t((string) $one) }} <span>{{ $count }}</span></a>
             @endforeach
         </nav>
     @endif
-    @if ($products->count())
+    @if ($tiles ?? [])
+    @elseif ($products->count())
         <ul class="shop products">
             @foreach ($products as $product)
                 @include('shop.card')
