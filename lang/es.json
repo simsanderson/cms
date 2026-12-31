@@ -2967,5 +2967,18 @@
     "Remind those who owe every": "Recordar a quienes deben cada",
     "Days between reminders by email and app. 0 sends none.": "Días entre recordatorios por correo y aplicación. 0 no envía ninguno.",
     "Hold while money is owed": "Bloquear mientras se deba dinero",
-    "A student who owes cannot register for another term or print a transcript.": "Un estudiante con deuda no puede inscribirse en otro periodo ni imprimir su historial."
+    "A student who owes cannot register for another term or print a transcript.": "Un estudiante con deuda no puede inscribirse en otro periodo ni imprimir su historial.",
+    "Every term": "Todos los periodos",
+    "Discount: :reason": "Descuento: :reason",
+    "You have used that code already.": "Ya ha usado ese código.",
+    "Register for a class first; the code comes off its tuition.": "Inscríbase primero en una clase; el código se descuenta de su matrícula.",
+    "Good on tuition": "Válido para la matrícula",
+    "Students type it under My tuition, and it comes off that term’s tuition. With no products, courses or programs chosen, it is good on tuition alone.": "Los estudiantes lo escriben en Mi matrícula y se descuenta de la matrícula de ese periodo. Si no se eligen productos, cursos ni programas, solo vale para la matrícula.",
+    "Give a discount": "Dar un descuento",
+    "Off each term it is for.": "Se descuenta en cada periodo al que se aplica.",
+    "Reason": "Motivo",
+    "Such as Missionary family. The student sees it.": "Por ejemplo, Familia misionera. El estudiante lo ve.",
+    "End the discount :discount? Terms already over keep what they were given.": "¿Terminar el descuento :discount? Los periodos ya terminados conservan lo concedido.",
+    "End :reason": "Terminar :reason",
+    "The discount is on your account.": "El descuento está en su cuenta."
 }

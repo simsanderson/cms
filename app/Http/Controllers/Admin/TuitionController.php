@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Models\TuitionDiscount;
 use App\Models\TuitionEntry;
 use App\Models\User;
 use App\Services\Tuition;
 use App\Support\Act;
+use App\Support\Field;
 use App\Support\Money;
 use App\Support\Notice;
 use Illuminate\Database\Eloquent\Builder;
@@ -31,8 +33,8 @@ class TuitionController extends ListController
 
     protected function query(Request $request): Builder
     {
-        return User::query()->whereIn('id', TuitionEntry::select('user_id'))->select('users.*')
-            ->selectSub(TuitionEntry::selectRaw('sum(amount)')->whereColumn('user_id', 'users.id'), 'owed');
+        return User::query()->where(fn ($query) => $query->whereIn('id', TuitionEntry::select('user_id'))->orWhereIn('id', TuitionDiscount::select('user_id')))->select('users.*')
+            ->selectSub(TuitionEntry::selectRaw('coalesce(sum(amount), 0)')->whereColumn('user_id', 'users.id'), 'owed');
     }
 
     protected function filters(): array
@@ -70,8 +72,21 @@ class TuitionController extends ListController
 
     protected function headerActions(): array
     {
-        return [Act::send(__('Work out charges'), '/admin/academy/tuition/charges', 'post',
-            __('Add any charges missing for this term’s classes, at the rates set now?'))];
+        return [
+            Act::send(__('Work out charges'), '/admin/academy/tuition/charges', 'post',
+            __('Add any charges missing for this term’s classes, at the rates set now?')),
+            Act::form(__('Give a discount'), '/admin/academy/tuition/discount', [
+            Field::make('student', __('Student'), 'select', User::where('role', 'member')->orderBy('name')->get()->mapWithKeys(fn (User $one) => [$one->id => $one->name.' · '.$one->email])->all()),
+            ...TuitionAccountController::discountFields(),
+        ], ['student' => ''] + TuitionAccountController::NO_DISCOUNT),
+        ];
+    }
+
+    public function discount(Request $request, Tuition $tuition)
+    {
+        $student = $request->validate(['student' => ['required', 'exists:users,id']], [], ['student' => __('Student')])['student'];
+
+        return app(TuitionAccountController::class)->discount($request, (int) $student, $tuition);
     }
 
     public function charges(Tuition $tuition)

@@ -106,6 +106,7 @@ Route::middleware([\App\Http\Middleware\AcademyOn::class, 'auth'])->group(functi
     Route::get('/academy/transcript', [\App\Http\Controllers\AcademyController::class, 'transcript']);
     Route::get('/academy/account', [\App\Http\Controllers\AcademyController::class, 'account']);
     Route::post('/academy/account/pay', [\App\Http\Controllers\AcademyController::class, 'pay'])->middleware('throttle:20,1');
+    Route::post('/academy/account/code', [\App\Http\Controllers\AcademyController::class, 'code'])->middleware('throttle:10,1');
     Route::post('/academy/{id}/register', [\App\Http\Controllers\AcademyController::class, 'register'])->whereNumber('id')->middleware('throttle:20,1');
     Route::post('/academy/{id}/drop', [\App\Http\Controllers\AcademyController::class, 'drop'])->whereNumber('id')->middleware('throttle:20,1');
 });

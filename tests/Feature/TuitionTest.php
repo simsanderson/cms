@@ -117,3 +117,37 @@ test('the rates are saved on the settings page', function () {
     $this->actingAs(person(Role::Admin))->post('/admin/settings/academy', ['on' => true, 'by' => 'credit', 'rate' => '120', 'fee' => '', 'parts' => 4, 'remind' => 0, 'hold' => false, 'programs' => [['id' => 7, 'by' => 'term', 'rate' => '900'], ['id' => 8, 'by' => '', 'rate' => '']]])->assertSessionHasNoErrors();
     expect(Setting::group('academy'))->toMatchArray(['by' => 'credit', 'rate' => '120', 'parts' => 4, 'remind' => 0, 'programs' => [7 => ['by' => 'term', 'rate' => '900']]]);
 });
+
+test('a standing discount follows the classes, leaves the fee alone, and can be ended', function () {
+    [, $one, $two] = school();
+    $student = person(Role::Member);
+    $bursar = person(Role::Bursar);
+    $this->actingAs($bursar)->post('/admin/academy/tuition/discount', ['student' => $student->id, 'percent' => '50', 'reason' => 'Family'])->assertSessionHasNoErrors();
+    $this->actingAs($bursar)->get('/admin/academy/tuition')->assertOk();
+
+    app(Academy::class)->register($one->load('term', 'course'), $student);
+    expect(Tuition::balance($student->id))->toBe(17500);
+    $place = app(Academy::class)->register($two->load('term', 'course'), $student);
+    expect(Tuition::balance($student->id))->toBe(32500);
+    app(Academy::class)->drop($place->load('schoolClass.term', 'schoolClass.course'));
+    expect(Tuition::balance($student->id))->toBe(17500);
+
+    $discount = \App\Models\TuitionDiscount::sole();
+    $this->actingAs($bursar)->get("/admin/academy/tuition/{$student->id}")->assertOk();
+    $this->actingAs($bursar)->delete("/admin/academy/tuition/{$student->id}/discount/{$discount->id}")->assertSessionHasNoErrors();
+    expect(Tuition::balance($student->id))->toBe(32500);
+});
+
+test('a tuition code comes off once, and is no good in the shop', function () {
+    [, $one] = school();
+    $student = person(Role::Member);
+    $code = \App\Models\DiscountCode::create(['code' => 'SCHOLAR', 'percent' => 100, 'active' => true, 'tuition' => true, 'most_uses' => 1]);
+    expect($code->off([['product' => 1, 'total' => 1000]]))->toBe([0]);
+
+    $this->actingAs($student)->post('/academy/account/code', ['code' => 'scholar'])->assertSessionHasErrors('code');
+    app(Academy::class)->register($one->load('term', 'course'), $student);
+    $this->actingAs($student)->get('/academy/account')->assertOk()->assertSee('name="code"', false);
+    $this->actingAs($student)->post('/academy/account/code', ['code' => 'scholar'])->assertSessionHasNoErrors();
+    expect(Tuition::balance($student->id))->toBe(2500)->and($code->fresh()->uses)->toBe(1);
+    $this->actingAs($student)->post('/academy/account/code', ['code' => 'scholar'])->assertSessionHasErrors('code');
+});

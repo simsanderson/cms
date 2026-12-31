@@ -170,6 +170,9 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::middleware('can:money')->group(function () {
             Route::get('/tuition', [\App\Http\Controllers\Admin\TuitionController::class, 'index']);
             Route::post('/tuition/charges', [\App\Http\Controllers\Admin\TuitionController::class, 'charges']);
+            Route::post('/tuition/discount', [\App\Http\Controllers\Admin\TuitionController::class, 'discount']);
+            Route::post('/tuition/{user}/discount', [\App\Http\Controllers\Admin\TuitionAccountController::class, 'discount'])->whereNumber('user');
+            Route::delete('/tuition/{user}/discount/{discount}', [\App\Http\Controllers\Admin\TuitionAccountController::class, 'endDiscount'])->whereNumber(['user', 'discount']);
             Route::get('/tuition/{user}', [\App\Http\Controllers\Admin\TuitionAccountController::class, 'index'])->whereNumber('user');
             Route::post('/tuition/{user}', [\App\Http\Controllers\Admin\TuitionAccountController::class, 'add'])->whereNumber('user');
             Route::post('/tuition/{user}/remind', [\App\Http\Controllers\Admin\TuitionController::class, 'remind'])->whereNumber('user');

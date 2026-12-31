@@ -1,6 +1,7 @@
 <x-templated type="account" :title="__('My tuition')">
     @include('courses.styles')
     <div class="academy tuition">
+        @if (session('academy'))<p class="sent" role="status">{{ session('academy') }}</p>@endif
         @error('amount')<p class="errors" role="alert">{{ $message }}</p>@enderror
         <section class="card-box">
             <h2>{{ __('You owe :amount.', ['amount' => \App\Support\Money::show(max(0, $balance))]) }}</h2>
@@ -20,6 +21,17 @@
                 @endif
             @endif
         </section>
+        @if ($codes)
+            <section class="card-box">
+                <form method="post" action="{{ url('/academy/account/code') }}" class="form">
+                    @csrf
+                    <label for="code">{{ __('Discount code') }}</label>
+                    <input id="code" name="code" maxlength="40" autocomplete="off" required value="{{ old('code') }}">
+                    @error('code')<p class="errors" role="alert">{{ $message }}</p>@enderror
+                    <button type="submit">{{ __('Use code') }}</button>
+                </form>
+            </section>
+        @endif
         <section class="card-box">
             <h2>{{ __('Your account') }}</h2>
             @forelse ($lines as $line)

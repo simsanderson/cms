@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\DiscountCode;
 use App\Models\Order;
 use App\Models\Registration;
 use App\Models\SchoolClass;
@@ -69,7 +70,20 @@ class AcademyController extends Controller
             'lines' => TuitionEntry::with('term')->where('user_id', $user->id)->latest()->latest('id')->get(),
             'waiting' => Order::where('user_id', $user->id)->where('status', 'waiting')->where('stock_taken', true)->whereHas('items', fn ($query) => $query->where('kind', 'tuition'))->latest('id')->first(),
             'pays' => app(PayPal::class)->configured(),
+            'codes' => DiscountCode::where('tuition', true)->where('active', true)->exists(),
         ])->header('Cache-Control', 'private, no-store');
+    }
+
+    public function code(Request $request, Tuition $tuition)
+    {
+        $user = $request->user();
+        $typed = $request->validate(['code' => ['required', 'string', 'max:40']], [], ['code' => __('Discount code')])['code'];
+
+        if ($refused = Cache::lock("tuition:{$user->id}", 30)->block(10, fn () => $tuition->redeem($user, $typed))) {
+            throw ValidationException::withMessages(['code' => $refused]);
+        }
+
+        return redirect('/academy/account')->with('academy', __('The discount is on your account.'));
     }
 
     public function pay(Request $request, Tuition $tuition)

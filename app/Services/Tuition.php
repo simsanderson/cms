@@ -2,11 +2,13 @@
 
 namespace App\Services;
 
+use App\Models\DiscountCode;
 use App\Models\Order;
 use App\Models\ProgramStudent;
 use App\Models\Registration;
 use App\Models\Setting;
 use App\Models\Term;
+use App\Models\TuitionDiscount;
 use App\Models\TuitionEntry;
 use App\Models\User;
 use App\Support\Money;
@@ -73,6 +75,90 @@ class Tuition
         if ($term->starts_on->gt(now()->startOfDay())) {
             TuitionEntry::where('user_id', $user)->where('term_id', $term->id)->where('kind', 'charge')->whereNotNull('source')->whereNotIn('source', $keep)->delete();
         }
+
+        $this->discount($user, $term);
+    }
+
+    /** What a term's classes cost this student. Fees and charges staff typed are not tuition. */
+    private static function tuitionOf(int $user, int $term): int
+    {
+        return (int) TuitionEntry::where('user_id', $user)->where('term_id', $term)->where('kind', 'charge')
+            ->where(fn ($query) => $query->where('source', 'term')->orWhere('source', 'like', 'class:%'))->sum('amount');
+    }
+
+    /** Puts the student's discounts on a term's tuition, never taking off more than it comes to. */
+    private function discount(int $user, Term $term): void
+    {
+        $tuition = self::tuitionOf($user, $term->id);
+        $left = $tuition;
+
+        foreach (TuitionDiscount::where('user_id', $user)->where(fn ($query) => $query->whereNull('term_id')->orWhere('term_id', $term->id))->orderBy('id')->get() as $one) {
+            $off = min($left, $one->percent !== null ? (int) round($tuition * $one->percent / 100) : (int) $one->amount);
+            $left -= $off;
+            $line = ['user_id' => $user, 'term_id' => $term->id, 'source' => 'discount:'.$one->id];
+
+            if ($off > 0) {
+                TuitionEntry::updateOrCreate($line, ['kind' => 'credit', 'description' => Str::limit(__('Discount: :reason', ['reason' => $one->reason]), 240), 'amount' => -$off]);
+            } else {
+                TuitionEntry::where($line)->delete();
+            }
+        }
+    }
+
+    /** Brings every term still running up to date for one student. */
+    public function refresh(int $user): void
+    {
+        foreach (Term::current()->get() as $term) {
+            $this->sync($user, $term);
+        }
+    }
+
+    /** Takes a discount away: off the terms still running; what a finished term was given stays. */
+    public function end(TuitionDiscount $discount): void
+    {
+        TuitionEntry::where('user_id', $discount->user_id)->where('source', 'discount:'.$discount->id)
+            ->whereIn('term_id', Term::current()->pluck('id'))->delete();
+
+        if ($discount->code) {
+            DiscountCode::where('code', $discount->code)->where('uses', '>', 0)->decrement('uses');
+        }
+
+        $discount->delete();
+        $this->refresh($discount->user_id);
+    }
+
+    /** A code typed by a student comes off one term's tuition, once. Returns why not, or null when done. */
+    public function redeem(User $user, ?string $typed): ?string
+    {
+        $code = DiscountCode::named($typed);
+
+        if (! $code?->tuition) {
+            return __('That code cannot be used on this.');
+        }
+
+        if (TuitionDiscount::where('user_id', $user->id)->where('code', $code->code)->exists()) {
+            return __('You have used that code already.');
+        }
+
+        $term = Term::current()->orderBy('starts_on')->get()->first(fn (Term $term) => self::tuitionOf($user->id, $term->id) > 0);
+
+        if (! $term) {
+            return __('Register for a class first; the code comes off its tuition.');
+        }
+
+        if (! $code->usable(self::tuitionOf($user->id, $term->id)) || ($code->percent === null && ! $code->amount)) {
+            return __('That code cannot be used on this.');
+        }
+
+        // One statement, so two cannot both have the last use.
+        if (! DiscountCode::whereKey($code->id)->where(fn ($query) => $query->whereNull('most_uses')->orWhereColumn('uses', '<', 'most_uses'))->increment('uses')) {
+            return __('That code has been used up.');
+        }
+
+        TuitionDiscount::create(['user_id' => $user->id, 'term_id' => $term->id, 'percent' => $code->percent, 'amount' => $code->amount, 'reason' => $code->code, 'code' => $code->code]);
+        $this->sync($user->id, $term);
+
+        return null;
     }
 
     /** For those registered before the rates were set. */

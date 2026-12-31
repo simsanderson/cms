@@ -14,7 +14,7 @@ It sits on what is already here rather than beside it:
 | Courses, lessons, assignments, tests | What a class teaches and hands in |
 | Programs | A degree or certificate: the courses it asks for |
 | Applications, approval | Admission |
-| PayPal, set payments | Paying tuition; a scholarship is a credit staff put on the account |
+| PayPal, set payments, discount codes | Paying tuition; a standing discount or a code serves as a scholarship |
 | Certificates | Graduation |
 | Course questions, notices by email and push | Teacher and student |
 

@@ -7,11 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 /** Money off for whoever has the word. Each site has its own. */
 class DiscountCode extends Model
 {
-    protected $fillable = ['code', 'percent', 'amount', 'minimum', 'most_uses', 'ends', 'active', 'products', 'courses', 'programs', 'free_shipping', 'payments'];
+    protected $fillable = ['code', 'percent', 'amount', 'minimum', 'most_uses', 'ends', 'active', 'products', 'courses', 'programs', 'free_shipping', 'payments', 'tuition'];
 
     protected $casts = [
         'percent' => 'float', 'amount' => 'integer', 'minimum' => 'integer', 'most_uses' => 'integer', 'uses' => 'integer',
-        'ends' => 'date', 'active' => 'boolean', 'products' => 'array', 'courses' => 'array', 'programs' => 'array', 'free_shipping' => 'boolean', 'payments' => 'integer',
+        'ends' => 'date', 'active' => 'boolean', 'products' => 'array', 'courses' => 'array', 'programs' => 'array', 'free_shipping' => 'boolean', 'payments' => 'integer', 'tuition' => 'boolean',
     ];
 
     public static function named(?string $typed): ?self
@@ -70,11 +70,12 @@ class DiscountCode extends Model
         return $none;
     }
 
-    /** A code naming nothing is good on everything; one naming anything is good on those alone. */
+    /** A code naming nothing is good on everything, unless it is for tuition; one naming anything is good on those alone. */
     private function covers(array $line): bool
     {
         if (! $this->products && ! $this->courses && ! $this->programs) {
-            return true;
+            // A scholarship code must not empty the shop.
+            return ! $this->tuition;
         }
 
         return in_array($line['product'] ?? null, $this->products ?? [], true)

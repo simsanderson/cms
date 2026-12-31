@@ -54,7 +54,7 @@ class DiscountsController extends ListController
     /** @return array<int, array<string, mixed>> */
     private function fields(): array
     {
-        return [
+        return array_values(array_filter([
             Field::make('code', __('Code'), help: __('Letters, numbers and dashes. Buyers may type it in any case.')),
             Field::make('percent', __('Percent off'), help: __('Fill this or the amount, not both.')),
             Field::make('amount', __('Amount off (:currency)', ['currency' => Money::currency()])),
@@ -66,8 +66,9 @@ class DiscountsController extends ListController
             Field::make('products', __('Only these products'), 'multiselect', Product::orderBy('title')->pluck('title', 'id')->all(), help: __('With nothing chosen here or below, the code is good on everything.')),
             Field::make('courses', __('Only these courses'), 'multiselect', Course::orderBy('title')->pluck('title', 'id')->all()),
             Field::make('programs', __('Only these programs'), 'multiselect', Program::orderBy('title')->pluck('title', 'id')->all()),
+            \App\Services\Academy::on() ? Field::make('tuition', __('Good on tuition'), 'toggle', help: __('Students type it under My tuition, and it comes off that term’s tuition. With no products, courses or programs chosen, it is good on tuition alone.')) : null,
             Field::make('active', __('On'), 'toggle'),
-        ];
+        ]));
     }
 
     /** @return array<string, mixed> */
@@ -78,6 +79,7 @@ class DiscountsController extends ListController
             'amount' => Money::typed($code?->amount), 'minimum' => Money::typed($code?->minimum), 'most_uses' => (string) ($code?->most_uses ?? ''),
             'ends' => $code?->ends?->toDateString() ?? '', 'products' => array_map(strval(...), $code?->products ?? []),
             'courses' => array_map(strval(...), $code?->courses ?? []), 'programs' => array_map(strval(...), $code?->programs ?? []), 'active' => $code?->active ?? true, 'free_shipping' => $code?->free_shipping ?? false, 'payments' => (string) ($code?->payments ?? ''),
+            'tuition' => $code?->tuition ?? false,
         ];
     }
 
@@ -125,7 +127,7 @@ class DiscountsController extends ListController
             'products' => ['array'], 'products.*' => ['integer', 'exists:products,id'],
             'courses' => ['array'], 'courses.*' => ['integer', 'exists:courses,id'],
             'programs' => ['array'], 'programs.*' => ['integer', 'exists:programs,id'],
-            'active' => ['boolean'], 'free_shipping' => ['boolean'], 'payments' => ['nullable', 'integer', 'min:2', 'max:60'],
+            'active' => ['boolean'], 'free_shipping' => ['boolean'], 'payments' => ['nullable', 'integer', 'min:2', 'max:60'], 'tuition' => ['boolean'],
         ]);
 
         $free = (bool) ($data['free_shipping'] ?? false);
@@ -141,6 +143,7 @@ class DiscountsController extends ListController
             'code' => $data['code'], 'percent' => $data['percent'] ?? null, 'amount' => $kept('amount'), 'minimum' => $kept('minimum'),
             'free_shipping' => $free, 'payments' => $data['payments'] ?? null, 'most_uses' => $data['most_uses'] ?? null, 'ends' => $data['ends'] ?? null, 'active' => (bool) ($data['active'] ?? false),
             'products' => array_map(intval(...), $data['products'] ?? []) ?: null,
+            'tuition' => (bool) ($data['tuition'] ?? $code->tuition),
             'courses' => array_map(intval(...), $data['courses'] ?? []) ?: null,
             'programs' => array_map(intval(...), $data['programs'] ?? []) ?: null,
         ])->save();
