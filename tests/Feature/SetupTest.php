@@ -72,14 +72,20 @@ test('a database that already has accounts is refused', function () {
     $this->post('/setup', answers())->assertSessionHasErrors('db');
 
     expect(file_exists($this->siteFile))->toBeFalse()->and(User::count())->toBe(1);
-});
+    // It reads the accounts it just made through SQLite, so it only means something when the tests run on that.
+})->skip(fn () => config('database.default') !== 'sqlite');
 
 test('a database that cannot be reached is reported and nothing is written', function () {
+    // The wizard points the app at what was typed; the tests may be running on MySQL themselves.
+    $database = config('database');
+
+
     $this->post('/setup', answers(['db' => 'mysql', 'db_host' => '127.0.0.1', 'db_port' => 1, 'db_name' => 'x', 'db_user' => 'x']))
         ->assertSessionHasErrors('db');
 
     expect(file_exists($this->siteFile))->toBeFalse();
-    config(['database.default' => 'sqlite']);
+    config(['database' => $database]);
+    Illuminate\Support\Facades\DB::purge('mysql');
 });
 
 test('the wizard needs the code from the site folder', function () {

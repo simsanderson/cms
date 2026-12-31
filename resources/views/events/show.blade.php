@@ -1,11 +1,15 @@
 <x-templated :edit="'/admin/events/'.$event->id.'/edit'" type="event" :title="$event->shown('title')">
     <p><a href="{{ url('/events') }}">{{ __('All events') }}</a></p>
     @if (session('left'))<p class="sent" role="status">{{ __('Your sign-up is cancelled.') }}</p>@endif
-    @if ($event->image)<p><img src="{{ $event->image->url }}" alt="{{ $event->image->alt }}"></p>@endif
+    @php($registration = $chosen && $event->published && $event->form_id ? \App\Models\Form::where('open', true)->find($event->form_id) : null)
     @if ($chosen)
-        <p><strong>{{ $event->when($chosen) }}</strong> <a href="{{ url('/events/'.$event->slug.'/calendar?date='.$chosen->date) }}">{{ __('Add to my calendar') }}</a></p>
+        <p><span class="event-when">{{ $event->when($chosen) }}</span> <a href="{{ url('/events/'.$event->slug.'/calendar?date='.$chosen->date) }}">{{ __('Add to my calendar') }}</a></p>
     @else
         <p class="note">{{ __('This event is over.') }}</p>
+    @endif
+    @if ($event->image)<p class="event-flyer"><img src="{{ $event->image->url }}" alt="{{ $event->image->alt }}"></p>@endif
+    @if ($registration || ($event->signup && $event->published && $open))
+        <p class="event-jump"><a href="#{{ $registration ? 'register' : 'signup' }}">↓ {{ __('Register below') }} ↓</a></p>
     @endif
     @if ($event->place || $event->address)
         <p>{{ $event->place }}@if ($event->place && $event->address)<br>@endif{{ $event->address }}
@@ -21,12 +25,14 @@
             @endforeach
         </ul>
     @endif
-    @if ($chosen && $event->published && ($registration = $event->form_id ? \App\Models\Form::where('open', true)->find($event->form_id) : null))
-        <h2>{{ \App\Support\Own::t($registration->name) }}</h2>
-        @include('forms.form', ['form' => $registration])
+    @if ($registration)
+        <section class="event-register" id="register">
+            <h2>{{ \App\Support\Own::t($registration->name) }}</h2>
+            @include('forms.form', ['form' => $registration])
+        </section>
     @endif
     @if ($event->signup && $event->published && $open)
-        <div class="form" id="signup">
+        <div class="form event-register" id="signup">
             <h2>{{ __('Sign up') }}</h2>
             @if (session('signed'))<p class="sent" role="status">{{ __('You are signed up. A confirmation has been sent to you.') }}</p>@endif
             @if ($errors->any())<p class="errors" role="alert">{{ $errors->first() }}</p>@endif

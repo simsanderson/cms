@@ -3,16 +3,17 @@
         <p>{{ __('Nothing is coming up just now.') }}</p>
     @endif
     @foreach ($rows->groupBy(fn ($row) => $row->one->start->translatedFormat('F Y')) as $month => $group)
-        <h2>{{ $month }}</h2>
+        <h2 class="event-month">{{ $month }}</h2>
         <ul class="events">
             @foreach ($group as $row)
+                @php($at = url('/events/'.$row->event->slug.($row->event->repeats ? '?date='.$row->one->date : '')))
                 <li>
-                    <span class="event-day" aria-hidden="true"><strong>{{ $row->one->start->format('j') }}</strong>{{ $row->one->start->translatedFormat('M') }}</span>
-                    <span>
-                        <a href="{{ url('/events/'.$row->event->slug.($row->event->repeats ? '?date='.$row->one->date : '')) }}">{{ $row->event->shown('title') }}</a>
-                        <span class="date">{{ $row->event->when($row->one) }}@if ($row->event->place) · {{ $row->event->place }}@endif</span>
-                        @if ($row->event->shown('excerpt'))<span>{{ $row->event->shown('excerpt') }}</span>@endif
-                    </span>
+                    <p class="event-when">{{ $row->event->when($row->one) }}</p>
+                    <h3 class="event-title"><a href="{{ $at }}">{{ $row->event->shown('title') }}</a></h3>
+                    @if ($row->event->place || $row->event->address)<p class="event-where">{{ implode(' · ', array_filter([$row->event->place, $row->event->address])) }}</p>@endif
+                    @if ($row->event->shown('excerpt'))<p>{{ $row->event->shown('excerpt') }}</p>@endif
+                    {{-- The title already says where it leads, so the picture is not read out as a second link. --}}
+                    @if ($row->event->image)<a class="event-picture" href="{{ $at }}" tabindex="-1" aria-hidden="true"><img src="{{ $row->event->image->url }}" alt="" loading="lazy"></a>@endif
                 </li>
             @endforeach
         </ul>

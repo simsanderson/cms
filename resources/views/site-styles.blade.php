@@ -153,12 +153,21 @@
         @media (max-width: 40rem) { .sermon iframe.sermon-pdf { display: none; } }
         .pdf-pages canvas { display: block; width: 100%; height: auto; margin-bottom: var(--space-3); border: 1px solid var(--color-line); background: #fff; }
         img.writer { max-width: 12rem; border-radius: var(--corner-small); }
-        .events { list-style: none; padding: 0; display: grid; gap: var(--space-4); }
-        .events li { display: flex; gap: var(--space-4); align-items: flex-start; }
-        .events li > span:last-child { display: grid; }
-        .events .date { margin: 0; }
-        .event-day { flex: none; display: grid; text-align: center; min-width: 3.5rem; padding: var(--space-2); border: 1px solid var(--color-line); border-radius: var(--corner-small); line-height: 1.2; }
-        .event-day strong { font-size: var(--text-h2); }
+        .events { list-style: none; padding: 0; display: grid; gap: var(--space-6); }
+        .events li > * { margin-block: 0 var(--space-2); }
+        .event-month { font-size: var(--text-small); text-transform: uppercase; letter-spacing: .08em; color: var(--color-muted); border-bottom: 1px solid var(--color-line); padding-bottom: var(--space-2); }
+        .event-when { color: var(--color-accent); text-transform: uppercase; letter-spacing: .05em; font-size: var(--text-small); }
+        .event-title { text-transform: uppercase; letter-spacing: .08em; }
+        .event-title a { color: inherit; text-decoration: none; }
+        .event-title a:hover { text-decoration: underline; }
+        .event-where { color: var(--color-muted); font-size: var(--text-small); }
+        .event-picture { display: block; }
+        .event-picture img { display: block; width: 100%; border-radius: var(--corner-small); }
+        .event-flyer img { display: block; margin-inline: auto; width: min(100%, 26rem); }
+        .event-jump { text-align: center; }
+        .event-jump a { display: inline-block; padding: var(--button-space); border-radius: var(--button-corner); background: var(--color-accent); color: var(--color-on-accent); font-weight: var(--button-weight); text-decoration: none; }
+        .event-register { margin-top: var(--space-5); padding: var(--space-5); border: 1px solid var(--color-line); border-radius: var(--corner-small); scroll-margin-top: var(--space-6); }
+        .event-register h2 { margin-top: 0; text-align: center; color: var(--color-accent); }
         .shop.course-cards img { aspect-ratio: 16 / 9; }
         .shop img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
         .shop-name { display: block; font-weight: 600; margin-top: var(--space-2); }

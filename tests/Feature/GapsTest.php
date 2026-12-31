@@ -91,7 +91,12 @@ test('a refund goes through PayPal, in part and then in full, and never more tha
 });
 
 test('export files are imported only on a test site, and are removed afterwards', function () {
-    $file = fn () => Illuminate\Http\UploadedFile::fake()->createWithContent('orders.csv', "id,total,timestamp,status\n1,10,2026-01-01 10:00:00,success\n");
+    // A real file: a faked one is held open by the test, and Windows will not delete an open file.
+    $file = function () {
+        file_put_contents($path = tempnam(sys_get_temp_dir(), 'csv'), "id,total,timestamp,status\n1,10,2026-01-01 10:00:00,success\n");
+
+        return new Illuminate\Http\UploadedFile($path, 'orders.csv', 'text/csv', null, true);
+    };
     $this->withoutDefer();
     $owner = person(Role::Owner);
 
@@ -101,5 +106,5 @@ test('export files are imported only on a test site, and are removed afterwards'
     $this->actingAs($owner)->post('/admin/settings/migration/upload', ['kind' => 'payments', 'file' => $file(), 'timezone' => 'UTC'])->assertRedirect()->assertSessionHasNoErrors();
 
     expect(implode(' ', Setting::group('migration')['lines']))->toContain('added 1')
-        ->and(Illuminate\Support\Facades\File::directories(storage_path('app/imports')))->toBe([]);
+        ->and(Illuminate\Support\Facades\File::allFiles(storage_path('app/imports'), true))->toBe([]);
 });
