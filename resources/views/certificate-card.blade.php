@@ -10,8 +10,8 @@
         body { margin: 0; padding: 1rem; font-family: Georgia, 'Times New Roman', serif; background: light-dark(#e9e7e2, #16161a); color: light-dark(#1c1b19, #ececec); }
         .tools { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; margin-bottom: 1rem; font-family: system-ui, sans-serif; }
         .tools a, .tools button { font: inherit; color: inherit; background: none; border: 1px solid currentColor; border-radius: .375rem; padding: .4rem .9rem; text-decoration: none; cursor: pointer; }
-        /* A business card, 3.5 by 2 inches, white whatever the screen is set to. */
-        .card { box-sizing: border-box; width: 3.5in; height: 2in; margin: 0 auto; padding: .11in .13in; background: #fff; color: #1c1b19; display: flex; flex-direction: column; text-align: center; overflow: hidden; }
+        /* White whatever the screen is set to. A card printer takes the bank-card size (CR80); the cut-out is a business card. */
+        .card { box-sizing: border-box; width: {{ $sheet ? '3.5in' : '85.6mm' }}; height: {{ $sheet ? '2in' : '53.9mm' }}; margin: 0 auto; padding: .11in .13in; background: #fff; color: #1c1b19; display: flex; flex-direction: column; text-align: center; overflow: hidden; }
         .edge { box-sizing: border-box; height: 100%; border: 2.25pt double #8a6d2f; padding: .03in .06in; display: flex; flex-direction: column; justify-content: space-between; }
         .card p { margin: 0; line-height: 1.15; overflow-wrap: anywhere; }
         .top { display: flex; gap: .05in; align-items: center; justify-content: center; font-size: 7pt; }
@@ -23,7 +23,7 @@
         .foot svg { width: .46in; height: .46in; flex: none; }
         /* On plain paper or card stock: the marks show where to cut before laminating. */
         .cut { width: 3.5in; margin: 0 auto; outline: .5pt dashed #777; outline-offset: 0; }
-        @page { {!! $sheet ? 'size: letter portrait; margin: .75in;' : 'size: 3.5in 2in; margin: 0;' !!} }
+        @page { {!! $sheet ? 'size: letter portrait; margin: .75in;' : 'size: 85.6mm 53.98mm; margin: 0;' !!} }
         @media print { body { background: #fff; padding: 0; } .tools { display: none; } .card { margin: {{ $sheet ? '0 auto' : '0' }}; } * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
     </style>
 </head>
