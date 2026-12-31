@@ -6,6 +6,7 @@ use App\Models\DiscountCode;
 use App\Models\Order;
 use App\Models\PaymentPlan;
 use App\Models\Program;
+use App\Models\Setting;
 use App\Models\User;
 use App\Support\Money;
 use Illuminate\Support\Facades\Cache;
@@ -28,6 +29,13 @@ class PaymentPlans
      */
     public function offer(Order $order): ?array
     {
+        if ($order->tuition()) {
+            $count = (int) (Setting::group('academy')['parts'] ?? 0);
+
+            // Each payment is rounded up, so the last never leaves a few cents owing.
+            return $count > 1 && $order->total >= $count && $this->paypal->configured() ? ['count' => $count, 'amount' => (int) ceil($order->total / $count)] : null;
+        }
+
         $item = $order->items->first(fn ($item) => $item->program_id !== null);
         $program = $item ? Program::find($item->program_id) : null;
 

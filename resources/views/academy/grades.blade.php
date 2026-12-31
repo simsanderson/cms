@@ -43,7 +43,7 @@
         @endif
     </div>
     <style>
-        .academy-grades .card-box { margin-bottom: 1rem; }
+        .academy-grades .card-box { margin-bottom: 1rem; padding: 1.25rem; }
         .academy-grades h3 { margin: 0 0 .25rem; }
         .academy-grades dl { margin: .5rem 0; }
         .academy-grades dl > div { display: flex; justify-content: space-between; gap: 1rem; padding: .35rem 0; border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent); }

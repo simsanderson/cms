@@ -30,6 +30,7 @@ class Order extends Model
         static::updated(function (Order $order) {
             if ($order->wasChanged('status')) {
                 app(\App\Services\Enrollment::class)->follow($order);
+                app(\App\Services\Tuition::class)->post($order);
 
                 if ($order->status === 'cancelled' && $order->plan) {
                     app(\App\Services\PaymentPlans::class)->stop($order->plan);
@@ -79,6 +80,12 @@ class Order extends Model
     public function enrolls(): bool
     {
         return $this->items->contains(fn (OrderItem $item) => in_array($item->kind, ['course', 'program', 'membership'], true));
+    }
+
+    /** A payment on a student's account. */
+    public function tuition(): bool
+    {
+        return $this->items->contains('kind', 'tuition');
     }
 
     public function shipped(): bool

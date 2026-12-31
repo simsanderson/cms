@@ -366,6 +366,12 @@ Staff roles, chosen under Users (Other jobs adds more than one):
 - Bursar: orders, payment plans and library subscriptions.
 - Store manager: products, orders and discount codes.
 
+Tuition: set how it is charged under Settings, Academy (by credit or by term, a fee each term, rates for particular
+programs, set payments, reminders, a hold). Registering for a class then charges the student's account. Students pay
+under My tuition; money handed in, scholarships and other charges (a room, say) are added under Academy, Tuition. A
+charge made before the term starts goes again if the student drops; afterwards, add a credit. A refund of part of an
+online payment is not seen by the account: add a charge for it. Discount codes do not apply to tuition; give a credit.
+
 Grades: open a class and press Grades. Add the course's assignments and tests, and any mark of your own (participation,
 a paper exam), each with a weight. What students handed in fills itself in; type over a score to change it. Release
 final grades puts them on transcripts and tells the students; take them back to correct one. Students see their scores

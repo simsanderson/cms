@@ -156,7 +156,7 @@ class CheckoutController extends Controller
     {
         $order = $this->find($token);
 
-        $offer = $order->status === 'waiting' && $order->enrolls() ? app(PaymentPlans::class)->offer($order) : null;
+        $offer = $order->status === 'waiting' && ($order->enrolls() || $order->tuition()) ? app(PaymentPlans::class)->offer($order) : null;
 
         return response()->view('shop.order', ['order' => $order, 'methods' => $this->methods($order), 'offer' => $offer])
             // The address is the only key to it, so it is passed on to no one.
@@ -240,6 +240,11 @@ class CheckoutController extends Controller
         if (! $orders->stillOffered($order, $request->user())) {
             if ($order->enrolls()) {
                 return $back($request->user() ? __('This is no longer offered as it was. Please go to its page and enroll again.') : __('Sign in to the account you enrolled with to pay.'));
+            }
+
+            if ($order->tuition()) {
+                return $request->user() ? redirect('/academy/account')->withErrors(['amount' => __('What you owe has changed. Please start the payment again.')])
+                    : $back(__('Sign in to the account you enrolled with to pay.'));
             }
 
             return redirect('/cart')->withErrors(['cart' => __('Something has changed since you made this order. Please check your cart and order again.')]);
@@ -402,7 +407,7 @@ class CheckoutController extends Controller
     /** Paying for a course leaves the shopping cart as it was. */
     private function emptyCart(Order $order): void
     {
-        if (! $order->enrolls()) {
+        if (! $order->enrolls() && ! $order->tuition()) {
             Cart::clear();
         }
     }

@@ -2,12 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Order;
 use App\Models\Registration;
 use App\Models\SchoolClass;
 use App\Models\Term;
+use App\Models\TuitionEntry;
 use App\Services\Academy;
 use App\Services\Gradebook;
+use App\Services\PayPal;
+use App\Services\Tuition;
+use App\Support\Money;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
 
@@ -54,8 +60,40 @@ class AcademyController extends Controller
             ->header('Cache-Control', 'private, no-store');
     }
 
+    public function account(Request $request)
+    {
+        $user = $request->user();
+
+        return response()->view('academy.tuition', [
+            'balance' => Tuition::balance($user->id), 'due' => Tuition::due($user->id), 'scheduled' => Tuition::scheduled($user->id),
+            'lines' => TuitionEntry::with('term')->where('user_id', $user->id)->latest()->latest('id')->get(),
+            'waiting' => Order::where('user_id', $user->id)->where('status', 'waiting')->where('stock_taken', true)->whereHas('items', fn ($query) => $query->where('kind', 'tuition'))->latest('id')->first(),
+            'pays' => app(PayPal::class)->configured(),
+        ])->header('Cache-Control', 'private, no-store');
+    }
+
+    public function pay(Request $request, Tuition $tuition)
+    {
+        $user = $request->user();
+        $due = Tuition::due($user->id);
+        $amount = $request->validate(['amount' => ['required', 'numeric', 'gt:0']], [], ['amount' => __('Amount')])['amount'];
+        $amount = Money::keep($amount);
+
+        if ($amount < 1 || $amount > $due) {
+            throw ValidationException::withMessages(['amount' => __('Pay no more than :amount.', ['amount' => Money::show($due)])]);
+        }
+
+        $order = Cache::lock("tuition:{$user->id}", 30)->block(10, fn () => $tuition->order($user, $amount, app()->getLocale()));
+
+        return redirect('/order/'.$order->token);
+    }
+
     public function transcript(Request $request, Gradebook $book)
     {
+        if (Tuition::held($request->user())) {
+            return redirect('/academy/account')->withErrors(['amount' => __('Pay what you owe to see your transcript.')]);
+        }
+
         return response()->view('academy.transcript', ['student' => $request->user(), 'record' => $book->transcript($request->user()->id), 'back' => url('/academy/grades')])
             ->header('Cache-Control', 'private, no-store');
     }

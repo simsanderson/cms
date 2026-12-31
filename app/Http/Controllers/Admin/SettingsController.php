@@ -91,7 +91,13 @@ class SettingsController extends Controller
             'certificate' => $user->can('users') ? $this->certificate() : null,
             'library' => $user->can('users') ? $this->library() : null,
             'sermons' => $user->can('users') ? $this->sermons() : null,
-            'academy' => $user->can('users') ? ['on' => \App\Services\Academy::on(), 'scale' => \App\Services\Gradebook::scaleText(), 'pass' => \App\Services\Gradebook::pass()] : null,
+            'academy' => $user->can('users') ? ['on' => \App\Services\Academy::on(), 'scale' => \App\Services\Gradebook::scaleText(), 'pass' => \App\Services\Gradebook::pass(),
+                'by' => Setting::group('academy')['by'] ?? '', 'rate' => (string) (Setting::group('academy')['rate'] ?? ''), 'fee' => (string) (Setting::group('academy')['fee'] ?? ''),
+                'parts' => (string) (Setting::group('academy')['parts'] ?? ''), 'remind' => (string) (Setting::group('academy')['remind'] ?? 14), 'hold' => (bool) (Setting::group('academy')['hold'] ?? false),
+                'programs' => \App\Models\Program::orderBy('title')->get(['id', 'title'])->map(fn ($one) => [
+                    'id' => $one->id, 'title' => $one->title,
+                    'by' => Setting::group('academy')['programs'][$one->id]['by'] ?? '', 'rate' => (string) (Setting::group('academy')['programs'][$one->id]['rate'] ?? ''),
+                ])->all()] : null,
             'mail' => $user->can('owner') ? $this->mailValues() : null,
             'copy' => $user->can('owner') && CopyMode::on(),
             'templates' => $user->can('users') ? $this->templates() : null,
@@ -515,7 +521,20 @@ class SettingsController extends Controller
                 }
             }],
             'pass' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'by' => ['nullable', 'in:credit,term'],
+            'rate' => ['nullable', 'numeric', 'min:0', 'max:1000000'],
+            'fee' => ['nullable', 'numeric', 'min:0', 'max:1000000'],
+            'parts' => ['nullable', 'integer', 'min:0', 'max:36'],
+            'remind' => ['nullable', 'integer', 'min:0', 'max:365'],
+            'hold' => ['boolean'],
+            'programs' => ['array'],
+            'programs.*.id' => ['required', 'integer'],
+            'programs.*.by' => ['nullable', 'in:credit,term'],
+            'programs.*.rate' => ['nullable', 'numeric', 'min:0', 'max:1000000'],
         ]);
+        // Only the programs charged differently from the rest are kept.
+        $data['programs'] = collect($data['programs'] ?? [])->filter(fn (array $one) => ! empty($one['by']))
+            ->mapWithKeys(fn (array $one) => [$one['id'] => ['by' => $one['by'], 'rate' => $one['rate'] ?? 0]])->all();
         // What is left empty goes back to the usual.
         Setting::saveGroup('academy', array_filter($data, fn ($value) => $value !== null && $value !== ''));
         Notice::success(__('Saved'));

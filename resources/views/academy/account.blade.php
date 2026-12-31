@@ -12,5 +12,5 @@
     @empty
         <p>{{ __('You are not registered for any class.') }}</p>
     @endforelse
-    <p><a class="account-go" href="{{ url('/academy') }}">{{ __('Register for classes') }}</a> <a class="account-go" href="{{ url('/academy/grades') }}">{{ __('My grades') }}</a></p>
+    <p><a class="account-go" href="{{ url('/academy') }}">{{ __('Register for classes') }}</a> <a class="account-go" href="{{ url('/academy/grades') }}">{{ __('My grades') }}</a> <a class="account-go" href="{{ url('/academy/account') }}">{{ __('My tuition') }}@if ($owe = \App\Services\Tuition::due(auth()->id())) · {{ \App\Support\Money::show($owe) }}@endif</a></p>
 </section>

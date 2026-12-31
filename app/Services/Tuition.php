@@ -1,0 +1,208 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Order;
+use App\Models\ProgramStudent;
+use App\Models\Registration;
+use App\Models\Setting;
+use App\Models\Term;
+use App\Models\TuitionEntry;
+use App\Models\User;
+use App\Support\Money;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+/**
+ * Each student's account. Registering for classes makes the charges, by credit or by term; payments
+ * come from PayPal through an order, or are written in by staff.
+ */
+class Tuition
+{
+    /** @return array{by: string, rate: int} how this student is charged: by their program's rate, or the site's */
+    public static function rate(int $user): array
+    {
+        $saved = Setting::group('academy');
+        $programs = $saved['programs'] ?? [];
+        $theirs = ProgramStudent::where('user_id', $user)->whereNull('finished_at')->whereIn('program_id', array_keys($programs))->orderBy('id')->value('program_id');
+        $set = $theirs ? $programs[$theirs] : $saved;
+
+        return ['by' => (string) ($set['by'] ?? ''), 'rate' => Money::keep($set['rate'] ?? 0)];
+    }
+
+    /**
+     * Makes this student's charges for a term agree with the classes they have a place in. What was
+     * charged before the term began goes again if they leave; after that, staff decide on a credit.
+     */
+    public function sync(int $user, Term $term): void
+    {
+        $places = Registration::where('user_id', $user)->where('status', 'registered')
+            ->whereHas('schoolClass', fn ($query) => $query->where('term_id', $term->id))->with('schoolClass.course')->get();
+        ['by' => $by, 'rate' => $rate] = self::rate($user);
+        $fee = Money::keep(Setting::group('academy')['fee'] ?? 0);
+        $due = [];
+        // Charges that should stay, whether or not they would be made today.
+        $keep = [];
+
+        if ($places->isNotEmpty()) {
+            $keep = ['term', 'fee'];
+
+            if ($by === 'term') {
+                $due['term'] = [$rate, __('Tuition for :term', ['term' => $term->name])];
+            }
+
+            foreach ($places as $place) {
+                $class = $place->schoolClass;
+                $keep[] = 'class:'.$class->id;
+
+                if ($by === 'credit') {
+                    $due['class:'.$class->id] = [(int) round($rate * (float) $class->credits), __('Tuition for :class', ['class' => $class->name()])];
+                }
+            }
+
+            $due['fee'] = [$fee, __('Fee for :term', ['term' => $term->name])];
+        }
+
+        foreach ($due as $source => [$amount, $description]) {
+            if ($amount > 0) {
+                TuitionEntry::firstOrCreate(['user_id' => $user, 'term_id' => $term->id, 'source' => $source],
+                    ['kind' => 'charge', 'description' => Str::limit($description, 240), 'amount' => $amount]);
+            }
+        }
+
+        if ($term->starts_on->gt(now()->startOfDay())) {
+            TuitionEntry::where('user_id', $user)->where('term_id', $term->id)->where('kind', 'charge')->whereNotNull('source')->whereNotIn('source', $keep)->delete();
+        }
+    }
+
+    /** For those registered before the rates were set. */
+    public function syncAll(): void
+    {
+        foreach (Term::current()->get() as $term) {
+            Registration::where('status', 'registered')->whereHas('schoolClass', fn ($query) => $query->where('term_id', $term->id))
+                ->distinct()->pluck('user_id')->each(fn (int $user) => $this->sync($user, $term));
+        }
+    }
+
+    public static function balance(int $user): int
+    {
+        return (int) TuitionEntry::where('user_id', $user)->sum('amount');
+    }
+
+    /** What is still to arrive by set payments already agreed to, or is held by PayPal. */
+    public static function scheduled(int $user): int
+    {
+        return (int) Order::where('user_id', $user)->whereIn('status', ['paid', 'held'])
+            ->whereHas('items', fn ($query) => $query->where('kind', 'tuition'))->with('plan')->get()
+            ->sum(function (Order $order) {
+                if ($order->status === 'held') {
+                    return $order->total;
+                }
+
+                return $order->plan?->running() ? max(0, $order->total - $order->plan->paid * $order->plan->amount) : 0;
+            });
+    }
+
+    /** What they may be asked to pay today. */
+    public static function due(int $user): int
+    {
+        return max(0, self::balance($user) - self::scheduled($user));
+    }
+
+    /** Writes on the account what has arrived for a tuition order. */
+    public function post(Order $order): void
+    {
+        if (! $order->user_id || ! $order->items()->where('kind', 'tuition')->exists()) {
+            return;
+        }
+
+        $plan = $order->plan()->first();
+        $got = match (true) {
+            ! in_array($order->status, ['paid', 'sent'], true) => 0,
+            $plan !== null && $order->capture === null => min($order->total, $plan->paid * $plan->amount),
+            default => $order->total,
+        };
+        $line = ['user_id' => $order->user_id, 'source' => 'order:'.$order->id];
+
+        if ($got === 0) {
+            TuitionEntry::where($line)->delete();
+
+            return;
+        }
+
+        TuitionEntry::updateOrCreate($line, ['kind' => 'payment', 'description' => __('Paid online, order :number', ['number' => $order->number()]), 'amount' => -$got]);
+    }
+
+    /** Whether the site holds registration and transcripts while money is owed, and this person owes it. */
+    public static function held(User $user, ?Term $registeringFor = null): bool
+    {
+        if (empty(Setting::group('academy')['hold'])) {
+            return false;
+        }
+
+        // Charges of the term being registered for are not yet late.
+        $fresh = $registeringFor ? (int) TuitionEntry::where('user_id', $user->id)->where('term_id', $registeringFor->id)->where('kind', 'charge')->sum('amount') : 0;
+
+        return self::due($user->id) > $fresh;
+    }
+
+    /** The order a student pays: the unfinished one brought up to date, or a new one. */
+    public function order(User $user, int $amount, string $language): Order
+    {
+        $earlier = Order::where('user_id', $user->id)->where('status', 'waiting')
+            ->whereHas('items', fn ($query) => $query->where('kind', 'tuition'))->latest('id')->first();
+
+        // One already at PayPal is finished first, so nothing is paid twice.
+        if ($earlier?->stock_taken) {
+            if ($earlier->total <= self::due($user->id) || Payments::unconfirmed($earlier)) {
+                return $earlier;
+            }
+
+            $earlier->update(['status' => 'cancelled']);
+            $earlier = null;
+        }
+
+        return DB::transaction(function () use ($earlier, $user, $amount, $language) {
+            $order = $earlier ?? new Order(['token' => Str::random(40)]);
+            $order->fill([
+                'user_id' => $user->id, 'name' => $user->name, 'email' => $user->email, 'language' => $language, 'status' => 'waiting',
+                'currency' => Money::currency(), 'subtotal' => $amount, 'shipping' => 0, 'discount' => 0, 'code' => null, 'total' => $amount, 'paypal_order' => null,
+            ])->save();
+            $order->items()->delete();
+            $order->items()->create(['title' => __('Tuition and fees'), 'kind' => 'tuition', 'price' => $amount, 'quantity' => 1, 'taxable' => false]);
+
+            return $order;
+        });
+    }
+
+    public function tell(User $user): array
+    {
+        $user->forceFill(['tuition_reminded_at' => now()])->saveQuietly();
+
+        return app(Notifier::class)->send([$user], fn () => __('Your tuition account'),
+            fn () => __('You owe :amount.', ['amount' => Money::show(self::due($user->id))]), url('/academy/account'), [], 'payments');
+    }
+
+    /** A few at a time, as visits come in: no scheduled task is needed on the host. */
+    public function remind(): void
+    {
+        $days = (int) (Setting::group('academy')['remind'] ?? 14);
+
+        if (! Academy::on() || $days < 1) {
+            return;
+        }
+
+        $owing = TuitionEntry::select('user_id')->groupBy('user_id')->havingRaw('sum(amount) > 0');
+
+        User::whereIn('id', $owing)
+            // A few days' grace after a new charge.
+            ->whereNotIn('id', TuitionEntry::select('user_id')->where('kind', 'charge')->where('created_at', '>', now()->subDays(3)))
+            ->where(fn ($query) => $query->whereNull('tuition_reminded_at')->orWhere('tuition_reminded_at', '<', now()->subDays($days)))
+            ->limit(10)->get()
+            ->each(function (User $user) {
+                if (self::due($user->id) > 0) {
+                    $this->tell($user);
+                }
+            });
+    }
+}

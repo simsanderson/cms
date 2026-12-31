@@ -28,6 +28,15 @@ class Orders
         $audience = new Audience($user);
 
         foreach ($order->items as $item) {
+            // No more than is owed, by the one who owes it.
+            if ($item->kind === 'tuition') {
+                if (! $user || $user->id !== $order->user_id || $order->total > Tuition::due($user->id) || $order->currency !== Money::currency()) {
+                    return false;
+                }
+
+                continue;
+            }
+
             if (in_array($item->kind, ['course', 'program', 'membership'], true)) {
                 $what = match ($item->kind) {
                     'course' => Course::find($item->course_id),

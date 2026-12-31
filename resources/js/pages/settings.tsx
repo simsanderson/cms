@@ -29,7 +29,7 @@ type Props = {
     library: LibraryValues | null;
     sermons: SermonValues | null;
     tab: string;
-    academy: { on: boolean; scale: string; pass: number } | null;
+    academy: AcademyValues | null;
     templates: { key: string; label: string; changed: boolean; drafted: boolean; history: Version[]; at: string | null }[] | null;
     stickyHeader: boolean;
     statistics: { number: string } | null;
@@ -744,8 +744,25 @@ type SermonValues = {
     defaults: Record<'name' | 'speaker' | 'passage' | 'series' | 'service', string>; address: string;
 };
 
-function AcademyTab({ academy }: { academy: { on: boolean; scale: string; pass: number } }) {
-    const form = useForm({ on: academy.on, scale: academy.scale, pass: String(academy.pass) });
+type AcademyValues = {
+    on: boolean; scale: string; pass: number; by: string; rate: string; fee: string; parts: string; remind: string; hold: boolean;
+    programs: { id: number; title: string; by: string; rate: string }[];
+};
+
+function AcademyTab({ academy }: { academy: AcademyValues }) {
+    const form = useForm({
+        on: academy.on, scale: academy.scale, pass: String(academy.pass), by: academy.by, rate: academy.rate, fee: academy.fee,
+        parts: academy.parts, remind: academy.remind, hold: academy.hold, programs: academy.programs,
+    });
+    const setProgram = (id: number, change: Partial<AcademyValues['programs'][number]>) =>
+        form.setData('programs', form.data.programs.map((one) => (one.id === id ? { ...one, ...change } : one)));
+    const charged = (id: string, value: string, onChange: (value: string) => void, none: string) => (
+        <select id={id} aria-label={__('How tuition is charged')} className={boxed + ' max-w-56'} value={value} onChange={(e) => onChange(e.target.value)}>
+            <option value="">{none}</option>
+            <option value="credit">{__('For each credit')}</option>
+            <option value="term">{__('One price for each term')}</option>
+        </select>
+    );
 
     return (
         <Card>
@@ -758,6 +775,36 @@ function AcademyTab({ academy }: { academy: { on: boolean; scale: string; pass: 
                 <Row label={__('Percent needed to pass')} htmlFor="pass" help={__('For classes graded pass or fail.')} error={form.errors.pass}>
                     <Input id="pass" type="number" min={0} max={100} step="any" className="max-w-32" value={form.data.pass} onChange={(e) => form.setData('pass', e.target.value)} />
                 </Row>
+                <h3 className="mt-2 font-semibold">{__('Tuition')}</h3>
+                <Row label={__('How tuition is charged')} htmlFor="by" error={form.errors.by}>
+                    {charged('by', form.data.by, (by) => form.setData('by', by), __('No tuition is charged'))}
+                </Row>
+                <Row label={__('Tuition rate')} htmlFor="rate" help={__('The price of one credit, or of one term.')} error={form.errors.rate}>
+                    <Input id="rate" type="number" min={0} step="any" className="max-w-32" value={form.data.rate} onChange={(e) => form.setData('rate', e.target.value)} />
+                </Row>
+                <Row label={__('Fee each term')} htmlFor="fee" help={__('Charged once a term to everyone registered. Leave empty for none.')} error={form.errors.fee}>
+                    <Input id="fee" type="number" min={0} step="any" className="max-w-32" value={form.data.fee} onChange={(e) => form.setData('fee', e.target.value)} />
+                </Row>
+                {form.data.programs.length > 0 && (
+                    <Row label={__('Programs charged differently')} htmlFor="by" help={__('A student in one of these pays its rate instead.')}>
+                        <div className="grid gap-2">
+                            {form.data.programs.map((one) => (
+                                <div key={one.id} className="flex flex-wrap items-center gap-2">
+                                    <span className="min-w-40 flex-1 text-sm">{one.title}</span>
+                                    {charged(`by-${one.id}`, one.by, (by) => setProgram(one.id, { by }), __('As above'))}
+                                    {one.by && <Input aria-label={__('Tuition rate')} type="number" min={0} step="any" className="max-w-32" value={one.rate} onChange={(e) => setProgram(one.id, { rate: e.target.value })} />}
+                                </div>
+                            ))}
+                        </div>
+                    </Row>
+                )}
+                <Row label={__('Set payments')} htmlFor="parts" help={__('The number of monthly payments a student may choose, taken by PayPal. Leave empty to have it paid at once.')} error={form.errors.parts}>
+                    <Input id="parts" type="number" min={0} max={36} className="max-w-32" value={form.data.parts} onChange={(e) => form.setData('parts', e.target.value)} />
+                </Row>
+                <Row label={__('Remind those who owe every')} htmlFor="remind" help={__('Days between reminders by email and app. 0 sends none.')} error={form.errors.remind}>
+                    <Input id="remind" type="number" min={0} max={365} className="max-w-32" value={form.data.remind} onChange={(e) => form.setData('remind', e.target.value)} />
+                </Row>
+                <Toggle label={__('Hold while money is owed')} help={__('A student who owes cannot register for another term or print a transcript.')} checked={form.data.hold} onChange={(hold) => form.setData('hold', hold)} />
                 <div><Button type="submit" disabled={form.processing}>{__('Save')}</Button></div>
             </form>
         </Card>

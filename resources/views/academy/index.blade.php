@@ -2,7 +2,7 @@
     @include('courses.styles')
     <div class="academy">
         @if (session('academy'))<p class="sent" role="status">{{ session('academy') }}</p>@endif
-        <p><a href="{{ url('/academy/grades') }}">{{ __('My grades') }}</a></p>
+        <p><a href="{{ url('/academy/grades') }}">{{ __('My grades') }}</a> · <a href="{{ url('/academy/account') }}">{{ __('My tuition') }}</a></p>
         @forelse ($terms as $group)
             <section>
                 <h2>{{ $group->term->name }}</h2>
@@ -56,7 +56,7 @@
     </div>
     <style>
         .academy .class-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); margin-bottom: 2rem; }
-        .academy .class-card { display: flex; flex-direction: column; gap: .5rem; margin: 0; }
+        .academy .class-card { display: flex; flex-direction: column; gap: .5rem; margin: 0; padding: 1.25rem; }
         .academy .class-card h3 { margin: 0; }
         .academy .class-card .facts { margin: 0; }
         .academy .class-card > form, .academy .class-card > details, .academy .class-card > p:last-child { margin-top: auto; }

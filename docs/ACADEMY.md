@@ -1,6 +1,6 @@
 # Academy and seminary (roadmap 135)
 
-Agreed by the owner. Steps 1 and 2 are built. Owner, 2026-12-30: classes, assignments, tuition
+Agreed by the owner. Steps 1 to 4 are built. Owner, 2026-12-30: classes, assignments, tuition
 payments, dorm assignments, for sites to come.
 
 ## What it is
@@ -14,7 +14,7 @@ It sits on what is already here rather than beside it:
 | Courses, lessons, assignments, tests | What a class teaches and hands in |
 | Programs | A degree or certificate: the courses it asks for |
 | Applications, approval | Admission |
-| PayPal, set payments, discount codes | Paying tuition; a code serves as a scholarship |
+| PayPal, set payments | Paying tuition; a scholarship is a credit staff put on the account |
 | Certificates | Graduation |
 | Course questions, notices by email and push | Teacher and student |
 

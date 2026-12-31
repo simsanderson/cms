@@ -167,6 +167,14 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
     });
 
     Route::middleware(\App\Http\Middleware\AcademyOn::class)->prefix('academy')->group(function () {
+        Route::middleware('can:money')->group(function () {
+            Route::get('/tuition', [\App\Http\Controllers\Admin\TuitionController::class, 'index']);
+            Route::post('/tuition/charges', [\App\Http\Controllers\Admin\TuitionController::class, 'charges']);
+            Route::get('/tuition/{user}', [\App\Http\Controllers\Admin\TuitionAccountController::class, 'index'])->whereNumber('user');
+            Route::post('/tuition/{user}', [\App\Http\Controllers\Admin\TuitionAccountController::class, 'add'])->whereNumber('user');
+            Route::post('/tuition/{user}/remind', [\App\Http\Controllers\Admin\TuitionController::class, 'remind'])->whereNumber('user');
+            Route::delete('/tuition/{user}/{entry}', [\App\Http\Controllers\Admin\TuitionAccountController::class, 'remove'])->whereNumber(['user', 'entry']);
+        });
         Route::middleware('can:classes')->group(function () {
             Route::get('/classes', [ClassesController::class, 'index']);
             Route::get('/classes/{id}', [ClassesController::class, 'show'])->whereNumber('id');

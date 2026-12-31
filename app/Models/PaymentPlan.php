@@ -19,6 +19,16 @@ class PaymentPlan extends Model
         'next_at' => 'datetime', 'missed_at' => 'datetime', 'checked_at' => 'datetime',
     ];
 
+    protected static function booted(): void
+    {
+        // Each payment that arrives goes onto a student's account, where the order is for tuition.
+        static::updated(function (PaymentPlan $plan) {
+            if ($plan->wasChanged('paid') && $order = $plan->order()->first()) {
+                app(\App\Services\Tuition::class)->post($order);
+            }
+        });
+    }
+
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);

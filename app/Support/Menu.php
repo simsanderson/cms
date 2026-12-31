@@ -56,6 +56,7 @@ class Menu
             [__('Academy'), \App\Services\Academy::on() ? [
                 $item('classes', __('Classes'), '/admin/academy/classes', 'graduation'),
                 $item('learning', __('Terms'), '/admin/academy/terms', 'calendar'),
+                $item('money', __('Tuition'), '/admin/academy/tuition', 'graduation'),
             ] : []],
             [__('People'), [
                 $item('users', __('Users'), '/admin/users', 'users'),

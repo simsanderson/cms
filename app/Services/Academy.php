@@ -34,6 +34,10 @@ class Academy
             return __('Registration is not open.');
         }
 
+        if (Tuition::held($user, $class->term)) {
+            return __('Pay what you owe before you register.');
+        }
+
         if ($class->requires_course_id && ! DB::table('course_finishes')->where('user_id', $user->id)->where('course_id', $class->requires_course_id)->exists()) {
             return __('Finish :course first.', ['course' => $class->requires->title]);
         }
@@ -61,6 +65,7 @@ class Academy
 
             if ($place->status === 'registered') {
                 $this->open($place, $class);
+                app(Tuition::class)->sync($user->id, $class->term);
             }
 
             return $place;
@@ -74,6 +79,7 @@ class Academy
         $place->update(['status' => 'dropped', 'enrollment_id' => null]);
 
         if ($had) {
+            app(Tuition::class)->sync($place->user_id, $place->schoolClass->term);
             $this->fill($place->schoolClass);
         }
     }
@@ -90,6 +96,7 @@ class Academy
 
             $next->update(['status' => 'registered']);
             $this->open($next, $class);
+            app(Tuition::class)->sync($next->user_id, $class->term);
             $this->notifier->send([$next->user], fn () => __('You have a seat in :class', ['class' => $class->name()]),
                 fn () => __('A place came free and you were moved in from the waiting list.')."\n".$class->when(), url('/academy'));
         }

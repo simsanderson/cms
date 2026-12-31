@@ -12,6 +12,7 @@
                     <span class="cart-what">{{ $item->quantity }} × {{ $item->label() }}
                         @if ($order->open() && $item->course_id && ($course = \App\Models\Course::find($item->course_id))) <a href="{{ url('/courses/'.$course->slug) }}">{{ __('Go to the course') }}</a>@endif
                         @if ($order->open() && $item->program_id && ($program = \App\Models\Program::find($item->program_id))) <a href="{{ url('/programs/'.$program->slug) }}">{{ __('Go to the program') }}</a>@endif
+                        @if ($item->kind === 'tuition') <a href="{{ url('/academy/account') }}">{{ __('My tuition') }}</a>@endif
                         @if ($order->open() && $item->member_level_id) <a href="{{ url('/account') }}">{{ __('See your membership') }}</a>@endif
                         @if ($order->open() && $item->file) <a href="{{ url('/order/'.$order->token.'/file/'.$item->id) }}">{{ __('Download') }}</a>@endif
                     </span>
@@ -71,7 +72,7 @@
                     @endif
                 @endif
             </form>
-            @unless ($order->enrolls())<p><a href="{{ url('/cart') }}">{{ __('Back to the cart') }}</a></p>@endunless
+            @unless ($order->enrolls() || $order->tuition())<p><a href="{{ url('/cart') }}">{{ __('Back to the cart') }}</a></p>@endunless
         @else
             <p class="price">{{ __('Total: :total', ['total' => $order->money($order->total)]) }}</p>
         @endif
