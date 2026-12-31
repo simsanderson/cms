@@ -104,7 +104,7 @@ class WordPressImport
 
         foreach ($this->all('wp/v2/media?_fields=source_url,alt_text,title') as $one) {
             $address = (string) $one['source_url'];
-            $media = Media::where('source_url', $address)->first();
+            $media = Media::withTrashed()->where('source_url', $address)->first();
 
             if ($media) {
                 $had++;
@@ -592,7 +592,7 @@ class WordPressImport
     /** The library's number for a picture of the old site's, brought now if it is not here. */
     public function picture(string $address, string $title, ?string $alt): ?int
     {
-        $media = Media::where('source_url', $address)->first() ?? $this->fetch($address, $this->words($title), $alt);
+        $media = Media::withTrashed()->where('source_url', $address)->first() ?? $this->fetch($address, $this->words($title), $alt);
 
         if (! $media) {
             $this->left[] = $address;

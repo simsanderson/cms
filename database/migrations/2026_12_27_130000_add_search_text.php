@@ -16,7 +16,8 @@ return new class extends Migration
         }
 
         foreach ([Page::class, Post::class] as $model) {
-            foreach ($model::query()->lazyById(100) as $record) {
+            // Without the trash, which these tables do not have until later.
+            foreach ($model::query()->withoutGlobalScopes()->lazyById(100) as $record) {
                 $record->search_text = $record->searchText();
                 $record->timestamps = false;
                 $record->saveQuietly();

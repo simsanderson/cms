@@ -28,6 +28,7 @@ class Menu
                 $item('content', __('Media'), '/admin/media', 'image'),
                 $item('content', __('Sections'), '/admin/sections', 'layers'),
                 $item('content', __('Bylines'), '/admin/bylines', 'signature'),
+                $item('content', __('Trash'), '/admin/trash', 'trash'),
             ]],
             [__('Reaching people'), [
                 $item('forms', __('Forms'), '/admin/forms', 'inbox'),

@@ -1,5 +1,5 @@
 <div class="hero {{ filled($p['image']) ? 'pictured' : '' }}">
-    @if (filled($p['image']))<img src="{{ $p['image'] }}" alt="">@endif
+    @if (filled($p['image']))<img src="{{ $p['image'] }}" alt=""{{ $picture('image') }}>@endif
     <div>
         @if ($show($p['title']))<h2{{ $at('title') }}>{{ $p['title'] }}</h2>@endif
         @if ($show($p['text']))<p class="lines"{{ $at('text') }}>{{ $p['text'] }}</p>@endif

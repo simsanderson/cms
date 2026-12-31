@@ -63,6 +63,6 @@ class MediaLibrary
     public function remove(Media $media): void
     {
         Storage::disk($media->disk)->delete([$media->path, $media->thumbPath()]);
-        $media->delete();
+        $media->forceDelete();
     }
 }

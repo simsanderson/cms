@@ -229,6 +229,8 @@ class Blocks
             // What is left empty is not shown, except where it can be typed into.
             'show' => fn (mixed $value): bool => $editing || filled($value),
             'at' => fn (string $path): Htmlable => new HtmlString($editing ? ' data-edit="'.e($path).'" data-label="'.e(self::labelAt($type, $path)).'"' : ''),
+            // A picture that can be changed by pressing it in the builder.
+            'picture' => fn (string $path): Htmlable => new HtmlString($editing ? ' data-picture="'.e($path).'"' : ''),
         ] + $type->data($block['props']))->render();
         // Nothing to show takes no room.
         if (! $editing && $slots === [] && trim($inner) === '') {

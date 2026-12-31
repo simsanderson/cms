@@ -43,7 +43,12 @@ trait HasHistory
             }
         });
 
-        static::deleted(fn (self $record) => $record->revisions()->delete());
+        // Kept while it is only in the trash.
+        static::deleted(function (self $record) {
+            if (! method_exists($record, 'isForceDeleting') || $record->isForceDeleting()) {
+                $record->revisions()->delete();
+            }
+        });
     }
 
     public function initializeHasHistory(): void

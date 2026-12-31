@@ -86,6 +86,13 @@ class AiLog
         $before = $event === 'created' ? null : $record->getRawOriginal();
         $after = $event === 'deleted' ? null : $record->getAttributes();
 
+        // Into the trash is a change to the record, taken back by putting its own values in again.
+        if ($event === 'deleted' && method_exists($record, 'isForceDeleting') && ! $record->isForceDeleting()) {
+            $after = $record->getAttributes();
+            $before = ['deleted_at' => null] + $before;
+            $before = (isset($before['slug']) ? ['slug' => $record::addressBefore($before['slug'])] : []) + $before;
+        }
+
         if ($event === 'updated' && ! $record->wasChanged()) {
             return;
         }

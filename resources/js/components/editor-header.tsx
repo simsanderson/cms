@@ -1,4 +1,5 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
+import { OthersEditing } from '@/components/others-editing';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { __ } from '@/lib/words';
@@ -25,6 +26,7 @@ export function EditorHeader({ title, kicker, back, history, view, published, sc
     children?: React.ReactNode;
 }) {
     const publishes = published !== undefined && save;
+    const at = usePage().url;
 
     return (
         <div className="bg-background sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-2 border-b px-1 py-2">
@@ -44,6 +46,7 @@ export function EditorHeader({ title, kicker, back, history, view, published, sc
             {publishes && (published
                 ? <Button type="submit" data-publish="no" variant="ghost" disabled={saving}>{__('Unpublish')}</Button>
                 : <Button type="submit" data-publish="yes" disabled={saving}>{__('Publish')}</Button>)}
+            <OthersEditing at={at} />
         </div>
     );
 }

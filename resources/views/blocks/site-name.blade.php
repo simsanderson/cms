@@ -1,1 +1,1 @@
-<a class="name{{ ($p['size'] ?? '') === 'large' ? ' large' : '' }}" href="{{ url('/') }}">@if (filled($p['logo']))<img src="{{ $p['logo'] }}" alt="{{ config('app.name') }}">@else{{ config('app.name') }}@endif</a>
+<a class="name{{ ($p['size'] ?? '') === 'large' ? ' large' : '' }}" href="{{ url('/') }}">@if (filled($p['logo']))<img{{ $picture('logo') }} src="{{ $p['logo'] }}" alt="{{ config('app.name') }}">@else{{ config('app.name') }}@endif</a>

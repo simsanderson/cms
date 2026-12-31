@@ -6,7 +6,7 @@
             @foreach ($slides as $i => $one)
                 <div>
                     @if (filled($one['url']) && ! $editing)<a href="{{ $one['url'] }}">@endif
-                    <img src="{{ $one['image'] }}" alt="{{ $one['alt'] }}" @if ($i) loading="lazy" @endif>
+                    <img{{ $picture("items.$i.image") }} src="{{ $one['image'] }}" alt="{{ $one['alt'] }}" @if ($i) loading="lazy" @endif>
                     @if (filled($one['url']) && ! $editing)</a>@endif
                 </div>
             @endforeach

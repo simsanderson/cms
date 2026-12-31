@@ -16,7 +16,7 @@ class Page extends Model
         return [...self::RESERVED, 'sermons', SermonSection::path()];
     }
 
-    use HasHistory, HasMainImage, HasTranslations, Searchable;
+    use HasHistory, HasMainImage, HasTranslations, Searchable, Trashable;
 
     protected $fillable = ['audience', 'image_id', 'title', 'slug', 'body', 'blocks', 'design', 'published', 'is_home'];
 
@@ -25,6 +25,13 @@ class Page extends Model
     protected static function booted(): void
     {
         // There is one home page: choosing another takes the job from the old one.
+        // The home page chosen while this one was in the trash keeps the job.
+        static::restoring(function (Page $page) {
+            if ($page->is_home && static::where('is_home', true)->exists()) {
+                $page->is_home = false;
+            }
+        });
+
         static::saved(function (Page $page) {
             if ($page->is_home) {
                 static::whereKeyNot($page->getKey())->where('is_home', true)->update(['is_home' => false]);

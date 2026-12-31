@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Storage;
 /** A file in the media library. */
 class Media extends Model
 {
+    use Trashable;
+
     /**
      * Whether this person may hand the file on: put it with a lesson or sell it. Editors may use
      * the whole library; others only what they brought in themselves, or what is already there.

@@ -1,6 +1,7 @@
 import { registerOverlayPortal } from '@puckeditor/core';
-import { Bold, Heading2, Heading3, Italic, Link2, List, ListOrdered, Underline } from 'lucide-react';
+import { Bold, Heading2, Heading3, Image as ImageIcon, Italic, Link2, List, ListOrdered, Underline } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { MediaPicker } from '@/components/media-picker';
 import { Modal } from '@/components/modal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,6 +17,8 @@ export const inlineStyles = `
 .builder-block:not(.selected) [data-edit]:empty { display: none; }
 .builder-tools { position: sticky; top: 4px; z-index: 5; display: flex; flex-wrap: wrap; gap: 2px; width: max-content; max-width: 100%; margin: 0 auto 4px; padding: 3px; border: 1px solid var(--color-line); border-radius: 8px; background: Canvas; color: CanvasText; pointer-events: auto; }
 .builder-tools button { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 5px; background: none; color: inherit; cursor: pointer; }
+.builder-block [data-picture] { pointer-events: auto; cursor: pointer; }
+.builder-block [data-picture]:hover { outline: 3px dashed var(--color-accent); outline-offset: -3px; }
 .builder-tools button:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
 `;
 
@@ -37,6 +40,9 @@ export function InlineBlock({ html, label, selected, onSelect, onWrite }: Props)
     const [link, setLink] = useState<{ url: string; range: Range; in: HTMLElement } | null>(null);
     const [left, setLeft] = useState(0);
     const [empty, setEmpty] = useState(false);
+    // Where the picture being changed is kept, and the first one this block has.
+    const [picking, setPicking] = useState<string | null>(null);
+    const [picture, setPicture] = useState<string | null>(null);
     // The newest handlers, for listeners that stay on the same element.
     const does = useRef({ onSelect, onWrite });
     const off = useRef<(() => void)[]>([]);
@@ -50,6 +56,14 @@ export function InlineBlock({ html, label, selected, onSelect, onWrite }: Props)
         off.current.splice(0).forEach((release) => release());
         holder.innerHTML = html;
         setEmpty(!holder.textContent?.trim() && !holder.querySelector('img, iframe, hr, form, svg, input, button'));
+
+        setPicture(holder.querySelector<HTMLElement>('[data-picture]')?.dataset.picture ?? null);
+        holder.querySelectorAll<HTMLElement>('[data-picture]').forEach((el) => {
+            const release = registerOverlayPortal(el, { disableDrag: true });
+            el.onclick = (e) => { e.preventDefault(); e.stopPropagation(); does.current.onSelect(); setPicking(el.dataset.picture!); };
+
+            if (release) off.current.push(release);
+        });
 
         holder.querySelectorAll<HTMLElement>('[data-edit]').forEach((el) => {
             const isRich = el.dataset.rich !== undefined;
@@ -123,6 +137,13 @@ export function InlineBlock({ html, label, selected, onSelect, onWrite }: Props)
                     {tools.map(([name, Icon, action]) => <button key={name} type="button" title={name} aria-label={name} onClick={action}><Icon size={16} /></button>)}
                 </div>
             )}
+            {/* For a picture that words or other blocks lie over. */}
+            {selected && picture && !rich && (
+                <div className="builder-tools" ref={(el) => { registerOverlayPortal(el, { disableDrag: true }); }} onClick={(e) => e.stopPropagation()}>
+                    <button type="button" title={__('Change picture')} aria-label={__('Change picture')} onClick={() => setPicking(picture)}><ImageIcon size={16} /></button>
+                </div>
+            )}
+            {picking && <MediaPicker onClose={() => setPicking(null)} onPick={(file) => { onWrite(picking, file.url); setPicking(null); }} />}
             {/* Until it has something to show, its name keeps a place that can be clicked. */}
             {(!html || (empty && !selected)) && <div className="builder-empty">{label}</div>}
             <div ref={box} className={`builder-block ${selected ? 'selected' : ''}`} style={!html || (empty && !selected) ? { display: 'none' } : undefined} />

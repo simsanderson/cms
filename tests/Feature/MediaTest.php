@@ -20,6 +20,8 @@ test('an editor uploads a picture, it shows on a post, and deleting it removes t
     $this->get('/blog/picture')->assertOk()->assertSee($media->url, false);
 
     $this->delete("/admin/media/{$media->id}");
+    Storage::disk('uploads')->assertExists([$media->path]);
+    $this->delete("/admin/trash/files/{$media->id}");
     expect(Storage::disk('uploads')->allFiles())->toBeEmpty()->and($post->refresh()->image_id)->toBeNull();
 });
 

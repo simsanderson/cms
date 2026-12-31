@@ -1,5 +1,6 @@
-import { Head, router, useForm } from '@inertiajs/react';
-import { useState } from 'react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
+import { api } from '@/lib/api';
 import { boxed, Row } from '@/components/field';
 import { Thumb, type Media } from '@/components/media-picker';
 import { Confirm, Modal } from '@/components/modal';
@@ -15,6 +16,12 @@ type Choice = { value: string; label: string };
 function Details({ file, audiences, onClose }: { file: Media; audiences: Choice[]; onClose: () => void }) {
     const form = useForm({ title: file.title ?? '', alt: file.alt ?? '', audience: file.audience ?? 'all' });
     const [asking, setAsking] = useState(false);
+    const [used, setUsed] = useState<{ kind: string; name: string; url: string | null }[] | null>(null);
+
+    useEffect(() => {
+        // Only editors are told; for others the list stays away.
+        api<{ used: { kind: string; name: string; url: string | null }[] }>(`/admin/media/${file.id}/used`).then((data) => setUsed(data.used)).catch(() => {});
+    }, [file.id]);
 
     return (
         <Modal open onClose={onClose} title={__('File')}>
@@ -31,12 +38,20 @@ function Details({ file, audiences, onClose }: { file: Media; audiences: Choice[
                         {!audiences.some((choice) => choice.value === form.data.audience) && <option value={form.data.audience}>{__('a level that was removed')}</option>}
                     </select>
                 </Row>
+                {used && (
+                    <div className="text-sm">
+                        <p className="font-medium">{used.length ? __('Used in') : __('Not used anywhere yet.')}</p>
+                        <ul className="max-h-32 overflow-y-auto">
+                            {used.map((one, at) => <li key={at}>{one.kind}: {one.url ? <Link className="text-primary underline" href={one.url}>{one.name}</Link> : one.name}</li>)}
+                        </ul>
+                    </div>
+                )}
                 <div className="flex justify-between gap-2">
                     <Button type="button" variant="ghost" className="text-destructive" onClick={() => setAsking(true)}>{__('Delete')}</Button>
                     <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
                 </div>
             </form>
-            <Confirm open={asking} danger title={__('Delete')} question={__('Delete this file? Pages that show it will lose it.')}
+            <Confirm open={asking} danger title={__('Delete')} question={used?.length ? __('This file is still in use. Move it to the trash all the same? It can be brought back from there.') : __('Move this file to the trash? It can be brought back from there.')}
                 onClose={() => setAsking(false)} onYes={() => router.delete('/admin/media/' + file.id, { preserveScroll: true, onSuccess: onClose })} />
         </Modal>
     );

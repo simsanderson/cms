@@ -127,7 +127,14 @@ class MediaController extends Controller
         return back();
     }
 
-    public function destroy(Media $media, MediaLibrary $library)
+    public function used(Request $request, Media $media, \App\Services\MediaUsage $usage)
+    {
+        abort_unless($request->user()->role->editsContent(), 403);
+
+        return response()->json(['used' => $usage->of($media)]);
+    }
+
+    public function destroy(Media $media)
     {
         // A file that is for sale, or that someone has bought, stays: without it there is nothing to download.
         $sold = Product::where('file_id', $media->id)->orWhereHas('variants', fn ($query) => $query->where('file_id', $media->id))->value('title')
@@ -163,8 +170,9 @@ class MediaController extends Controller
             return back();
         }
 
-        $library->remove($media);
-        Notice::success(__('Deleted'));
+        // The file stays where it is until it is deleted for good from the trash.
+        $media->delete();
+        Notice::success(__('Moved to the trash'));
 
         return back();
     }

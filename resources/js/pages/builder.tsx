@@ -16,6 +16,7 @@ import { api } from '@/lib/api';
 import { type Block, type BlockField, type BlockStyle, type BlockType, classNames, type Device, newItem } from '@/lib/blocks';
 import { AddBlock } from '@/components/block-editor';
 import { useUnsavedWarning } from '@/components/leave-guard';
+import { OthersEditing } from '@/components/others-editing';
 import { type Data, fromEditor, type Item, toEditor } from '@/lib/builder';
 import { setWords, __ } from '@/lib/words';
 import type { Shared } from '@/types';
@@ -241,6 +242,7 @@ export default function Builder({ title, path, view, published, drafted, blocks,
             <Confirm open={leaving !== null} danger title={__('Leave without saving')} question={__('What you changed here is not saved and will be lost.')} onClose={() => setLeaving(null)} onYes={() => leaving?.()} />
             <Confirm open={discarding} danger title={__('Discard draft')} question={__('The unpublished changes are thrown away and the page stays as it is now public.')}
                 onClose={() => setDiscarding(false)} onYes={() => router.delete(`${path}/draft`, { preserveState: false })} />
+            <div className="fixed start-1/2 bottom-3 z-40 w-[min(32rem,90vw)] -translate-x-1/2 empty:hidden"><OthersEditing at={`${path}/builder`} /></div>
             <CompanionButton />
             <Notices />
         </Forms.Provider>

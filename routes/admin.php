@@ -64,6 +64,7 @@ Route::prefix('admin')->middleware('auth')->group(function () {
 });
 
 Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
+    Route::post('/editing', \App\Http\Controllers\Admin\EditingController::class)->middleware('throttle:120,1');
     Route::get('/', \App\Http\Controllers\Admin\DashboardController::class)->name('dashboard');
     Route::get('/settings', [SettingsController::class, 'index']);
     Route::post('/settings/test-notification', [SettingsController::class, 'testNotification']);
@@ -325,6 +326,9 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
     });
 
     Route::middleware('can:content')->group(function () {
+        Route::get('/trash', [\App\Http\Controllers\Admin\TrashController::class, 'index']);
+        Route::post('/trash/{kind}/{id}', [\App\Http\Controllers\Admin\TrashController::class, 'restore'])->whereNumber('id');
+        Route::delete('/trash/{kind}/{id}', [\App\Http\Controllers\Admin\TrashController::class, 'destroy'])->whereNumber('id');
         Route::get('/events', [EventsController::class, 'index']);
         Route::get('/events/create', [EventsController::class, 'create']);
         Route::post('/events', [EventsController::class, 'store']);
@@ -375,6 +379,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
 
         Route::get('/media', [MediaController::class, 'index']);
         Route::put('/media/{media}', [MediaController::class, 'update']);
+        Route::get('/media/{media}/used', [MediaController::class, 'used']);
         Route::delete('/media/{media}', [MediaController::class, 'destroy']);
     });
 

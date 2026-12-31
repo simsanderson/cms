@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Post extends Model
 {
-    use HasHistory, HasMainImage, HasTranslations, Searchable;
+    use HasHistory, HasMainImage, HasTranslations, Searchable, Trashable;
 
     protected $fillable = ['audience', 'image_id', 'title', 'slug', 'excerpt', 'body', 'blocks', 'design', 'published', 'published_at', 'section_id', 'byline_id'];
 

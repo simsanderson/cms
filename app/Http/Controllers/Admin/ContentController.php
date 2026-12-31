@@ -82,7 +82,7 @@ abstract class ContentController extends ListController
                 Field::make('sites', __('Sites'), 'multiselect', $sites),
             ], ['sites' => []], submit: __('Send')) : null,
             Act::send(__('Copy'), "{$this->path}/{$record->id}/copy"),
-            Act::delete("{$this->path}/{$record->id}", __('Delete :name?', ['name' => $record->title])),
+            Act::delete("{$this->path}/{$record->id}", __('Move :name to the trash? It can be brought back from there.', ['name' => $record->title])),
         ];
     }
 
@@ -310,7 +310,7 @@ abstract class ContentController extends ListController
     public function destroy(int $id)
     {
         $this->model::findOrFail($id)->delete();
-        Notice::success(__('Deleted'));
+        Notice::success(__('Moved to the trash'));
 
         return redirect($this->path);
     }

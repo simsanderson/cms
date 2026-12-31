@@ -24,10 +24,12 @@ test('an editor saves a menu with a submenu, and visitors see it without the dra
         ->assertSeeInOrder(['About Us', 'Our blog', 'Write to us'])
         ->assertDontSee('Not Ready')->assertDontSee('Under the draft');
 
-    // The link follows the page: renamed, and gone when the page is.
+    // The link follows the page: renamed, hidden while in the trash, and gone when the page is.
     $about->update(['title' => 'Who We Are']);
     $this->get('/blog')->assertSee('Who We Are');
     $about->delete();
+    $this->get('/blog')->assertDontSee('Who We Are');
+    $about->forceDelete();
     expect(MenuItem::where('location', 'header')->count())->toBe(3);
 });
 

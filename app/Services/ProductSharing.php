@@ -273,7 +273,12 @@ class ProductSharing
 
         $source = $from->url.'/shared-file/'.$file['key'];
 
-        if ($had = Media::where('source_url', $source)->first()) {
+        if ($had = Media::withTrashed()->where('source_url', $source)->first()) {
+            // In use again, so it comes out of the trash.
+            if ($had->trashed()) {
+                $had->restore();
+            }
+
             return $had->id;
         }
 

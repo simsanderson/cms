@@ -33,11 +33,18 @@ class MenusController extends Controller
 
         return Inertia::render('menus', [
             'menus' => $menus,
-            'pages' => Page::orderBy('title')->get(['id', 'title', 'published']),
-            'posts' => Post::latest('id')->get(['id', 'title', 'published']),
+            // A link to something in the trash keeps its name here, so it can be seen for what it is.
+            'pages' => Page::withTrashed()->orderBy('title')->get(['id', 'title', 'published', 'deleted_at'])->map($this->choice(...)),
+            'posts' => Post::withTrashed()->latest('id')->get(['id', 'title', 'published', 'deleted_at'])->map($this->choice(...)),
             'audiences' => collect(Audience::options(visitors: true))->map(fn (string $label, string $value) => compact('value', 'label'))->values(),
             'colors' => collect(Colors::names())->map(fn ($name, $key) => ['key' => $key, 'name' => $name, 'hex' => $key === 'theme' ? Theme::color('accent') : Colors::ALL[$key]])->values(),
         ]);
+    }
+
+    /** @return array{id: int, title: string, published: bool} */
+    private function choice(Page|Post $one): array
+    {
+        return ['id' => $one->id, 'title' => $one->trashed() ? __(':name (in the trash)', ['name' => $one->title]) : $one->title, 'published' => $one->published && ! $one->trashed()];
     }
 
     public function update(Request $request, string $location)

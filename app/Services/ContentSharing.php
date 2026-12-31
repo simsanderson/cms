@@ -159,7 +159,12 @@ class ContentSharing
             return null;
         }
 
-        if ($had = Media::where('source_url', $address)->first()) {
+        if ($had = Media::withTrashed()->where('source_url', $address)->first()) {
+            // In use again, so it comes out of the trash.
+            if ($had->trashed()) {
+                $had->restore();
+            }
+
             return $had;
         }
 
