@@ -195,8 +195,8 @@ export default function Profile(props: { languages: Record<string, string>; lang
 
     return (
         <div className="grid max-w-xl gap-4">
-            <Head title={__('Profile')} />
-            <h1 className="text-2xl font-bold">{__('Profile')}</h1>
+            <Head title={__('Sign-in and security')} />
+            <h1 className="text-2xl font-bold">{__('Sign-in and security')}</h1>
             <Card title={__('Your details')}>
                 <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); details.put('/admin/user/profile-information', { preserveScroll: true, errorBag: 'updateProfileInformation' }); }}>
                     <Row label={__('Name')} htmlFor="name" error={details.errors.name}><Input id="name" required value={details.data.name} onChange={(e) => details.setData('name', e.target.value)} /></Row>

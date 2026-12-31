@@ -23,7 +23,7 @@ class FinalCopyCommand extends Command
         set_time_limit(0);
 
         if (! CopyMode::on()) {
-            $this->error(__('Turn on "This is a test site" first (Settings, Mail).'));
+            $this->error(__('Turn on "This is a test site" first (Settings, Test site).'));
 
             return self::FAILURE;
         }

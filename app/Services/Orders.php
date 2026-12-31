@@ -192,7 +192,7 @@ class Orders
     /** After the answer has gone, so a slow mail server keeps no one waiting. */
     private function afterwards(\Closure $tell): void
     {
-        defer(function () use ($tell) {
+        $run = function () use ($tell) {
             $before = app()->getLocale();
 
             try {
@@ -202,7 +202,10 @@ class Orders
             } finally {
                 app()->setLocale($before);
             }
-        });
+        };
+
+        // The sweep already runs after the answer has gone, and one deferred there is never run.
+        app()->bound('sweeping') ? $run() : defer($run);
     }
 
     private function lines(Order $order): string

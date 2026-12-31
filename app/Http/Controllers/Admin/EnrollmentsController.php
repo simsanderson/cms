@@ -95,7 +95,7 @@ class EnrollmentsController extends ListController
             + MemberLevel::orderBy('rank')->get()->mapWithKeys(fn (MemberLevel $one) => ["level:{$one->id}" => __('Membership: :name', ['name' => $one->name])])->all();
 
         return [$choices ? Act::form(__('Enroll someone'), '/admin/enrollments', [
-            Field::make('email', __('Email of their account'), 'email'),
+            Field::make('email', __('Student'), 'person') + ['search' => '/admin/enrollments/people', 'pick' => 'email'],
             Field::make('what', __('Enroll in'), 'select', $choices),
         ], ['email' => '', 'what' => array_key_first($choices)], submit: __('Enroll')) : null];
     }

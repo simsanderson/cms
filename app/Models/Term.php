@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Today;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -23,13 +24,13 @@ class Term extends Model
     /** Those not yet over. */
     public function scopeCurrent(Builder $query): void
     {
-        $query->whereDate('ends_on', '>=', now()->toDateString());
+        $query->whereDate('ends_on', '>=', Today::date()->toDateString());
     }
 
     /** Whether students may register today; with no days set, until the term ends. */
     public function registering(): bool
     {
-        $today = now()->startOfDay();
+        $today = Today::date();
 
         return $today->lte($this->registration_closes ?? $this->ends_on)
             && (! $this->registration_opens || $today->gte($this->registration_opens));

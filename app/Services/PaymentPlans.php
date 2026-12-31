@@ -47,12 +47,21 @@ class PaymentPlans
         $count = DiscountCode::named($order->code)?->payments;
         $amount = $count ? $program->payment_amount : (int) round($program->payment_amount * ($order->subtotal - $order->discount) / $order->subtotal);
 
-        // Some currencies have no small coins.
-        if (PayPal::decimals($order->currency) === 0) {
-            $amount = (int) round($amount, -2);
+        return $amount > 0 ? ['count' => $count ?? $program->payments, 'amount' => $amount] : null;
+    }
+
+    /** A try at set payments that was never agreed to lets go of what it set aside, so they can start again. */
+    public function release(Order $order): void
+    {
+        if ($order->status !== 'waiting' || ! $order->stock_taken || $order->paypal_order !== null) {
+            return;
         }
 
-        return $amount > 0 ? ['count' => $count ?? $program->payments, 'amount' => $amount] : null;
+        $plan = PaymentPlan::where('order_id', $order->id)->first();
+
+        if (! $plan?->subscription || in_array($this->check($plan), ['waiting', 'none'], true)) {
+            app(Orders::class)->giveStockBack($order);
+        }
     }
 
     /** Where to send the buyer to agree to the payments; null if their order page has the answer. */
@@ -63,6 +72,12 @@ class PaymentPlans
         // One they have already agreed to must not be joined by a second.
         if ($plan?->subscription && ! in_array($this->check($plan), ['waiting', 'none'], true)) {
             return null;
+        }
+
+        // Asked for again before agreeing: the same request, so no second one is left that could be agreed to.
+        if ($plan?->status === 'pending' && $plan->live === $this->paypal->live() && $plan->count === $offer['count'] && $plan->amount === $offer['amount']
+            && $plan->currency === $order->currency && $url = Cache::get('plan-url:'.$plan->subscription)) {
+            return $url;
         }
 
         $product = Cache::rememberForever('paypal-product:'.sha1($this->paypal->token().($this->paypal->live() ? 'live' : 'test')), fn () => $this->paypal->createProduct(config('app.name')));
@@ -76,6 +91,7 @@ class PaymentPlans
             'paid' => 0, 'status' => 'pending', 'subscription' => $made['id'], 'live' => $this->paypal->live(), 'stop' => false,
             'next_at' => null, 'missed_at' => null, 'checked_at' => null,
         ]);
+        Cache::put('plan-url:'.$made['id'], $made['url'], now()->addHours(3));
         // A single payment started earlier is no longer the one being made.
         $order->update(['paypal_order' => null]);
 

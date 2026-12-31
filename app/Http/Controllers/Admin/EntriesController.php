@@ -41,7 +41,7 @@ class EntriesController extends Controller
                     Act::delete("/admin/blogs/{$blog->id}/entries/{$one->id}", __('Delete :name?', ['name' => $one->title])),
                 ],
             ]),
-            'headerActions' => [Act::go(__('Back'), '/admin/blogs'), Act::go(__('Add new'), "/admin/blogs/{$blog->id}/entries/create")],
+            'headerActions' => [Act::go(__('Back'), '/admin/blogs'), Act::go(__('New entry'), "/admin/blogs/{$blog->id}/entries/create")],
             'searchable' => true, 'search' => $search, 'sort' => '', 'direction' => 'desc', 'page' => $found->currentPage(), 'lastPage' => $found->lastPage(),
         ]);
     }
@@ -148,7 +148,7 @@ class EntriesController extends Controller
     private function editor(Blog $blog, BlogEntry $entry)
     {
         return Inertia::render('entry', [
-            'title' => $entry->exists ? $entry->title : __('Add new'),
+            'title' => $entry->exists ? $entry->title : __('New entry'),
             'blog' => ['id' => $blog->id, 'name' => $blog->name],
             'id' => $entry->id,
             'record' => [

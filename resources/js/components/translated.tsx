@@ -23,7 +23,9 @@ export function LanguageTabs({ languages, value, onChange }: { languages: Record
 }
 
 /** A title, perhaps a summary, and the writing, in one other language. */
-export function Translated({ language, words, original, summary, machine, errors, onChange }: {
+export function Translated({ language, words, original, summary, machine, errors, onChange, label }: {
+    /** What the writing is called on this screen. */
+    label?: string;
     language: string; words: Words; original: { title: string; excerpt?: string; body: string }; summary?: boolean; machine: boolean;
     errors: Record<string, string>; onChange: (change: Partial<Words>) => void;
 }) {
@@ -58,7 +60,7 @@ export function Translated({ language, words, original, summary, machine, errors
                     <textarea id="excerpt-translated" className={boxed} rows={2} maxLength={500} value={words.excerpt} placeholder={original.excerpt} onChange={(e) => onChange({ excerpt: e.target.value })} />
                 </Row>
             )}
-            <Row label={__('Description')} error={errors[`translations.${language}.body`]}>
+            <Row label={label ?? __('Description')} error={errors[`translations.${language}.body`]}>
                 <RichText key={`${language}-${round}`} value={words.body} onChange={(body) => onChange({ body })} />
             </Row>
             <Confirm open={replacing} title={__('Translate from the original')} question={__('This replaces what is written for this language. Nothing is kept until you save.')}

@@ -1,5 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
+import { ActionButton } from '@/components/actions';
 import { Confirm } from '@/components/modal';
 import { Pager } from '@/components/pager';
 import { Badge } from '@/components/ui/badge';
@@ -12,7 +13,7 @@ type Entry = {
     payment: { amount: string; status: string; label: string; test: boolean } | null;
 };
 
-export default function FormEntries({ form, group, entries, page, lastPage }: { form: { id: number; name: string }; group: string | null; entries: Entry[]; page: number; lastPage: number }) {
+export default function FormEntries({ code, form, group, entries, page, lastPage }: { form: { id: number; name: string }; group: string | null; entries: Entry[]; page: number; lastPage: number; code: { label: string; copy: string } }) {
     const [joining, setJoining] = useState<number | null>(null);
     const [removing, setRemoving] = useState<number | null>(null);
 
@@ -24,7 +25,12 @@ export default function FormEntries({ form, group, entries, page, lastPage }: { 
                 <Button asChild variant="ghost"><Link href="/admin/forms">{__('All forms')}</Link></Button>
                 {entries.length > 0 && <Button asChild variant="outline"><a href={`/admin/forms/${form.id}/export`} download>{__('Download spreadsheet')}</a></Button>}
             </div>
-            {entries.length === 0 && <p className="text-muted-foreground">{__('Nothing here yet.')}</p>}
+            {entries.length === 0 && (
+                <div className="grid justify-items-start gap-2">
+                    <p className="text-muted-foreground">{__('Nothing here yet. What people send shows here. Put the form on a page with its code, or share the page it already has.')}</p>
+                    <ActionButton action={code} />
+                </div>
+            )}
             {entries.map((entry) => (
                 <article key={entry.id} className="bg-card grid gap-2 rounded-xl border p-4 text-sm">
                     <header className="flex items-center gap-2">

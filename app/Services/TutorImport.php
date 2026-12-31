@@ -80,6 +80,11 @@ class TutorImport
         // A watching set holds the same videos the lessons do: keep them in one place.
         Video::linkLessons();
 
+        // Brought without the usual events, so their words for searching are written now.
+        foreach ([Course::class, Program::class] as $model) {
+            $model::whereNull('search_text')->orWhere('search_text', '')->get()->each->save();
+        }
+
         return ['counts' => $this->counts, 'left' => array_values(array_unique($this->old->left))];
     }
 
@@ -520,7 +525,9 @@ class TutorImport
 
                 if (isset($programs[$id])) {
                     $this->enroll(['user_id' => $user, 'program_id' => $programs[$id]['program']->id]);
-                    ProgramStudent::firstOrCreate(['program_id' => $programs[$id]['program']->id, 'user_id' => $user]);
+                    if (ImportKeys::first('program-student', $programs[$id]['program']->id.':'.$user)) {
+                        ProgramStudent::firstOrCreate(['program_id' => $programs[$id]['program']->id, 'user_id' => $user]);
+                    }
                 } elseif (isset($waiting[$id])) {
                     $asked = Application::firstOrCreate(['user_id' => $user, 'program_id' => $waiting[$id]->id], ['status' => 'waiting']);
                     $this->counts['applications'] += $asked->wasRecentlyCreated ? 1 : 0;

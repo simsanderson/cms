@@ -41,7 +41,8 @@ class MediaLibrary
         $size = getimagesize($file->getRealPath()) ?: [null, null];
         $path = $file->storeAs('', "$name.$extension", 'uploads');
 
-        $media = Media::create([
+        $media = Media::forceCreate([
+            'user_id' => auth()->id(),
             'disk' => 'uploads', 'name' => $name, 'path' => $path, 'type' => $type, 'ext' => $extension,
             'size' => $file->getSize(), 'width' => $size[0], 'height' => $size[1],
             'title' => Str::limit(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME), 200, ''),

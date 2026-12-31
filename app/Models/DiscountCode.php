@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Today;
 use Illuminate\Database\Eloquent\Model;
 
 /** Money off for whoever has the word. Each site has its own. */
@@ -25,7 +26,7 @@ class DiscountCode extends Model
     {
         return $this->active
             // Good to the end of its last day.
-            && ($this->ends === null || ! $this->ends->endOfDay()->isPast())
+            && ($this->ends === null || $this->ends->toDateString() >= Today::date()->toDateString())
             && ($this->most_uses === null || $this->uses < $this->most_uses)
             && ($this->minimum === null || $subtotal >= $this->minimum);
     }

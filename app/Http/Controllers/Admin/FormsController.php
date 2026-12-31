@@ -45,13 +45,13 @@ class FormsController extends ListController
 
     protected function columns(): array
     {
-        return ['name' => __('Name'), 'code' => __('Code to put on a page'), 'entries' => __('Entries'), 'unread' => __('Unread'), 'open' => __('Open'), 'told' => __('Who is told')];
+        return ['name' => __('Name'), 'entries' => __('Entries'), 'unread' => __('Unread'), 'open' => __('Open'), 'told' => __('Who is told')];
     }
 
     protected function cells(Model $form): array
     {
         return [
-            'told' => User::whereIn('id', $form->notify ?? [])->orderBy('name')->pluck('name')->concat($form->automations['also'] ?? [])->implode(', ') ?: __('Nobody'),'name' => $form->name, 'code' => "[form:{$form->slug}]", 'entries' => $form->entries_count, 'unread' => $form->unread_count, 'open' => $form->open];
+            'told' => User::whereIn('id', $form->notify ?? [])->orderBy('name')->pluck('name')->concat($form->automations['also'] ?? [])->implode(', ') ?: __('Nobody'),'name' => $form->name, 'entries' => $form->entries_count, 'unread' => $form->unread_count, 'open' => $form->open];
     }
 
     protected function headerActions(): array
@@ -65,6 +65,7 @@ class FormsController extends ListController
             Act::go(__('Entries'), "/admin/forms/{$form->id}/entries"),
             Act::go(__('Edit'), "/admin/forms/{$form->id}/edit"),
             Act::go(__('View'), url('/form/'.$form->slug), true),
+            Act::copy(__('Copy code'), "[form:{$form->slug}]"),
             Act::delete("/admin/forms/{$form->id}", __('Delete :name and all its entries?', ['name' => $form->name])),
         ];
     }
@@ -151,6 +152,7 @@ class FormsController extends ListController
 
         return Inertia::render('form-entries', [
             'form' => $form->only('id', 'name'),
+            'code' => Act::copy(__('Copy code'), "[form:{$form->slug}]"),
             'group' => $group?->name,
             'entries' => $rows,
             'page' => $page->currentPage(),

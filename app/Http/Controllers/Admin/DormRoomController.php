@@ -78,8 +78,8 @@ class DormRoomController extends ListController
         return [
             Act::go(__('All rooms'), '/admin/academy/dorms'),
             $terms === [] ? null : Act::form(__('Give a bed'), "/admin/academy/dorms/{$this->room()->id}", [
-                Field::make('student', __('Student'), 'select', User::where('role', 'member')->where('pending', false)->orderBy('name')->get()
-                    ->mapWithKeys(fn (User $one) => [$one->id => $one->name.' · '.$one->email])->all(), __('One already in another room that term is moved here.')),
+                Field::make('student', __('Student'), 'person', help: __('One already in another room that term is moved here.'))
+                    + ['search' => '/admin/academy/dorms/people', 'pick' => 'id'],
                 Field::make('term_id', __('Term'), 'select', $terms),
                 Field::make('bed', __('Bed'), 'number', help: __('Leave empty for the first free one.')),
                 Field::make('sex', __('Man or woman'), 'select', ['' => __('As recorded'), 'male' => __('Man'), 'female' => __('Woman')],

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\Today;
 use App\Models\DiscountCode;
 use App\Models\DormAssignment;
 use App\Models\Order;
@@ -39,6 +40,24 @@ class Tuition
      */
     public function sync(int $user, Term $term): void
     {
+        self::inLanguageOf($user, fn () => $this->write($user, $term));
+    }
+
+    /** Lines on an account are read by its student, whoever caused them to be written. */
+    public static function inLanguageOf(int $user, \Closure $do): mixed
+    {
+        $before = app()->getLocale();
+        app()->setLocale(User::find($user)?->preferredLocale() ?? $before);
+
+        try {
+            return $do();
+        } finally {
+            app()->setLocale($before);
+        }
+    }
+
+    private function write(int $user, Term $term): void
+    {
         $places = Registration::where('user_id', $user)->where('status', 'registered')
             ->whereHas('schoolClass', fn ($query) => $query->where('term_id', $term->id))->with('schoolClass.course')->get();
         ['by' => $by, 'rate' => $rate] = self::rate($user);
@@ -75,7 +94,7 @@ class Tuition
             $what = ['kind' => 'charge', 'description' => Str::limit(__('Room :room, :term', ['room' => $bed->room->label(), 'term' => $term->name]), 240), 'amount' => $bed->room->charge];
 
             // Until the term begins, a move changes the charge; after that, staff decide.
-            if ($term->starts_on->gt(now()->startOfDay())) {
+            if ($term->starts_on->gt(Today::date())) {
                 $bed->room->charge > 0 ? TuitionEntry::updateOrCreate($line, $what) : TuitionEntry::where($line)->delete();
             } elseif ($bed->room->charge > 0) {
                 TuitionEntry::firstOrCreate($line, $what);
@@ -89,7 +108,7 @@ class Tuition
             }
         }
 
-        if ($term->starts_on->gt(now()->startOfDay())) {
+        if ($term->starts_on->gt(Today::date())) {
             TuitionEntry::where('user_id', $user)->where('term_id', $term->id)->where('kind', 'charge')->whereNotNull('source')->whereNotIn('source', $keep)->delete();
         }
 
@@ -222,6 +241,8 @@ class Tuition
 
         $plan = $order->plan()->first();
         $got = match (true) {
+            // Stopped part way: what arrived is still theirs unless it was given back.
+            $order->status === 'cancelled' && $plan !== null && $order->money_back !== 'all' => min($order->total, $plan->paid * $plan->amount),
             ! in_array($order->status, ['paid', 'sent'], true) => 0,
             $plan !== null && $order->capture === null => min($order->total, $plan->paid * $plan->amount),
             default => $order->total,
@@ -234,7 +255,7 @@ class Tuition
             return;
         }
 
-        TuitionEntry::updateOrCreate($line, ['kind' => 'payment', 'description' => __('Paid online, order :number', ['number' => $order->number()]), 'amount' => -$got]);
+        TuitionEntry::updateOrCreate($line, ['kind' => 'payment', 'description' => self::inLanguageOf($order->user_id, fn () => __('Paid online, order :number', ['number' => $order->number()])), 'amount' => -$got]);
     }
 
     /** Whether the site holds registration and transcripts while money is owed, and this person owes it. */
@@ -245,7 +266,7 @@ class Tuition
         }
 
         // Charges of the term being registered for are not yet late.
-        $fresh = $registeringFor ? (int) TuitionEntry::where('user_id', $user->id)->where('term_id', $registeringFor->id)->where('kind', 'charge')->sum('amount') : 0;
+        $fresh = $registeringFor ? max(0, (int) TuitionEntry::where('user_id', $user->id)->where('term_id', $registeringFor->id)->sum('amount')) : 0;
 
         return self::due($user->id) > $fresh;
     }
@@ -255,6 +276,11 @@ class Tuition
     {
         $earlier = Order::where('user_id', $user->id)->where('status', 'waiting')
             ->whereHas('items', fn ($query) => $query->where('kind', 'tuition'))->latest('id')->first();
+
+        if ($earlier) {
+            app(PaymentPlans::class)->release($earlier);
+            $earlier->refresh();
+        }
 
         // One already at PayPal is finished first, so nothing is paid twice.
         if ($earlier?->stock_taken) {
@@ -302,11 +328,8 @@ class Tuition
             // A few days' grace after a new charge.
             ->whereNotIn('id', TuitionEntry::select('user_id')->where('kind', 'charge')->where('created_at', '>', now()->subDays(3)))
             ->where(fn ($query) => $query->whereNull('tuition_reminded_at')->orWhere('tuition_reminded_at', '<', now()->subDays($days)))
-            ->limit(10)->get()
-            ->each(function (User $user) {
-                if (self::due($user->id) > 0) {
-                    $this->tell($user);
-                }
-            });
+            // Those covered by set payments are passed over, so they cannot crowd out the rest.
+            ->lazyById(50)->filter(fn (User $user) => self::due($user->id) > 0)->take(10)
+            ->each(fn (User $user) => $this->tell($user));
     }
 }

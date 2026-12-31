@@ -26,5 +26,7 @@
     .account-cards input[type=file] { max-width: 100%; }
     .account-cards .my-picture form { min-width: 0; max-width: 100%; margin: 0; }
     .account-cards .form button, .account-cards button { margin-top: var(--space-3); }
+    .account-cards p:has(> .account-go + .account-go) { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+    .account-cards .my-picture { display: grid; gap: var(--space-3); margin-bottom: var(--space-3); }
     @media (max-width: 40rem) { .account-go, .account-cards .cart .account-go, .account-cards button { display: block; width: 100%; justify-self: stretch; } .account-cards button[hidden] { display: none; } }
 </style>

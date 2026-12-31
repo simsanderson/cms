@@ -265,6 +265,10 @@ class ProductsController extends ListController
         foreach ($files as $field => $id) {
             $file = Media::find($id);
 
+            if ($file && ! Media::mayUse(request()->user(), $file->id, array_map(intval(...), array_filter([$product->file_id, ...$product->variants()->pluck('file_id')->all()])))) {
+                throw ValidationException::withMessages([$field => __('Use a file you uploaded yourself.')]);
+            }
+
             if ($file && $file->disk !== 'local') {
                 if ($used = FileAccess::publicUse($file->id)) {
                     throw ValidationException::withMessages([$field => __('“:name” shows this file to everyone. Upload another copy to sell.', ['name' => $used])]);

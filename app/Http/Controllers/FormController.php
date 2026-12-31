@@ -79,7 +79,7 @@ class FormController extends Controller
         if ($owed && ! empty($form->payment['later']) && ($request->input('when') === 'later' || ! $paypal->configured())) {
             $amount = match ($form->payment['type']) {
                 'count' => $form->total($sent),
-                'choose' => (float) $request->input('amount'),
+                'choose' => (float) $this->chosen($request, $form),
                 default => (float) $form->payment['amount'],
             };
             $owing = ['status' => 'later', 'amount' => PayPal::amount($amount, $form->payment['currency']), 'currency' => $form->payment['currency'], 'live' => true];
@@ -100,16 +100,22 @@ class FormController extends Controller
     }
 
     /** Keeps the entry as not paid, and sends the buyer to PayPal. */
+    /** The amount they chose to give, at least what the form asks. */
+    private function chosen(Request $request, Form $form): string
+    {
+        return (string) $request->validate(
+            ['amount' => ['required', 'numeric', 'min:'.$form->payment['amount'], 'max:100000', 'decimal:0,'.PayPal::decimals($form->payment['currency'])]],
+            [], ['amount' => __('Amount')],
+        )['amount'];
+    }
+
     private function pay(Request $request, Form $form, array $answers, PayPal $paypal, array $sent)
     {
         $currency = $form->payment['currency'];
         $amount = $form->payment['type'] === 'count' ? $form->total($sent) : $form->payment['amount'];
 
         if ($form->payment['type'] === 'choose') {
-            $amount = $request->validate(
-                ['amount' => ['required', 'numeric', 'min:'.$form->payment['amount'], 'max:100000', 'decimal:0,'.PayPal::decimals($currency)]],
-                [], ['amount' => __('Amount')],
-            )['amount'];
+            $amount = $this->chosen($request, $form);
         }
 
         $failed = fn () => back()->withInput()->withErrors(['form' => __('The payment could not be started. Please try again later.')])->withFragment('form-'.$form->slug);

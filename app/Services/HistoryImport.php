@@ -104,7 +104,10 @@ class HistoryImport
                 }
             }
 
-            if (isset($have[$mark = $this->mark($date, $answers)])) {
+            $mark = $this->mark($date, $answers);
+            $new = ImportKeys::first('entry', $form->id.'|'.$mark);
+
+            if (isset($have[$mark]) || ! $new) {
                 $done['known']++;
 
                 continue;
@@ -187,8 +190,8 @@ class HistoryImport
         foreach ($wanted as $where => $written) {
             [$lesson, $user] = explode('|', $where);
 
-            // What the student has written here since is theirs, and stays.
-            if (DB::table('lesson_notes')->where('lesson_id', $lesson)->where('user_id', $user)->exists()) {
+            // What the student has written or cleared here since is theirs, and stays.
+            if (! ImportKeys::first('note', $where) || DB::table('lesson_notes')->where('lesson_id', $lesson)->where('user_id', $user)->exists()) {
                 continue;
             }
 

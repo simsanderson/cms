@@ -1,5 +1,6 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import { EditorHeader, publishing } from '@/components/editor-header';
 import { boxed, Row, Toggle } from '@/components/field';
 import { MediaPicker, type Media } from '@/components/media-picker';
 import { RichText } from '@/components/rich-text';
@@ -29,7 +30,9 @@ export default function EventEditor({ title, id, view, machine, zones, staff, au
 
     const save = (event: React.FormEvent) => {
         event.preventDefault();
-        const options = { preserveScroll: true, onError: (found: object) => { if (Object.keys(found).some((key) => !key.startsWith('translations.'))) setLanguage('en'); } };
+        const publish = publishing(event);
+        const options = { preserveScroll: true, onSuccess: () => { if (publish !== undefined) form.setData('published', publish); }, onError: (found: object) => { if (Object.keys(found).some((key) => !key.startsWith('translations.'))) setLanguage('en'); } };
+        form.transform((data) => (publish === undefined ? data : { ...data, published: publish }));
         if (id) form.put(`/admin/events/${id}`, options);
         else form.post('/admin/events', options);
     };
@@ -45,13 +48,7 @@ export default function EventEditor({ title, id, view, machine, zones, staff, au
         <form onSubmit={save} className="grid max-w-3xl gap-4">
             <Head title={title} />
             <LeaveGuard dirty={form.isDirty} />
-            <div className="bg-background sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-2 border-b px-1 py-2">
-                <h1 className="me-auto text-2xl font-bold">{title}</h1>
-                <Button asChild variant="ghost"><Link href="/admin/events">{__('All events')}</Link></Button>
-                {id && <Button asChild variant="ghost"><Link href={`/admin/events/${id}/history`}>{__('History')}</Link></Button>}
-                {view && <Button asChild variant="outline"><a href={view} target="_blank" rel="noreferrer">{__('View')}</a></Button>}
-                <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
-            </div>
+            <EditorHeader title={title} back={{ href: '/admin/events', label: __('All events') }} history={id ? `/admin/events/${id}/history` : null} view={view} published={record.published} saving={form.processing} />
             <LanguageTabs languages={languages} value={language} onChange={setLanguage} />
             {words && <Translated key={language} language={language} words={words} original={form.data} summary machine={machine} errors={errors}
                 onChange={(change) => form.setData((data) => ({ ...data, translations: { ...data.translations, [language]: { ...data.translations[language], ...change } } }))} />}

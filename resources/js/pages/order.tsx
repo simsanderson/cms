@@ -1,4 +1,4 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { Row } from '@/components/field';
 import { Confirm } from '@/components/modal';
@@ -18,6 +18,7 @@ type Order = {
 export default function OrderScreen({ title, order }: { title: string; order: Order }) {
     const [tracking, setTracking] = useState(order.tracking);
     const [asking, setAsking] = useState<'cancel' | 'delete' | null>(null);
+    const errors = usePage().props.errors as Record<string, string> | undefined;
     const at = `/admin/orders/${order.id}`;
     const paid = order.status === 'paid' || order.status === 'sent' || order.status === 'held';
 
@@ -61,7 +62,7 @@ export default function OrderScreen({ title, order }: { title: string; order: Or
             {(order.status === 'paid' || order.status === 'sent') && order.physical && (
                 <Card>
                     <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); router.post(`${at}/send`, { tracking }, { preserveScroll: true }); }}>
-                        <Row label={__('Tracking number')} htmlFor="tracking" help={order.status === 'sent' ? __('A new or corrected number is sent to the buyer.') : __('Optional. It is sent to the buyer.')}>
+                        <Row label={__('Tracking number')} htmlFor="tracking" help={order.status === 'sent' ? __('A new or corrected number is sent to the buyer.') : __('Optional. It is sent to the buyer.')} error={errors?.tracking}>
                             <Input id="tracking" value={tracking} onChange={(e) => setTracking(e.target.value)} />
                         </Row>
                         <div><Button type="submit">{order.status === 'sent' ? __('Save') : __('Mark as sent')}</Button></div>
@@ -72,10 +73,10 @@ export default function OrderScreen({ title, order }: { title: string; order: Or
                 {order.paypal && order.status !== 'cancelled' && (
                     <Button variant="outline" onClick={() => router.post(`${at}/check`, {}, { preserveScroll: true })}>{__('Check with PayPal')}</Button>
                 )}
-                {order.status !== 'cancelled' && <Button variant="outline" onClick={() => setAsking('cancel')}>{__('Cancel order')}</Button>}
+                {order.status !== 'cancelled' && <Button variant="outline" className="text-destructive" onClick={() => setAsking('cancel')}>{__('Cancel order')}</Button>}
                 {(order.status === 'waiting' || order.status === 'cancelled') && <Button variant="destructive" onClick={() => setAsking('delete')}>{__('Delete')}</Button>}
             </div>
-            <Confirm open={asking === 'cancel'} title={__('Cancel order')}
+            <Confirm open={asking === 'cancel'} title={__('Cancel order')} danger
                 question={order.status === 'sent' ? __('This does not give the money back. Refund it in PayPal. What was sent is not put back in stock. The buyer is told.') : paid ? __('This does not give the money back. Refund it in PayPal. The stock is returned to the shop, and the buyer is told.') : __('The buyer can no longer pay for it.')}
                 onClose={() => setAsking(null)} onYes={() => router.post(`${at}/cancel`, {}, { preserveScroll: true })} />
             <Confirm open={asking === 'delete'} title={__('Delete')} question={__('Delete this order for good?')} danger

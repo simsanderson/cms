@@ -1,12 +1,12 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { boxed, Row, Toggle } from '@/components/field';
 import { RichText } from '@/components/rich-text';
 import { LanguageTabs, Translated, type Words } from '@/components/translated';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { __ } from '@/lib/words';
 import { LeaveGuard } from '@/components/leave-guard';
+import { EditorHeader } from '@/components/editor-header';
 
 type Props = {
     title: string; id: number | null; view: string | null; machine: boolean; library: boolean; sent: boolean; pdf: string | null; picture: string | null;
@@ -47,17 +47,9 @@ export default function EntryEditor({ title, id, view, machine, library, sent, p
         <form onSubmit={save} className="grid max-w-3xl gap-4">
             <Head title={title} />
             <LeaveGuard dirty={form.isDirty} />
-            <div className="bg-background sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-2 border-b px-1 py-2">
-                <div className="me-auto">
-                    <p className="text-muted-foreground text-sm">{blog.name}</p>
-                    <h1 className="text-2xl font-bold">{title}</h1>
-                </div>
-                <Button asChild variant="ghost"><Link href={back}>{__('Back to the list')}</Link></Button>
-                {view && <Button asChild variant="outline"><a href={view} target="_blank" rel="noreferrer">{__('View')}</a></Button>}
-                <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
-            </div>
+            <EditorHeader title={title} kicker={blog.name} back={{ href: back, label: __('All entries') }} view={view} saving={form.processing} />
             <LanguageTabs languages={languages} value={language} onChange={setLanguage} />
-            {words && <Translated key={language} language={language} words={words} original={form.data} summary machine={machine} errors={errors}
+            {words && <Translated label={__('Text')} key={language} language={language} words={words} original={form.data} summary machine={machine} errors={errors}
                 onChange={(change) => form.setData((data) => ({ ...data, translations: { ...data.translations, [language]: { ...data.translations[language], ...change } } }))} />}
             <div className={words ? 'hidden' : 'contents'}>
                 <Row label={__('Title')} htmlFor="title" error={errors.title}>

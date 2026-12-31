@@ -1,6 +1,7 @@
 import { Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
-import { FieldInput } from '@/components/field';
+import { toast } from 'sonner';
+import { boxed, FieldInput } from '@/components/field';
 import { Confirm, Modal } from '@/components/modal';
 import { Button } from '@/components/ui/button';
 import { __ } from '@/lib/words';
@@ -33,6 +34,23 @@ function FormModal({ action, onClose }: { action: Action; onClose: () => void })
     );
 }
 
+/** Puts the text on the clipboard; where the browser will not, shows it to be copied by hand. */
+function CopyButton({ action, variant, size }: { action: Action } & Look) {
+    const [shown, setShown] = useState(false);
+    const copy = () => (navigator.clipboard ? navigator.clipboard.writeText(action.copy!).then(() => toast.success(__('Copied'), { description: action.copy }), () => setShown(true)) : setShown(true));
+
+    return (
+        <>
+            <Button variant={variant} size={size} onClick={copy}>{action.label}</Button>
+            {shown && (
+                <Modal open onClose={() => setShown(false)} title={action.label}>
+                    <input readOnly value={action.copy} onFocus={(e) => e.target.select()} aria-label={action.label} className={boxed} />
+                </Modal>
+            )}
+        </>
+    );
+}
+
 /** A button described by the server: go somewhere, ask first, or open a form. */
 export function ActionButton({ action, variant = 'outline', size = 'sm' }: { action: Action } & Look) {
     const [open, setOpen] = useState(false);
@@ -44,6 +62,8 @@ export function ActionButton({ action, variant = 'outline', size = 'sm' }: { act
             </Button>
         );
     }
+
+    if (action.copy) return <CopyButton action={action} variant={variant} size={size} />;
 
     const send = () => router.visit(action.url!, { method: action.method, preserveScroll: true });
 

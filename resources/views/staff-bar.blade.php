@@ -18,7 +18,7 @@
             </div>
         </details>
         @if ($edit)<a href="{{ url($edit) }}">{{ __('Edit this page') }}</a>@endif
-        @if ($edit && str_ends_with($edit, '/builder'))<a href="{{ url(substr($edit, 0, -8).'/edit') }}">{{ __('Details and history') }}</a>@endif
+        @if ($edit && str_ends_with($edit, '/builder'))<a class="staff-more" href="{{ url(substr($edit, 0, -8).'/edit') }}">{{ __('Details and history') }}</a>@endif
         <details>
             <summary>{{ __('New') }}</summary>
             <div>
@@ -46,7 +46,8 @@
         .staff-bar a:hover, .staff-bar summary:hover { text-decoration: underline; }
         .staff-bar details { position: relative; }
         .staff-who { margin-inline-start: auto; opacity: .7; font-weight: 400; }
-        @media (max-width: 40rem) { .staff-who { display: none; } }
+        /* One line on a phone: the name and the second way into the page give way. */
+        @media (max-width: 40rem) { .staff-who, .staff-bar .staff-more { display: none; } .staff-bar { flex-wrap: nowrap; gap: .9rem; padding-inline: .75rem; font-size: .8125rem; white-space: nowrap; } }
         .staff-bar summary { cursor: pointer; }
         .staff-bar details > div { position: absolute; inset-inline-start: 0; top: 100%; display: grid; min-width: 9rem; padding: .35rem 0; background: #18181b; border: 1px solid #52525b; border-radius: 6px; }
         .staff-bar details a { padding: .25rem .9rem; }

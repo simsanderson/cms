@@ -4,6 +4,7 @@ import { boxed, Row } from '@/components/field';
 import { Confirm } from '@/components/modal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PersonPicker } from '@/components/person-picker';
 import { __ } from '@/lib/words';
 
 type Student = { place: number; user: number; name: string; email: string; waiting: boolean; state: string | null; came: number; missed: number };
@@ -85,8 +86,8 @@ export default function SchoolClass({ title, id, about, seats, manage, grades, w
                 {manage && (
                     <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); adding.post(`/admin/academy/classes/${id}/students`, { preserveScroll: true, onSuccess: () => adding.reset() }); }}>
                         <div className="min-w-60 flex-1">
-                            <Row label={__('Add a student by the email of their account')} htmlFor="email" error={adding.errors.email}>
-                                <Input id="email" type="email" required value={adding.data.email} onChange={(e) => adding.setData('email', e.target.value)} />
+                            <Row label={__('Add a student')} htmlFor="email" error={adding.errors.email}>
+                                <PersonPicker id="email" search="/admin/academy/classes/people" pick="email" value={adding.data.email} onChange={(email) => adding.setData('email', email)} />
                             </Row>
                         </div>
                         <Button type="submit" variant="secondary" disabled={adding.processing}>{__('Add')}</Button>

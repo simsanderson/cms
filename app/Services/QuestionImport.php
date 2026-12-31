@@ -67,7 +67,9 @@ class QuestionImport
                 'body' => $body, 'staff' => $staff, 'created_at' => $at, 'updated_at' => $at,
             ])->save();
             // Whoever wrote last says whether it still waits.
-            $root?->forceFill(['answered_at' => $staff ? $at : null])->save();
+            if ($root && ! CourseQuestion::where('parent_id', $root->id)->where('created_at', '>', $at)->exists()) {
+                $root->forceFill(['answered_at' => $staff ? $at : null])->save();
+            }
             ImportKeys::put('question', $one['id'], $new->id);
             $added++;
         }

@@ -141,6 +141,12 @@ class User extends Authenticatable implements HasLocalePreference
                 Storage::disk('uploads')->delete($user->avatar);
             }
         });
+        // A new password or address ends what was let in under the old one.
+        static::updated(function (User $user) {
+            if ($user->wasChanged(['password', 'email'])) {
+                ApiKey::where('user_id', $user->id)->delete();
+            }
+        });
         // What they handed in goes with them.
         static::deleted(fn (User $user) => Storage::disk('local')->deleteDirectory('submissions/'.$user->id));
 

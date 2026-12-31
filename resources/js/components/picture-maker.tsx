@@ -1,3 +1,4 @@
+import { Link } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import { boxed, Row } from '@/components/field';
 import type { Media } from '@/components/media-picker';
@@ -68,7 +69,7 @@ export function PictureMaker({ onClose, onKept, icon = false }: { onClose: () =>
 
     return (
         <Modal open wide onClose={onClose} title={icon ? __('Make an app icon') : __('Make a picture')}>
-            {options && !options.ready && <p className="text-sm">{__('Add your OpenRouter key first: Settings, Languages, Translation service.')}</p>}
+            {options && !options.ready && <p className="text-sm"><Link className="underline" href="/admin/settings?tab=languages">{__('Add your OpenRouter key first: Settings, Languages, Translation service.')}</Link></p>}
             {options?.ready && (
                 <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); make(); }}>
                     <Row label={__('Describe it')} htmlFor="picture-words">

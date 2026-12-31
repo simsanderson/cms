@@ -11,6 +11,8 @@ import { Sortable, useKeptOrder } from '@/components/sortable';
 import { LibraryFields } from '@/components/library-fields';
 import { __ } from '@/lib/words';
 import { LeaveGuard } from '@/components/leave-guard';
+import { EditorHeader, publishing } from '@/components/editor-header';
+import { slugify } from '@/lib/slug';
 
 type Lesson = { id: number; title: string; published: boolean };
 type Props = {
@@ -21,8 +23,6 @@ type Props = {
     image: Pick<Media, 'id' | 'thumb_url' | 'title'> | null; lessons: Lesson[];
     audiences: { value: string; label: string }[]; languages: Record<string, string>;
 };
-
-const slugify = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
 export default function CourseEditor({ categories, title, id, currency, view, machine, record, image, lessons, works, staff, audiences, languages, teaching }: Props) {
     const form = useForm(record);
@@ -45,7 +45,9 @@ export default function CourseEditor({ categories, title, id, currency, view, ma
 
     const save = (event: React.FormEvent) => {
         event.preventDefault();
-        const options = { preserveScroll: true, onError: (found: object) => { if (Object.keys(found).some((key) => !key.startsWith('translations.'))) setLanguage('en'); } };
+        const publish = publishing(event);
+        const options = { preserveScroll: true, onSuccess: () => { if (publish !== undefined) form.setData('published', publish); }, onError: (found: object) => { if (Object.keys(found).some((key) => !key.startsWith('translations.'))) setLanguage('en'); } };
+        form.transform((data) => (publish === undefined ? data : { ...data, published: publish }));
         if (id) form.put(`/admin/courses/${id}`, options);
         else form.post('/admin/courses', options);
     };
@@ -55,13 +57,8 @@ export default function CourseEditor({ categories, title, id, currency, view, ma
             <form onSubmit={save} className="grid gap-4">
                 <Head title={title} />
                 <LeaveGuard dirty={form.isDirty} />
-                <div className="bg-background sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-2 border-b px-1 py-2">
-                    <h1 className="me-auto text-2xl font-bold">{title}</h1>
-                    <Button asChild variant="ghost"><Link href={teaching ? '/admin/academy/classes' : '/admin/courses'}>{teaching ? __('All classes') : __('All courses')}</Link></Button>
-                    {id && !teaching && <Button asChild variant="ghost"><Link href={`/admin/courses/${id}/history`}>{__('History')}</Link></Button>}
-                    {view && <Button asChild variant="outline"><a href={view} target="_blank" rel="noreferrer">{__('View')}</a></Button>}
-                    {!teaching && <Button type="submit" disabled={form.processing}>{__('Save')}</Button>}
-                </div>
+                <EditorHeader title={title} back={teaching ? { href: '/admin/academy/classes', label: __('All classes') } : { href: '/admin/courses', label: __('All courses') }}
+                    history={id && !teaching ? `/admin/courses/${id}/history` : null} view={view} published={teaching ? undefined : record.published} saving={form.processing} save={!teaching} />
                 {id && (
                     <div role="tablist" className="flex flex-wrap gap-1 border-b">
                         {([['lessons', `${__('Lessons')} (${lessons.length})`], ['work', `${__('Assignments and tests')} (${works.length})`], ...(teaching ? [] : [['details', __('Course details')] as const])] as const).map(([key, label]) => (
@@ -131,7 +128,8 @@ export default function CourseEditor({ categories, title, id, currency, view, ma
                     <Row label={__('Days after joining before the lessons open')} htmlFor="opens_after_days" error={(form.errors as Record<string, string>).opens_after_days}>
                         <input id="opens_after_days" type="number" min={0} className={boxed} value={form.data.opens_after_days} onChange={(e) => form.setData('opens_after_days', e.target.value)} />
                     </Row>
-                    <Toggle label={__('Gives a certificate')} help={__('A student gets it on completing it. Set what it says under Settings, Certificates.')} checked={form.data.certificate} onChange={(value) => form.setData('certificate', value)} />
+                    <Toggle label={__('Gives a certificate')} help={__('A student gets it on completing it.')} checked={form.data.certificate} onChange={(value) => form.setData('certificate', value)} />
+                    <Link className="ps-6 text-xs underline" href="/admin/settings?tab=certificates">{__('Set what it says under Settings, Certificates.')}</Link>
                     <LibraryFields on={form.data.library} months={form.data.library_months} label={__('Months it stays open after they finish')} errors={form.errors as Record<string, string>}
                         onChange={(change) => form.setData((data) => ({ ...data, ...change }))} />
                     <Toggle label={__('Published')} help={__('When off, only editors can see it.')} checked={form.data.published} onChange={(value) => form.setData('published', value)} />
@@ -151,7 +149,7 @@ export default function CourseEditor({ categories, title, id, currency, view, ma
                             <Button type="button" variant="ghost" size="sm" disabled={i === 0} onClick={() => router.post(`/admin/lessons/${one.id}/move`, { by: -1 }, { preserveScroll: true, preserveState: true })}>{__('Up')}</Button>
                             <Button type="button" variant="ghost" size="sm" disabled={i === orderedLessons.length - 1} onClick={() => router.post(`/admin/lessons/${one.id}/move`, { by: 1 }, { preserveScroll: true, preserveState: true })}>{__('Down')}</Button>
                             <Button asChild variant="outline" size="sm"><Link href={`/admin/lessons/${one.id}/edit`}>{__('Edit')}</Link></Button>
-                            <Button type="button" variant="ghost" size="sm" onClick={() => setRemoving(one)}>{__('Delete')}</Button>
+                            <Button type="button" variant="ghost" size="sm" className="text-destructive" onClick={() => setRemoving(one)}>{__('Delete')}</Button>
                         </div>
                     ); }}
                 </Sortable>
@@ -169,15 +167,15 @@ export default function CourseEditor({ categories, title, id, currency, view, ma
                                 <Button type="button" variant="ghost" size="sm" disabled={i === 0} onClick={() => router.post(`/admin/work/${one.id}/move`, { by: -1 }, { preserveScroll: true, preserveState: true })}>{__('Up')}</Button>
                                 <Button type="button" variant="ghost" size="sm" disabled={i === orderedWorks.length - 1} onClick={() => router.post(`/admin/work/${one.id}/move`, { by: 1 }, { preserveScroll: true, preserveState: true })}>{__('Down')}</Button>
                                 <Button asChild variant="outline" size="sm"><Link href={`/admin/work/${one.id}/edit`}>{__('Edit')}</Link></Button>
-                                <Button type="button" variant="ghost" size="sm" onClick={() => setDropping(one)}>{__('Delete')}</Button>
+                                <Button type="button" variant="ghost" size="sm" className="text-destructive" onClick={() => setDropping(one)}>{__('Delete')}</Button>
                             </div>
                         ); }}
                     </Sortable>
                 </section>
             )}
-            <Confirm open={dropping !== null} title={__('Delete')} question={__('Delete :name? What students handed in for it is deleted too.').replace(':name', dropping?.title ?? '')}
+            <Confirm open={dropping !== null} danger title={__('Delete')} question={__('Delete :name? What students handed in for it is deleted too.').replace(':name', dropping?.title ?? '')}
                 onClose={() => setDropping(null)} onYes={() => router.delete(`/admin/work/${dropping?.id}`, { preserveScroll: true, preserveState: true })} />
-            <Confirm open={removing !== null} title={__('Delete')} question={__('Delete :name?').replace(':name', removing?.title ?? '')}
+            <Confirm open={removing !== null} danger title={__('Delete')} question={__('Delete :name? Its text, and students’ notes and progress on it, are lost. Files in Media stay.').replace(':name', removing?.title ?? '')}
                 onClose={() => setRemoving(null)} onYes={() => router.delete(`/admin/lessons/${removing?.id}`, { preserveScroll: true, preserveState: true })} />
             {picking && <MediaPicker onClose={() => setPicking(false)} onPick={(file) => { setPicture(file); form.setData('image_id', file.id); setPicking(false); }} />}
         </div>

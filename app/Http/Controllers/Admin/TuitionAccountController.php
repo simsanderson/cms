@@ -81,7 +81,7 @@ class TuitionAccountController extends ListController
     protected function actions(Model $one): array
     {
         // What PayPal brought is not for removing, and a discount is ended as a whole, above.
-        return [preg_match('/^(order|discount):/', (string) $one->source) ? null
+        return [$one->source !== null ? null
             : Act::delete("/admin/academy/tuition/{$one->user_id}/{$one->id}", __('Remove this line from the account?'), __('Remove'))];
     }
 
@@ -154,7 +154,7 @@ class TuitionAccountController extends ListController
 
         TuitionEntry::create([
             'user_id' => $student->id, 'term_id' => $data['term_id'] ?? null, 'kind' => $data['kind'],
-            'description' => ($data['description'] ?? null) ?: __('Payment received'),
+            'description' => ($data['description'] ?? null) ?: Tuition::inLanguageOf($student->id, fn () => __('Payment received')),
             'amount' => $data['kind'] === 'charge' ? $amount : -$amount,
             'method' => $payment ? ($data['method'] ?? 'other') : null, 'by_id' => $request->user()->id,
         ]);
@@ -165,7 +165,8 @@ class TuitionAccountController extends ListController
 
     public function remove(int $user, int $entry)
     {
-        TuitionEntry::where('user_id', $user)->where(fn ($query) => $query->whereNull('source')->orWhere(fn ($query) => $query->where('source', 'not like', 'order:%')->where('source', 'not like', 'discount:%')))->findOrFail($entry)->delete();
+        // Charges the site works out come back by themselves; those are answered with a credit.
+        TuitionEntry::where('user_id', $user)->whereNull('source')->findOrFail($entry)->delete();
         Notice::success(__('Deleted'));
 
         return back();

@@ -1,7 +1,7 @@
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Head, router } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { GripVertical, IndentDecrease, IndentIncrease, Pencil, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { boxed, Row, Toggle } from '@/components/field';
@@ -99,7 +99,7 @@ function LinkForm({ item, pages, posts, colors, audiences, button, onClose, onSa
                 {type === 'account' ? (
                     <p className="text-muted-foreground text-sm">{__('Visitors see "Sign in"; people signed in see "Sign out".')}</p>
                 ) : type === 'register' ? (
-                    <p className="text-muted-foreground text-sm">{__('Shown to visitors, only while sign-up is allowed under Settings, Accounts.')}</p>
+                    <p className="text-muted-foreground text-sm"><Link className="underline" href="/admin/settings?tab=accounts">{__('Shown to visitors, only while sign-up is allowed under Settings, Accounts.')}</Link></p>
                 ) : (
                     <>
                         <Row label={__('Who sees it')} htmlFor="audience">

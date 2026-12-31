@@ -74,6 +74,7 @@ class SettingsController extends Controller
             'statistics' => $user->can('owner') ? ['number' => (string) \App\Support\Statistics::number()] : null,
             'icon' => $user->can('owner') ? [
                 'name' => config('app.name'),
+                'timezone' => \App\Support\Today::zone(),
                 'preview' => AppIcon::url('icon-192.png'), 'chosen' => filled(AppIcon::saved()['folder'] ?? null),
                 'color' => AppIcon::saved()['color'] ?? '#ffffff', 'smallest' => AppIcon::SMALLEST,
                 // Kept so the colour can be changed alone, while that picture is still in the library.
@@ -345,7 +346,7 @@ class SettingsController extends Controller
 
     public function saveName(Request $request)
     {
-        Setting::saveGroup('site', ['name' => $request->validate(['name' => ['required', 'string', 'max:100']])['name']]);
+        Setting::saveGroup('site', array_merge(Setting::group('site'), array_filter($request->validate(['name' => ['required', 'string', 'max:100'], 'timezone' => ['nullable', 'timezone:all']]))));
         Notice::success(__('Saved'));
 
         return back();

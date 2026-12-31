@@ -128,7 +128,9 @@ class FinalCopy
                 $lesson = ImportKeys::get('lesson', $number);
                 $video = ImportKeys::get('video', $number);
 
-                if ($user && $lesson && isset($lessons[$lesson])) {
+                if ($user && ($lesson || $video) && ! ImportKeys::first('tick', "$user:$number")) {
+                    // Brought before; one unticked here since stays unticked.
+                } elseif ($user && $lesson && isset($lessons[$lesson])) {
                     $done['lessons'] += DB::table('lesson_progress')->insertOrIgnore(['user_id' => $user, 'lesson_id' => $lesson, 'finished_at' => now()]);
                 } elseif ($user && $video && isset($videos[$video])) {
                     $done['videos'] += DB::table('video_watching')->insertOrIgnore(['user_id' => $user, 'video_id' => $video, 'watched' => true, 'updated_at' => now()]);

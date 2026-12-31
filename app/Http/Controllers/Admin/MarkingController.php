@@ -31,6 +31,11 @@ class MarkingController extends ListController
         return __('Grading');
     }
 
+    protected function emptyText(): ?string
+    {
+        return __('Nothing is waiting to be graded.');
+    }
+
     protected function query(Request $request): Builder
     {
         return OwnStudents::submissions(Submission::query()->with(['user', 'work.course']), $request->user());

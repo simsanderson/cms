@@ -74,6 +74,7 @@ abstract class ContentController extends ListController
 
         return [
             Act::go(__('Edit'), "{$this->path}/{$record->id}/edit"),
+            $record->blocks !== null ? Act::go(__('Page builder'), "{$this->path}/{$record->id}/builder") : null,
             Act::go(__('View'), url($this->prefix.$record->slug), true),
             $sites ? Act::form(__('Send to sites'), "{$this->path}/{$record->id}/send", [
                 Field::make('about', __('What happens'), 'note', help: __('A new copy arrives there as a draft. Sending again replaces the words and pictures of their copy.')),

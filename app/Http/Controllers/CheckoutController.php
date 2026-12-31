@@ -55,6 +55,10 @@ class CheckoutController extends Controller
             return redirect('/order/'.$earlier->token)->withErrors($found === 'unknown' ? ['order' => __('We are still checking your last payment. Please do not pay again.')] : []);
         }
 
+        if ($earlier) {
+            app(PaymentPlans::class)->release($earlier);
+        }
+
         $lines = Cart::lines($request->user());
 
         if ($lines->isEmpty()) {
@@ -236,6 +240,9 @@ class CheckoutController extends Controller
                 return redirect('/order/'.$order->token);
             }
         }
+
+        app(PaymentPlans::class)->release($order);
+        $order->refresh();
 
         if (! $orders->stillOffered($order, $request->user())) {
             if ($order->enrolls()) {

@@ -32,7 +32,7 @@ class VideosController extends ListController
 
     protected function title(): string
     {
-        return __('Videos');
+        return __('Video library');
     }
 
     protected function query(Request $request): Builder

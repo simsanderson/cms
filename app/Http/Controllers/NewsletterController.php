@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Setting;
 use App\Services\Newsletter\Services;
 use App\Services\Notifier;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use RuntimeException;
@@ -28,7 +29,7 @@ class NewsletterController extends Controller
         $data = $request->validate(['email' => ['required', 'email', 'max:50'], 'name' => ['nullable', 'string', 'max:50']]);
 
         // A field people do not see, which only a machine fills in.
-        if (! $request->filled('website')) {
+        if (! $request->filled('website') && RateLimiter::attempt('newsletter-mail:'.sha1(mb_strtolower($data['email'])), 3, fn () => null, 3600)) {
             $token = Crypt::encryptString(json_encode([$data['email'], $data['name'] ?? '', time() + 172800]));
 
             $notifier->send([], __('Confirm your newsletter sign-up'), __('Follow the link to join the :name newsletter. If you did not ask for this, ignore this email.', ['name' => config('app.name')]),

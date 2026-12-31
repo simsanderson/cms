@@ -1,5 +1,5 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { ChevronDown, Sparkles, ArrowRightLeft, PenLine, Calendar, Mic, Award, Video, BadgeCheck, Building2, CircleDot, ClipboardCheck, ClipboardList, File, Globe, GraduationCap, Home, Image, Inbox, Languages, Layers, Lock, Megaphone, Menu as MenuIcon, Newspaper, Settings, User, Users, Package, Receipt, Percent } from 'lucide-react';
+import { ChevronDown, Sparkles, ArrowRightLeft, PenLine, Calendar, Mic, Award, Video, BadgeCheck, Building2, CircleDot, ClipboardCheck, ClipboardList, File, Globe, GraduationCap, Home, Image, Inbox, Languages, Layers, Lock, Megaphone, Menu as MenuIcon, Newspaper, Settings, User, Users, Package, Receipt, Percent, Activity, BadgeDollarSign, BedDouble, Bot, CalendarClock, CalendarRange, CircleHelp, Library, Mail, Presentation, Repeat, Rss, Signature, UserCheck, UserPlus, Wallet } from 'lucide-react';
 import { useState } from 'react';
 import { CompanionButton } from '@/components/companion-button';
 import { Notices } from '@/components/notice';
@@ -11,7 +11,7 @@ import { ThemeButton } from '@/layouts/theme';
 import { __, setWords } from '@/lib/words';
 import type { Shared } from '@/types';
 
-const icons = { sparkles: Sparkles, pen: PenLine, mic: Mic, calendar: Calendar, check: ClipboardCheck, layers: Layers, graduation: GraduationCap, megaphone: Megaphone, inbox: Inbox, home: Home, menu: MenuIcon, file: File, newspaper: Newspaper, image: Image, languages: Languages, users: Users, building: Building2, badge: BadgeCheck, award: Award, video: Video, globe: Globe, circles: CircleDot, package: Package, receipt: Receipt, percent: Percent, clipboard: ClipboardList, lock: Lock, settings: Settings };
+const icons = { sparkles: Sparkles, pen: PenLine, mic: Mic, calendar: Calendar, check: ClipboardCheck, layers: Layers, graduation: GraduationCap, megaphone: Megaphone, inbox: Inbox, home: Home, menu: MenuIcon, file: File, newspaper: Newspaper, image: Image, languages: Languages, users: Users, building: Building2, badge: BadgeCheck, award: Award, video: Video, globe: Globe, circles: CircleDot, package: Package, receipt: Receipt, percent: Percent, clipboard: ClipboardList, lock: Lock, settings: Settings, activity: Activity, ad: BadgeDollarSign, bed: BedDouble, bot: Bot, due: CalendarClock, terms: CalendarRange, help: CircleHelp, library: Library, mail: Mail, class: Presentation, repeat: Repeat, rss: Rss, signature: Signature, enrolled: UserCheck, applicant: UserPlus, wallet: Wallet };
 
 const stored = (): Record<string, boolean> => {
     try { return JSON.parse(localStorage.getItem('menu-groups') ?? '{}'); } catch { return {}; }
@@ -61,7 +61,7 @@ function Nav({ onGo }: { onGo?: () => void }) {
 }
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-    const { appName, user, sites, words, copy } = usePage<Shared>().props;
+    const { appName, user, sites, words, copy, owner } = usePage<Shared>().props;
     const [open, setOpen] = useState(false);
     setWords(words);
 
@@ -99,13 +99,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                         <DropdownMenuContent align="end">
                             <DropdownMenuItem disabled>{user?.name}</DropdownMenuItem>
                             <DropdownMenuSeparator />
-                            <DropdownMenuItem asChild><Link href="/admin/profile">{__('Profile')}</Link></DropdownMenuItem>
-                            <DropdownMenuItem asChild><a href="/account">{__('My account')}</a></DropdownMenuItem>
+                            <DropdownMenuItem asChild><Link href="/admin/profile">{__('Sign-in and security')}</Link></DropdownMenuItem>
+                            <DropdownMenuItem asChild><a href="/account">{__('My member page')}</a></DropdownMenuItem>
                             <DropdownMenuItem onSelect={() => router.post('/admin/logout')}>{__('Sign out')}</DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
                 </header>
-                {copy && <p className="border-primary bg-primary/10 border-b px-4 py-2 text-center text-sm font-medium">{__('Test site: only staff get email, and search engines are asked not to list it.')}</p>}
+                {copy && <p className="border-primary bg-primary/10 border-b px-4 py-2 text-center text-sm font-medium">{owner
+                    ? <Link className="underline" href="/admin/settings?tab=testsite">{__('Test site: only staff get email, and search engines are asked not to list it.')}</Link>
+                    : __('Test site: only staff get email, and search engines are asked not to list it.')}</p>}
                 <main className="mx-auto max-w-6xl p-4 md:p-6">{children}</main>
             </div>
             <CompanionButton />

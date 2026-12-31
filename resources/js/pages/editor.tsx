@@ -1,5 +1,7 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { EditorHeader, publishing } from '@/components/editor-header';
+import { slugify } from '@/lib/slug';
 import { BlockList } from '@/components/block-editor';
 import { type Design, type DesignField, DesignFields } from '@/components/design-fields';
 import { DesignPreview, layer } from '@/components/design-preview';
@@ -39,8 +41,6 @@ type Props = {
 /** A moment as the datetime box wants it: in the person's own time. */
 const local = (value: string) => value ? new Date(new Date(value).getTime() - new Date(value).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
 
-const slugify = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-
 export default function Editor({ title, path, prefix, kind, id, record, image, view, forms, languages, behind, machine, audiences, blockTypes, library, drafted, history, designFields, designInherited, sections, bylines }: Props) {
     const [looking, setLooking] = useState(false);
     const [designing, setDesigning] = useState(false);
@@ -66,14 +66,22 @@ export default function Editor({ title, path, prefix, kind, id, record, image, v
         form.setData((data) => ({ ...data, translations: { ...data.translations, [at]: { ...data.translations[at], ...change } } }));
 
     // What was written stays, as one block of text, with its translations.
-    const useBlocks = () => {
+    const asBlocks = (data: typeof record): typeof record => {
         const id = newId();
-        form.setData((data) => ({
+
+        return {
             ...data, body: '',
             blocks: data.body ? [{ id, type: 'text', props: { html: data.body }, style: {} }] : [],
             translations: Object.fromEntries(Object.entries(data.translations).map(([code, one]) => [code, { ...one, body: '', blocks: one.body ? { [`${id}.html`]: one.body } : {} }])),
-        }));
+        };
     };
+    const useBlocks = () => form.setData((data) => asBlocks(data));
+
+    // A new one built with blocks is saved first, then opened in the page builder.
+    const [building, setBuilding] = useState(false);
+    useEffect(() => {
+        if (building && id && !form.isDirty) router.visit(`${path}/${id}/builder`);
+    }, [building, id, form.isDirty]);
 
     // Only the text blocks can go back into the writing box.
     const useWriting = () => {
@@ -108,7 +116,18 @@ export default function Editor({ title, path, prefix, kind, id, record, image, v
         // What is wrong with the original is shown beside it.
         // "Up to date" was said about this save only.
         const unticked = () => form.setData((data) => ({ ...data, translations: Object.fromEntries(Object.entries(data.translations).map(([code, one]) => [code, { ...one, current: false }])) }));
-        const options = { preserveScroll: true, onSuccess: unticked, onError: (found: object) => { if (Object.keys(found).some((key) => !key.startsWith('translations.'))) setLanguage('en'); } };
+        const publish = publishing(event);
+        const build = !id && (event.nativeEvent as SubmitEvent).submitter?.dataset.build !== undefined;
+        const options = {
+            preserveScroll: true,
+            onSuccess: () => { unticked(); if (publish !== undefined) form.setData('published', publish); if (build) setBuilding(true); },
+            onError: (found: object) => { if (Object.keys(found).some((key) => !key.startsWith('translations.'))) setLanguage('en'); },
+        };
+        form.transform((data) => {
+            const sent = build && !data.blocks ? asBlocks(data) : data;
+
+            return publish === undefined ? sent : { ...sent, published: publish };
+        });
         if (id) form.put(`${path}/${id}`, options);
         else form.post(path, options);
     };
@@ -117,14 +136,18 @@ export default function Editor({ title, path, prefix, kind, id, record, image, v
         <form onSubmit={save} className="grid max-w-3xl gap-4">
             <Head title={title} />
             <LeaveGuard dirty={form.isDirty} />
-            <div className="bg-background sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-2 border-b px-1 py-2">
-                <h1 className="me-auto text-2xl font-bold">{title}</h1>
-                <Button asChild variant="ghost"><Link href={path}>{__('Back to the list')}</Link></Button>
-                {history.length > 0 && <Button type="button" variant="outline" onClick={() => setLooking(true)}>{__('History')}</Button>}
+            <EditorHeader title={title} back={{ href: path, label: kind === 'page' ? __('All pages') : __('All posts') }} view={view} saving={form.processing}
+                published={record.published} scheduled={kind === 'post' && record.published_at !== '' && new Date(record.published_at) > new Date()}>
+                {history.length > 0 && <Button type="button" variant="ghost" onClick={() => setLooking(true)}>{__('History')}</Button>}
                 {history.length > 1 && <Button asChild variant="ghost"><Link href={`${path}/${id}/history`}>{__('What changed')}</Link></Button>}
-                {view && <Button asChild variant="outline"><a href={view} target="_blank" rel="noopener">{__('View')}</a></Button>}
-                <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
-            </div>
+            </EditorHeader>
+            {!id && !blocks && (
+                <div className="flex flex-wrap gap-2" role="group" aria-label={__('How to make it')}>
+                    <Button type="button" size="sm" aria-pressed="true">{__('Write it')}</Button>
+                    <Button type="submit" size="sm" variant="outline" data-build="" disabled={form.processing}>{__('Build it with blocks')}</Button>
+                    <p className="text-muted-foreground w-full text-xs">{__('Building with blocks saves it as it is and opens the page builder.')}</p>
+                </div>
+            )}
             {drafted && (
                 <div className="border-input flex flex-wrap items-center gap-2 rounded-md border p-3 text-sm">
                     <p className="me-auto">{__('The page builder has changes that are not published. What you see here is the public page; publishing the draft replaces its blocks.')}</p>

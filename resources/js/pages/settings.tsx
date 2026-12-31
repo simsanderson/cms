@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { arrayMove } from '@dnd-kit/sortable';
 import { Sortable } from '@/components/sortable';
+import { LeaveGuard } from '@/components/leave-guard';
 import { __ } from '@/lib/words';
 
 type Mail = Record<'host' | 'port' | 'username' | 'password' | 'from_address' | 'from_name', string | number>;
@@ -85,6 +86,7 @@ function MailTab({ mail }: { mail: Mail }) {
 
     return (
         <Card>
+            <LeaveGuard dirty={form.isDirty} />
             <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/mail', { preserveScroll: true }); }}>
                 {fields.map(([name, label, type, help]) => (
                     <Row key={name} label={label} htmlFor={name} help={help} error={form.errors[name]}>
@@ -114,6 +116,7 @@ function StoreTab({ store }: { store: NonNullable<Props['store']> }) {
 
     return (
         <Card>
+            <LeaveGuard dirty={form.isDirty} />
             <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/store', { preserveScroll: true }); }}>
                 <Row label={__('Currency of your prices')} htmlFor="currency" error={errors.currency}>
                     <select id="currency" className={boxed} value={form.data.currency} onChange={(e) => form.setData('currency', e.target.value)}>
@@ -192,6 +195,7 @@ function StoreTab({ store }: { store: NonNullable<Props['store']> }) {
 
 function TaxLookup({ held, states }: { held: { state: string; fetched: string; areas: number }[]; states: string[] }) {
     const form = useForm({ state: '' });
+    const [stopping, setStopping] = useState<string | null>(null);
 
     return (
         <form className="grid gap-3 border-t pt-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/tax-files', { preserveScroll: true }); }}>
@@ -201,7 +205,7 @@ function TaxLookup({ held, states }: { held: { state: string; fetched: string; a
                 <div key={one.state} className="flex flex-wrap items-center gap-2 text-sm">
                     <span>{__(':state: fetched :date', { state: one.state, date: one.fetched })}</span>
                     <Button type="button" variant="outline" size="sm" onClick={() => router.post('/admin/settings/tax-files', { state: one.state }, { preserveScroll: true })}>{__('Fetch again')}</Button>
-                    <Button type="button" variant="outline" size="sm" onClick={() => router.delete(`/admin/settings/tax-files/${one.state}`, { preserveScroll: true })}>{__('Stop using')}</Button>
+                    <Button type="button" variant="outline" size="sm" onClick={() => setStopping(one.state)}>{__('Stop using')}</Button>
                 </div>
             ))}
             <div className="flex flex-wrap items-center gap-2">
@@ -211,6 +215,8 @@ function TaxLookup({ held, states }: { held: { state: string; fetched: string; a
                 </select>
                 <Button type="submit" disabled={form.processing || !form.data.state}>{form.processing ? __('Fetching…') : __('Fetch the files')}</Button>
             </div>
+            <Confirm open={stopping !== null} danger title={__('Stop using')} question={__('The rate files for :state are removed, and its exact tax is no longer worked out. You can fetch them again later.', { state: stopping ?? '' })}
+                onClose={() => setStopping(null)} onYes={() => router.delete(`/admin/settings/tax-files/${stopping}`, { preserveScroll: true })} />
         </form>
     );
 }
@@ -220,6 +226,7 @@ function UspsKeys({ keys }: { keys: { client_id: string; saved: boolean } }) {
 
     return (
         <form className="grid gap-4 border-t pt-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/usps', { preserveScroll: true, onSuccess: () => form.setData('secret', '') }); }}>
+            <LeaveGuard dirty={form.isDirty} />
             <p className="text-muted-foreground text-sm">{__('USPS keys, from an app you make at developers.usps.com.')}</p>
             <Row label={__('Consumer key')} htmlFor="usps-key" error={form.errors.client_id}>
                 <Input id="usps-key" autoComplete="off" value={form.data.client_id} onChange={(e) => form.setData('client_id', e.target.value)} />
@@ -273,6 +280,7 @@ function PirateShip({ pirate }: { pirate: NonNullable<NonNullable<Props['store']
 
 function TemplatesTab({ templates, stickyHeader }: { templates: NonNullable<Props['templates']>; stickyHeader: boolean }) {
     const [resetting, setResetting] = useState<{ key: string; label: string } | null>(null);
+    const [dropping, setDropping] = useState<{ key: string; label: string } | null>(null);
     const [looking, setLooking] = useState<string | null>(null);
 
     return (
@@ -284,7 +292,7 @@ function TemplatesTab({ templates, stickyHeader }: { templates: NonNullable<Prop
                         <span className="me-auto text-sm font-medium">{one.label}{one.drafted && <span className="text-muted-foreground font-normal"> · {__('Unpublished draft')}</span>}</span>
                         {one.drafted && <Button asChild variant="ghost" size="sm"><a href={`/admin/templates/${one.key}/preview`} target="_blank" rel="noopener">{__('Preview')}</a></Button>}
                         {one.drafted && <Button type="button" size="sm" onClick={() => router.post(`/admin/templates/${one.key}/publish`, {}, { preserveScroll: true })}>{__('Publish')}</Button>}
-                        {one.drafted && <Button type="button" variant="ghost" size="sm" onClick={() => router.delete(`/admin/templates/${one.key}/draft`, { preserveScroll: true })}>{__('Discard draft')}</Button>}
+                        {one.drafted && <Button type="button" variant="ghost" size="sm" className="text-destructive" onClick={() => setDropping(one)}>{__('Discard draft')}</Button>}
                         {one.history.length > 0 && <Button type="button" variant="ghost" size="sm" onClick={() => setLooking(one.key)}>{__('History')}</Button>}
                         {one.changed && <Button type="button" variant="ghost" size="sm" onClick={() => setResetting(one)}>{__('Reset')}</Button>}
                         <Button asChild variant="outline" size="sm"><Link href={`/admin/templates/${one.key}/builder`}>{__('Edit')}</Link></Button>
@@ -293,6 +301,8 @@ function TemplatesTab({ templates, stickyHeader }: { templates: NonNullable<Prop
             </ul>
             <Toggle label={__('Keep the header at the top while scrolling')} checked={stickyHeader} onChange={(sticky) => router.post('/admin/templates/options', { sticky }, { preserveScroll: true })} />
             <DesignHistory open={looking !== null} versions={templates.find((one) => one.key === looking)?.history ?? []} to={templates.find((one) => one.key === looking)?.at ?? null} onClose={() => setLooking(null)} />
+            <Confirm open={dropping !== null} danger title={__('Discard draft')} question={__('The unpublished changes to “:name” are thrown away. The public site stays as it is.', { name: dropping?.label ?? '' })}
+                onClose={() => setDropping(null)} onYes={() => router.delete(`/admin/templates/${dropping!.key}/draft`, { preserveScroll: true })} />
             <Confirm open={resetting !== null} danger title={__('Reset')} question={__('Go back to the built-in layout for “:name”? You can bring yours back from History.', { name: resetting?.label ?? '' })}
                 onClose={() => setResetting(null)} onYes={() => router.delete(`/admin/templates/${resetting!.key}`, { preserveScroll: true })} />
         </Card>
@@ -306,6 +316,7 @@ function NewsletterTab({ newsletter }: { newsletter: NewsletterSetup }) {
 
     return (
         <>
+            <LeaveGuard dirty={key.isDirty || (newsletter.connected && chosen.isDirty)} />
             <form onSubmit={(e) => { e.preventDefault(); key.post('/admin/settings/newsletter/key', { preserveScroll: true, onSuccess: () => key.setData('secret', '') }); }}>
                 <Card>
                     <p className="text-muted-foreground text-sm">{__('Your readers’ list is kept at :service, which sends the email and handles leaving the list. There, make an application under your own account (developer.constantcontact.com), give it this redirect address, and copy its key and secret here.', { service: newsletter.name })}</p>
@@ -350,6 +361,7 @@ function AdsTab({ ads }: { ads: Ads }) {
 
     return (
         <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/ads', { preserveScroll: true }); }}>
+            <LeaveGuard dirty={form.isDirty} />
             <Card>
                 <p className="text-muted-foreground text-sm">{__('For an ad network such as Google AdSense. Ads you sell yourself are under Ads in the menu, and show first. This code runs on your visitors’ pages, so paste only what your network gave you.')}</p>
                 <Row label={__('Loading code, on every page')} htmlFor="ads-head">
@@ -427,6 +439,7 @@ function AppearanceTab({ appearance }: { appearance: Appearance }) {
 
     return (
         <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); send(false); }}>
+            <LeaveGuard dirty={form.isDirty} />
             <div className="bg-card flex flex-wrap items-center gap-2 rounded-xl border p-3">
                 <span className="text-muted-foreground me-auto text-sm">{appearance.drafted ? __('There is a draft. The public site does not show it yet.') : ''}</span>
                 {appearance.history.length > 0 && <Button type="button" variant="ghost" size="sm" onClick={() => setLooking(true)}>{__('History')}</Button>}
@@ -516,6 +529,7 @@ function AccountsTab({ accounts }: { accounts: NonNullable<Props['accounts']> })
 
     return (
         <Card>
+            <LeaveGuard dirty={form.isDirty} />
             <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/accounts', { preserveScroll: true }); }}>
                 <Row label={__('Who can make an account')} htmlFor="registration" error={form.errors.registration}>
                     <select id="registration" className={boxed} value={form.data.registration} onChange={(e) => form.setData('registration', e.target.value)}>
@@ -608,6 +622,7 @@ function PaymentsTab({ paypal }: { paypal: NonNullable<Props['paypal']> }) {
 
     return (
         <Card>
+            <LeaveGuard dirty={form.isDirty} />
             <p className="text-sm">{__('Payments go to your PayPal account. Make an app at developer.paypal.com and copy its two keys here.')}</p>
             <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/paypal', { preserveScroll: true, onSuccess: () => form.setData('secret', '') }); }}>
                 <Row label={__('Kind')} htmlFor="mode" help={__('Test keys take no real money.')} error={form.errors.mode}>
@@ -637,6 +652,7 @@ function GitHubCard({ github }: { github: NonNullable<Props['github']> }) {
 
     return (
         <Card>
+            <LeaveGuard dirty={form.isDirty} />
             <h2 className="font-bold">{__('Sending wording fixes to GitHub')}</h2>
             <p className="text-sm">{__('Only for those who maintain :repository. With their token, wording corrected here can be sent there from the Translations screen.', { repository: github.repository })}</p>
             <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/github', { preserveScroll: true, onSuccess: () => form.reset() }); }}>
@@ -661,6 +677,7 @@ function LanguagesTab({ choices, translator, github }: { choices: NonNullable<Pr
 
     return (
         <>
+            {translator && <LeaveGuard dirty={service.isDirty} />}
             <Card>
                 <p className="text-sm">{__('The wording itself is edited under Translations.')}</p>
                 <ul className="divide-y text-sm">
@@ -708,7 +725,7 @@ function LanguagesTab({ choices, translator, github }: { choices: NonNullable<Pr
     );
 }
 
-type Icon = { name: string; preview: string; chosen: boolean; color: string; smallest: number; media: number | null };
+type Icon = { name: string; timezone: string; preview: string; chosen: boolean; color: string; smallest: number; media: number | null };
 
 type LibraryValues = { monthly: string; yearly: string; first_yearly: string; intro: string; currency: string; paypal: boolean };
 
@@ -718,9 +735,10 @@ function LibraryTab({ library }: { library: LibraryValues }) {
 
     return (
         <Card>
+            <LeaveGuard dirty={form.isDirty} />
             <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/library', { preserveScroll: true }); }}>
                 <p className="text-muted-foreground text-sm">{__('What a subscription to the video library costs. It is charged again each month or year until it is stopped. Leave a price empty not to offer it.')}</p>
-                {!library.paypal && <p className="border-destructive text-destructive rounded-md border p-3 text-sm">{__('Nobody can subscribe until the PayPal keys are under Payments.')}</p>}
+                {!library.paypal && <p className="border-destructive text-destructive rounded-md border p-3 text-sm"><Link className="underline" href="/admin/settings?tab=payments">{__('Nobody can subscribe until the PayPal keys are under Payments.')}</Link></p>}
                 <Row label={__('Price a month (:currency)', { currency: library.currency })} htmlFor="monthly" error={errors.monthly}>
                     <Input id="monthly" inputMode="decimal" value={form.data.monthly} onChange={(e) => form.setData('monthly', e.target.value.trim())} />
                 </Row>
@@ -766,6 +784,7 @@ function AcademyTab({ academy }: { academy: AcademyValues }) {
 
     return (
         <Card>
+            <LeaveGuard dirty={form.isDirty} />
             <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/academy', { preserveScroll: true }); }}>
                 <p className="text-muted-foreground text-sm">{__('For a site that runs a school: terms, classes, registration and attendance. It adds an Academy group to the menu, and students register at /academy.')}</p>
                 <Toggle label={__('Use the academy')} help={__('Off hides it. Nothing already entered is lost.')} checked={form.data.on} onChange={(on) => form.setData('on', on)} />
@@ -826,6 +845,7 @@ function SermonsTab({ sermons }: { sermons: SermonValues }) {
 
     return (
         <Card>
+            <LeaveGuard dirty={form.isDirty} />
             <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/sermons', { preserveScroll: true }); }}>
                 <p className="text-muted-foreground text-sm">{__('Call this section what your site calls it, such as episodes or talks. Leave a name empty to keep the usual one.')}</p>
                 {word('name', __('Name of the section'))}
@@ -862,6 +882,7 @@ function CertificatesTab({ certificate }: { certificate: CertificateWords }) {
 
     return (
         <Card>
+            <LeaveGuard dirty={form.isDirty} />
             <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/certificate', { preserveScroll: true }); }}>
                 <p className="text-muted-foreground text-sm">{__('What every certificate says. Leave a box empty to use the words shown in it. Turn certificates on in each course or program.')}</p>
                 {words.map(([key, label, usual]) => (
@@ -892,15 +913,20 @@ function IconTab({ icon }: { icon: Icon }) {
     const [removing, setRemoving] = useState(false);
     const [making, setMaking] = useState(false);
     const use = (file: Media) => { setPicked(file); form.setData('media', file.id); setPicking(false); setMaking(false); };
-    const named = useForm({ name: icon.name });
+    const named = useForm({ name: icon.name, timezone: icon.timezone });
 
     return (
         <Card>
+            <LeaveGuard dirty={named.isDirty || form.isDirty} />
             <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); named.post('/admin/settings/name', { preserveScroll: true }); }}>
                 <Row label={__('Site name')} htmlFor="site-name" help={__('Shown on the browser tab, in emails and where the site is installed as an app.')} error={named.errors.name}>
                     <Input id="site-name" required maxLength={100} value={named.data.name} onChange={(e) => named.setData('name', e.target.value)} />
                 </Row>
-                <div><Button type="submit" disabled={named.processing || named.data.name === icon.name}>{__('Save the name')}</Button></div>
+                <Row label={__('Time zone')} htmlFor="site-zone" help={__('Term dates, last days of discount codes and class registers go by the day here.')} error={named.errors.timezone}>
+                    <Input id="site-zone" list="site-zones" value={named.data.timezone} onChange={(e) => named.setData('timezone', e.target.value)} />
+                    <datalist id="site-zones">{Intl.supportedValuesOf('timeZone').map((zone) => <option key={zone} value={zone} />)}</datalist>
+                </Row>
+                <div><Button type="submit" disabled={named.processing || !named.isDirty}>{__('Save')}</Button></div>
             </form>
             <p className="text-sm">{__('Shown on the home screen where the site is installed as an app, on the browser tab and on notifications.')}</p>
             <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/icon', { preserveScroll: true, onSuccess: () => setPicked(null) }); }}>
@@ -933,6 +959,7 @@ function StatisticsTab({ statistics, copy }: { statistics: { number: string }; c
 
     return (
         <Card>
+            <LeaveGuard dirty={form.isDirty} />
             <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/statistics', { preserveScroll: true }); }}>
                 <Row label={__('Google Analytics measurement number')} htmlFor="measurement" help={__('It starts with G-. Leave it empty to count nothing. Staff visits are not counted.')} error={form.errors.number}>
                     <Input id="measurement" maxLength={22} placeholder="G-XXXXXXXXXX" value={form.data.number} onChange={(e) => form.setData('number', e.target.value)} />
@@ -985,6 +1012,7 @@ export default function Settings({ academy, copy, sermons, library, certificate,
         ['accounts', __('Accounts'), accounts !== null],
         ['payments', __('Payments'), paypal !== null],
         ['languages', __('Languages'), languageChoices !== null],
+        ['testsite', __('Test site'), mail !== null],
         ['updates', __('Updates'), updates !== null],
     ] as const;
     const shown = tabs.filter(([, , allowed]) => allowed);
@@ -994,7 +1022,7 @@ export default function Settings({ academy, copy, sermons, library, certificate,
         [__('Your site'), ['appearance', 'templates', 'icon', 'languages']],
         [__('What the site does'), ['store', 'payments', 'certificates', 'academy', 'library', 'sermons', 'ads', 'newsletter', 'statistics']],
         [__('People and messages'), ['accounts', 'mail', 'notifications']],
-        [__('System'), ['updates']],
+        [__('System'), ['testsite', 'updates']],
     ];
 
     return (
@@ -1044,7 +1072,8 @@ export default function Settings({ academy, copy, sermons, library, certificate,
             {current === 'library' && library && <LibraryTab library={library} />}
             {current === 'sermons' && sermons && <SermonsTab sermons={sermons} />}
             {current === 'icon' && icon && <IconTab icon={icon} />}
-            {current === 'mail' && mail && <><MailTab mail={mail} /><CopyCard on={copy} /></>}
+            {current === 'mail' && mail && <MailTab mail={mail} />}
+            {current === 'testsite' && mail && <CopyCard on={copy} />}
             {current === 'accounts' && accounts && <AccountsTab accounts={accounts} />}
             {current === 'payments' && paypal && <PaymentsTab paypal={paypal} />}
             {current === 'languages' && languageChoices && <LanguagesTab github={github} choices={languageChoices} translator={translator} />}

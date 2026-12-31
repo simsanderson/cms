@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Lesson;
 use App\Models\Media;
+use App\Models\Product;
 use App\Support\Audience;
 use Illuminate\Support\Facades\Storage;
 
@@ -20,6 +22,11 @@ class PrivateFileController extends Controller
 
             return redirect('/membership');
         }
+
+        // What is for sale or taught is handed out through the shop and the course, not by number.
+        $user = auth()->user();
+        abort_if($media->audience === 'staff' && ! $user->role->editsContent() && $media->user_id !== $user->id
+            && (Lesson::using($media->id) !== null || Product::where('file_id', $media->id)->exists()), 403);
 
         $disk = Storage::disk($media->disk);
         $thumb = $kind === 'thumb' && $disk->exists($media->thumbPath());

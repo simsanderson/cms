@@ -27,6 +27,7 @@ class HandleInertiaRequests extends Middleware
             'companion' => fn () => (bool) $user?->can('owner'),
             'appName' => config('app.name'),
             'copy' => fn () => $user?->role->isStaff() && \App\Services\CopyMode::on(),
+            'owner' => fn () => (bool) $user?->can('owner'),
             'user' => fn () => $user ? ['name' => $user->name, 'email' => $user->email, 'twoStep' => $user->hasTwoStepSignIn()] : null,
             'menu' => fn () => $user?->role->isStaff() ? Menu::for($user) : [],
             'sites' => fn () => $user?->can('sites') ? $user->reachableSites()->orderBy('name')->get(['id', 'name', 'url']) : [],

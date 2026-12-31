@@ -21,6 +21,25 @@ class OneSignIn
 
     private const RANK = ['member' => 0, 'writer' => 1, 'instructor' => 2, 'editor' => 3, 'admin' => 4, 'owner' => 5];
 
+    /** Admins and owners may enter anyone at or below them; a job like bursar needs one of them, or the same job. */
+    private static function mayEnter(Role $held, User $user): bool
+    {
+        if (in_array($held, [Role::Owner, Role::Admin], true)) {
+            return self::rank($user->role) <= self::rank($held);
+        }
+
+        if (($user->also ?? []) !== []) {
+            return false;
+        }
+
+        return $user->role === $held || (isset(self::RANK[$user->role->value]) && self::rank($user->role) < self::rank($held));
+    }
+
+    private static function rank(Role $role): int
+    {
+        return self::RANK[$role->value] ?? 2;
+    }
+
     public function __construct(private SiteConnector $connector) {}
 
     /** Where to send the browser to reach that site signed in, or its sign-in page if it will not. */
@@ -57,7 +76,7 @@ class OneSignIn
 
         $user = User::where('email', $email)->whereNull('pending')->first();
 
-        if (! $user || ! $user->role->isStaff() || self::RANK[$user->role->value] > self::RANK[$held->value]) {
+        if (! $user || ! $user->role->isStaff() || ! self::mayEnter($held, $user)) {
             return null;
         }
 

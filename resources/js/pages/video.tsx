@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { __ } from '@/lib/words';
 import { LeaveGuard } from '@/components/leave-guard';
+import { EditorHeader } from '@/components/editor-header';
 
 type Props = {
     title: string; id: number | null; view: string | null; machine: boolean; topics: string[]; speakers: string[];
@@ -44,12 +45,7 @@ export default function VideoEditor({ title, id, view, machine, topics, speakers
         <form onSubmit={save} className="grid max-w-3xl gap-4">
             <Head title={title} />
             <LeaveGuard dirty={form.isDirty} />
-            <div className="bg-background sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-2 border-b px-1 py-2">
-                <h1 className="me-auto text-2xl font-bold">{title}</h1>
-                <Button asChild variant="ghost"><Link href="/admin/videos">{__('All videos')}</Link></Button>
-                {view && <Button asChild variant="outline"><a href={view} target="_blank" rel="noreferrer">{__('View')}</a></Button>}
-                <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
-            </div>
+            <EditorHeader title={title} back={{ href: '/admin/videos', label: __('All videos') }} view={view} saving={form.processing} />
             <LanguageTabs languages={languages} value={language} onChange={setLanguage} />
             {words && <Translated key={language} language={language} words={words} original={form.data} machine={machine} errors={errors}
                 onChange={(change) => form.setData((data) => ({ ...data, translations: { ...data.translations, [language]: { ...data.translations[language], ...change } } }))} />}

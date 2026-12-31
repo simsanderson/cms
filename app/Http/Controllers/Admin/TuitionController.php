@@ -28,7 +28,12 @@ class TuitionController extends ListController
 
     protected function about(): ?string
     {
-        return __('What students have been charged, what they paid and what is owed. Rates are under Settings, Academy.');
+        return __('What students have been charged, what they paid and what is owed.');
+    }
+
+    protected function aboutLink(): ?array
+    {
+        return auth()->user()->can('users') ? ['label' => __('Rates are under Settings, Academy.'), 'href' => '/admin/settings?tab=academy'] : null;
     }
 
     protected function query(Request $request): Builder

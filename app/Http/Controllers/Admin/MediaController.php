@@ -174,6 +174,8 @@ class MediaController extends Controller
     {
         $search = trim((string) $request->query('search'));
         $page = Media::query()
+            // Without the whole library: their own files, and what anyone can see already.
+            ->when(! $request->user()->role->editsContent(), fn ($query) => $query->where(fn ($q) => $q->where('user_id', $request->user()->id)->orWhereNull('audience')->orWhere('audience', 'all')))
             ->when($request->boolean('images'), fn ($query) => $query->where('type', 'like', 'image/%'))
             ->when($search !== '', fn ($query) => $query->where(fn ($q) => Search::orContains(Search::orContains($q, 'title', $search), 'alt', $search)))
             ->latest('id')->paginate(24)->withQueryString();

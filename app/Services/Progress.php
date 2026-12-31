@@ -153,14 +153,27 @@ class Progress
     public function finish(Course $course, int $user): void
     {
         if ($this->course($course, $user)->complete) {
-            // Kept from the first time, whatever is added to the course later.
-            DB::table('course_finishes')->insertOrIgnore(['user_id' => $user, 'course_id' => $course->id, 'finished_at' => now()]);
+            $this->passed($course, $user);
+        } else {
+            $this->settlePrograms($course, $user);
+        }
+    }
 
-            if ($course->certificate) {
-                app(Certificates::class)->award($course, $user);
-            }
+    /** The course counts as done, by its lessons or by a passing grade in a class of it. */
+    public function passed(Course $course, int $user): void
+    {
+        // Kept from the first time, whatever is added to the course later.
+        DB::table('course_finishes')->insertOrIgnore(['user_id' => $user, 'course_id' => $course->id, 'finished_at' => now()]);
+
+        if ($course->certificate) {
+            app(Certificates::class)->award($course, $user);
         }
 
+        $this->settlePrograms($course, $user);
+    }
+
+    private function settlePrograms(Course $course, int $user): void
+    {
         foreach ($course->programs()->where('published', true)->get() as $program) {
             $this->settle($program, $user);
         }

@@ -102,12 +102,12 @@ cache took while it was public may stay there for a while.
 
 ## Your language and notices
 
-Under **Profile**, each person picks their language and, for form entries and new accounts, whether they are told
+Under **Sign-in and security**, each person picks their language and, for form entries and new accounts, whether they are told
 by email, on their devices, both or not at all. Messages that protect an account are always sent.
 
 ## Outside AI apps (MCP)
 
-On your **Profile**, under **AI apps**, make a key (it asks for your password and shows the key once). Give an AI app
+On your **Sign-in and security** screen, under **AI apps**, make a key (it asks for your password and shows the key once). Give an AI app
 the address shown there, `https://your-site/api/mcp`, with the header `Authorization: Bearer` and the key. In Claude
 Code the command is shown with the key. The key does only what your account may do: content staff work on content;
 writers on their own blog; the owner with two-step sign-in also on settings, the look and `custom/` code, where code
@@ -116,7 +116,7 @@ your keys.
 
 ## A test site
 
-While a site is being moved here or tried out, the owner switches on **Settings, Mail, This is a test
+While a site is being moved here or tried out, the owner switches on **Settings, Test site, This is a test
 site**. Search engines are told to leave it alone, email and notifications reach staff accounts only (members get
 nothing, password links included), and newsletters are not sent. Switch it off when the site opens.
 
@@ -236,7 +236,7 @@ leaving a date out or deleting a published event tells those signed up. Reminder
 
 ## Video library
 
-**Learning, Videos** holds the library: each video has a title, a topic, a speaker, and a YouTube or Vimeo link or an
+**Learning, Video library** holds the videos: each video has a title, a topic, a speaker, and a YouTube or Vimeo link or an
 uploaded file. Visitors find them at `/library` (add it to a menu) by topic, speaker and search.
 Everyone sees what it holds; only those with the library can open a video.
 The library keeps where each person stopped and marks what they have watched; they can mark a video by hand too.

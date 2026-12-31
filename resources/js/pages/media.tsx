@@ -85,7 +85,7 @@ export default function MediaLibrary({ files, audiences, page, lastPage, search,
             <form className="mt-4 max-w-xs" onSubmit={(e) => { e.preventDefault(); router.get('/admin/media', term ? { search: term } : {}, { preserveState: true }); }}>
                 <Input type="search" value={term} onChange={(e) => setTerm(e.target.value)} placeholder={__('Search')} aria-label={__('Search')} />
             </form>
-            {files.length === 0 && <p className="text-muted-foreground mt-6">{__('Nothing here yet.')}</p>}
+            {files.length === 0 && <p className="text-muted-foreground mt-6">{search ? __('Nothing matches. Change the search.') : __('Nothing here yet. Add pictures and files with the Upload button at the top.')}</p>}
             <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
                 {files.map((file) => (
                     <button key={file.id} type="button" onClick={() => setOpen(file)} className="focus-visible:ring-ring rounded-md text-start outline-none focus-visible:ring-2">

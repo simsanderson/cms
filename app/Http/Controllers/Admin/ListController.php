@@ -30,6 +30,18 @@ abstract class ListController extends Controller
         return null;
     }
 
+    /** @return ?array{label: string, href: string} a link finishing the line under the heading */
+    protected function aboutLink(): ?array
+    {
+        return null;
+    }
+
+    /** What to say when there is nothing here, where "add the first one" would not be right. */
+    protected function emptyText(): ?string
+    {
+        return null;
+    }
+
     /** @return array<int, ?array<string, mixed>> */
     protected function actions(Model $record): array
     {
@@ -118,6 +130,8 @@ abstract class ListController extends Controller
         return Inertia::render('list', [
             'title' => $this->title(),
             'about' => $this->about(),
+            'aboutLink' => $this->aboutLink(),
+            'empty' => $this->emptyText(),
             'columns' => collect($this->columns())->map(fn ($label, $key) => ['key' => $key, 'label' => $label, 'sortable' => in_array($key, $this->sortable, true)])->values(),
             'rows' => collect($page->items())->map(fn (Model $record) => [
                 'id' => $record->getKey(),
@@ -127,7 +141,7 @@ abstract class ListController extends Controller
             'headerActions' => array_values(array_filter($this->headerActions())),
             'lists' => (object) $this->lists(),
             'filters' => collect($filters)->map(fn (array $filter, string $key) => [
-                'key' => $key, 'label' => $filter['label'], 'value' => $chosen[$key],
+                'key' => $key, 'label' => $filter['label'], 'value' => $chosen[$key], 'default' => $filter['default'] ?? 'all',
                 'options' => collect($filter['options'])->map(fn (string $label, $value) => ['value' => (string) $value, 'label' => $label])->values(),
             ])->values(),
             'bulk' => array_values($this->bulk()),

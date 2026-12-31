@@ -21,6 +21,7 @@ use App\Http\Controllers\Admin\SiteOrdersController;
 use App\Http\Controllers\Admin\SubscriptionsController;
 use App\Http\Controllers\Admin\VideosController;
 use App\Http\Controllers\Admin\PagesController;
+use App\Http\Controllers\Admin\PeopleController;
 use App\Http\Controllers\Admin\PicturesController;
 use App\Http\Controllers\Admin\PostsController;
 use App\Http\Controllers\Admin\CoursesController;
@@ -179,6 +180,8 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
             Route::delete('/tuition/{user}/{entry}', [\App\Http\Controllers\Admin\TuitionAccountController::class, 'remove'])->whereNumber(['user', 'entry']);
         });
         Route::middleware('can:dorms')->group(function () {
+            // Each screen that adds a person has its own search, open to the same people as the screen.
+            Route::get('/dorms/people', [PeopleController::class, 'members'])->middleware('throttle:120,1');
             Route::resource('dorms', \App\Http\Controllers\Admin\DormsController::class)->only('index', 'store', 'update', 'destroy')->parameters(['dorms' => 'id']);
             Route::get('/dorms/{room}', [\App\Http\Controllers\Admin\DormRoomController::class, 'index'])->whereNumber('room');
             Route::post('/dorms/{room}', [\App\Http\Controllers\Admin\DormRoomController::class, 'give'])->whereNumber('room');
@@ -205,6 +208,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
             Route::post('/classes', [ClassesController::class, 'store']);
             Route::put('/classes/{id}', [ClassesController::class, 'update'])->whereNumber('id');
             Route::delete('/classes/{id}', [ClassesController::class, 'destroy'])->whereNumber('id');
+            Route::get('/classes/people', [PeopleController::class, 'all'])->middleware('throttle:120,1');
             Route::post('/classes/{id}/students', [ClassesController::class, 'add'])->whereNumber('id');
             Route::delete('/classes/{id}/students/{place}', [ClassesController::class, 'remove'])->whereNumber(['id', 'place']);
             Route::resource('terms', TermsController::class)->only('index', 'store', 'update', 'destroy')->parameters(['terms' => 'id']);
@@ -239,6 +243,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::post('/applications/decline', [ApplicationsController::class, 'declineMany']);
         Route::post('/applications/{id}/approve', [ApplicationsController::class, 'approve'])->whereNumber('id');
         Route::post('/applications/{id}/decline', [ApplicationsController::class, 'decline'])->whereNumber('id');
+        Route::get('/enrollments/people', [PeopleController::class, 'all'])->middleware('throttle:120,1');
         Route::resource('enrollments', EnrollmentsController::class)->only(['index', 'store', 'destroy'])->parameters(['enrollments' => 'id']);
     });
     Route::middleware('can:courses')->group(function () {
@@ -250,6 +255,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::get('/videos/{id}/edit', [VideosController::class, 'edit'])->whereNumber('id');
         Route::put('/videos/{id}', [VideosController::class, 'update'])->whereNumber('id');
         Route::delete('/videos/{id}', [VideosController::class, 'destroy'])->whereNumber('id');
+        Route::get('/programs/people', [PeopleController::class, 'all'])->middleware('throttle:120,1');
         Route::resource('programs', ProgramsController::class)->except('show')->parameters(['programs' => 'id']);
         Route::post('/programs/{id}/students', [ProgramsController::class, 'addStudent'])->whereNumber('id');
         Route::put('/program-students/{id}', [ProgramsController::class, 'student'])->whereNumber('id');

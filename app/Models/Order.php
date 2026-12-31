@@ -26,6 +26,18 @@ class Order extends Model
 
     protected static function booted(): void
     {
+        // Numbers brought from an old shop are not given out again.
+        static::creating(function (Order $order) {
+            if ($order->old_number !== null || $order->id !== null) {
+                return;
+            }
+
+            $highest = (int) static::query()->whereNotNull('old_number')->selectRaw('max(old_number + 0) as highest')->value('highest');
+
+            if ($highest >= 1001 + (int) static::query()->max('id')) {
+                $order->id = $highest - 999;
+            }
+        });
         // However it came to be paid or cancelled, what it enrolled them in follows.
         static::updated(function (Order $order) {
             if ($order->wasChanged('status')) {

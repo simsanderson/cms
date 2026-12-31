@@ -1,4 +1,4 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { boxed, Row, Toggle } from '@/components/field';
 import { RichText } from '@/components/rich-text';
@@ -9,6 +9,7 @@ import { arrayMove } from '@dnd-kit/sortable';
 import { Sortable } from '@/components/sortable';
 import { __ } from '@/lib/words';
 import { LeaveGuard } from '@/components/leave-guard';
+import { EditorHeader } from '@/components/editor-header';
 
 type Question = { id: string | null; q: string; type: string; options: string[]; right: number[]; answers: string[] };
 type Props = {
@@ -37,15 +38,10 @@ export default function WorkEditor({ title, id, course, lessons, view, machine, 
         <form onSubmit={save} className="grid max-w-3xl gap-4">
             <Head title={title} />
             <LeaveGuard dirty={form.isDirty} />
-            <div className="bg-background sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-2 border-b px-1 py-2">
-                <h1 className="me-auto text-2xl font-bold">{title}</h1>
-                <Button asChild variant="ghost"><Link href={`/admin/courses/${course.id}/edit`}>{__('Back to the course')}</Link></Button>
-                {view && <Button asChild variant="outline"><a href={view} target="_blank" rel="noreferrer">{__('View')}</a></Button>}
-                <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
-            </div>
+            <EditorHeader title={title} back={{ href: `/admin/courses/${course.id}/edit`, label: __('Back to the course') }} view={view} saving={form.processing} />
             <p className="text-muted-foreground text-sm">{course.title}</p>
             <LanguageTabs languages={languages} value={language} onChange={setLanguage} />
-            {words && <Translated key={language} language={language} words={words} original={form.data} machine={machine} errors={errors}
+            {words && <Translated label={__('Instructions')} key={language} language={language} words={words} original={form.data} machine={machine} errors={errors}
                 onChange={(change) => form.setData((data) => ({ ...data, translations: { ...data.translations, [language]: { ...data.translations[language], ...change } } }))} />}
             <div className={words ? 'hidden' : 'contents'}>
                 <Row label={__('Type')} htmlFor="kind" error={errors.kind}>

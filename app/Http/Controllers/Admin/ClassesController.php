@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\Today;
 use App\Models\Course;
 use App\Models\Registration;
 use App\Models\SchoolClass;
@@ -254,7 +255,7 @@ class ClassesController extends SimpleController
     /** The day asked for, held inside the term; otherwise today, or the nearest day of the term. */
     private function date(SchoolClass $class, string $asked): string
     {
-        $date = preg_match('~^\d{4}-\d{2}-\d{2}$~', $asked) ? $asked : now()->toDateString();
+        $date = preg_match('~^\d{4}-\d{2}-\d{2}$~', $asked) ? $asked : Today::date()->toDateString();
 
         return min(max($date, $class->term->starts_on->toDateString()), $class->term->ends_on->toDateString());
     }

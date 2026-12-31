@@ -27,7 +27,7 @@ class PagesController extends ContentController
 
     protected function columns(): array
     {
-        return ['title' => __('Title'), 'slug' => __('Address'), 'published' => __('Published'), 'audience' => __('Who can read it'), 'home' => __('Home'), 'updated_at' => __('Changed')];
+        return ['title' => __('Title'), 'slug' => __('Web address'), 'published' => __('Published'), 'audience' => __('Who can read it'), 'home' => __('Home'), 'updated_at' => __('Changed')];
     }
 
     protected function cells(Model $page): array

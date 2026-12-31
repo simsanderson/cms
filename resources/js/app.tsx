@@ -1,5 +1,6 @@
 import { createInertiaApp, router } from '@inertiajs/react';
 import { createRoot } from 'react-dom/client';
+import { toast } from 'sonner';
 import AdminLayout from '@/layouts/admin';
 import AuthLayout from '@/layouts/auth';
 import { setWords } from '@/lib/words';
@@ -14,6 +15,11 @@ createInertiaApp({
     setup({ el, App, props }) {
         setWords((props.initialPage.props as any).words ?? {});
         router.on('navigate', (event) => setWords((event.detail.page.props as any).words ?? {}));
+        // What the server refused is said here too, so nothing fails without a word: not every button has a box of its own.
+        router.on('error', (event) => {
+            const first = Object.values(event.detail.errors)[0];
+            if (first) toast.error(String(first), { id: 'refused' });
+        });
         createRoot(el!).render(<App {...props} />);
     },
     progress: { color: '#b45309' },

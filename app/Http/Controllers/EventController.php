@@ -8,6 +8,7 @@ use App\Models\EventSignup;
 use App\Services\Events;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
 /** The calendar on the site: what is coming, one event, and signing up or out. */
@@ -90,7 +91,8 @@ class EventController extends Controller
                 $events->tellStaff($signup);
             }
 
-            $events->confirm($signup);
+            // Sending the form again and again must not fill someone's inbox.
+            RateLimiter::attempt('event-mail:'.sha1($event->id.$email), 3, fn () => $events->confirm($signup), 3600);
 
             return $back->with('signed', true);
         });

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\Today;
 use App\Models\Enrollment;
 use App\Models\Registration;
 use App\Models\SchoolClass;
@@ -87,6 +88,11 @@ class Academy
     /** Gives free seats to those longest in line, and tells them. */
     public function fill(SchoolClass $class): void
     {
+        // A class that is over, or graded, takes nobody more.
+        if ($class->released_at !== null || $class->term->ends_on->lt(Today::date())) {
+            return;
+        }
+
         while (! $class->full()) {
             $next = $class->registrations()->where('status', 'waiting')->orderBy('queued_at')->orderBy('id')->with('user')->first();
 

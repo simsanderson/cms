@@ -105,8 +105,15 @@ class WordPressImport
 
             if ($media) {
                 $had++;
+                ImportKeys::first('media', $address);
+            } elseif (ImportKeys::get('media', md5($address)) !== null) {
+                // Brought once and removed here since.
+                $had++;
+
+                continue;
             } elseif ($media = $this->fetch($address, $this->words($one['title']['rendered'] ?? ''), $one['alt_text'] ?? null)) {
                 $added++;
+                ImportKeys::first('media', $address);
             } else {
                 $this->left[] = $address;
 

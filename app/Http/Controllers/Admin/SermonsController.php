@@ -58,7 +58,7 @@ class SermonsController extends ListController
 
     protected function headerActions(): array
     {
-        return [Act::go(__('Add new'), '/admin/sermons/create')];
+        return [Act::go(__('New sermon'), '/admin/sermons/create')];
     }
 
     protected function actions(Model $sermon): array
@@ -162,7 +162,7 @@ class SermonsController extends ListController
         $file = fn ($media) => $media?->only(['id', 'title', 'ext']);
 
         return Inertia::render('sermon', [
-            'title' => $sermon->exists ? $sermon->title : __('Add new'),
+            'title' => $sermon->exists ? $sermon->title : __('New sermon'),
             'id' => $sermon->id,
             'record' => [
                 ...collect(['title', 'slug', 'speaker', 'passage', 'series', 'service', 'excerpt', 'body', 'video_url', 'audio_url'])

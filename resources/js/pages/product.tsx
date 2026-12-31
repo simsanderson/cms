@@ -1,5 +1,7 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import { EditorHeader, publishing } from '@/components/editor-header';
+import { slugify } from '@/lib/slug';
 import { boxed, Row, Toggle } from '@/components/field';
 import { MediaPicker, type Media, Thumb } from '@/components/media-picker';
 import { Confirm } from '@/components/modal';
@@ -24,7 +26,6 @@ type Props = {
     image: Shown | null; gallery: Shown[]; file: Shown | null; choiceFiles: Record<number, string>; categories: string[]; audiences: { value: string; label: string }[]; languages: Record<string, string>;
 };
 
-const slugify = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const shown = (file: Media): Shown => ({ id: file.id, thumb_url: file.thumb_url, title: file.title, open: (file.audience ?? 'all') === 'all' });
 
 export default function ProductEditor({ title, id, currency, view, source, machine, record, image, gallery, file, choiceFiles, categories, audiences, languages }: Props) {
@@ -72,7 +73,9 @@ export default function ProductEditor({ title, id, currency, view, source, machi
 
     const save = (event: React.FormEvent) => {
         event.preventDefault();
-        const options = { preserveScroll: true, onError: (found: object) => { if (Object.keys(found).some((key) => !key.startsWith('translations.'))) setLanguage('en'); } };
+        const publish = publishing(event);
+        const options = { preserveScroll: true, onSuccess: () => { if (publish !== undefined) form.setData('published', publish); }, onError: (found: object) => { if (Object.keys(found).some((key) => !key.startsWith('translations.'))) setLanguage('en'); } };
+        form.transform((data) => (publish === undefined ? data : { ...data, published: publish }));
         if (id) form.put(`/admin/products/${id}`, options);
         else form.post('/admin/products', options);
     };
@@ -81,13 +84,7 @@ export default function ProductEditor({ title, id, currency, view, source, machi
         <form onSubmit={save} className="grid max-w-3xl gap-4">
             <Head title={title} />
             <LeaveGuard dirty={form.isDirty} />
-            <div className="bg-background sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-2 border-b px-1 py-2">
-                <h1 className="me-auto text-2xl font-bold">{title}</h1>
-                <Button asChild variant="ghost"><Link href="/admin/products">{__('All products')}</Link></Button>
-                {id && <Button asChild variant="ghost"><Link href={`/admin/products/${id}/history`}>{__('History')}</Link></Button>}
-                {view && <Button asChild variant="outline"><a href={view} target="_blank" rel="noopener">{__('View')}</a></Button>}
-                <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
-            </div>
+            <EditorHeader title={title} back={{ href: '/admin/products', label: __('All products') }} history={id ? `/admin/products/${id}/history` : null} view={view} published={record.published} saving={form.processing} />
             {source && (
                 <p className="bg-muted rounded-md p-3 text-sm">
                     {__('Copied from :site. Sending it again replaces the words and pictures here; stock and a price you change stay yours.').replace(':site', source.name)}

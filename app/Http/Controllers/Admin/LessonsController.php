@@ -16,6 +16,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class LessonsController extends Controller
@@ -105,6 +106,18 @@ class LessonsController extends Controller
             'translations.*.title' => ['nullable', 'string', 'max:200'],
             'translations.*.body' => ['nullable', 'string', 'max:200000'],
         ], ['video_id.exists' => __('Choose a video file.'), 'audio_id.exists' => __('Choose an audio file.')]);
+
+        // What is already with a lesson of this course may be used in another of them.
+        $there = Lesson::where('course_id', $lesson->course_id)->get()->flatMap(fn (Lesson $one) => [$one->video_id, $one->audio_id, ...($one->files ?? [])])
+            ->filter()->map(fn ($id) => (int) $id)->values()->all();
+
+        foreach (['video_id' => [$data['video_id'] ?? null], 'audio_id' => [$data['audio_id'] ?? null], 'files' => $data['files'] ?? []] as $field => $ids) {
+            foreach (array_filter($ids) as $id) {
+                if (! Media::mayUse($request->user(), (int) $id, $there)) {
+                    throw ValidationException::withMessages([$field => __('Use a file you uploaded yourself.')]);
+                }
+            }
+        }
 
         $lesson->fill(array_diff_key($data, ['translations' => 1]));
         $lesson->files = array_map(intval(...), array_values($data['files'] ?? [])) ?: null;

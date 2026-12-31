@@ -30,6 +30,12 @@ class Act
         return compact('label', 'href', 'newTab');
     }
 
+    /** A button that puts text on the clipboard. @return array<string, mixed> */
+    public static function copy(string $label, string $text): array
+    {
+        return ['label' => $label, 'copy' => $text];
+    }
+
     /** @return array<string, mixed> */
     public static function delete(string $url, string $question, ?string $label = null): array
     {

@@ -23,6 +23,7 @@ class SweepPayments
         try {
             if ($request->isMethod('GET') && Cache::add('paypal-sweep', 1, now()->addMinutes(10))) {
                 defer(function () {
+                    app()->instance('sweeping', true);
                     app(Payments::class)->sweep();
                     app(PaymentPlans::class)->sweep();
                     app(Subscriptions::class)->sweep();
@@ -31,6 +32,7 @@ class SweepPayments
                     app(\App\Services\Tuition::class)->remind();
                     app(Blogs::class)->send();
                     app(TaxFiles::class)->refresh();
+                    app()->forgetInstance('sweeping');
                 });
             }
         } catch (Throwable $e) {

@@ -12,6 +12,9 @@ import { Sortable } from '@/components/sortable';
 import { LibraryFields } from '@/components/library-fields';
 import { __ } from '@/lib/words';
 import { LeaveGuard } from '@/components/leave-guard';
+import { EditorHeader } from '@/components/editor-header';
+import { PersonPicker } from '@/components/person-picker';
+import { slugify } from '@/lib/slug';
 
 type Named = { id: number; title: string };
 type Student = { id: number; name: string; email: string; finished: boolean; skip: boolean };
@@ -22,7 +25,6 @@ type Props = {
     audiences: { value: string; label: string }[]; languages: Record<string, string>;
 };
 
-const slugify = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const stay = { preserveScroll: true, preserveState: true };
 
 export default function ProgramEditor({ title, id, currency, view, machine, record, image, courses, others, students, audiences, languages }: Props) {
@@ -59,12 +61,7 @@ export default function ProgramEditor({ title, id, currency, view, machine, reco
             <form onSubmit={save} className="grid gap-4">
                 <Head title={title} />
                 <LeaveGuard dirty={form.isDirty} />
-                <div className="bg-background sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-2 border-b px-1 py-2">
-                    <h1 className="me-auto text-2xl font-bold">{title}</h1>
-                    <Button asChild variant="ghost"><Link href="/admin/programs">{__('All programs')}</Link></Button>
-                    {view && <Button asChild variant="outline"><a href={view} target="_blank" rel="noreferrer">{__('View')}</a></Button>}
-                    <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
-                </div>
+                <EditorHeader title={title} back={{ href: '/admin/programs', label: __('All programs') }} view={view} saving={form.processing} />
                 <LanguageTabs languages={languages} value={language} onChange={setLanguage} />
                 {words && <Translated key={language} language={language} words={words} original={form.data} summary machine={machine} errors={errors}
                     onChange={(change) => form.setData((data) => ({ ...data, translations: { ...data.translations, [language]: { ...data.translations[language], ...change } } }))} />}
@@ -132,7 +129,8 @@ export default function ProgramEditor({ title, id, currency, view, machine, reco
                             <Input id="payment-amount" inputMode="decimal" value={form.data.payment_amount} onChange={(e) => form.setData('payment_amount', e.target.value.trim())} />
                         </Row>
                     </div>
-                    <Toggle label={__('Gives a certificate')} help={__('A student gets it on completing it. Set what it says under Settings, Certificates.')} checked={form.data.certificate} onChange={(value) => form.setData('certificate', value)} />
+                    <Toggle label={__('Gives a certificate')} help={__('A student gets it on completing it.')} checked={form.data.certificate} onChange={(value) => form.setData('certificate', value)} />
+                    <Link className="ps-6 text-xs underline" href="/admin/settings?tab=certificates">{__('Set what it says under Settings, Certificates.')}</Link>
                     <LibraryFields on={form.data.library} months={form.data.library_months} label={__('Months it stays open after they finish')} errors={form.errors as Record<string, string>}
                         onChange={(change) => form.setData((data) => ({ ...data, ...change }))} />
                     <Toggle label={__('Staff approve each student first')} help={__('They apply on its page. Approving sends them the link to pay, and paying enrolls them. Needs a price, or 0.')}
@@ -153,7 +151,7 @@ export default function ProgramEditor({ title, id, currency, view, machine, reco
                     <p className="text-muted-foreground text-sm">{__('Add a student to record that they finished, or to let them skip the required program.')}</p>
                     <form onSubmit={add} className="flex flex-wrap items-start gap-2">
                         <div className="grid min-w-60 flex-1 gap-1">
-                            <Input type="email" required aria-label={__('Email of their account')} placeholder={__('Email of their account')} value={adding.data.email} onChange={(e) => adding.setData('email', e.target.value)} />
+                            <PersonPicker id="add-student" search="/admin/programs/people" pick="email" value={adding.data.email} onChange={(email) => adding.setData('email', email)} />
                             {adding.errors.email && <p role="alert" className="text-destructive text-sm">{adding.errors.email}</p>}
                         </div>
                         <Button type="submit" variant="outline" disabled={adding.processing}>{__('Add')}</Button>
@@ -163,7 +161,7 @@ export default function ProgramEditor({ title, id, currency, view, machine, reco
                             <li key={one.id} className="grid gap-2 rounded-md border p-2">
                                 <div className="flex flex-wrap items-center gap-2">
                                     <span className="min-w-40 flex-1">{one.name} <span className="text-muted-foreground text-sm">{one.email}</span></span>
-                                    <Button type="button" variant="ghost" size="sm" onClick={() => setRemoving(one)}>{__('Remove')}</Button>
+                                    <Button type="button" variant="ghost" size="sm" className="text-destructive" onClick={() => setRemoving(one)}>{__('Remove')}</Button>
                                 </div>
                                 <Toggle label={__('Finished')} checked={one.finished} onChange={(finished) => router.put(`/admin/program-students/${one.id}`, { finished }, stay)} />
                                 {record.requires_id !== null && <Toggle label={__('May skip the required program')} checked={one.skip} onChange={(skip) => router.put(`/admin/program-students/${one.id}`, { skip }, stay)} />}
@@ -172,7 +170,7 @@ export default function ProgramEditor({ title, id, currency, view, machine, reco
                     </ul>
                 </section>
             )}
-            <Confirm open={removing !== null} title={__('Remove')} question={__('Take :name off this program? What was recorded about them here is lost.').replace(':name', removing?.name ?? '')}
+            <Confirm open={removing !== null} danger title={__('Remove')} question={__('Take :name off this program? What was recorded about them here is lost.').replace(':name', removing?.name ?? '')}
                 onClose={() => setRemoving(null)} onYes={() => router.delete(`/admin/program-students/${removing?.id}`, stay)} />
             {picking && <MediaPicker onClose={() => setPicking(false)} onPick={(file) => { setPicture(file); form.setData('image_id', file.id); setPicking(false); }} />}
         </div>

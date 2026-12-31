@@ -197,7 +197,7 @@ export default function FormEditor({ title, id, record, people, manager, groups,
                 <Toggle label={__('Take a payment through PayPal')} checked={payment.on} onChange={(on) => form.setData('payment', { ...payment, on })} />
                 {payment.on && (
                     <>
-                        {!paypalReady && <p className="text-destructive text-sm">{__('PayPal is not set up yet. The owner adds the keys under Settings, Payments.')}</p>}
+                        {!paypalReady && <p className="text-destructive text-sm"><Link className="underline" href="/admin/settings?tab=payments">{__('PayPal is not set up yet. The owner adds the keys under Settings, Payments.')}</Link></p>}
                         <Row label={__('Amount is')} htmlFor="pay-type">
                             <select id="pay-type" className={boxed} value={payment.type} onChange={(e) => form.setData('payment', { ...payment, type: e.target.value })}>
                                 <option value="fixed">{__('Set by me')}</option>

@@ -36,7 +36,7 @@ class Content
         'program' => [Models\Program::class, [], [], false],
         'ad' => [Models\Ad::class, [], [], true],
         'blog' => [Models\Blog::class, [], ['user_id'], false],
-        'blog_entry' => [Models\BlogEntry::class, ['blog_id'], ['notify', 'pdf_id'], false],
+        'blog_entry' => [Models\BlogEntry::class, ['blog_id'], ['notify', 'pdf_id', 'image_id'], false],
         'saved_block' => [Models\SavedBlock::class, [], [], true],
         'form' => [Models\Form::class, [], ['notify', 'automations', 'payment'], false],
     ];

@@ -14,10 +14,13 @@ import type { Action } from '@/types';
 type Props = {
     title: string;
     about: string | null;
+    aboutLink?: { label: string; href: string } | null;
     columns: { key: string; label: string; sortable: boolean }[];
     rows: { id: number; cells: Record<string, any>; actions: Action[] }[];
     headerActions: Action[];
-    filters: { key: string; label: string; value: string; options: { value: string; label: string }[] }[];
+    filters: { key: string; label: string; value: string; default?: string; options: { value: string; label: string }[] }[];
+    /** What to say when there is nothing, where the usual words would not do. */
+    empty?: string | null;
     bulk: { label: string; url: string; confirm: string }[];
     searchable: boolean;
     search: string;
@@ -39,7 +42,7 @@ function Cell({ value }: { value: any }) {
 
 const empty = (value: any) => value === null || value === undefined || value === '' || (Array.isArray(value) && value.length === 0);
 
-export default function List({ title, about, columns, rows, headerActions, filters, bulk, searchable, search, sort, direction, page, lastPage }: Props) {
+export default function List({ empty: nothing, aboutLink, title, about, columns, rows, headerActions, filters, bulk, searchable, search, sort, direction, page, lastPage }: Props) {
     const [term, setTerm] = useState(search);
     const path = window.location.pathname;
 
@@ -76,7 +79,7 @@ export default function List({ title, about, columns, rows, headerActions, filte
             <div className="flex flex-wrap items-center gap-2">
                 <div className="me-auto">
                     <h1 className="text-2xl font-bold">{title}</h1>
-                    {about && <p className="text-muted-foreground text-sm">{about}</p>}
+                    {about && <p className="text-muted-foreground text-sm">{about}{aboutLink && <> <Link className="underline" href={aboutLink.href}>{aboutLink.label}</Link></>}</p>}
                 </div>
                 {headerActions.map((action, index) => <ActionButton key={action.label} action={action} size="default" variant={index === headerActions.length - 1 ? 'default' : 'outline'} />)}
             </div>
@@ -129,7 +132,7 @@ export default function List({ title, about, columns, rows, headerActions, filte
                         </tr>
                     </thead>
                     <tbody className="max-xl:grid max-xl:grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))] max-xl:gap-3">
-                        {rows.length === 0 && <tr className="max-xl:col-span-full max-xl:block"><td colSpan={columns.length + 2} className="text-muted-foreground p-6 text-center max-xl:block">{search || filters.some((one) => one.value !== 'all') ? __('Nothing matches. Change the search or the filters.') : headerActions.length > 0 ? __('Nothing here yet. Add the first one with the button at the top.') : __('Nothing here yet.')}</td></tr>}
+                        {rows.length === 0 && <tr className="max-xl:col-span-full max-xl:block"><td colSpan={columns.length + 2} className="text-muted-foreground p-6 text-center max-xl:block">{search || filters.some((one) => one.value !== 'all' && one.value !== one.default) ? __('Nothing matches. Change the search or the filters.') : nothing ? nothing : headerActions.length > 0 ? __('Nothing here yet. Add the first one with the button at the top.') : __('Nothing here yet.')}</td></tr>}
                         {rows.map((row) => (
                             <tr key={row.id} className={`max-xl:bg-card max-xl:block max-xl:rounded-xl max-xl:border max-xl:py-2 xl:border-b xl:last:border-0 ${opens(row.actions) ? 'hover:bg-muted/50 cursor-pointer' : ''}`} onClick={(event) => open(event, row.actions)}>
                                 {bulk.length > 0 && (

@@ -189,6 +189,10 @@ class Gradebook
             $class->forceFill(['released_at' => now()])->save();
         });
 
+        foreach (Grade::where('class_id', $class->id)->where('earned', true)->pluck('user_id') as $user) {
+            app(Progress::class)->passed($class->course, $user);
+        }
+
         $this->notifier->send($sheet->map(fn (array $row) => $row['place']->user), fn () => __('Your grade is in for :class', ['class' => $class->name()]),
             fn () => __('Your final grade has been released. Sign in to see it.'), url('/academy/grades'));
 
