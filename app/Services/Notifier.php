@@ -27,12 +27,12 @@ class Notifier
      * @param  ?string  $kind  one of the notices a person may turn off; null is always sent
      * @return array<string> what did not go out, for the caller to show
      */
-    public function send(iterable $users, string|Closure $title, string|Closure $body, ?string $url = null, array $addresses = [], ?string $kind = null): array
+    public function send(iterable $users, string|Closure $title, string|Closure $body, ?string $url = null, array $addresses = [], ?string $kind = null, ?string $stop = null): array
     {
         $users = collect($users);
         $failed = [];
         $words = fn (string|Closure $text): string => $text instanceof Closure ? $text() : $text;
-        $mail = fn () => new SiteNotice($words($title), $words($body), $url);
+        $mail = fn () => new SiteNotice($words($title), $words($body), $url, $stop);
 
         foreach ($users->filter(fn (User $user) => Notices::wants($user, $kind, 'mail')) as $user) {
             try {

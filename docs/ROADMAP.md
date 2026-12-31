@@ -264,6 +264,19 @@ Read this before starting work.
 - [x] 135a. Review of everything built: code (safety, money, correctness), workflow, design, light and dark, phones and Spanish; findings fixed (owner, 2026-12-30; screens were sampled, not every one in every mode)
 - [x] 135b. Read the parts the review did not reach: theme import, self-update and the installer, the importers for safety, PayPal subscriptions, tax files and USPS, newsletter services, shared courses and products, form and event payments, emails and the setup wizard on screen
 
+- [x] 135c. Found still to build (search of the scope against the code, 2026-12-31):
+  - [x] 135c.1 Real sites use MySQL or MariaDB: every database change and test runs there as well as on SQLite (run on MariaDB 10.4; MySQL 8 itself not yet tried)
+  - [x] 135c.2 Fix what the last review finds (connections, the AI endpoints, invites, imports, store imports, follower and order emails)
+  - [x] 135c.3 Who is told: the site chooses accounts and other addresses for applications, course questions, work to mark, payment plans and subscriptions, as the scope says of every staff message
+  - [x] 135c.4 Bring over WordPress posts, with their categories and writers
+  - [x] 135c.5 What the AI does to people and orders is listed under AI changes too
+  - [x] 135c.6 The AI can also work on assignments, tests, terms, classes, discount codes, member levels, groups and more settings; still not roles, payments, passwords or keys
+  - [x] 135c.7 Course parts: lessons grouped under headings, in place of the part name written into each title
+  - [x] 135c.8 Bring a WordPress site over from the admin, for hosts with no command line (the parts read from the site itself; courses, history and payments still need their export files and the command line)
+  - [x] 135c.9 A sitemap, a description for each page and what is shown when a link is shared
+  - [x] 135c.10 The orders screen no longer says an order can be refunded from it
+  - [x] 135c.11 Old web addresses lead to the new pages: the means is built now; trying it waits for the switch (150)
+
 ### Testing by the owner (last, after all building, and after the first site is rebuilt: owner, 2026-12-28)
 - [ ] 136. Owner runs the setup wizard on a fresh test site
 - [ ] 137. Owner tries a real sign-up, a form notice, a PayPal test payment and a set of monthly payments with real mail and keys

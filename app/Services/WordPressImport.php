@@ -3,9 +3,12 @@
 namespace App\Services;
 
 use App\Blocks\Blocks;
+use App\Models\Byline;
 use App\Models\Media;
 use App\Models\MenuItem;
 use App\Models\Page;
+use App\Models\Post;
+use App\Models\Section;
 use App\Support\Html;
 use DOMDocument;
 use DOMElement;
@@ -212,8 +215,77 @@ class WordPressImport
         return compact('added', 'had', 'members');
     }
 
+    /**
+     * The blog posts: the first category becomes the section and the writer the byline. One already
+     * here is left as it is.
+     *
+     * @return array{added: int, had: int}
+     */
+    public function posts(): array
+    {
+        $added = $had = 0;
+        $theirs = $this->all('wp/v2/posts?status=publish&_fields=id,slug,title,content,excerpt,date_gmt,modified_gmt,categories,author,featured_media');
+
+        if ($theirs === []) {
+            return compact('added', 'had');
+        }
+
+        $sections = collect($this->all('wp/v2/categories?_fields=id,name,slug'))->keyBy('id');
+        // Not every site names its writers to others.
+        $writers = collect(rescue(fn () => $this->all('wp/v2/users?_fields=id,name,slug'), [], false))->keyBy('id');
+        // What a visitor who is not signed in is given, to tell which are held back from them.
+        $open = $this->user ? collect($this->all('wp/v2/posts?status=publish&_fields=id,content', false))->keyBy('id') : collect();
+
+        foreach ($theirs as $one) {
+            $title = Str::limit($this->words($one['title']['rendered']), 200, '');
+            $slug = Str::slug($one['slug']) ?: 'post-'.$one['id'];
+            $known = ImportKeys::get('post', $one['id']);
+            $post = $known ? Post::find($known) : Post::where('slug', $slug)->first();
+
+            if ($post) {
+                $this->noteChange($one['modified_gmt'] ?? null, $title);
+                ImportKeys::put('post', $one['id'], $post->id);
+                $had++;
+
+                continue;
+            }
+
+            if ($known || $this->older($one['date_gmt'] ?? null)) {
+                $this->leftOut[] = $title;
+
+                continue;
+            }
+
+            $all = mb_strlen($this->words($one['content']['rendered']));
+            $seen = $this->user ? mb_strlen($this->words($open[$one['id']]['content']['rendered'] ?? '')) : $all;
+            $category = collect($one['categories'] ?? [])->map(fn (int $id) => $sections[$id] ?? null)->filter()->first(fn (array $row) => $row['slug'] !== 'uncategorized');
+            $writer = $writers[$one['author'] ?? 0] ?? null;
+            $picture = ($one['featured_media'] ?? 0)
+                ? rescue(fn () => (string) $this->get('wp/v2/media/'.(int) $one['featured_media'].'?_fields=source_url')->json('source_url'), '', false) : '';
+
+            $post = new Post([
+                'slug' => $slug, 'title' => $title, 'published' => true,
+                'published_at' => CarbonImmutable::parse($one['date_gmt'] ?? 'now', 'UTC'),
+                'excerpt' => Str::limit($this->words($one['excerpt']['rendered'] ?? ''), 497) ?: null,
+                'audience' => $all > 0 && $seen < $all / 2 ? 'members' : 'all',
+                'section_id' => $category ? Section::firstOrCreate(['slug' => Str::slug($category['slug'])], ['name' => $this->words($category['name'])])->id : null,
+                'byline_id' => $writer ? Byline::firstOrCreate(['slug' => Str::slug($writer['slug'])], ['name' => $this->words($writer['name'])])->id : null,
+                'image_id' => $picture ? $this->picture($picture, $title, null) : null,
+            ]);
+            $post->body = $one['content']['rendered'];
+            $post->save();
+            $this->lay($post, ElementorPage::made((string) $one['content']['rendered']) ? fn () => $this->style((int) $one['id']) : '');
+            ImportKeys::put('post', $one['id'], $post->id);
+            $added++;
+        }
+
+        $this->holdFiles();
+
+        return compact('added', 'had');
+    }
+
     /** A builder's page keeps its layout, as blocks; any other keeps its words. */
-    private function lay(Page $page, mixed $style): void
+    private function lay(Page|Post $page, mixed $style): void
     {
         $html = (string) $page->body;
 
@@ -500,7 +572,7 @@ class WordPressImport
     {
         $held = $open = '';
 
-        foreach (Page::all() as $page) {
+        foreach (Page::all()->concat(Post::all()) as $page) {
             $words = $page->body.json_encode($page->blocks, JSON_UNESCAPED_SLASHES);
             $page->audience === 'members' ? $held .= $words : $open .= $words;
         }

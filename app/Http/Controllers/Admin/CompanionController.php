@@ -89,7 +89,7 @@ class CompanionController extends Controller
 
         if ($data['apply'] && isset($one['action'])) {
             try {
-                app(Office::class)->carryOut($one['action']['name'], $one['action']['values']);
+                AiLog::did($one['path'], 'companion', fn () => app(Office::class)->carryOut($one['action']['name'], $one['action']['values']), Companion::model());
             } catch (Throwable $e) {
                 report($e);
 

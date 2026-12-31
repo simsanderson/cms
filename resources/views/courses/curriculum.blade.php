@@ -4,8 +4,13 @@
 
     return (object) ['work' => $work, 'mine' => $mine, 'passed' => $mine?->status === 'passed', 'shut' => ! $o->open || ! empty($opensOn) || ($work->lesson_id && ! $o->may->contains($work->lesson_id))];
 })
+@php($part = null)
 <ol class="curriculum">
     @foreach ($o->lessons as $lesson)
+        @if ($lesson->part && $lesson->part !== $part)
+            <li class="part">{{ \App\Support\Own::t($lesson->part) }}</li>
+        @endif
+        @php($part = $lesson->part)
         @php($done = $o->done->contains($lesson->id))
         @php($shut = ! $o->may->contains($lesson->id))
         <li @class(['done' => $done, 'shut' => $shut, 'here' => $lesson->id === ($at ?? null)])>

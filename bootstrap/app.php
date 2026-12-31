@@ -98,6 +98,12 @@ return Application::configure(basePath: dirname(__DIR__))
                 $response->setData(['message' => __($message)] + $response->getData(true));
             }
 
+            // An address of the site this one replaced leads to what took its place.
+            if ($response->getStatusCode() === 404 && $request->isMethod('get') && ! $request->is('admin', 'admin/*', 'api/*') && ! config('cms.needs_setup')
+                && $to = rescue(fn () => App\Services\OldAddress::for($request->path()), null, false)) {
+                return redirect()->away($to, 301);
+            }
+
             return $response->getStatusCode() === 419 && $request->is('form/*')
                 ? back()->withInput($request->except('_token'))->withErrors(['form' => __('This page was open for a long time. Please send it again.')])
                 : $response;

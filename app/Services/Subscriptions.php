@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\Told;
 use App\Models\LibrarySubscription;
 use App\Models\Setting;
 use App\Models\User;
@@ -234,11 +235,13 @@ class Subscriptions
 
     private function tellStaff(LibrarySubscription $one, \Closure $title): void
     {
+        [$people, $addresses] = Told::who('payments', User::where('role', '!=', 'member')->get()->filter(fn (User $staff) => Gate::forUser($staff)->allows('money')));
+
         $this->notifier->send(
-            User::where('role', '!=', 'member')->get()->filter(fn (User $staff) => Gate::forUser($staff)->allows('money')),
+            $people,
             $title,
             fn () => ($one->user?->name ?? __('Someone whose account is gone')).' — '.$one->terms(),
-            url('/admin/subscriptions'), kind: 'payments'
+            url('/admin/subscriptions'), $addresses, 'payments'
         );
     }
 }

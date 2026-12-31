@@ -18,7 +18,7 @@ return new class extends Migration
             $table->morphs('record');
             $table->json('data');
             $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
-            $table->timestamp('created_at');
+            $table->timestamp('created_at')->useCurrent();
         });
     }
 

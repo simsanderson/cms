@@ -4,6 +4,8 @@ namespace App\Services\Companion;
 
 use App\Support\Today;
 use App\Blocks\Blocks;
+use App\Http\Controllers\Admin\WorksController;
+use Illuminate\Validation\Rule;
 use App\Models;
 use App\Services\Theme;
 use App\Support\Audience;
@@ -35,6 +37,12 @@ class Content
         'course' => [Models\Course::class, [], ['markers'], false],
         'lesson' => [Models\Lesson::class, ['course_id'], ['files'], false],
         'program' => [Models\Program::class, [], [], false],
+        'assignment' => [Models\Work::class, ['course_id'], [], false],
+        'term' => [Models\Term::class, [], [], false],
+        'class' => [Models\SchoolClass::class, [], ['teachers'], false],
+        'discount_code' => [Models\DiscountCode::class, [], [], false],
+        'member_level' => [Models\MemberLevel::class, [], [], false],
+        'group' => [Models\Group::class, [], [], false],
         'ad' => [Models\Ad::class, [], [], true],
         'blog' => [Models\Blog::class, [], ['user_id'], false],
         'blog_entry' => [Models\BlogEntry::class, ['blog_id'], ['notify', 'pdf_id', 'image_id'], false],
@@ -53,7 +61,7 @@ class Content
     {
         $class = self::type($type)[0];
         $rows = $class::query()->when($only !== null, fn ($query) => $query->whereKey($only))->latest('id')->limit(400)->get()->map(fn (Model $one) => array_filter([
-            'id' => $one->id, 'title' => $one->title ?? $one->name ?? $one->label ?? $one->message ?? null, 'slug' => $one->slug ?? null, 'published' => $one->published ?? null,
+            'id' => $one->id, 'title' => $one->title ?? $one->name ?? $one->label ?? $one->message ?? $one->code ?? null, 'slug' => $one->slug ?? null, 'published' => $one->published ?? null,
         ], fn ($value) => $value !== null));
 
         if (filled($search)) {
@@ -99,6 +107,21 @@ class Content
         // One home page: the old one gives it up, one record at a time so that each is logged.
         if ($type === 'page' && ($values['is_home'] ?? false)) {
             Models\Page::where('is_home', true)->whereKeyNot($record->id ?? 0)->get()->each->update(['is_home' => false]);
+        }
+
+        // Questions are kept as the screen keeps them, or a test could not be taken.
+        if ($type === 'assignment') {
+            $kind = $values['kind'] ?? $record->kind;
+
+            if ($kind === 'test' && (array_key_exists('questions', $values) || ! $record->exists)) {
+                $values['questions'] = WorksController::questions(array_values((array) ($values['questions'] ?? [])));
+
+                if ($values['questions'] === []) {
+                    throw new RuntimeException('A test needs at least one question.');
+                }
+            } elseif ($kind === 'assignment') {
+                $values['questions'] = null;
+            }
         }
 
         $record->forceFill($values)->save();
@@ -166,6 +189,31 @@ class Content
         if (isset($has['name'])) {
             $rules['name'] = $need('string', 'max:150');
         }
+
+        // What only one kind has, checked as its own screen checks it.
+        $date = 'date_format:Y-m-d';
+        $rules = array_merge($rules, match ($type) {
+            'assignment' => ['course_id' => $need('exists:courses,id'), 'kind' => $need('in:'.implode(',', Models\Work::KINDS)),
+                'lesson_id' => ['nullable', Rule::exists('lessons', 'id')->where('course_id', $values['course_id'] ?? $record->course_id)],
+                'pass_mark' => $need('integer', 'min:0', 'max:100'), 'attempts' => ['nullable', 'integer', 'min:1', 'max:100'],
+                'questions' => ['nullable', 'array', 'max:100'], 'questions.*.q' => ['required', 'string', 'max:1000'], 'questions.*.type' => ['required', Rule::in(Models\Work::QUESTIONS)]],
+            'term' => ['starts_on' => $need($date), 'ends_on' => $need($date, 'after_or_equal:'.($values['starts_on'] ?? $record->starts_on?->toDateString() ?? 'today')),
+                'registration_opens' => ['nullable', $date], 'registration_closes' => ['nullable', $date]],
+            'class' => ['term_id' => $need('exists:academy_terms,id'), 'course_id' => $need('exists:courses,id'), 'requires_course_id' => ['nullable', 'exists:courses,id'],
+                'section' => ['nullable', 'string', 'max:40'], 'room' => ['nullable', 'string', 'max:80'], 'days' => ['nullable', 'array'], 'days.*' => [Rule::in(Models\SchoolClass::DAYS)],
+                'starts_at' => ['nullable', 'date_format:H:i'], 'ends_at' => ['nullable', 'date_format:H:i'], 'seats' => ['nullable', 'integer', 'min:1', 'max:10000'],
+                'credits' => ['nullable', 'numeric', 'min:0', 'max:99'], 'pass_fail' => ['boolean']],
+            'discount_code' => ['code' => $need('string', 'max:40', 'regex:/^[A-Z0-9-]+$/', 'unique:discount_codes,code,'.($record->id ?? 'NULL')),
+                'percent' => ['nullable', 'numeric', 'min:0.01', 'max:100'], 'amount' => ['nullable', 'integer', 'min:1'], 'minimum' => ['nullable', 'integer', 'min:0'],
+                'most_uses' => ['nullable', 'integer', 'min:1'], 'ends' => ['nullable', $date], 'active' => ['boolean'], 'free_shipping' => ['boolean'], 'tuition' => ['boolean'],
+                'payments' => ['nullable', 'integer', 'min:2', 'max:60'], 'products' => ['nullable', 'array'], 'products.*' => ['integer', 'exists:products,id'],
+                'courses' => ['nullable', 'array'], 'courses.*' => ['integer', 'exists:courses,id'], 'programs' => ['nullable', 'array'], 'programs.*' => ['integer', 'exists:programs,id']],
+            'member_level' => ['name' => $need('string', 'max:80', 'unique:member_levels,name,'.($record->id ?? 'NULL')), 'rank' => $need('integer', 'min:0'),
+                'price' => ['nullable', 'integer', 'min:0'], 'months' => ['nullable', 'integer', 'min:1', 'max:600'], 'about' => ['nullable', 'string', 'max:1000'],
+                'library' => ['boolean'], 'library_months' => ['nullable', 'integer', 'min:0', 'max:600']],
+            'group' => ['member_level_id' => ['nullable', 'exists:member_levels,id']],
+            default => [],
+        });
 
         $checked = Validator::make($values, $rules);
 

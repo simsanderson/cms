@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\Told;
 use App\Models\DiscountCode;
 use App\Models\Order;
 use App\Models\PaymentPlan;
@@ -264,11 +265,13 @@ class PaymentPlans
 
     private function tellStaff(PaymentPlan $plan, Order $order, \Closure $title): void
     {
+        [$people, $addresses] = Told::who('payments', User::where('role', '!=', 'member')->get()->filter(fn (User $one) => Gate::forUser($one)->allows('money')));
+
         $this->notifier->send(
-            User::where('role', '!=', 'member')->get()->filter(fn (User $one) => Gate::forUser($one)->allows('money')),
+            $people,
             $title,
             fn () => $order->name.' — '.$order->items->first()->title."\n".$plan->progress(),
-            url('/admin/payment-plans'), kind: 'payments'
+            url('/admin/payment-plans'), $addresses, 'payments'
         );
     }
 }

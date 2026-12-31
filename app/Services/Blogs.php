@@ -67,7 +67,7 @@ class Blogs
         $body = fn () => (string) ($entry->shown('excerpt') ?: Str::limit(BlogEntry::plain((string) $entry->shown('body')), 200));
 
         if ($follower->user && mb_strtolower($follower->user->email) === $follower->email) {
-            $this->notifier->send([$follower->user], $title, $body, url($entry->path()));
+            $this->notifier->send([$follower->user], $title, $body, url($entry->path()), stop: url('/blogs/follow/'.$follower->token));
 
             return;
         }

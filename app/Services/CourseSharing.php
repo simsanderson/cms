@@ -128,7 +128,7 @@ class CourseSharing
         return $this->common($course) + [
             'in_order' => $course->in_order, 'opens_after_days' => $course->opens_after_days, 'category' => $course->category,
             'lessons' => $course->lessons()->get()->map(fn ($lesson) => [
-                'id' => $lesson->id, 'title' => $lesson->title, 'body' => $this->content->fromHere($lesson->body), 'video_url' => $lesson->video_url,
+                'id' => $lesson->id, 'title' => $lesson->title, 'part' => $lesson->part, 'body' => $this->content->fromHere($lesson->body), 'video_url' => $lesson->video_url,
                 'published' => $lesson->published, 'position' => $lesson->position, 'minutes' => $lesson->minutes, 'translations' => $this->translations($lesson),
                 'video' => $this->file($lesson->video), 'audio' => $this->file($lesson->audio),
                 'documents' => $lesson->documents()->map(fn (Media $media) => $this->file($media))->all(),
@@ -245,7 +245,7 @@ class CourseSharing
             foreach ($lessons as $one) {
                 $lesson = $course->lessons()->where('source_id', $one['id'])->first() ?? $course->lessons()->make()->forceFill(['source_id' => $one['id']]);
                 $lesson->forceFill([
-                    'title' => $one['title'], 'body' => $one['body_here'], 'video_url' => $one['video_url'] ?? null, 'published' => (bool) $one['published'],
+                    'title' => $one['title'], 'part' => is_string($one['part'] ?? null) ? mb_substr($one['part'], 0, 200) : null, 'body' => $one['body_here'], 'video_url' => $one['video_url'] ?? null, 'published' => (bool) $one['published'],
                     'position' => $one['position'], 'minutes' => isset($one['minutes']) ? min(6000, max(0, (int) $one['minutes'])) ?: null : null, 'translations' => $one['translations_here'],
                     // A file that did not come leaves the one already here.
                     'video_id' => empty($one['video']) ? null : $one['video_here'] ?? $lesson->video_id,

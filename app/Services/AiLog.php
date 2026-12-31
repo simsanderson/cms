@@ -52,6 +52,17 @@ class AiLog
         }
     }
 
+    /**
+     * Something done to people or orders on the owner's yes: listed with the rest, though an email
+     * sent or an order cancelled cannot be taken back from here.
+     */
+    public static function did(string $what, string $source, Closure $do, ?string $model = null): void
+    {
+        $do();
+        AiChange::create(['summary' => mb_substr($what, 0, 300), 'source' => $source, 'model' => $model, 'user_id' => auth()->id()])
+            ->steps()->create(['type' => 'did', 'target' => mb_substr($what, 0, 300)]);
+    }
+
     /** As record(), adding to an entry already there: one request can take several visits. */
     public static function into(AiChange $change, Closure $do): mixed
     {
@@ -116,7 +127,7 @@ class AiLog
     {
         $undone = $skipped = 0;
 
-        foreach ($change->steps()->whereNull('undone_at')->latest('id')->get() as $step) {
+        foreach ($change->steps()->where('type', '!=', 'did')->whereNull('undone_at')->latest('id')->get() as $step) {
             try {
                 $done = $step->type === 'file' ? self::undoFile($step, $regardless) : self::undoRecord($step, $regardless);
             } catch (\Throwable $e) {

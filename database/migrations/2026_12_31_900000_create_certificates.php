@@ -22,7 +22,7 @@ return new class extends Migration
             $table->foreignId('program_id')->nullable()->constrained()->nullOnDelete();
             $table->string('name');
             $table->string('title');
-            $table->timestamp('issued_at');
+            $table->timestamp('issued_at')->useCurrent();
             $table->timestamp('withdrawn_at')->nullable();
             $table->timestamps();
             $table->unique(['user_id', 'course_id']);

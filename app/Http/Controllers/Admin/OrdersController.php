@@ -264,6 +264,6 @@ class OrdersController extends ListController
 
     protected function about(): ?string
     {
-        return __('Everything bought on the site. Open one to send it or refund it.');
+        return __('Everything bought on the site. Open one to send or cancel it. Money is given back in PayPal.');
     }
 }

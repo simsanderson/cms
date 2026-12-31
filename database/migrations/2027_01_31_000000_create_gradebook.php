@@ -50,7 +50,7 @@ return new class extends Migration
             $table->string('grade', 4);
             $table->decimal('points', 4, 2)->nullable();
             $table->boolean('earned')->default(false);
-            $table->timestamp('released_at');
+            $table->timestamp('released_at')->useCurrent();
             $table->unique(['class_id', 'user_id']);
         });
     }

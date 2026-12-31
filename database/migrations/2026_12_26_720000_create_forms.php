@@ -26,7 +26,7 @@ return new class extends Migration
             // The wording of each question is kept with its answer, so later edits change no history.
             $table->json('answers');
             $table->timestamp('read_at')->nullable();
-            $table->timestamp('created_at');
+            $table->timestamp('created_at')->useCurrent();
         });
     }
 

@@ -123,7 +123,7 @@ class WooController extends Controller
 
     private function find(int $id): ?Order
     {
-        return Order::real()->with('items')->whereIn('status', array_keys(Woo::STATUSES))->find($id);
+        return Order::real()->with('items')->whereIn('status', array_keys(Woo::STATUSES))->whereHas('items', fn ($items) => $items->where('kind', 'physical'))->find($id);
     }
 
     private function missing()

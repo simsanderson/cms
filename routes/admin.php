@@ -84,6 +84,8 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::post('/settings/sermons', [SettingsController::class, 'saveSermons']);
         Route::post('/settings/academy', [SettingsController::class, 'saveAcademy']);
         Route::post('/settings/store', [SettingsController::class, 'saveStore']);
+        Route::post('/settings/told', [SettingsController::class, 'saveTold']);
+        Route::post('/settings/redirects', [SettingsController::class, 'saveRedirects']);
         Route::post('/settings/languages', [SettingsController::class, 'addLanguage']);
         Route::put('/settings/languages/site', [SettingsController::class, 'siteLanguage']);
         Route::delete('/settings/languages/{code}', [SettingsController::class, 'removeLanguage']);
@@ -130,6 +132,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::delete('/settings/icon', [SettingsController::class, 'removeIcon']);
         Route::post('/settings/mail', [SettingsController::class, 'saveMail']);
         Route::post('/settings/copy', [SettingsController::class, 'copy']);
+        Route::post('/settings/migration', [\App\Http\Controllers\Admin\MigrationController::class, 'start']);
         Route::post('/settings/mail/test', [SettingsController::class, 'testMail']);
         Route::post('/settings/paypal', [SettingsController::class, 'savePayPal']);
         Route::post('/settings/paypal/check', [SettingsController::class, 'checkPayPal']);

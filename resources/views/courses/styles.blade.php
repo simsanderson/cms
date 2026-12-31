@@ -14,6 +14,7 @@
     .side-award { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); margin: 0; border-top: 1px solid var(--color-line); }
     .curriculum { list-style: none; margin: 0; padding: 0; }
     .curriculum li { border-top: 1px solid var(--color-line); margin: 0; }
+    .curriculum .part { padding: var(--space-3) var(--space-4) .4rem; font-weight: 700; font-size: .9em; }
     .curriculum .row { display: flex; align-items: center; gap: var(--space-3); padding: .65rem var(--space-4); color: inherit; text-decoration: none; border-inline-start: 3px solid transparent; transition: background-color .2s, border-color .2s; }
     .curriculum a.row:hover { background: color-mix(in srgb, var(--color-accent) 12%, transparent); }
     .curriculum .here .row { background: color-mix(in srgb, var(--color-accent) 20%, transparent); border-inline-start-color: var(--color-accent); font-weight: 700; }

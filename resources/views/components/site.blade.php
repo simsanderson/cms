@@ -1,4 +1,4 @@
-@props(['title' => null, 'draft' => false, 'blocks' => false, 'design' => null, 'edit' => null])
+@props(['title' => null, 'draft' => false, 'blocks' => false, 'design' => null, 'edit' => null, 'description' => null, 'image' => null])
 <!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ \App\Services\Languages::direction() }}">
 <head>
@@ -6,6 +6,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title ? $title . ' - ' . config('app.name') : config('app.name') }}</title>
     @if ($draft)<meta name="robots" content="noindex">@endif
+    {{-- For search results and shared links; only what a visitor is given, never a signed-in person's own page. --}}
+    @if (auth()->guest() && ! $draft)
+        @php($said = $description ?: \Illuminate\Support\Str::limit(\Illuminate\Support\Str::squish(html_entity_decode(strip_tags(preg_replace('~<(script|style|form)\b.*?</\1>~is', ' ', str_replace('<', ' <', $slot->toHtml()))), ENT_QUOTES | ENT_HTML5)), 160))
+        @if ($said !== '')<meta name="description" content="{{ $said }}">
+    <meta property="og:description" content="{{ $said }}">@endif
+    <meta property="og:title" content="{{ $title ?: config('app.name') }}">
+    <meta property="og:site_name" content="{{ config('app.name') }}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ url()->current() }}">
+    @if ($image)<meta property="og:image" content="{{ url($image) }}">@endif
+    @endif
     @include('theme-switch')
     @include('pwa', ['manifest' => 'app-manifest'])
     <link rel="alternate" type="application/rss+xml" title="{{ config('app.name') }}" href="{{ url('feed') }}">

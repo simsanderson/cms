@@ -60,7 +60,8 @@ class SiteOrdersController extends Controller
     /** One order as a row. What another site says is read as text and nothing more. */
     private function row(array $order, ?ConnectedSite $site): array
     {
-        $parts = is_array($order['parts'] ?? null) ? $order['parts'] : null;
+        $parts = is_array($order['parts'] ?? null) ? array_filter($order['parts'], 'is_scalar') : null;
+        $order = array_filter($order, 'is_scalar');
         $status = $parts
             ? __(':paid of :count payments made', ['paid' => (int) ($parts[0] ?? 0), 'count' => (int) ($parts[1] ?? 0)])
             : (new Order(['status' => (string) ($order['status'] ?? '')]))->setRelation('plan', null)->statusLabel();

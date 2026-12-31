@@ -110,14 +110,14 @@ class WorksController extends Controller
         ], ['questions.required' => __('A test needs at least one question.')]);
 
         $work->fill(array_diff_key($data, ['translations' => 1, 'questions' => 1]));
-        $work->questions = $data['kind'] === 'test' ? $this->questions(array_values($data['questions'])) : null;
+        $work->questions = $data['kind'] === 'test' ? self::questions(array_values($data['questions'])) : null;
         $work->translations = CoursesController::translations($data, ['title', 'body']);
         $work->save();
         Notice::success(__('Saved'));
     }
 
     /** Each as it is kept, or a word on what is missing from it. */
-    private function questions(array $questions): array
+    public static function questions(array $questions): array
     {
         return array_map(function (array $one, int $i) {
             $filled = fn (array $list) => array_filter(array_map(fn ($text) => trim((string) $text), $list), fn (string $text) => $text !== '');

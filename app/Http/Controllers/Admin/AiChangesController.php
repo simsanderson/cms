@@ -27,7 +27,9 @@ class AiChangesController extends ListController
 
     protected function query(Request $request): Builder
     {
-        return AiChange::with('user:id,name')->withCount(['steps', 'steps as left_count' => fn ($query) => $query->whereNull('undone_at')]);
+        // What was only done, not changed, cannot be taken back.
+        return AiChange::with('user:id,name')->withCount(['steps', 'steps as back_count' => fn ($query) => $query->where('type', '!=', 'did'),
+            'steps as left_count' => fn ($query) => $query->where('type', '!=', 'did')->whereNull('undone_at')]);
     }
 
     protected function columns(): array
@@ -41,8 +43,9 @@ class AiChangesController extends ListController
             'id' => $change->created_at->translatedFormat('j M Y, H:i'), 'summary' => $change->summary, 'who' => $change->user?->name,
             'changes' => $change->steps_count,
             'state' => match (true) {
+                $change->back_count === 0 => __('Done, cannot be undone'),
                 $change->left_count === 0 => __('Undone'),
-                $change->left_count < $change->steps_count => __('Partly undone'),
+                $change->left_count < $change->back_count => __('Partly undone'),
                 default => __('In place'),
             },
         ];
@@ -57,7 +60,7 @@ class AiChangesController extends ListController
             match (true) {
                 $change->left_count === 0 => null,
                 // Some were left because they have been changed since.
-                $change->left_count < $change->steps_count => Act::send(__('Undo the rest'), "$url/undo?regardless=1", 'post',
+                $change->left_count < $change->back_count => Act::send(__('Undo the rest'), "$url/undo?regardless=1", 'post',
                     __('These have been changed since the AI changed them. Put back how they were before the AI anyway? The later edits are lost.'), true),
                 default => Act::send(__('Undo'), "$url/undo", 'post', __('Put everything in this change back how it was?')),
             },
@@ -73,11 +76,11 @@ class AiChangesController extends ListController
             'columns' => collect(['what' => __('What'), 'before' => __('Before'), 'after' => __('After'), 'state' => __('Status')])
                 ->map(fn ($label, $key) => ['key' => $key, 'label' => $label, 'sortable' => false])->values(),
             'rows' => $change->steps()->orderBy('id')->limit(300)->get()->map(function ($step) {
-                [$before, $after] = $this->told($step);
+                [$before, $after] = $step->type === 'did' ? [null, null] : $this->told($step);
 
                 return ['id' => $step->id, 'cells' => [
-                    'what' => $step->type === 'file' ? $step->target : class_basename($step->target).' '.$step->target_key,
-                    'before' => $before, 'after' => $after, 'state' => $step->undone_at ? __('Undone') : __('In place'),
+                    'what' => $step->type !== 'record' ? $step->target : class_basename($step->target).' '.$step->target_key,
+                    'before' => $before, 'after' => $after, 'state' => $step->type === 'did' ? __('Done, cannot be undone') : ($step->undone_at ? __('Undone') : __('In place')),
                 ], 'actions' => []];
             }),
             'headerActions' => [Act::go(__('Back'), '/admin/ai-changes')],

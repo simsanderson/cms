@@ -180,9 +180,15 @@ class StoreImport
             }
 
             if ($there = Order::where('old_number', (string) $one['number'])->first()) {
+                ImportKeys::first('order', (string) $one['number']);
                 $had++;
                 $updated += (int) $this->moveOn($there, $one);
 
+                continue;
+            }
+
+            // Brought before and deleted here since.
+            if (! ImportKeys::first('order', (string) $one['number'])) {
                 continue;
             }
 

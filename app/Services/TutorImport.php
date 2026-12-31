@@ -165,6 +165,7 @@ class TutorImport
             ->map(fn (array $item) => [$parts->count() > 1 ? $this->words($part['post_title'] ?? '') : '', $item]))->all();
     }
 
+    /** Work has no heading of its own here, so it carries the part in its name; a lesson sits under it. */
     private function title(string $part, array $item): string
     {
         $title = $this->words($item['post_title'] ?? '');
@@ -257,6 +258,11 @@ class TutorImport
             }
 
             if ($there) {
+                // Brought before parts had a place of their own: the name it was given then is taken apart.
+                if ($kind === 'lesson' && $part !== '' && $there->part === null) {
+                    $there->forceFill(['part' => Str::limit($part, 195, ''), 'title' => $there->title === $title ? Str::limit($this->words($item['post_title'] ?? ''), 195, '') : $there->title])->save();
+                }
+
                 $this->old->noteChange($item['post_modified_gmt'] ?? null, "$course->title: $title");
                 $kind === 'lesson' ? $lesson = $there : $this->works[$old] = $there;
                 $kind === 'work' && $this->settings[$old] = ($type === 'tutor_quiz' ? $this->meta($item, 'tutor_quiz_option') : $this->meta($item, 'assignment_option')) ?: [];
@@ -307,7 +313,7 @@ class TutorImport
 
     private function lesson(Course $course, string $part, array $item, int $position): Lesson
     {
-        $title = $this->title($part, $item);
+        $title = Str::limit($this->words($item['post_title'] ?? ''), 195, '');
         $video = $this->meta($item, '_video') ?: [];
         $source = $video['source'] ?? '';
         $address = (string) ($video['source_'.$source] ?? '');
@@ -317,7 +323,7 @@ class TutorImport
         $files = array_values(array_filter(array_map(fn (string $file) => $this->old->picture($file, pathinfo((string) parse_url($file, PHP_URL_PATH), PATHINFO_FILENAME), null), $item['attachment_links'] ?? [])));
 
         $lesson = $course->lessons()->create([
-            'title' => $title, 'position' => $position, 'body' => $this->body((string) ($item['post_content'] ?? '')),
+            'title' => $title, 'part' => Str::limit($part, 195, '') ?: null, 'position' => $position, 'body' => $this->body((string) ($item['post_content'] ?? '')),
             'video_url' => $link, 'video_id' => $link || $address === '' ? null : $this->old->picture($address, $title, null),
             'files' => $files, 'minutes' => $minutes ?: null, 'published' => ($item['post_status'] ?? '') === 'publish',
         ]);
@@ -582,8 +588,13 @@ class TutorImport
             }
 
             $at = CarbonImmutable::parse($done['comment_date'] ?? 'now');
-            $this->counts['finished'] += DB::table('course_finishes')->insertOrIgnore(['user_id' => $user, 'course_id' => $course->id, 'finished_at' => $at]);
-            DB::table('lesson_progress')->insertOrIgnore($lessons->map(fn (int $id) => ['user_id' => $user, 'lesson_id' => $id, 'finished_at' => $at])->all());
+            $added = DB::table('course_finishes')->insertOrIgnore(['user_id' => $user, 'course_id' => $course->id, 'finished_at' => $at]);
+            $this->counts['finished'] += $added;
+
+            // Only the first time: a lesson unticked here since stays unticked.
+            if ($added) {
+                DB::table('lesson_progress')->insertOrIgnore($lessons->map(fn (int $id) => ['user_id' => $user, 'lesson_id' => $id, 'finished_at' => $at])->all());
+            }
         }
 
         foreach ($progress->flatMap(fn (array $one) => $one['submitted_assignments'] ?? []) as $row) {
@@ -630,7 +641,11 @@ class TutorImport
         $files = $meta('uploaded_attachments');
         $files = is_string($files) ? (json_decode($files, true) ?: []) : (array) $files;
 
-        $this->keep($work, $user, CarbonImmutable::parse($row['comment_date'] ?? 'now'), $this->file($files, $user) + [
+        $at = CarbonImmutable::parse($row['comment_date'] ?? 'now');
+        // One already here keeps its file; fetching it again would leave a copy nothing points to.
+        $here = Submission::where('work_id', $work->id)->where('user_id', $user)->where('created_at', $at)->exists();
+
+        $this->keep($work, $user, $at, ($here ? [] : $this->file($files, $user)) + [
             'text' => $this->body((string) ($row['comment_content'] ?? '')),
             'status' => ! $marked ? 'waiting' : ($score === null || $score >= $work->pass_mark ? 'passed' : 'redo'),
             'score' => $score, 'comment' => $marked && is_string($meta('instructor_note')) ? $this->words($meta('instructor_note')) : null,
@@ -748,7 +763,14 @@ class TutorImport
                 ->groupBy('user_id')->having(DB::raw('count(*)'), '>=', $courses->count())->get();
 
             foreach ($all as $one) {
-                ProgramStudent::updateOrCreate(['program_id' => $program->id, 'user_id' => $one->user_id], ['finished_at' => $one->at]);
+                $key = ['program_id' => $program->id, 'user_id' => $one->user_id];
+
+                // One taken off the program here stays off.
+                if (! ProgramStudent::where($key)->exists() && ! ImportKeys::first('program-student', $program->id.':'.$one->user_id)) {
+                    continue;
+                }
+
+                ProgramStudent::updateOrCreate($key, ['finished_at' => $one->at]);
             }
         }
     }

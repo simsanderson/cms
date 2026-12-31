@@ -33,8 +33,8 @@ class Access
     public function types(): array
     {
         if ($this->user->role->editsContent()) {
-            // Products are kept by those who look after people and orders.
-            return array_values(array_diff(array_keys(Content::TYPES), $this->user->role->managesUsers() ? [] : ['product']));
+            // Products, money and the running of the school are for those who look after people and orders.
+            return array_values(array_diff(array_keys(Content::TYPES), $this->user->role->managesUsers() ? [] : ['product', 'term', 'class', 'discount_code', 'member_level', 'group']));
         }
 
         return $this->user->role->isStaff() && $this->blogs() !== [] ? ['blog', 'blog_entry'] : [];
@@ -136,7 +136,12 @@ class Access
             throw new RuntimeException('Only entries can be written.');
         }
 
-        if (($id === null || array_key_exists('blog_id', $values)) && ! in_array((int) ($values['blog_id'] ?? 0), $blogs, true)) {
+        // A whole number, saved as checked: a database may round what only looks like it.
+        if (array_key_exists('blog_id', $values)) {
+            $values['blog_id'] = filter_var($values['blog_id'], FILTER_VALIDATE_INT) ?: 0;
+        }
+
+        if (($id === null || array_key_exists('blog_id', $values)) && ! in_array($values['blog_id'] ?? 0, $blogs, true)) {
             throw new RuntimeException('Give the blog_id of one of your own blogs.');
         }
 

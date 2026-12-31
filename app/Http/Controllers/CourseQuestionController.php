@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Told;
 use App\Support\OwnStudents;
 use App\Http\Controllers\Concerns\OpensCourses;
 use App\Models\Course;
@@ -44,8 +45,9 @@ class CourseQuestionController extends Controller
 
         $staff = User::all()->filter(fn (User $one) => $one->id !== $user->id && Gate::forUser($one)->allows('mark')
             && (OwnStudents::for($one)?->has($course->id, $user->id) ?? true));
-        $notifier->send($staff, fn () => __('A question about :course', ['course' => $course->title]),
-            $user->name.': '.Str::limit($said->body, 500), url("/admin/questions/{$root->id}"), [], 'question');
+        [$people, $addresses] = Told::who('questions', $staff);
+        $notifier->send($people, fn () => __('A question about :course', ['course' => $course->title]),
+            $user->name.': '.Str::limit($said->body, 500), url("/admin/questions/{$root->id}"), $addresses, 'question');
 
         return redirect('/courses/'.$course->slug.($lesson ? '/'.$lesson->id : '').'#questions')->with('question_sent', true);
     }

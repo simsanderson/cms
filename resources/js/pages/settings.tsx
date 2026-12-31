@@ -1,5 +1,5 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { type Design, type DesignField, DesignFields } from '@/components/design-fields';
 import { DesignHistory, type Version } from '@/components/design-history';
 import { DesignPreview, layer } from '@/components/design-preview';
@@ -50,6 +50,9 @@ type Props = {
     languageChoices: { added: Record<string, string>; site: string; available: Record<string, string> } | null;
     github: { saved: boolean; repository: string } | null;
     translator: { model: string } | null;
+    migration: { address: string; user: string; lines: string[]; left: string[]; running: boolean } | null;
+    redirects: { list: string } | null;
+    told: { people: { id: number; name: string }[]; kinds: Record<string, { notify: number[]; emails: string }> } | null;
     accounts: { registration: string; notify: number[]; emails: string; copies: string; people: { id: number; name: string }[]; questions: FieldRow[]; numbers: Numbers; messages: Record<string, string>; defaults: Record<string, string>; duplicates: { compare: string[]; ignore: string } } | null;
     paypal: { client_id: string; mode: string; saved: boolean } | null;
     updates: { installed: string; latest: string | null; available: boolean; problem: string | null } | null;
@@ -105,6 +108,95 @@ function MailTab({ mail }: { mail: Mail }) {
 type NewsletterSetup = { name: string; key: string; saved: boolean; connected: boolean; returnTo: string; list: string; from: string; fromName: string; lists: { id: string; name: string }[]; senders: string[]; problem: string | null };
 type Ads = { head: string; codes: Record<string, string>; spots: { key: string; name: string }[] };
 type Appearance = { style: string; design: Design; drafted: boolean; history: Version[]; fields: DesignField[]; theme: string; fresh: boolean; waiting: number; sites: { id: number; name: string }[]; circles: { id: number; name: string }[]; starters: { key: string; name: string; description: string }[]; themes: { key: string; name: string; description: string; styles: { key: string; name: string; tokens: Design }[] }[] };
+
+function ToldTab({ told }: { told: NonNullable<Props['told']> }) {
+    const form = useForm({ kinds: told.kinds });
+    const errors = form.errors as Record<string, string>;
+    const names: Record<string, string> = { applications: __('Someone applies to a course or program'), questions: __('A question is asked about a course'), marking: __('Work is handed in to grade, where the course names no one'), payments: __('A payment is missed, or a subscription starts') };
+    const set = (kind: string, change: Partial<(typeof told.kinds)[string]>) => form.setData('kinds', { ...form.data.kinds, [kind]: { ...form.data.kinds[kind], ...change } });
+
+    return (
+        <Card>
+            <LeaveGuard dirty={form.isDirty} />
+            <form className="grid gap-6" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/told', { preserveScroll: true }); }}>
+                <p className="text-muted-foreground text-sm">{__('Where you choose nobody and give no address, everyone whose job covers it is told. Forms, sign-ups, events and orders each have their own list.')}</p>
+                {Object.entries(form.data.kinds).map(([kind, one]) => (
+                    <fieldset key={kind} className="grid gap-2">
+                        <legend className="mb-1 text-sm font-medium">{names[kind]}</legend>
+                        {told.people.map((person) => (
+                            <Toggle key={person.id} label={person.name} checked={one.notify.includes(person.id)}
+                                onChange={(on) => set(kind, { notify: on ? [...one.notify, person.id] : one.notify.filter((other) => other !== person.id) })} />
+                        ))}
+                        <Row label={__('Other email addresses, one on each line')} htmlFor={`told-${kind}`} error={errors[`kinds.${kind}.emails`]}>
+                            <textarea id={`told-${kind}`} className={boxed} rows={2} value={one.emails} onChange={(e) => set(kind, { emails: e.target.value })} />
+                        </Row>
+                    </fieldset>
+                ))}
+                <div><Button disabled={form.processing}>{__('Save')}</Button></div>
+            </form>
+        </Card>
+    );
+}
+
+function RedirectsTab({ redirects }: { redirects: NonNullable<Props['redirects']> }) {
+    const form = useForm({ list: redirects.list });
+
+    return (
+        <Card>
+            <LeaveGuard dirty={form.isDirty} />
+            <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/redirects', { preserveScroll: true }); }}>
+                <p className="text-muted-foreground text-sm">{__('Links and search results still point at the addresses of the site this one replaced. Addresses of pages, posts, products, events and uploaded files are matched by their names without help. Add the rest here.')}</p>
+                <Row label={__('One on each line: the old address, a space, the new one')} htmlFor="redirects" help={__('For example: /about-us/our-team /team')} error={form.errors.list}>
+                    <textarea id="redirects" className={boxed} rows={10} value={form.data.list} onChange={(e) => form.setData('list', e.target.value)} />
+                </Row>
+                <p className="text-sm"><a className="underline" href="/sitemap.xml" target="_blank" rel="noreferrer">{__('The list of pages given to search engines')}</a></p>
+                <div><Button disabled={form.processing}>{__('Save')}</Button></div>
+            </form>
+        </Card>
+    );
+}
+
+function MigrationTab({ migration }: { migration: NonNullable<Props['migration']> }) {
+    const form = useForm({ address: migration.address, user: migration.user, password: '', parts: ['media', 'pages', 'menus', 'posts'] as string[], numberField: '' });
+    const errors = form.errors as Record<string, string>;
+    const parts: [string, string][] = [['media', __('Files')], ['pages', __('Pages')], ['menus', __('Menus')], ['posts', __('Posts')], ['products', __('Products')], ['orders', __('Past orders')], ['events', __('Events')], ['members', __('Members')], ['questions', __('Questions and answers')]];
+
+    useEffect(() => {
+        if (!migration.running) return;
+        const timer = setInterval(() => router.reload({ only: ['migration'] }), 5000);
+
+        return () => clearInterval(timer);
+    }, [migration.running]);
+
+    return (
+        <>
+            <Card>
+                <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/migration', { preserveScroll: true, onSuccess: () => form.setData('password', '') }); }}>
+                    <p className="text-muted-foreground text-sm">{__('Brings the parts you choose from a WordPress site. It only reads there. Run again, it adds what is new and leaves what is already here.')}</p>
+                    <Row label={__('Address of the old site')} htmlFor="old-address" error={errors.address}><Input id="old-address" type="url" required placeholder="https://" value={form.data.address} onChange={(e) => form.setData('address', e.target.value.trim())} /></Row>
+                    <Row label={__('A user there who is an administrator')} htmlFor="old-user" help={__('Needed for members, orders, menus and pages kept for members.')} error={errors.user}><Input id="old-user" value={form.data.user} onChange={(e) => form.setData('user', e.target.value)} autoComplete="off" /></Row>
+                    <Row label={__('Application password on the old site')} htmlFor="old-password" help={__('Made under that user’s profile there. It is used now and not kept.')} error={errors.password}><Input id="old-password" type="password" value={form.data.password} onChange={(e) => form.setData('password', e.target.value)} autoComplete="new-password" /></Row>
+                    <fieldset className="grid gap-2">
+                        <legend className="mb-1 text-sm font-medium">{__('What to bring')}</legend>
+                        {parts.map(([key, label]) => <Toggle key={key} label={label} checked={form.data.parts.includes(key)} onChange={(on) => form.setData('parts', on ? [...form.data.parts, key] : form.data.parts.filter((other) => other !== key))} />)}
+                        {errors.parts && <p role="alert" className="text-destructive text-sm">{errors.parts}</p>}
+                    </fieldset>
+                    {form.data.parts.includes('members') && <Row label={__('Account field there that holds each member number')} htmlFor="old-number" help={__('Leave empty if members have no numbers.')} error={errors.numberField}><Input id="old-number" value={form.data.numberField} onChange={(e) => form.setData('numberField', e.target.value.trim())} /></Row>}
+                    <div><Button disabled={form.processing || migration.running}>{__('Bring it over')}</Button></div>
+                </form>
+            </Card>
+            {(migration.running || migration.lines.length > 0) && (
+                <Card>
+                    <div aria-live="polite" className="grid gap-1 text-sm">
+                        {migration.lines.map((line, i) => <p key={i}>{line}</p>)}
+                        {migration.running && <p className="text-muted-foreground">{__('Still working. You may leave this screen and come back.')}</p>}
+                    </div>
+                    {migration.left.length > 0 && <details className="text-sm"><summary>{__('Not brought')}</summary>{migration.left.map((one) => <p key={one} className="break-all">{one}</p>)}</details>}
+                </Card>
+            )}
+        </>
+    );
+}
 
 function StoreTab({ store }: { store: NonNullable<Props['store']> }) {
     const form = useForm({ currency: store.currency, notify: store.notify, emails: store.emails, shipping: store.shipping, tax_rates: store.tax_rates, tax_name: store.tax_name, tax_shipping: store.tax_shipping, usps: store.usps });
@@ -994,7 +1086,7 @@ function UpdatesTab({ updates }: { updates: NonNullable<Props['updates']> }) {
     );
 }
 
-export default function Settings({ academy, copy, sermons, library, certificate, store, stickyHeader, templates, appearance, ads, newsletter, icon, statistics, github, exposed, tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
+export default function Settings({ migration, redirects, told, academy, copy, sermons, library, certificate, store, stickyHeader, templates, appearance, ads, newsletter, icon, statistics, github, exposed, tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
     const tabs = [
         ['notifications', __('Notifications'), true],
         ['appearance', __('Appearance'), appearance !== null],
@@ -1009,9 +1101,12 @@ export default function Settings({ academy, copy, sermons, library, certificate,
         ['icon', __('Name and icon'), icon !== null],
         ['statistics', __('Statistics'), statistics !== null],
         ['mail', __('Mail'), mail !== null],
+        ['told', __('Who is told'), told !== null],
+        ['redirects', __('Old addresses'), redirects !== null],
         ['accounts', __('Accounts'), accounts !== null],
         ['payments', __('Payments'), paypal !== null],
         ['languages', __('Languages'), languageChoices !== null],
+        ['migration', __('Bring a site over'), migration !== null],
         ['testsite', __('Test site'), mail !== null],
         ['updates', __('Updates'), updates !== null],
     ] as const;
@@ -1019,10 +1114,10 @@ export default function Settings({ academy, copy, sermons, library, certificate,
     const current = shown.some(([key]) => key === tab) ? tab : (shown.some(([key]) => key === 'appearance') ? 'appearance' : 'notifications');
 
     const groups: [string, string[]][] = [
-        [__('Your site'), ['appearance', 'templates', 'icon', 'languages']],
+        [__('Your site'), ['appearance', 'templates', 'icon', 'languages', 'redirects']],
         [__('What the site does'), ['store', 'payments', 'certificates', 'academy', 'library', 'sermons', 'ads', 'newsletter', 'statistics']],
-        [__('People and messages'), ['accounts', 'mail', 'notifications']],
-        [__('System'), ['testsite', 'updates']],
+        [__('People and messages'), ['accounts', 'told', 'mail', 'notifications']],
+        [__('System'), ['migration', 'testsite', 'updates']],
     ];
 
     return (
@@ -1073,7 +1168,10 @@ export default function Settings({ academy, copy, sermons, library, certificate,
             {current === 'sermons' && sermons && <SermonsTab sermons={sermons} />}
             {current === 'icon' && icon && <IconTab icon={icon} />}
             {current === 'mail' && mail && <MailTab mail={mail} />}
+            {current === 'told' && told && <ToldTab told={told} />}
+            {current === 'redirects' && redirects && <RedirectsTab redirects={redirects} />}
             {current === 'testsite' && mail && <CopyCard on={copy} />}
+            {current === 'migration' && migration && <MigrationTab migration={migration} />}
             {current === 'accounts' && accounts && <AccountsTab accounts={accounts} />}
             {current === 'payments' && paypal && <PaymentsTab paypal={paypal} />}
             {current === 'languages' && languageChoices && <LanguagesTab github={github} choices={languageChoices} translator={translator} />}

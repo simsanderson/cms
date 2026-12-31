@@ -64,7 +64,7 @@ Route::middleware([ConnectedSiteAuth::class, 'throttle:120,1'])->group(function 
         ]);
 
         // As sent: validation alone would keep only part of what is inside.
-        return OtherSites::receive($from, $data['tool'], (array) $request->json('input'), $data['ref'], $data['ask'], (bool) ($data['approved'] ?? false));
+        return OtherSites::receive($from, $data['tool'], (array) (json_decode($request->getContent(), true)['input'] ?? []), $data['ref'], $data['ask'], (bool) ($data['approved'] ?? false));
     });
 
     // A theme lands as drafts: the owner here looks, then publishes it or throws it away.

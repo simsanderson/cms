@@ -132,6 +132,7 @@ Route::get('/shared-file/{media}', SharedFileController::class)->middleware(['si
 // A file kept for members.
 Route::get('/private/{media}/{kind}', PrivateFileController::class)->whereIn('kind', ['file', 'thumb']);
 
+Route::get('/sitemap.xml', \App\Http\Controllers\SitemapController::class)->middleware('throttle:30,1');
 Route::get('/search', SearchController::class)->middleware('throttle:60,1');
 
 Route::get('/blog', [BlogController::class, 'index']);

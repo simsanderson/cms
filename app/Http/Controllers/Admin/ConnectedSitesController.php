@@ -78,7 +78,7 @@ class ConnectedSitesController extends ListController
                 Field::make('may_send_content', __('That site may send pages, posts, products, courses and programs here. They can also replace the copies it sent before.'), 'toggle'),
                 Field::make('may_manage_users', __('That site may see the accounts here and add new ones, staff included.'), 'toggle'),
                 Field::make('may_see_orders', __('That site may see the orders here, with the names of who placed them.'), 'toggle'),
-                Field::make('may_run_companion', __('That site’s companion may read and change this site’s content, look and own code.'), 'toggle'),
+                Field::make('may_run_companion', __('That site’s companion may read and change this site’s content, look and own code. Code it writes runs here without a yes from this site, so only allow a site you run: whoever controls it controls this one too.'), 'toggle'),
                 Field::make('circles', __('Circles'), 'multiselect', Circle::orderBy('name')->pluck('name', 'id')->all()),
             ], ['name' => $site->name, 'may_sign_in' => (bool) $site->may_sign_in, 'may_send_content' => (bool) $site->may_send_content, 'may_manage_users' => (bool) $site->may_manage_users, 'may_see_orders' => (bool) $site->may_see_orders, 'may_run_companion' => (bool) $site->may_run_companion, 'circles' => $site->circles->pluck('id')->map(strval(...))->all()], 'put') : null,
             $owner ? Act::delete($url, __('Disconnect :name?', ['name' => $site->name]), __('Disconnect')) : null,
@@ -103,7 +103,7 @@ class ConnectedSitesController extends ListController
             'title' => __('Users on :name', ['name' => $site->name]),
             'columns' => collect(['name' => __('Name'), 'email' => __('Email'), 'role' => __('Role'), 'status' => __('Status')])
                 ->map(fn ($label, $key) => ['key' => $key, 'label' => $label, 'sortable' => false])->values(),
-            'rows' => collect($found['users'])->map(fn (array $user) => [
+            'rows' => collect($found['users'])->filter(fn ($user) => is_array($user))->map(fn (array $user) => array_filter($user, 'is_scalar'))->map(fn (array $user) => [
                 'id' => (int) ($user['id'] ?? 0),
                 'cells' => [
                     'name' => (string) ($user['name'] ?? ''), 'email' => (string) ($user['email'] ?? ''),

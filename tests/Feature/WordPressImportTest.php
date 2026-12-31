@@ -34,6 +34,7 @@ function oldSite(): void
                 ['source_url' => "$old/wp-content/uploads/guide.pdf", 'alt_text' => '', 'title' => ['rendered' => 'Guide']],
             ]),
             str_contains($url, 'wp/v2/settings') => Http::response(['page_on_front' => 1]),
+            str_contains($url, 'wp/v2/posts') => Http::response([]),
             str_contains($url, 'wp/v2/menus?') => Http::response([['id' => 5, 'name' => 'Primary Menu', 'locations' => ['main_menu']]]),
             str_contains($url, 'wp/v2/menu-items') => Http::response([
                 ['id' => 10, 'title' => ['rendered' => 'About'], 'parent' => 0, 'url' => "$old/about/", 'menu_order' => 1, 'object' => 'page', 'object_id' => 2],

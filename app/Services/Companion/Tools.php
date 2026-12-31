@@ -18,7 +18,7 @@ use RuntimeException;
 class Tools
 {
     /** Settings it may read and change: none holds a key, and none puts code on the pages. */
-    private const SETTINGS = ['header', 'sermons', 'store', 'certificate', 'library'];
+    private const SETTINGS = ['header', 'sermons', 'store', 'certificate', 'library', 'academy'];
 
     /** Folders of the program it may read, to learn how things work. Never where secrets are. */
     private const READABLE = '~^(app|routes|resources|database/migrations|docs|custom)(/[A-Za-z0-9_\-. ]+)*$~';
@@ -134,6 +134,11 @@ class Tools
 
         // Waits here, for the same yes as a file of this site.
         foreach ($answer['pending'] as $one) {
+            // Nothing but a file of its own folder: the path is read back to the AI as the owner's words.
+            if (rescue(fn () => Custom::check((string) ($one['path'] ?? ''), (string) ($one['contents'] ?? '')) ?? true, false, false) !== true) {
+                continue;
+            }
+
             $this->pending[] = ['id' => bin2hex(random_bytes(6)), 'path' => (string) ($one['path'] ?? ''), 'contents' => (string) ($one['contents'] ?? ''),
                 'why' => (string) ($one['why'] ?? ''), 'before' => $one['before'] ?? null, 'site' => $site->id, 'site_name' => $label, 'ref' => $this->ref];
         }
@@ -154,6 +159,10 @@ class Tools
 
         // Only what the group already has, in the same shape, so no screen is handed something it cannot show.
         foreach ($values as $key => $value) {
+            if (in_array($key, ['emails', 'notify'], true)) {
+                throw new RuntimeException('Who is told is set by the owner on the Settings screen.');
+            }
+
             if (! array_key_exists($key, $now) || gettype($now[$key]) !== gettype($value) && $now[$key] !== null) {
                 throw new RuntimeException("\"$key\" cannot be set: only values already saved in $group can be changed, keeping their kind. The owner can set others on the Settings screen.");
             }

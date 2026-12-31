@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('hash', 64)->primary();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->foreignId('connected_site_id')->constrained()->cascadeOnDelete();
-            $table->timestamp('expires_at');
+            $table->timestamp('expires_at')->useCurrent();
         });
     }
 

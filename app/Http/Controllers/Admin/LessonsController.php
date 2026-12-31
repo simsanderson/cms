@@ -91,6 +91,7 @@ class LessonsController extends Controller
         $data = $request->validate([
             'title' => ['required', 'string', 'max:200'],
             'body' => ['nullable', 'string', 'max:200000'],
+            'part' => ['nullable', 'string', 'max:200'],
             'minutes' => ['nullable', 'integer', 'min:1', 'max:6000'],
             'video_url' => ['nullable', 'string', 'max:500', function (string $name, mixed $value, Closure $fail) {
                 if (! VideoLink::embed($value)) {
@@ -136,10 +137,11 @@ class LessonsController extends Controller
             'id' => $lesson->id,
             'course' => $course->only(['id', 'title']),
             'record' => [
-                'title' => $lesson->title ?? '', 'body' => $lesson->body ?? '', 'video_url' => $lesson->video_url ?? '', 'minutes' => $lesson->minutes ?? '',
+                'title' => $lesson->title ?? '', 'part' => $lesson->part ?? '', 'body' => $lesson->body ?? '', 'video_url' => $lesson->video_url ?? '', 'minutes' => $lesson->minutes ?? '',
                 'video_id' => $lesson->video_id, 'audio_id' => $lesson->audio_id, 'files' => $lesson->files ?? [],
                 'published' => (bool) $lesson->published, 'translations' => CoursesController::words($lesson->translations),
             ],
+            'parts' => Lesson::where('course_id', $course->id)->whereNotNull('part')->orderBy('position')->pluck('part')->unique()->values(),
             'video' => $media($lesson->video),
             'audio' => $media($lesson->audio),
             'documents' => $lesson->documents()->map($media)->all(),

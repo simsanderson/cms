@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\Told;
 use App\Models\Application;
 use App\Models\Course;
 use App\Models\Program;
@@ -25,11 +26,13 @@ class Admissions
         $application ??= new Application(['user_id' => $user->id, $what instanceof Course ? 'course_id' : 'program_id' => $what->id]);
         $application->fill(['status' => 'waiting', 'note' => $note, 'decided_by' => null, 'decided_at' => null])->save();
 
+        [$people, $addresses] = Told::who('applications', User::where('role', '!=', 'member')->get()->filter(fn (User $one) => Gate::forUser($one)->allows('learning')));
+
         $this->notifier->send(
-            User::where('role', '!=', 'member')->get()->filter(fn (User $one) => Gate::forUser($one)->allows('learning')),
+            $people,
             fn () => __('Someone applied'),
             fn () => __(':name asks to be let into “:what”.', ['name' => $user->name, 'what' => $what->title]).($note ? "\n\n".$note : ''),
-            url('/admin/applications'), kind: 'application'
+            url('/admin/applications'), $addresses, 'application'
         );
     }
 

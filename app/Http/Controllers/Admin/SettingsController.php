@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\Told;
 use App\Services\WordingContribution;
 use App\Services\Installer;
 use App\Http\Controllers\Controller;
@@ -89,6 +90,14 @@ class SettingsController extends Controller
                 'codes' => (object) collect(Ad::spots())->map(fn (string $name, string $key) => Setting::group('ads')['code_'.$key] ?? '')->all(),
             ] : null,
             'store' => $user->can('users') ? $this->store() : null,
+            'migration' => $user->can('owner') ? MigrationController::values() : null,
+            'redirects' => $user->can('users') ? ['list' => collect(Setting::group('redirects')['list'] ?? [])->map(fn (string $to, string $from) => "/$from $to")->implode("\n")] : null,
+            'told' => $user->can('users') ? [
+                'people' => User::whereIn('role', Registration::STAFF)->orderBy('name')->get(['id', 'name']),
+                'kinds' => collect(Told::KINDS)->mapWithKeys(fn (string $kind) => [$kind => [
+                    'notify' => Setting::group('told')[$kind]['notify'] ?? [], 'emails' => implode("\n", Setting::group('told')[$kind]['emails'] ?? []),
+                ]])->all(),
+            ] : null,
             'certificate' => $user->can('users') ? $this->certificate() : null,
             'library' => $user->can('users') ? $this->library() : null,
             'sermons' => $user->can('users') ? $this->sermons() : null,
@@ -589,6 +598,53 @@ class SettingsController extends Controller
             'signer' => ['nullable', 'string', 'max:150'], 'signer_title' => ['nullable', 'string', 'max:150'], 'logo' => $picture, 'signature' => $picture,
         ]);
         Setting::saveGroup('certificate', $data);
+        Notice::success(__('Saved'));
+
+        return back();
+    }
+
+    /** One on each line: the address on the old site, then where it leads here. */
+    public function saveRedirects(Request $request)
+    {
+        $data = $request->validate(['list' => ['nullable', 'string', 'max:100000']]);
+        $list = [];
+
+        foreach (preg_split('/\R/', (string) ($data['list'] ?? ''), -1, PREG_SPLIT_NO_EMPTY) as $at => $line) {
+            $parts = preg_split('/\s+/', trim($line), -1, PREG_SPLIT_NO_EMPTY);
+
+            if ($parts === []) {
+                continue;
+            }
+
+            // A whole old address is taken too; only what follows the site's name counts.
+            $from = mb_strtolower(trim(rawurldecode((string) parse_url($parts[0], PHP_URL_PATH)), '/'));
+
+            if (count($parts) !== 2 || $from === '' || ! preg_match('~^(https://|/(?!/))~', $parts[1])) {
+                throw ValidationException::withMessages(['list' => __('Line :line needs the old address, a space, then the new one starting with / or https://.', ['line' => $at + 1])]);
+            }
+
+            $list[$from] = $parts[1];
+        }
+
+        Setting::saveGroup('redirects', ['list' => $list]);
+        Notice::success(__('Saved'));
+
+        return back();
+    }
+
+    public function saveTold(Request $request)
+    {
+        $data = $request->validate([
+            'kinds' => ['required', 'array:'.implode(',', Told::KINDS)],
+            'kinds.*.notify' => ['array'],
+            'kinds.*.notify.*' => ['integer', Rule::in(User::whereIn('role', Registration::STAFF)->pluck('id'))],
+            'kinds.*.emails' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        Setting::saveGroup('told', collect(Told::KINDS)->mapWithKeys(fn (string $kind) => [$kind => [
+            'notify' => array_map(intval(...), $data['kinds'][$kind]['notify'] ?? []),
+            'emails' => Addresses::parse($data['kinds'][$kind]['emails'] ?? null, "kinds.$kind.emails"),
+        ]])->all());
         Notice::success(__('Saved'));
 
         return back();

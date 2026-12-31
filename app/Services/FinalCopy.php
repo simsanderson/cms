@@ -22,7 +22,7 @@ use RuntimeException;
  */
 class FinalCopy
 {
-    public const PARTS = ['media', 'pages', 'members', 'products', 'orders', 'events', 'questions'];
+    public const PARTS = ['media', 'pages', 'posts', 'members', 'products', 'orders', 'events', 'questions'];
 
     public function __construct(private WordPressImport $old) {}
 
@@ -49,13 +49,17 @@ class FinalCopy
         $only = array_intersect(self::PARTS, $plan['only'] ?? []);
         $counts = [];
 
-        if (array_intersect(['media', 'pages'], $only)) {
+        if (array_intersect(['media', 'pages', 'posts'], $only)) {
             $counts['media'] = $this->old->media();
         }
 
         // Menus are never brought again: they would replace the ones arranged here.
         if (in_array('pages', $only, true)) {
             $counts['pages'] = $this->old->pages();
+        }
+
+        if (in_array('posts', $only, true)) {
+            $counts['posts'] = $this->old->posts();
         }
 
         if (in_array('members', $only, true)) {

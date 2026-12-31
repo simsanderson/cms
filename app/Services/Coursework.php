@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\Told;
 use App\Support\OwnStudents;
 use App\Models\Submission;
 use App\Models\User;
@@ -51,15 +52,17 @@ class Coursework
         $may = fn (User $user) => Gate::forUser($user)->allows('mark') && (OwnStudents::for($user)?->has($course->id, $submission->user_id) ?? true);
         $chosen = User::whereIn('id', $course->markers ?? [])->get()->filter($may);
 
+        $addresses = [];
+
         if ($chosen->isEmpty()) {
-            $chosen = User::where('role', '!=', 'member')->get()->filter($may);
+            [$chosen, $addresses] = Told::who('marking', User::where('role', '!=', 'member')->get()->filter($may));
         }
 
         $this->notifier->send(
             $chosen,
             fn () => __('Work to grade'),
             fn () => __(':name handed in “:work” in :course.', ['name' => $submission->user->name, 'work' => $submission->work->title, 'course' => $course->title]),
-            url('/admin/marking/'.$submission->id), kind: 'marking'
+            url('/admin/marking/'.$submission->id), $addresses, 'marking'
         );
     }
 

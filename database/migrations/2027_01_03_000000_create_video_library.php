@@ -48,7 +48,7 @@ return new class extends Migration
         Schema::create('course_finishes', function (Blueprint $table) {
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->foreignId('course_id')->constrained()->cascadeOnDelete();
-            $table->timestamp('finished_at');
+            $table->timestamp('finished_at')->useCurrent();
             $table->primary(['user_id', 'course_id']);
         });
 

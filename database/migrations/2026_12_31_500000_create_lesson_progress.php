@@ -13,7 +13,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->foreignId('lesson_id')->constrained()->cascadeOnDelete();
-            $table->timestamp('finished_at');
+            $table->timestamp('finished_at')->useCurrent();
             $table->unique(['user_id', 'lesson_id']);
         });
     }

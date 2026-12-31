@@ -13,11 +13,12 @@ import { EditorHeader } from '@/components/editor-header';
 type File = Pick<Media, 'id' | 'title' | 'ext'>;
 type Props = {
     title: string; id: number | null; course: { id: number; title: string }; view: string | null; machine: boolean;
-    record: { minutes: number | string; title: string; body: string; video_url: string; video_id: number | null; audio_id: number | null; files: number[]; published: boolean; translations: Record<string, Words> };
+    parts: string[];
+    record: { part: string; minutes: number | string; title: string; body: string; video_url: string; video_id: number | null; audio_id: number | null; files: number[]; published: boolean; translations: Record<string, Words> };
     video: File | null; audio: File | null; documents: File[]; languages: Record<string, string>;
 };
 
-export default function LessonEditor({ title, id, course, view, machine, record, video, audio, documents, languages }: Props) {
+export default function LessonEditor({ title, id, course, view, machine, record, video, audio, documents, languages, parts }: Props) {
     const form = useForm(record);
     const [film, setFilm] = useState(video);
     const [sound, setSound] = useState(audio);
@@ -63,6 +64,10 @@ export default function LessonEditor({ title, id, course, view, machine, record,
             <div className={words ? 'hidden' : 'contents'}>
                 <Row label={__('Title')} htmlFor="title" error={errors.title}>
                     <Input id="title" required={!words} value={form.data.title} onChange={(e) => form.setData('title', e.target.value)} />
+                </Row>
+                <Row label={__('Part')} htmlFor="part" help={__('A heading such as “Week 1”. Lessons in a row under the same one are listed together. Leave empty for none.')} error={errors.part}>
+                    <Input id="part" list="parts" maxLength={200} value={form.data.part} onChange={(e) => form.setData('part', e.target.value)} />
+                    <datalist id="parts">{parts.map((one) => <option key={one} value={one} />)}</datalist>
                 </Row>
                 <p className="text-muted-foreground text-sm">{__('Add text, video, audio or files, in any combination.')}</p>
                 <Row label={__('Written text')} error={errors.body}>

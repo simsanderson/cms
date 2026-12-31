@@ -61,7 +61,7 @@ return new class extends Migration
         Schema::create('pairing_codes', function (Blueprint $table) {
             $table->id();
             $table->string('code_hash', 64)->unique();
-            $table->timestamp('expires_at');
+            $table->timestamp('expires_at')->useCurrent();
         });
 
         // Who may administer which connected sites: everything, one circle, or one site.
