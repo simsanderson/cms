@@ -14,6 +14,8 @@ import { Notices } from '@/components/notice';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
 import { type Block, type BlockField, type BlockStyle, type BlockType, classNames, type Device, newItem } from '@/lib/blocks';
+import { AddBlock } from '@/components/block-editor';
+import { useUnsavedWarning } from '@/components/leave-guard';
 import { type Data, fromEditor, type Item, toEditor } from '@/lib/builder';
 import { setWords, __ } from '@/lib/words';
 import type { Shared } from '@/types';
@@ -196,6 +198,7 @@ export default function Builder({ title, path, view, published, drafted, blocks,
     const changed = now !== saved;
 
     const [discarding, setDiscarding] = useState(false);
+    useUnsavedWarning(changed);
     const save = (publish: boolean) => {
         setBusy(true);
         router.put(`${path}/blocks`, { blocks: JSON.parse(now), publish }, {
@@ -217,7 +220,7 @@ export default function Builder({ title, path, view, published, drafted, blocks,
         <Forms.Provider value={forms}>
             <Head title={title} />
             <div className="builder relative">
-                {content.length === 0 && <p className="bg-card text-muted-foreground pointer-events-none absolute start-1/2 top-1/2 z-10 w-72 -translate-x-1/2 rounded-lg border p-4 text-center text-sm shadow-sm">{__('This page is empty. Drag a block from the left onto it, or press Layouts above to start from a ready-made page.')}</p>}
+                {content.length === 0 && <p className="bg-card text-muted-foreground pointer-events-none absolute start-1/2 top-1/2 z-10 w-72 -translate-x-1/2 rounded-lg border p-4 text-center text-sm shadow-sm">{__('This page is empty. Press Add a block above, or drag one from the left. Layouts gives you a ready-made page.')}</p>}
                 <Puck
                     config={config}
                     data={start as any}
@@ -268,6 +271,8 @@ function HeaderActions() {
         <>
             {drafted && <span className="text-muted-foreground text-xs">{__('Unpublished draft')}</span>}
             {drafted && <Button type="button" variant="ghost" size="sm" onClick={discard}>{__('Discard draft')}</Button>}
+            {/* For those who would rather press than drag. */}
+            <AddBlock types={types} saved={library.saved} depth={1} onAdd={(block) => add([block], false)} />
             <Button type="button" variant="ghost" size="sm" onClick={() => setChoosing(true)}>{__('Layouts')}</Button>
             <Button type="button" variant="ghost" size="sm" onClick={() => keep(selected ? 'block' : 'page')}>{selected ? __('Save this block for later') : __('Save as a layout')}</Button>
             <Button type="button" variant="ghost" size="sm" onClick={admin}>{__('Dashboard')}</Button>

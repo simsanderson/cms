@@ -16,7 +16,7 @@ type Shared = { types: BlockType[]; forms: FormChoice[]; saved: Saved[] };
 // How many places deep a block reaches, itself included.
 const tall = (block: Block): number => 1 + Math.max(0, ...Object.values(block.slots ?? {}).flat().map(tall));
 
-function AddBlock({ types, saved, depth, onAdd }: { types: BlockType[]; saved: Saved[]; depth: number; onAdd: (block: Block) => void }) {
+export function AddBlock({ types, saved, depth, onAdd }: { types: BlockType[]; saved: Saved[]; depth: number; onAdd: (block: Block) => void }) {
     const [open, setOpen] = useState(false);
     // At the deepest place, nothing that holds more blocks.
     const offered = types.filter((type) => depth < MAX_DEPTH || type.slots.length === 0);

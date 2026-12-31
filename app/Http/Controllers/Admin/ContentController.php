@@ -22,6 +22,7 @@ use App\Support\Audience;
 use App\Support\Field;
 use App\Support\Notice;
 use Illuminate\Database\Eloquent\Builder;
+use App\Models\Setting;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -80,8 +81,44 @@ abstract class ContentController extends ListController
                 Field::make('about', __('What happens'), 'note', help: __('A new copy arrives there as a draft. Sending again replaces the words and pictures of their copy.')),
                 Field::make('sites', __('Sites'), 'multiselect', $sites),
             ], ['sites' => []], submit: __('Send')) : null,
+            Act::send(__('Copy'), "{$this->path}/{$record->id}/copy"),
             Act::delete("{$this->path}/{$record->id}", __('Delete :name?', ['name' => $record->title])),
         ];
+    }
+
+    /** The same again as a draft, to make next month's from this one. */
+    public function copy(int $id)
+    {
+        $record = $this->model::findOrFail($id);
+        $copy = $record->replicate(['is_home', 'source_site_id', 'source_id', 'draft', 'design_draft', 'published_at']);
+        $copy->title = mb_substr(__(':name (copy)', ['name' => $record->title]), 0, 200);
+        // Work not yet published is what the writer last saw, so it goes with the copy.
+        $copy->blocks = $record->draft ?? $record->blocks;
+        $copy->published = false;
+
+        $base = mb_substr($record->slug, 0, 180).'-copy';
+
+        for ($copy->slug = $base, $n = 2; $this->model::where('slug', $copy->slug)->exists(); $n++) {
+            $copy->slug = "$base-$n";
+        }
+
+        $copy->save();
+        Notice::success(__('Copied. The copy is a draft.'));
+
+        return redirect("{$this->path}/{$copy->id}/edit");
+    }
+
+    /** A published page whose address changed is still found at the old one. */
+    private function leaveForwarding(string $from, string $to): void
+    {
+        $from = mb_strtolower(trim($this->prefix.$from, '/'));
+        $to = '/'.trim($this->prefix.$to, '/');
+        $list = Setting::group('redirects')['list'] ?? [];
+        // The new address is a real page now, and what led to the old one goes straight to it.
+        unset($list[mb_strtolower(trim($to, '/'))]);
+        $list = array_map(fn (string $target) => $target === '/'.$from ? $to : $target, $list);
+        $list[$from] = $to;
+        Setting::saveGroup('redirects', ['list' => $list]);
     }
 
     public function send(Request $request, int $id, ContentSharing $sharing)
@@ -137,7 +174,13 @@ abstract class ContentController extends ListController
     public function update(Request $request, int $id)
     {
         $record = $this->model::findOrFail($id);
+        [$was, $public] = [$record->slug, $record->published];
         $this->keep($record, $this->validated($request, $record), $request->boolean('design_later'));
+
+        if ($public && $record->slug !== $was) {
+            $this->leaveForwarding($was, $record->slug);
+        }
+
         Notice::success(__('Saved'));
 
         return back();

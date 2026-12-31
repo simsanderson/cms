@@ -358,6 +358,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
             Route::get("/$path/{id}/history/{revision}", [$controller, 'version']);
             Route::post("/$path/{id}/history/{revision}", [$controller, 'restore']);
             Route::resource($path, $controller)->except('show')->parameters([$path => 'id']);
+            Route::post("/$path/{id}/copy", [$controller, 'copy'])->whereNumber('id');
             Route::post("/$path/{id}/send", [$controller, 'send'])->middleware('can:sites');
         }
 

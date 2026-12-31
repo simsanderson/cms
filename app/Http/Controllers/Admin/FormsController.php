@@ -65,7 +65,8 @@ class FormsController extends ListController
             Act::go(__('Entries'), "/admin/forms/{$form->id}/entries"),
             Act::go(__('Edit'), "/admin/forms/{$form->id}/edit"),
             Act::go(__('View'), url('/form/'.$form->slug), true),
-            Act::copy(__('Copy code'), "[form:{$form->slug}]"),
+            // Only those who write pages have somewhere to paste it.
+            auth()->user()->can('content') ? Act::copy(__('Copy code'), "[form:{$form->slug}]") : null,
             Act::delete("/admin/forms/{$form->id}", __('Delete :name and all its entries?', ['name' => $form->name])),
         ];
     }

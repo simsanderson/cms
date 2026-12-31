@@ -35,6 +35,7 @@ class DashboardController extends Controller
             ['content', __('New post'), '/admin/posts/create'],
             ['content', __('New event'), '/admin/events/create'],
             ['courses', __('New course'), '/admin/courses/create'],
+            ['forms', __('New form'), '/admin/forms/create'],
             ['store', __('New product'), '/admin/products/create'],
             ['content', __('Upload a file'), '/admin/media'],
         ];
