@@ -365,6 +365,7 @@ Staff roles, chosen under Users (Other jobs adds more than one):
   or of a course that names them to grade it.
 - Bursar: orders, payment plans and library subscriptions.
 - Store manager: products, orders and discount codes.
+- Dorm supervisor: dorm rooms and who is in them.
 
 Tuition: set how it is charged under Settings, Academy (by credit or by term, a fee each term, rates for particular
 programs, set payments, reminders, a hold). Registering for a class then charges the student's account. Students pay
@@ -374,6 +375,10 @@ online payment is not seen by the account: add a charge for it.
 Discounts: give one to a student under Academy, Tuition (a percent or an amount, for one term or every term); it follows
 their classes as they add and drop. Or tick Good on tuition on a discount code: a student types it under My tuition and it
 comes off that term's tuition, once. Discounts come off tuition, not fees or other charges.
+
+Dorms: add rooms under Academy, Dorms (building, room, beds, men or women, a charge each term). Open a room to give a
+student a bed for a term; giving one in another room moves them. The student is told, sees it in My account, and the
+charge goes on their account. A dorm supervisor (a job under Users) does this work.
 
 Grades: open a class and press Grades. Add the course's assignments and tests, and any mark of your own (participation,
 a paper exam), each with a weight. What students handed in fills itself in; type over a score to change it. Release

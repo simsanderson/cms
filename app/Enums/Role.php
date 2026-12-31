@@ -14,6 +14,7 @@ enum Role: string
     case Instructor = 'instructor';
     case Bursar = 'bursar';
     case StoreManager = 'store_manager';
+    case DormSupervisor = 'dorm_supervisor';
     // Writes on their own blog and nothing else.
     case Writer = 'writer';
     case Member = 'member';
@@ -29,6 +30,7 @@ enum Role: string
             self::Instructor => __('Teacher'),
             self::Bursar => __('Bursar'),
             self::StoreManager => __('Store manager'),
+            self::DormSupervisor => __('Dorm supervisor'),
             self::Writer => __('Writer'),
             self::Member => __('Member'),
         };
@@ -37,7 +39,7 @@ enum Role: string
     /** @return list<self> the jobs that can be held on top of a main role */
     public static function jobs(): array
     {
-        return [self::Principal, self::Secretary, self::Instructor, self::Bursar, self::StoreManager];
+        return [self::Principal, self::Secretary, self::Instructor, self::Bursar, self::StoreManager, self::DormSupervisor];
     }
 
     public function isStaff(): bool

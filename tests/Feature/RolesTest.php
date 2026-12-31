@@ -12,7 +12,7 @@ use App\Models\User;
 const PARTS = [
     'pages' => '/admin/pages', 'users' => '/admin/users', 'courses' => '/admin/courses', 'applications' => '/admin/applications',
     'classes' => '/admin/academy/classes', 'terms' => '/admin/academy/terms', 'grading' => '/admin/marking', 'forms' => '/admin/forms',
-    'orders' => '/admin/orders', 'tuition' => '/admin/academy/tuition', 'products' => '/admin/products', 'plans' => '/admin/payment-plans', 'media' => '/admin/media/browse',
+    'orders' => '/admin/orders', 'tuition' => '/admin/academy/tuition', 'dorms' => '/admin/academy/dorms', 'products' => '/admin/products', 'plans' => '/admin/payment-plans', 'media' => '/admin/media/browse',
 ];
 
 test('each job reaches its own part of the admin and no more', function (Role $role, array $may) {
@@ -24,9 +24,10 @@ test('each job reaches its own part of the admin and no more', function (Role $r
         expect([$part => $status])->toBe([$part => in_array($part, $may, true) ? 200 : 403]);
     }
 })->with([
-    'principal' => [Role::Principal, ['courses', 'applications', 'classes', 'terms', 'grading', 'forms', 'media']],
+    'principal' => [Role::Principal, ['dorms', 'courses', 'applications', 'classes', 'terms', 'grading', 'forms', 'media']],
     'secretary' => [Role::Secretary, ['applications', 'classes', 'terms', 'forms']],
     'teacher' => [Role::Instructor, ['classes', 'grading']],
+    'dorm supervisor' => [Role::DormSupervisor, ['dorms']],
     'bursar' => [Role::Bursar, ['orders', 'plans', 'tuition']],
     'store manager' => [Role::StoreManager, ['orders', 'products', 'media']],
 ]);

@@ -96,6 +96,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('courses', $job(Role::Principal));
         Gate::define('forms', $job(Role::Principal, Role::Secretary));
         Gate::define('money', $job(Role::Bursar));
+        Gate::define('dorms', $job(Role::Principal, Role::DormSupervisor));
         Gate::define('store', $business(Role::StoreManager));
         Gate::define('orders', $business(Role::StoreManager, Role::Bursar));
         // The media library, for those whose work needs a picture or a file.

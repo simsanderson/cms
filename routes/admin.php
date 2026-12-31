@@ -178,6 +178,12 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
             Route::post('/tuition/{user}/remind', [\App\Http\Controllers\Admin\TuitionController::class, 'remind'])->whereNumber('user');
             Route::delete('/tuition/{user}/{entry}', [\App\Http\Controllers\Admin\TuitionAccountController::class, 'remove'])->whereNumber(['user', 'entry']);
         });
+        Route::middleware('can:dorms')->group(function () {
+            Route::resource('dorms', \App\Http\Controllers\Admin\DormsController::class)->only('index', 'store', 'update', 'destroy')->parameters(['dorms' => 'id']);
+            Route::get('/dorms/{room}', [\App\Http\Controllers\Admin\DormRoomController::class, 'index'])->whereNumber('room');
+            Route::post('/dorms/{room}', [\App\Http\Controllers\Admin\DormRoomController::class, 'give'])->whereNumber('room');
+            Route::delete('/dorms/{room}/{assignment}', [\App\Http\Controllers\Admin\DormRoomController::class, 'moveOut'])->whereNumber(['room', 'assignment']);
+        });
         Route::middleware('can:classes')->group(function () {
             Route::get('/classes', [ClassesController::class, 'index']);
             Route::get('/classes/{id}', [ClassesController::class, 'show'])->whereNumber('id');

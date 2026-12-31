@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\DiscountCode;
+use App\Models\DormAssignment;
 use App\Models\Order;
 use App\Models\ProgramStudent;
 use App\Models\Registration;
@@ -63,6 +64,22 @@ class Tuition
             }
 
             $due['fee'] = [$fee, __('Fee for :term', ['term' => $term->name])];
+        }
+
+        // A bed is charged whether or not they have a class.
+        $bed = DormAssignment::with('room')->where('user_id', $user)->where('term_id', $term->id)->first();
+
+        if ($bed) {
+            $keep[] = 'dorm';
+            $line = ['user_id' => $user, 'term_id' => $term->id, 'source' => 'dorm'];
+            $what = ['kind' => 'charge', 'description' => Str::limit(__('Room :room, :term', ['room' => $bed->room->label(), 'term' => $term->name]), 240), 'amount' => $bed->room->charge];
+
+            // Until the term begins, a move changes the charge; after that, staff decide.
+            if ($term->starts_on->gt(now()->startOfDay())) {
+                $bed->room->charge > 0 ? TuitionEntry::updateOrCreate($line, $what) : TuitionEntry::where($line)->delete();
+            } elseif ($bed->room->charge > 0) {
+                TuitionEntry::firstOrCreate($line, $what);
+            }
         }
 
         foreach ($due as $source => [$amount, $description]) {
@@ -166,7 +183,8 @@ class Tuition
     {
         foreach (Term::current()->get() as $term) {
             Registration::where('status', 'registered')->whereHas('schoolClass', fn ($query) => $query->where('term_id', $term->id))
-                ->distinct()->pluck('user_id')->each(fn (int $user) => $this->sync($user, $term));
+                ->distinct()->pluck('user_id')->merge(DormAssignment::where('term_id', $term->id)->pluck('user_id'))->unique()
+                ->each(fn (int $user) => $this->sync($user, $term));
         }
     }
 

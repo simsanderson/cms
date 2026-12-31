@@ -253,13 +253,13 @@ Read this before starting work.
   - [x] 134.36 The training school's two practicum counselee records (found 2026-12-30; done 2026-12-30: they had already come over with the past form entries, 134.27; the student, status and session number were added to those entries. Any added there before the switch come with a fresh form export)
 
 ### Academy and seminary (owner, 2026-12-30; for later sites; built before the testing block)
-- [ ] 135. An academy module a site can turn on, building on courses, programs and payments ([plan](ACADEMY.md), agreed by the owner)
+- [x] 135. An academy module a site can turn on, building on courses, programs and payments ([plan](ACADEMY.md), agreed by the owner)
   - [x] 135.1 Terms and classes: what is taught when, who teaches it, who is registered, attendance
   - [x] 135.2 Assignments, tests, grades for each class and term, and a transcript
   - [x] 135.3 Roles for different jobs (principal, secretary, teacher, bursar, store manager; dorm supervisor with 135.5), one person may hold several, and teachers manage the lessons, assignments and tests of their own classes (owner, 2026-12-30)
   - [x] 135.4 Tuition and fees: charged by term or credit, paid at once or in set payments, with what is owed shown to student and staff
   - [x] 135.4a Tuition discounts: a standing discount on a student, and discount codes good on tuition (owner, 2026-12-30)
-  - [ ] 135.5 Dorms: buildings, rooms and beds, and who is assigned where for each term
+  - [x] 135.5 Dorms: buildings, rooms and beds, and who is assigned where for each term
 
 ### Testing by the owner (last, after all building, and after the first site is rebuilt: owner, 2026-12-28)
 - [ ] 136. Owner runs the setup wizard on a fresh test site

@@ -12,5 +12,8 @@
     @empty
         <p>{{ __('You are not registered for any class.') }}</p>
     @endforelse
+    @foreach (\App\Models\DormAssignment::with(['room', 'term'])->where('user_id', auth()->id())->whereIn('term_id', \App\Models\Term::current()->select('id'))->get() as $bed)
+        <p>{{ __('My room') }}: {{ __(':room, bed :bed', ['room' => $bed->room->label(), 'bed' => $bed->bed]) }} <span class="note">· {{ $bed->term->name }}</span></p>
+    @endforeach
     <p><a class="account-go" href="{{ url('/academy') }}">{{ __('Register for classes') }}</a> <a class="account-go" href="{{ url('/academy/grades') }}">{{ __('My grades') }}</a> <a class="account-go" href="{{ url('/academy/account') }}">{{ __('My tuition') }}@if ($owe = \App\Services\Tuition::due(auth()->id())) · {{ \App\Support\Money::show($owe) }}@endif</a></p>
 </section>

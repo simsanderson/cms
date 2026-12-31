@@ -1,6 +1,6 @@
 # Academy and seminary (roadmap 135)
 
-Agreed by the owner. Steps 1 to 4 are built. Owner, 2026-12-30: classes, assignments, tuition
+Agreed by the owner. All five steps are built. Owner, 2026-12-30: classes, assignments, tuition
 payments, dorm assignments, for sites to come.
 
 ## What it is

@@ -57,6 +57,7 @@ class Menu
                 $item('classes', __('Classes'), '/admin/academy/classes', 'graduation'),
                 $item('learning', __('Terms'), '/admin/academy/terms', 'calendar'),
                 $item('money', __('Tuition'), '/admin/academy/tuition', 'graduation'),
+                $item('dorms', __('Dorms'), '/admin/academy/dorms', 'users'),
             ] : []],
             [__('People'), [
                 $item('users', __('Users'), '/admin/users', 'users'),
