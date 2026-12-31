@@ -1,5 +1,5 @@
 @if ($show($p['title']))<h2{{ $at('title') }}>{{ $p['title'] }}</h2>@endif
-<div class="cards grid cards-{{ $p['look'] }}">
+<div class="cards grid cards-{{ $p['look'] }} per-{{ $p['per'] ?? 'auto' }}">
     @foreach ($p['items'] as $i => $one)
         <div class="card">
             @if ($p['look'] === 'numbered')<span class="mark">{{ sprintf('%02d', $i + 1) }}</span>@elseif ($show($one['mark']))<span class="mark"{{ $at("items.$i.mark") }}>{{ $one['mark'] }}</span>@endif

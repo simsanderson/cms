@@ -18,6 +18,7 @@ function everyBlock(): array
     return [
         block('quote', ['text' => 'A saying', 'name' => 'Someone']),
         block('audio', ['url' => '/uploads/talk.mp3', 'title' => 'A talk']),
+        block('document', ['url' => '/uploads/letter.pdf', 'title' => 'A letter']),
         block('slideshow', ['items' => [['image' => '/banner.jpg', 'alt' => 'A banner', 'url' => '']]]),
         block('section', [], ['slots' => ['content' => [block('heading', ['text' => 'Inside a section'])]]]),
         block('columns', ['count' => '3'], ['slots' => ['col1' => [block('text', ['html' => '<p>First column</p>'])]]]),

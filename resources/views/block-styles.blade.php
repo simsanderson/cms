@@ -70,6 +70,11 @@
     .hero.pictured > div { align-self: center; padding: var(--space-6) var(--space-5); color: #fff; text-shadow: 0 1px 6px #000c; background: #00000073; border-radius: var(--corner-large); height: 100%; box-sizing: border-box; display: grid; align-content: center; }
     .hero h2 { margin: 0; font-size: var(--text-h1); }
     .cards { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+    .cards.per-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cards.per-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cards.per-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    @@media (max-width: 48rem) { .cards.per-2, .cards.per-3, .cards.per-4 { grid-template-columns: minmax(0, 1fr); } }
+    .pdf-pages { max-width: 56rem; margin-inline: auto; }
     .blk .card { margin: 0; padding: var(--space-4); border: 1px solid var(--color-line); border-radius: var(--corner-large); background: var(--color-surface); color: var(--color-text); }
     .blk .card img { display: block; width: 100%; border-radius: var(--corner-small); }
     .blk .card.person img { aspect-ratio: 1; object-fit: cover; }

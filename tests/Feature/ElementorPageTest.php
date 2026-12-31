@@ -57,3 +57,19 @@ test('hand-made players, buttons and card grids become blocks too', function () 
         ->and(array_column($inside[3]['props']['items'], 'url'))->toBe(['/1.pdf', '/2.pdf'])
         ->and($inside[4]['slots']['col1'][1]['props']['html'])->toContain('<a href="/b">B</a>');
 });
+
+test('a hand-made schedule with fold-outs loses nothing, and a lone PDF link is shown as the PDF', function () {
+    $html = box('aaa1',
+        widget('bbb1', 'html', '<style>.x{}</style><div class="ffs"><div class="hero"><h2>The Summit</h2><h3>At Home</h3><p>Colossians 3:14</p></div><h3>Schedule</h3><div class="grid"><div class="card"><h4>Thursday</h4><ul><li><span class="time">6:00 PM</span>Session A</li></ul></div><div class="card"><span class="label">A — Acceptance</span><h4>A Heart</h4><p>Why?</p></div></div><details><summary>Adults</summary><div class="inside"><h4>Acceptance</h4><p>Loving your family.</p></div></details><details><summary>Teens</summary><div><p>Fitting in.</p></div></details></div>')
+        .widget('bbb2', 'text-editor', '<p><a href="/uploads/letter.pdf">202610.pdf</a></p>')
+    );
+
+    $inside = Blocks::clean((new ElementorPage(fn (string $words) => $words, fn (string $url) => $url))->blocks($html))[0]['slots']['content'];
+
+    expect(array_column($inside, 'type'))->toBe(['heading', 'heading', 'cards', 'questions', 'document'])
+        ->and($inside[0]['props']['intro'])->toBe("At Home\nColossians 3:14")
+        ->and($inside[2]['props']['items'][0]['text'])->toBe('6:00 PM Session A')
+        ->and($inside[2]['props']['items'][1]['mark'])->toBe('A — Acceptance')
+        ->and($inside[3]['props']['items'])->toBe([['question' => 'Adults', 'answer' => "Acceptance\nLoving your family."], ['question' => 'Teens', 'answer' => 'Fitting in.']])
+        ->and($inside[4]['props']['url'])->toBe('/uploads/letter.pdf');
+});

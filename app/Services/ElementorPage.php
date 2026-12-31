@@ -239,6 +239,11 @@ class ElementorPage
             return [$this->block('audio', ['url' => ($this->here)($source), 'title' => $said->length ? $this->words($said->item(0)) : '', 'detail' => $said->length > 1 ? $this->words($said->item(1)) : ''])];
         }
 
+        // Parts that fold open: read it in order, so nothing tucked inside them is lost.
+        if ($find->query('.//details/summary', $container)->length) {
+            return $this->folded($container);
+        }
+
         if ($grid = $this->grid($container)) {
             return $grid;
         }
@@ -284,6 +289,74 @@ class ElementorPage
         return $this->writing($this->markup($container), $style);
     }
 
+    /** A hand-made piece with fold-outs: its headings, words and cards, and each fold-out as a question to open. */
+    private function folded(DOMElement $container): array
+    {
+        $find = new DOMXPath($container->ownerDocument);
+        $within = $find->query('.//details/summary/../..', $container)->item(0) ?? $container;
+        $blocks = [];
+
+        foreach (iterator_to_array($within->childNodes) as $part) {
+            if (! $part instanceof DOMElement || in_array($part->nodeName, ['style', 'script'], true)) {
+                continue;
+            }
+
+            if ($part->nodeName === 'details') {
+                $summary = $find->query('./summary', $part)->item(0);
+                $lines = [];
+
+                foreach ($find->query('.//h1|.//h2|.//h3|.//h4|.//h5|.//p|.//li|.//span[not(ancestor::p) and not(ancestor::li)]', $part) as $line) {
+                    $lines[] = $this->spaced($line);
+                }
+
+                $item = ['question' => $summary ? $this->words($summary) : '', 'answer' => implode("\n", array_filter($lines))];
+                $last = count($blocks) - 1;
+
+                if (($blocks[$last]['type'] ?? null) === 'questions') {
+                    $blocks[$last]['props']['items'][] = $item;
+                } else {
+                    $blocks[] = $this->block('questions', ['title' => '', 'items' => [$item]]);
+                }
+
+                continue;
+            }
+
+            if (preg_match('~^h[1-6]$~', $part->nodeName)) {
+                $blocks[] = $this->block('heading', ['text' => $this->words($part), 'level' => '3']);
+
+                continue;
+            }
+
+            if ($grid = $this->grid($part)) {
+                array_push($blocks, ...$grid);
+
+                continue;
+            }
+
+            $title = $find->query('.//h1|.//h2', $part)->item(0);
+
+            if ($title) {
+                $lines = array_map(fn (DOMElement $line) => $this->words($line), iterator_to_array($find->query('.//h3|.//h4|.//p', $part)));
+                $blocks[] = $this->block('heading', ['text' => $this->words($title), 'intro' => implode("\n", array_filter($lines)), 'level' => '2'], ['align' => 'center']);
+
+                continue;
+            }
+
+            array_push($blocks, ...$this->writing($part->ownerDocument->saveHTML($part), []));
+        }
+
+        return $blocks;
+    }
+
+    /** The words of a line whose pieces are set apart by style alone, such as a time before what happens then. */
+    private function spaced(DOMElement $element): string
+    {
+        $find = new DOMXPath($element->ownerDocument);
+        $pieces = array_map(fn ($node) => $node->textContent, iterator_to_array($find->query('.//text()', $element)));
+
+        return Str::squish(implode(' ', $pieces));
+    }
+
     /** Boxes set side by side by hand: cards, or columns when a box holds more than one link. */
     private function grid(DOMElement $container): array
     {
@@ -313,12 +386,18 @@ class ElementorPage
             $picture = $picture ? ($this->here)($picture->getAttribute('src')) : '';
             $icon = $find->query('.//*[contains(concat(normalize-space(@class), " "), "icon ")]', $one)->item(0);
             $icon = $icon && mb_strlen($this->words($icon)) <= 4 ? $this->words($icon) : '';
+            $label = $find->query('.//span[contains(concat(normalize-space(@class), " "), "label ")]', $one)->item(0);
+            $icon = $icon === '' && $label ? $this->words($label) : $icon;
             $link = $find->query('.//a', $one)->item(0);
             $lines = [];
 
             // Each line of the box, a link being a line of its own.
-            foreach ($find->query('.//p|.//a|.//span[not(ancestor::a) and not(ancestor::p)]', $one) as $line) {
-                $words = $this->words($line);
+            foreach ($find->query('.//p|.//a|.//li|.//span[not(ancestor::a) and not(ancestor::p) and not(ancestor::li)]', $one) as $line) {
+                if ($label && $line->isSameNode($label)) {
+                    continue;
+                }
+
+                $words = $line->nodeName === 'li' ? $this->spaced($line) : $this->words($line);
 
                 if ($words === '' || ($plain && $line->nodeName === 'a')) {
                     continue;
@@ -370,6 +449,11 @@ class ElementorPage
 
         if ($html !== '' && ! str_contains($html, '<')) {
             $html = '<p>'.$html.'</p>';
+        }
+
+        // A link to a PDF standing alone was the PDF shown on the page.
+        if (preg_match('~^(?:<p>\s*)?<a [^>]*href="([^"]+\.pdf)"[^>]*>[^<]*</a>(?:\s*</p>)?$~i', $html, $pdf)) {
+            return [$this->block('document', ['url' => html_entity_decode($pdf[1]), 'title' => ''])];
         }
 
         return $html === '' ? [] : [$this->block('text', ['html' => $html], $style)];
