@@ -100,6 +100,15 @@ class Event extends Model
         return $day->setTime($first->hour, $first->minute);
     }
 
+    /** The date as a list shows it, written the way the reader's language writes dates. */
+    public function span(object $one): string
+    {
+        $write = fn (CarbonImmutable $at) => $at->isoFormat('LL').($this->all_day ? '' : ', '.$at->translatedFormat('g:i a'));
+        $same = ! $one->end || $one->end->isSameDay($one->start);
+
+        return $write($one->start).($same ? '' : ' – '.$write($one->end));
+    }
+
     /** When one date of it is, in words, in the reader's language. */
     public function when(object $one): string
     {

@@ -28,7 +28,7 @@
                 @php($at = url('/events/'.$row->event->slug.($row->event->repeats ? '?date='.$row->one->date : '')))
                 <li>
                     <div>
-                    <p class="event-when">{{ $row->event->when($row->one) }}</p>
+                    <p class="event-when">{{ $row->event->span($row->one) }}</p>
                     <h3 class="event-title"><a href="{{ $at }}">{{ $row->event->shown('title') }}</a></h3>
                     @if ($row->event->place || $row->event->address)<p class="event-where">{{ implode(' · ', array_filter([$row->event->place, $row->event->address])) }}</p>@endif
                     @if ($row->event->shown('excerpt'))<p>{{ $row->event->shown('excerpt') }}</p>@endif
