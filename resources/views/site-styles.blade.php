@@ -155,6 +155,7 @@
         img.writer { max-width: 12rem; border-radius: var(--corner-small); }
         /* The calendar pages use the wide measure, with the picture beside the words. */
         main:has(.events-page), main:has(.event-page) { max-width: var(--width-wide); position: relative; padding: var(--space-6) clamp(var(--space-4), 4vw, 3.25rem); }
+        main:has(.events-page) .blk > .in, main:has(.event-page) .blk > .in { max-width: none; padding-inline: 0; }
         .events-bar { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--space-2); padding: var(--space-2); background: var(--color-surface); border: 1px solid var(--color-line); }
         .events-bar input[type=search] { flex: 1 1 14rem; min-width: 0; font: inherit; padding: var(--space-2) var(--space-3); border: 0; background: none; color: var(--color-text); }
         .events-bar button, .events-turn button { font: inherit; font-size: var(--text-tiny); text-transform: uppercase; letter-spacing: .05em; padding: var(--space-2) var(--space-5); border: 0; border-radius: var(--corner-small); background: var(--color-accent); color: var(--color-on-accent); cursor: pointer; }
@@ -164,7 +165,9 @@
         .events-turn .arrow[aria-disabled] { opacity: .35; }
         .events-turn .today { color: inherit; text-decoration: none; font-size: var(--text-tiny); padding: var(--space-1) var(--space-3); border: 1px solid var(--color-line); border-radius: var(--corner-small); }
         .events-turn details { position: relative; }
-        .events-turn summary { cursor: pointer; font-size: 1.75rem; font-weight: 300; }
+        .events-turn summary { list-style: none; cursor: pointer; font-size: 1.75rem; font-weight: 300; }
+        .events-turn summary::-webkit-details-marker { display: none; }
+        .events-turn summary::after { content: ""; display: inline-block; width: .5rem; height: .5rem; margin-inline-start: .6rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-3px) rotate(45deg); }
         .events-turn details form { position: absolute; z-index: 30; top: 100%; inset-inline-start: 0; display: grid; gap: var(--space-2); width: max-content; padding: var(--space-4); background: var(--color-surface); border: 1px solid var(--color-line); box-shadow: var(--shadow-raised); }
         .events-turn input { font: inherit; display: block; }
         .event-month { display: flex; align-items: center; gap: var(--space-4); font-family: inherit; font-weight: 400; font-size: var(--text-tiny); text-transform: uppercase; letter-spacing: .2em; color: var(--color-accent); margin-block: var(--space-6) var(--space-5); }
