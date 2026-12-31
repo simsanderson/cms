@@ -133,6 +133,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::post('/settings/mail', [SettingsController::class, 'saveMail']);
         Route::post('/settings/copy', [SettingsController::class, 'copy']);
         Route::post('/settings/migration', [\App\Http\Controllers\Admin\MigrationController::class, 'start']);
+        Route::post('/settings/migration/upload', [\App\Http\Controllers\Admin\MigrationController::class, 'upload']);
         Route::post('/settings/mail/test', [SettingsController::class, 'testMail']);
         Route::post('/settings/paypal', [SettingsController::class, 'savePayPal']);
         Route::post('/settings/paypal/check', [SettingsController::class, 'checkPayPal']);
@@ -159,6 +160,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::post('/orders/{id}/send', [OrdersController::class, 'send']);
         Route::post('/orders/{id}/cancel', [OrdersController::class, 'cancel']);
         Route::post('/orders/{id}/check', [OrdersController::class, 'check']);
+        Route::post('/orders/{id}/refund', [OrdersController::class, 'refund'])->middleware(['can:users', 'throttle:10,1']);
         Route::delete('/orders/{id}', [OrdersController::class, 'destroy']);
     });
     Route::middleware('can:store')->group(function () {

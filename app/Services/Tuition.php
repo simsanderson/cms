@@ -245,7 +245,7 @@ class Tuition
             $order->status === 'cancelled' && $plan !== null && $order->money_back !== 'all' => min($order->total, $plan->paid * $plan->amount),
             ! in_array($order->status, ['paid', 'sent'], true) => 0,
             $plan !== null && $order->capture === null => min($order->total, $plan->paid * $plan->amount),
-            default => $order->total,
+            default => max(0, $order->total - $order->refunded),
         };
         $line = ['user_id' => $order->user_id, 'source' => 'order:'.$order->id];
 

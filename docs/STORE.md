@@ -85,4 +85,4 @@ If a package is preferred: **Lunar core** is the one to take. It runs on our PHP
   there, because Pirate Ship does not publish what it asks for. **Not yet connected to a real Pirate Ship account.**
   A firewall or bot blocker must let "Pirate Ship WooCommerce Integration" through.
 - My account (`/account`, item 102) lists a signed-in buyer's downloads and orders, including those placed as a guest with
-  the same email, and is one press from the header. Not built: refunds from here.
+  the same email, and is one press from the header. Refunds from here: administrators, from the order screen.

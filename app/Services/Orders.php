@@ -179,6 +179,13 @@ class Orders
         $this->afterwards(fn () => $this->tellStaff($order, fn () => __('Part of order :number was refunded in PayPal', ['number' => $order->number()])));
     }
 
+    /** Told to the buyer when money is sent back and the order stands. */
+    public function refunded(Order $order, int $amount): void
+    {
+        $this->afterwards(fn () => $this->tellBuyer($order, fn () => __('Money from your order :number was sent back', ['number' => $order->number()]),
+            fn () => __(':amount is on its way back to you through PayPal.', ['amount' => $order->money($amount)])));
+    }
+
     /** Only where money had moved, or might have: an order never paid is just tidied away. */
     public function cancelled(Order $order): void
     {

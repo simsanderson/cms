@@ -9,6 +9,7 @@ use App\Services\Payments;
 use App\Support\Act;
 use App\Support\Countries;
 use App\Support\Field;
+use App\Support\Money;
 use App\Support\PirateShip;
 use App\Support\Notice;
 use Illuminate\Database\Eloquent\Builder;
@@ -121,7 +122,7 @@ class OrdersController extends ListController
         return [Act::go(__('Open'), "/admin/orders/{$order->id}")];
     }
 
-    public function show(int $id)
+    public function show(Request $request, int $id)
     {
         $order = Order::with('items')->findOrFail($id);
         $address = $order->address;
@@ -144,7 +145,8 @@ class OrdersController extends ListController
                 'shipping' => $order->shipping_name ? ['name' => $order->shipping_name, 'price' => $order->money($order->shipping)] : null,
                 'discount' => $order->discount ? ['name' => __('Code :code', ['code' => $order->code]), 'price' => '-'.$order->money($order->discount)] : null,
                 'tax' => $order->tax ? ['name' => $order->tax_name, 'price' => $order->money($order->tax)] : null,
-                'total' => $order->money($order->total), 'physical' => $order->shipped(), 'tracking' => $order->tracking ?? '',
+                'total' => $order->money($order->total), 'refunded' => $order->refunded ? $order->money($order->refunded) : null,
+                'refundable' => $request->user()->can('users') ? Money::typed(app(Payments::class)->refundable($order), $order->currency) : '0', 'physical' => $order->shipped(), 'tracking' => $order->tracking ?? '',
                 'link' => url("/order/{$order->token}"),
             ],
         ]);
@@ -213,6 +215,21 @@ class OrdersController extends ListController
         return back();
     }
 
+    /** Money sent back through PayPal. It cannot be undone, so only those who run the site may. */
+    public function refund(Request $request, int $id, Payments $payments)
+    {
+        $order = Order::findOrFail($id);
+        $data = $request->validate(['amount' => ['required', 'numeric', 'gt:0', 'max:1000000000']]);
+
+        if ($wrong = $payments->refund($order, Money::keep($data['amount'], $order->currency))) {
+            throw ValidationException::withMessages(['amount' => $wrong]);
+        }
+
+        Notice::success(__('PayPal is sending the money back'), __('The buyer is told by email.'));
+
+        return back();
+    }
+
     /** Asks PayPal where the money is: held, lost on the way, or given back. */
     public function check(int $id, Payments $payments)
     {
@@ -264,6 +281,6 @@ class OrdersController extends ListController
 
     protected function about(): ?string
     {
-        return __('Everything bought on the site. Open one to send or cancel it. Money is given back in PayPal.');
+        return __('Everything bought on the site. Open one to send, cancel or refund it.');
     }
 }

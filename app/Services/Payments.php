@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\Money;
 use App\Models\Order;
 use Illuminate\Support\Facades\Cache;
 use Throwable;
@@ -53,6 +54,69 @@ class Payments
             report($e);
 
             return 'unknown';
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /** Whether money from this order can be sent back from here: taken in one payment, with the keys now in use. */
+    public function refundable(Order $order): int
+    {
+        $taken = $order->capture !== null && $order->money_back !== 'all' && $order->status !== 'held' && $order->status !== 'waiting'
+            && $this->paypal->configured() && $order->live === $this->paypal->live();
+
+        return $taken ? max(0, $order->total - $order->refunded) : 0;
+    }
+
+    /** @return string|null what went wrong, to tell whoever asked; null when PayPal has sent it back */
+    public function refund(Order $order, int $amount): ?string
+    {
+        $lock = Cache::lock('order:'.$order->id, 60);
+
+        if (! $lock->get()) {
+            return __('A payment is being taken. Try again in a minute.');
+        }
+
+        try {
+            $order->refresh()->load('items');
+            $left = $this->refundable($order);
+
+            if ($amount < 1 || $amount > $left) {
+                return __('Give an amount up to :amount.', ['amount' => $order->money($left)]);
+            }
+
+            try {
+                // The same request again, such as after a lost answer, is not paid twice.
+                $answer = $this->paypal->refund($order->capture, Money::typed($amount, $order->currency), $order->currency, "refund-{$order->id}-{$order->refunded}-{$amount}");
+            } catch (Throwable $e) {
+                report($e);
+
+                return __('PayPal did not confirm the refund. Look at the payment in PayPal before trying again.');
+            }
+
+            if (! in_array($answer['status'] ?? null, ['COMPLETED', 'PENDING'], true)) {
+                return __('PayPal did not make the refund.');
+            }
+
+            $all = $amount === $left;
+            $order->forceFill(['refunded' => $order->refunded + $amount, 'money_back' => $all ? 'all' : 'part']);
+
+            if ($all && in_array($order->status, ['paid', 'sent'], true)) {
+                if ($order->status === 'paid') {
+                    $this->orders->giveStockBack($order);
+                }
+
+                $order->forceFill(['status' => 'cancelled'])->save();
+                $this->orders->cancelled($order);
+            } else {
+                $order->save();
+                $this->orders->refunded($order, $amount);
+            }
+
+            // What a student has paid follows what they still have paid.
+            app(Tuition::class)->post($order);
+
+            return null;
         } finally {
             $lock->release();
         }

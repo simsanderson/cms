@@ -50,7 +50,7 @@ type Props = {
     languageChoices: { added: Record<string, string>; site: string; available: Record<string, string> } | null;
     github: { saved: boolean; repository: string } | null;
     translator: { model: string } | null;
-    migration: { address: string; user: string; lines: string[]; left: string[]; running: boolean } | null;
+    migration: { address: string; user: string; lines: string[]; left: string[]; running: boolean; testSite: boolean; limit: number } | null;
     redirects: { list: string } | null;
     told: { people: { id: number; name: string }[]; kinds: Record<string, { notify: number[]; emails: string }> } | null;
     accounts: { registration: string; notify: number[]; emails: string; copies: string; people: { id: number; name: string }[]; questions: FieldRow[]; numbers: Numbers; messages: Record<string, string>; defaults: Record<string, string>; duplicates: { compare: string[]; ignore: string } } | null;
@@ -156,6 +156,40 @@ function RedirectsTab({ redirects }: { redirects: NonNullable<Props['redirects']
     );
 }
 
+function ImportFiles({ migration }: { migration: NonNullable<Props['migration']> }) {
+    const form = useForm<{ kind: string; file: File | null; plan: File | null; timezone: string; password: string }>({ kind: 'courses', file: null, plan: null, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, password: '' });
+    const errors = form.errors as Record<string, string>;
+    const kinds: [string, string, string][] = [
+        ['courses', __('Courses and students (Tutor LMS)'), __('The zip made by Tutor LMS, and the plan file that names the site, programs, levels and accounts.')],
+        ['history', __('Past form entries and lesson notes'), __('A zip holding plan.json and the exports it names.')],
+        ['payments', __('Payments (Paid Memberships Pro)'), __('The orders file exported there.')],
+        ['final', __('The last copy before switching'), __('A zip holding final.json and the exports it names.')],
+    ];
+    const kind = kinds.find(([key]) => key === form.data.kind) ?? kinds[0];
+
+    return (
+        <Card>
+            <form key={form.data.kind} className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/migration/upload', { preserveScroll: true, onSuccess: () => form.setData('password', '') }); }}>
+                <h3 className="font-semibold">{__('From export files')}</h3>
+                {!migration.testSite && <p className="border-destructive text-destructive rounded-md border p-3 text-sm"><Link className="underline" href="/admin/settings?tab=testsite">{__('Turn on "This is a test site" first (Settings, Test site).')}</Link></p>}
+                <Row label={__('What the files hold')} htmlFor="import-kind" help={kind[2]}>
+                    <select id="import-kind" className={boxed} value={form.data.kind} onChange={(e) => form.setData((data) => ({ ...data, kind: e.target.value, file: null, plan: null }))}>
+                        {kinds.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                    </select>
+                </Row>
+                <Row label={__('Export file')} htmlFor="import-file" help={__('Up to :size MB, the most this host takes.', { size: migration.limit })} error={errors.file}>
+                    <input id="import-file" type="file" required accept={form.data.kind === 'payments' ? '.csv' : '.zip'} onChange={(e) => form.setData('file', e.target.files?.[0] ?? null)} />
+                </Row>
+                {form.data.kind === 'courses' && <Row label={__('Plan file')} htmlFor="import-plan" error={errors.plan}><input id="import-plan" type="file" required accept=".json" onChange={(e) => form.setData('plan', e.target.files?.[0] ?? null)} /></Row>}
+                {form.data.kind === 'payments' && <Row label={__('Time zone of the old site')} htmlFor="import-zone" error={errors.timezone}><Input id="import-zone" value={form.data.timezone} onChange={(e) => form.setData('timezone', e.target.value.trim())} /></Row>}
+                {form.data.kind === 'final' && <Row label={__('Application password on the old site')} htmlFor="import-password" help={__('Made under that user’s profile there. It is used now and not kept.')} error={errors.password}><Input id="import-password" type="password" required value={form.data.password} onChange={(e) => form.setData('password', e.target.value)} autoComplete="new-password" /></Row>}
+                <p className="text-muted-foreground text-sm">{__('The files are removed from this site as soon as the import ends.')}</p>
+                <div><Button disabled={form.processing || migration.running || !migration.testSite}>{__('Bring it over')}</Button></div>
+            </form>
+        </Card>
+    );
+}
+
 function MigrationTab({ migration }: { migration: NonNullable<Props['migration']> }) {
     const form = useForm({ address: migration.address, user: migration.user, password: '', parts: ['media', 'pages', 'menus', 'posts'] as string[], numberField: '' });
     const errors = form.errors as Record<string, string>;
@@ -185,6 +219,7 @@ function MigrationTab({ migration }: { migration: NonNullable<Props['migration']
                     <div><Button disabled={form.processing || migration.running}>{__('Bring it over')}</Button></div>
                 </form>
             </Card>
+            <ImportFiles migration={migration} />
             {(migration.running || migration.lines.length > 0) && (
                 <Card>
                     <div aria-live="polite" className="grid gap-1 text-sm">

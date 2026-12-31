@@ -10,6 +10,7 @@ use App\Services\AiLog;
 use App\Services\Companion\Content;
 use App\Enums\Role;
 use App\Support\Told;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
 test('staff messages go to who the site chose, and to everyone who may where it chose nobody', function () {
@@ -71,4 +72,34 @@ test('what the AI only did is listed and cannot be taken back', function () {
     $change = AiChange::first();
     expect(AiLog::undo($change))->toBe(['undone' => 0, 'skipped' => 0]);
     $this->actingAs(person(Role::Owner))->get('/admin/ai-changes')->assertOk();
+});
+
+test('a refund goes through PayPal, in part and then in full, and never more than was taken', function () {
+    Setting::saveGroup('paypal', ['client_id' => 'id', 'secret' => 'shh', 'mode' => 'sandbox']);
+    Http::fake(['*/oauth2/token' => Http::response(['access_token' => 't', 'expires_in' => 3600]), '*/refund' => Http::response(['status' => 'COMPLETED'])]);
+    $order = App\Models\Order::forceCreate(['token' => str_repeat('a', 40), 'status' => 'paid', 'name' => 'Pat', 'email' => 'pat@example.com', 'currency' => 'USD', 'subtotal' => 1000, 'shipping' => 0, 'total' => 1000, 'capture' => 'CAP1', 'live' => false, 'language' => 'en']);
+    $admin = person(Role::Admin);
+
+    $this->actingAs($admin)->post("/admin/orders/{$order->id}/refund", ['amount' => '12.00'])->assertSessionHasErrors('amount');
+    $this->actingAs($admin)->post("/admin/orders/{$order->id}/refund", ['amount' => '4.00'])->assertSessionHasNoErrors();
+    expect($order->fresh()->only('refunded', 'money_back', 'status'))->toBe(['refunded' => 400, 'money_back' => 'part', 'status' => 'paid']);
+
+    $this->actingAs($admin)->post("/admin/orders/{$order->id}/refund", ['amount' => '6.00'])->assertSessionHasNoErrors();
+    expect($order->fresh()->only('refunded', 'money_back', 'status'))->toBe(['refunded' => 1000, 'money_back' => 'all', 'status' => 'cancelled']);
+
+    $this->actingAs(person(Role::Editor))->post("/admin/orders/{$order->id}/refund", ['amount' => '1.00'])->assertForbidden();
+});
+
+test('export files are imported only on a test site, and are removed afterwards', function () {
+    $file = fn () => Illuminate\Http\UploadedFile::fake()->createWithContent('orders.csv', "id,total,timestamp,status\n1,10,2026-01-01 10:00:00,success\n");
+    $this->withoutDefer();
+    $owner = person(Role::Owner);
+
+    $this->actingAs($owner)->post('/admin/settings/migration/upload', ['kind' => 'payments', 'file' => $file()])->assertSessionHasErrors('file');
+
+    Setting::saveGroup('copy', ['on' => true]);
+    $this->actingAs($owner)->post('/admin/settings/migration/upload', ['kind' => 'payments', 'file' => $file(), 'timezone' => 'UTC'])->assertRedirect()->assertSessionHasNoErrors();
+
+    expect(implode(' ', Setting::group('migration')['lines']))->toContain('added 1')
+        ->and(Illuminate\Support\Facades\File::directories(storage_path('app/imports')))->toBe([]);
 });

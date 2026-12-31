@@ -101,6 +101,14 @@ class PayPal
         return $this->client()->get($this->base().'/v2/payments/captures/'.rawurlencode($capture))->throw()->json();
     }
 
+    /** Gives back money taken, all of it or a part. Asking twice with the same $once gives it back once. */
+    public function refund(string $capture, string $amount, string $currency, string $once): array
+    {
+        return $this->client()->withHeaders(['PayPal-Request-Id' => $once, 'Prefer' => 'return=representation'])
+            ->post($this->base().'/v2/payments/captures/'.rawurlencode($capture).'/refund', ['amount' => ['value' => $amount, 'currency_code' => $currency]])
+            ->throw()->json();
+    }
+
     /** What subscriptions are sold under in PayPal's books. */
     public function createProduct(string $name): string
     {

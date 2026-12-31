@@ -272,10 +272,15 @@ Read this before starting work.
   - [x] 135c.5 What the AI does to people and orders is listed under AI changes too
   - [x] 135c.6 The AI can also work on assignments, tests, terms, classes, discount codes, member levels, groups and more settings; still not roles, payments, passwords or keys
   - [x] 135c.7 Course parts: lessons grouped under headings, in place of the part name written into each title
-  - [x] 135c.8 Bring a WordPress site over from the admin, for hosts with no command line (the parts read from the site itself; courses, history and payments still need their export files and the command line)
+  - [x] 135c.8 Bring a WordPress site over from the admin, for hosts with no command line (export files are uploaded there too: 135d.1)
   - [x] 135c.9 A sitemap, a description for each page and what is shown when a link is shared
   - [x] 135c.10 The orders screen no longer says an order can be refunded from it
   - [x] 135c.11 Old web addresses lead to the new pages: the means is built now; trying it waits for the switch (150)
+
+- [ ] 135d. Asked for before testing (owner, 2026-12-31):
+  - [x] 135d.1 Courses, past form entries and lesson notes, payments and ticks can be uploaded and imported from the admin
+  - [x] 135d.2 An order can be refunded from the order screen, in whole or in part, through PayPal
+  - [ ] 135d.3 Every database change and test runs on MySQL 8
 
 ### Testing by the owner (last, after all building, and after the first site is rebuilt: owner, 2026-12-28)
 - [ ] 136. Owner runs the setup wizard on a fresh test site
