@@ -797,14 +797,33 @@ function GitHubCard({ github }: { github: NonNullable<Props['github']> }) {
     );
 }
 
-function LanguagesTab({ choices, translator, github }: { choices: NonNullable<Props['languageChoices']>; translator: Props['translator']; github: Props['github'] }) {
+function AiTab({ translator }: { translator: NonNullable<Props['translator']> }) {
+    const service = useForm({ key: '', model: translator.model });
+
+    return (
+        <Card>
+            <LeaveGuard dirty={service.isDirty} />
+            <h2 className="font-bold">{__('Your AI key')}</h2>
+            <p className="text-muted-foreground text-sm">{__('One key from openrouter.ai switches on the companion, making pictures and machine translation. OpenRouter charges you for what is used.')}</p>
+            <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); service.post('/admin/settings/translator', { preserveScroll: true, onSuccess: () => service.setData('key', '') }); }}>
+                <Row label={__('OpenRouter key')} htmlFor="key" help={__('Leave empty to keep the saved key.')} error={service.errors.key}>
+                    <Input id="key" type="password" autoComplete="off" value={service.data.key} onChange={(e) => service.setData('key', e.target.value)} />
+                </Row>
+                <Row label={__('Model')} htmlFor="model" error={service.errors.model}>
+                    <Input id="model" required value={service.data.model} onChange={(e) => service.setData('model', e.target.value)} />
+                </Row>
+                <div><Button type="submit" disabled={service.processing}>{__('Save')}</Button></div>
+            </form>
+        </Card>
+    );
+}
+
+function LanguagesTab({ choices, github }: { choices: NonNullable<Props['languageChoices']>; github: Props['github'] }) {
     const [code, setCode] = useState('');
     const [removing, setRemoving] = useState<string | null>(null);
-    const service = useForm({ key: '', model: translator?.model ?? '' });
 
     return (
         <>
-            {translator && <LeaveGuard dirty={service.isDirty} />}
             <Card>
                 <p className="text-sm">{__('The wording itself is edited under Translations.')}</p>
                 <ul className="divide-y text-sm">
@@ -833,20 +852,6 @@ function LanguagesTab({ choices, translator, github }: { choices: NonNullable<Pr
                 <Confirm open={removing !== null} title={__('Remove language')} question={__('Its translations are kept, and come back if you add it again.')}
                     onClose={() => setRemoving(null)} onYes={() => router.delete('/admin/settings/languages/' + removing, { preserveScroll: true })} />
             </Card>
-            {translator && (
-                <Card>
-                    <h2 className="font-bold">{__('Translation service')}</h2>
-                    <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); service.post('/admin/settings/translator', { preserveScroll: true, onSuccess: () => service.setData('key', '') }); }}>
-                        <Row label={__('OpenRouter key')} htmlFor="key" help={__('Leave empty to keep the saved key.')} error={service.errors.key}>
-                            <Input id="key" type="password" autoComplete="off" value={service.data.key} onChange={(e) => service.setData('key', e.target.value)} />
-                        </Row>
-                        <Row label={__('Model')} htmlFor="model" error={service.errors.model}>
-                            <Input id="model" required value={service.data.model} onChange={(e) => service.setData('model', e.target.value)} />
-                        </Row>
-                        <div><Button type="submit" disabled={service.processing}>{__('Save')}</Button></div>
-                    </form>
-                </Card>
-            )}
             {github && <GitHubCard github={github} />}
         </>
     );
@@ -1141,6 +1146,7 @@ export default function Settings({ migration, redirects, told, academy, copy, se
         ['accounts', __('Accounts'), accounts !== null],
         ['payments', __('Payments'), paypal !== null],
         ['languages', __('Languages'), languageChoices !== null],
+        ['ai', __('AI'), translator !== null],
         ['migration', __('Bring a site over'), migration !== null],
         ['testsite', __('Test site'), mail !== null],
         ['updates', __('Updates'), updates !== null],
@@ -1150,7 +1156,7 @@ export default function Settings({ migration, redirects, told, academy, copy, se
 
     const groups: [string, string[]][] = [
         [__('Your site'), ['appearance', 'templates', 'icon', 'languages', 'redirects']],
-        [__('What the site does'), ['store', 'payments', 'certificates', 'academy', 'library', 'sermons', 'ads', 'newsletter', 'statistics']],
+        [__('What the site does'), ['ai', 'store', 'payments', 'certificates', 'academy', 'library', 'sermons', 'ads', 'newsletter', 'statistics']],
         [__('People and messages'), ['accounts', 'told', 'mail', 'notifications']],
         [__('System'), ['migration', 'testsite', 'updates']],
     ];
@@ -1209,7 +1215,8 @@ export default function Settings({ migration, redirects, told, academy, copy, se
             {current === 'migration' && migration && <MigrationTab migration={migration} />}
             {current === 'accounts' && accounts && <AccountsTab accounts={accounts} />}
             {current === 'payments' && paypal && <PaymentsTab paypal={paypal} />}
-            {current === 'languages' && languageChoices && <LanguagesTab github={github} choices={languageChoices} translator={translator} />}
+            {current === 'languages' && languageChoices && <LanguagesTab github={github} choices={languageChoices} />}
+                    {current === 'ai' && translator && <AiTab translator={translator} />}
             {current === 'updates' && updates && <UpdatesTab updates={updates} />}
                 </div>
             </div>

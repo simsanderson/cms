@@ -61,7 +61,7 @@ class PictureMaker
     public function make(string $words, string $shape, bool $icon, string $model): array
     {
         if (! self::ready()) {
-            throw new RuntimeException(__('Add your OpenRouter key first: Settings, Languages, Translation service.'));
+            throw new RuntimeException(__('The AI is not switched on yet. Add your OpenRouter key under Settings, AI.'));
         }
 
         $this->tidy();

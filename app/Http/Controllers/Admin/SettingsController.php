@@ -67,7 +67,7 @@ class SettingsController extends Controller
         $user = $request->user();
 
         return Inertia::render('settings', [
-            'tab' => (string) $request->query('tab', 'notifications'),
+            'tab' => (string) $request->query('tab', ''),
             'devices' => PushSubscription::where('user_id', $user->id)->count(),
             // Looked at once a day: a site moved or set up by hand may be showing its own folder.
             'exposed' => $user->can('owner') && ! app()->environment('local', 'testing')

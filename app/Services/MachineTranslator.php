@@ -74,7 +74,7 @@ class MachineTranslator
         $settings = Setting::group('translator');
 
         if (blank($settings['key'] ?? null)) {
-            throw new RuntimeException(__('Add your OpenRouter key first: Settings, Languages, Translation service.'));
+            throw new RuntimeException(__('The AI is not switched on yet. Add your OpenRouter key under Settings, AI.'));
         }
 
         $response = Http::withToken($settings['key'])->timeout(90)->post('https://openrouter.ai/api/v1/chat/completions', [

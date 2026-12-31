@@ -317,6 +317,11 @@ abstract class ContentController extends ListController
             return back();
         }
 
+        // Publish from the builder puts a page that was never public in front of people.
+        if ($request->boolean('publish')) {
+            $record->published = true;
+        }
+
         $record->draft = null;
         $record->blocks = $clean;
         $places = Blocks::words($clean);

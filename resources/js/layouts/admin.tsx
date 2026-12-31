@@ -1,5 +1,5 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { ChevronDown, Sparkles, ArrowRightLeft, PenLine, Calendar, Mic, Award, Video, BadgeCheck, Building2, CircleDot, ClipboardCheck, ClipboardList, File, Globe, GraduationCap, Home, Image, Inbox, Languages, Layers, Lock, Megaphone, Menu as MenuIcon, Newspaper, Settings, User, Users, Package, Receipt, Percent, Activity, BadgeDollarSign, BedDouble, Bot, CalendarClock, CalendarRange, CircleHelp, Library, Mail, Presentation, Repeat, Rss, Signature, UserCheck, UserPlus, Wallet } from 'lucide-react';
+import { ChevronDown, ExternalLink, Sparkles, ArrowRightLeft, PenLine, Calendar, Mic, Award, Video, BadgeCheck, Building2, CircleDot, ClipboardCheck, ClipboardList, File, Globe, GraduationCap, Home, Image, Inbox, Languages, Layers, Lock, Megaphone, Menu as MenuIcon, Newspaper, Settings, User, Users, Package, Receipt, Percent, Activity, BadgeDollarSign, BedDouble, Bot, CalendarClock, CalendarRange, CircleHelp, Library, Mail, Presentation, Repeat, Rss, Signature, UserCheck, UserPlus, Wallet } from 'lucide-react';
 import { useState } from 'react';
 import { CompanionButton } from '@/components/companion-button';
 import { Notices } from '@/components/notice';
@@ -92,6 +92,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                             </DropdownMenuContent>
                         </DropdownMenu>
                     )}
+                    <Button asChild variant="ghost" size="sm"><a href="/" target="_blank" rel="noopener" aria-label={__('View website')}><ExternalLink /> <span className="hidden sm:inline">{__('View website')}</span></a></Button>
                     <LanguageMenu />
                     <ThemeButton />
                     <DropdownMenu>

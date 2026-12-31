@@ -44,6 +44,8 @@ class Content
         'member_level' => [Models\MemberLevel::class, [], [], false],
         'group' => [Models\Group::class, [], [], false],
         'ad' => [Models\Ad::class, [], [], true],
+        // Written here as a draft. The owner chooses when it goes out.
+        'newsletter' => [Models\Newsletter::class, [], ['send_at', 'remote_id', 'sent_at'], false],
         'blog' => [Models\Blog::class, [], ['user_id'], false],
         'blog_entry' => [Models\BlogEntry::class, ['blog_id'], ['notify', 'pdf_id', 'image_id'], false],
         'saved_block' => [Models\SavedBlock::class, [], [], true],
@@ -61,7 +63,7 @@ class Content
     {
         $class = self::type($type)[0];
         $rows = $class::query()->when($only !== null, fn ($query) => $query->whereKey($only))->latest('id')->limit(400)->get()->map(fn (Model $one) => array_filter([
-            'id' => $one->id, 'title' => $one->title ?? $one->name ?? $one->label ?? $one->message ?? $one->code ?? null, 'slug' => $one->slug ?? null, 'published' => $one->published ?? null,
+            'id' => $one->id, 'title' => $one->title ?? $one->name ?? $one->label ?? $one->message ?? $one->code ?? $one->subject ?? null, 'slug' => $one->slug ?? null, 'published' => $one->published ?? null,
         ], fn ($value) => $value !== null));
 
         if (filled($search)) {
@@ -83,6 +85,10 @@ class Content
     {
         [$class] = self::type($type);
         $record = $id ? $class::findOrFail($id) : new $class;
+        if ($type === 'newsletter' && ($record->sent_at || $record->send_at)) {
+            throw new RuntimeException('That newsletter has been sent or is set to send, so it cannot be changed.');
+        }
+
         $unknown = array_diff(array_keys($values), self::fields()[$type]);
 
         if ($unknown !== []) {
@@ -94,6 +100,10 @@ class Content
         // A letter is dated today unless told otherwise.
         if ($type === 'blog_entry' && ! $record->exists) {
             $values += ['written_on' => Today::date()->toDateString()];
+        }
+
+        if ($type === 'newsletter' && ! $record->exists) {
+            $values += ['post_ids' => []];
         }
 
         if (isset($values['blocks'])) {
@@ -180,6 +190,11 @@ class Content
         $has = array_flip(self::fields()[$type]);
         $rules = array_filter($rules, fn (string $field) => isset($has[explode('.', $field)[0]]), ARRAY_FILTER_USE_KEY);
 
+        // A newsletter has a subject instead.
+        if ($type === 'newsletter') {
+            unset($rules['title']);
+        }
+
         foreach (['name' => ['page', 'post'], 'title' => ['menu_item', 'announcement', 'ad', 'form', 'saved_block']] as $field => $skip) {
             if (in_array($type, $skip, true)) {
                 unset($rules[$field]);
@@ -211,6 +226,8 @@ class Content
             'member_level' => ['name' => $need('string', 'max:80', 'unique:member_levels,name,'.($record->id ?? 'NULL')), 'rank' => $need('integer', 'min:0'),
                 'price' => ['nullable', 'integer', 'min:0'], 'months' => ['nullable', 'integer', 'min:1', 'max:600'], 'about' => ['nullable', 'string', 'max:1000'],
                 'library' => ['boolean'], 'library_months' => ['nullable', 'integer', 'min:0', 'max:600']],
+            'newsletter' => ['subject' => $need('string', 'max:200'), 'intro' => ['nullable', 'string', 'max:20000'],
+                'post_ids' => ['nullable', 'array', 'max:20'], 'post_ids.*' => ['integer', 'exists:posts,id'], 'ad_id' => ['nullable', 'exists:ads,id']],
             'group' => ['member_level_id' => ['nullable', 'exists:member_levels,id']],
             default => [],
         });

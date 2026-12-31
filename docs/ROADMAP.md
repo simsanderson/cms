@@ -287,6 +287,7 @@ Read this before starting work.
 - [x] 135g. Every menu page on the Hope test site looks like the old site at full width (owner, 2026-12-31) (members-only pages too; the account page keeps our own layout)
 - [x] 135h. The shop can open on category pictures, and sound recordings play in the site's colours (owner, 2026-12-31)
 - [x] 135i. The wallet card for a card printer is bank-card size (CR80), which an Evolis Badgy100 takes (owner, 2026-12-31)
+- [x] 135j. Admin walked through again for people not used to computers, and the AI companion reaching further: course applications, student questions, newsletter drafts (owner, 2026-12-31)
 
 ### Testing by the owner (last, after all building, and after the first site is rebuilt: owner, 2026-12-28)
 - [ ] 136. Owner runs the setup wizard on a fresh test site

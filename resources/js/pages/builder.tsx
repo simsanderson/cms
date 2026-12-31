@@ -216,7 +216,8 @@ export default function Builder({ title, path, view, published, drafted, blocks,
         <Top.Provider value={top}>
         <Forms.Provider value={forms}>
             <Head title={title} />
-            <div className="builder">
+            <div className="builder relative">
+                {content.length === 0 && <p className="bg-card text-muted-foreground pointer-events-none absolute start-1/2 top-1/2 z-10 w-72 -translate-x-1/2 rounded-lg border p-4 text-center text-sm shadow-sm">{__('This page is empty. Drag a block from the left onto it, or press Layouts above to start from a ready-made page.')}</p>}
                 <Puck
                     config={config}
                     data={start as any}
@@ -268,9 +269,9 @@ function HeaderActions() {
             {drafted && <span className="text-muted-foreground text-xs">{__('Unpublished draft')}</span>}
             {drafted && <Button type="button" variant="ghost" size="sm" onClick={discard}>{__('Discard draft')}</Button>}
             <Button type="button" variant="ghost" size="sm" onClick={() => setChoosing(true)}>{__('Layouts')}</Button>
-            <Button type="button" variant="ghost" size="sm" onClick={() => keep(selected ? 'block' : 'page')}>{selected ? __('Keep this block') : __('Keep this page')}</Button>
-            <Button type="button" variant="ghost" size="sm" onClick={admin}>{__('Admin')}</Button>
-            <Button type="button" variant="ghost" size="sm" onClick={back}>{template ? __('Back') : __('Details and history')}</Button>
+            <Button type="button" variant="ghost" size="sm" onClick={() => keep(selected ? 'block' : 'page')}>{selected ? __('Save this block for later') : __('Save as a layout')}</Button>
+            <Button type="button" variant="ghost" size="sm" onClick={admin}>{__('Dashboard')}</Button>
+            <Button type="button" variant="ghost" size="sm" onClick={back}>{template ? __('Back') : __('Settings and history')}</Button>
             {view && <Button asChild variant="outline" size="sm"><a href={drafted ? preview : view} target="_blank" rel="noopener">{__('View page')}</a></Button>}
             {published ? (
                 <>
@@ -278,7 +279,10 @@ function HeaderActions() {
                     <Button type="button" size="sm" disabled={(!changed && !drafted) || busy} onClick={() => save(true)}>{__('Publish')}</Button>
                 </>
             ) : (
-                <Button type="button" size="sm" disabled={!changed || busy} onClick={() => save(false)}>{__('Save')}</Button>
+                <>
+                    <Button type="button" variant="outline" size="sm" disabled={!changed || busy} onClick={() => save(false)}>{__('Save')}</Button>
+                    <Button type="button" size="sm" disabled={busy} onClick={() => save(true)}>{__('Publish')}</Button>
+                </>
             )}
             {choosing && <LibraryModal library={library} onClose={() => setChoosing(false)} onAdd={add} />}
             {keeping && <KeepModal kind={keeping.kind} blocks={keeping.blocks} onClose={() => setKeeping(null)} />}

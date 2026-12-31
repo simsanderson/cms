@@ -45,3 +45,31 @@ test('the owner has the companion on public pages and admin screens, and no one 
     $this->get('/admin/companion?panel=1&on=/shop')->assertOk();
     $this->actingAs(person(Role::Member))->get('/shop')->assertDontSee('companion-open', false);
 });
+
+test('applications and student questions are answered only on the owner saying yes', function () {
+    $owner = person(Role::Owner, twoStep: true);
+    $this->actingAs($owner);
+    $student = person(Role::Member);
+    $course = \App\Models\Course::create(['title' => 'Basics', 'slug' => 'basics', 'published' => true, 'approval' => true]);
+    $application = \App\Models\Application::create(['user_id' => $student->id, 'course_id' => $course->id, 'status' => 'waiting', 'note' => 'Please']);
+    $question = \App\Models\CourseQuestion::create(['course_id' => $course->id, 'user_id' => $student->id, 'name' => $student->name, 'body' => 'When?', 'staff' => false]);
+    $office = app(\App\Services\Companion\Office::class);
+
+    expect($office->read('list_applications', [])['applications'])->toHaveCount(1)
+        ->and($office->read('list_questions', [])['questions'])->toHaveCount(1);
+    $office->propose('approve_application', ['id' => $application->id]);
+    expect($application->fresh()->status)->toBe('waiting');
+    $office->carryOut('approve_application', ['id' => $application->id]);
+    $office->carryOut('answer_question', ['id' => $question->id, 'answer' => 'Monday']);
+    expect($application->fresh()->status)->toBe('approved')->and($question->fresh()->answered_at)->not->toBeNull();
+
+    $id = (new Tools)->run('save_content', ['type' => 'newsletter', 'values' => ['subject' => 'News']])['id'];
+    expect(\App\Models\Newsletter::find($id)->sent_at)->toBeNull();
+});
+
+test('publishing from the builder makes a draft page public', function () {
+    $this->actingAs(person(Role::Owner, twoStep: true));
+    $page = Page::create(['title' => 'New', 'slug' => 'new', 'blocks' => [], 'published' => false]);
+    $this->put("/admin/pages/{$page->id}/blocks", ['blocks' => [], 'publish' => true])->assertRedirect();
+    expect($page->fresh()->published)->toBeTrue();
+});

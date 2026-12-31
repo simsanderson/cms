@@ -96,7 +96,7 @@ export default function Companion({ ready, twoStep, model, conversations, conver
                 {talk && <Button type="button" variant="ghost" onClick={() => setRemoving(true)}>{__('Delete')}</Button>}
             </div>
 
-            {!ready && <p className="border-input rounded-md border p-3 text-sm"><Link className="underline" href="/admin/settings?tab=languages">{__('Add your OpenRouter key first: Settings, Languages, Translation service.')}</Link></p>}
+            {!ready && <p className="border-input rounded-md border p-3 text-sm"><Link className="underline" href="/admin/settings?tab=ai">{__('The AI is not switched on yet. Add your OpenRouter key under Settings, AI.')}</Link></p>}
             {!twoStep && <p className="border-input rounded-md border p-3 text-sm">{__('The companion can change your whole site, so turn on two-step sign-in first.')} <Link className="underline" href="/admin/profile">{__('Sign-in and security')}</Link></p>}
             {custom.off !== null && (
                 <div className="border-destructive grid gap-2 rounded-md border p-3 text-sm">
