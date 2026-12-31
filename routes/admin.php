@@ -327,6 +327,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::get('/events', [EventsController::class, 'index']);
         Route::get('/events/create', [EventsController::class, 'create']);
         Route::post('/events', [EventsController::class, 'store']);
+        Route::post('/events/heading', [EventsController::class, 'heading']);
         Route::get('/events/{id}/edit', [EventsController::class, 'edit'])->whereNumber('id');
         Route::put('/events/{id}', [EventsController::class, 'update'])->whereNumber('id');
         Route::delete('/events/{id}', [EventsController::class, 'destroy'])->whereNumber('id');

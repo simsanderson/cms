@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\Field;
+use App\Models\Setting;
 use App\Models\Event;
 use App\Models\EventSignup;
 use App\Models\Form;
@@ -61,7 +63,22 @@ class EventsController extends ListController
 
     protected function headerActions(): array
     {
-        return [Act::go(__('New event'), '/admin/events/create')];
+        $heading = Setting::group('events')['title'] ?? '';
+
+        return [
+            Act::form(__('Page heading'), '/admin/events/heading', [
+                Field::make('title', __('Heading on the events page'), help: __('Left empty, the page is headed Events.')),
+            ], ['title' => $heading], submit: __('Save')),
+            Act::go(__('New event'), '/admin/events/create'),
+        ];
+    }
+
+    public function heading(Request $request)
+    {
+        Setting::saveGroup('events', ['title' => trim((string) $request->validate(['title' => ['nullable', 'string', 'max:100']])['title'])]);
+        Notice::success(__('Saved'));
+
+        return back();
     }
 
     protected function actions(Model $event): array

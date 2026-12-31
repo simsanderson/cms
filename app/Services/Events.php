@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use Illuminate\Database\Eloquent\Builder;
+use Carbon\CarbonImmutable;
 use App\Mail\SiteNotice;
 use App\Models\Event;
 use App\Models\EventSignup;
@@ -23,20 +25,36 @@ class Events
      *
      * @return Collection<int, object{event: Event, one: object}>
      */
-    public function upcoming(?User $user, int $most = 60, int $each = 4): Collection
+    public function upcoming(?User $user, int $most = 60, int $each = 4, ?\DateTimeInterface $from = null): Collection
+    {
+        $from = CarbonImmutable::instance($from ?? now());
+
+        return $this->listed($user)
+            // Those over and done are not loaded at all.
+            ->where(fn ($query) => $query
+                ->where(fn ($query) => $query->whereNotNull('repeats')->where(fn ($query) => $query->whereNull('repeat_until')->orWhere('repeat_until', '>=', $from->subDay()->toDateString())))
+                ->orWhere('starts_at', '>=', $from->subDays(1))->orWhere('ends_at', '>=', $from->subDays(1)))
+            ->get()
+            ->flatMap(fn (Event $event) => array_map(fn (object $one) => (object) ['event' => $event, 'one' => $one], $event->occurrences($from, $event->repeats ? $each : 1)))
+            ->sortBy(fn (object $row) => $row->one->start->getTimestamp())->take($most)->values();
+    }
+
+/** Those that are over, the latest first. A repeating one shows the dates it has had this past year. */
+    public function past(?User $user, int $most = 40): Collection
+    {
+        return $this->listed($user)->where('starts_at', '<', now())->get()
+            ->flatMap(fn (Event $event) => array_map(fn (object $one) => (object) ['event' => $event, 'one' => $one],
+                array_filter($event->occurrences($event->repeats ? now()->subYear() : $event->starts_at, $event->repeats ? 60 : 1), fn (object $one) => ($one->end ?? $one->start)->isPast())))
+            ->sortByDesc(fn (object $row) => $row->one->start->getTimestamp())->take($most)->values();
+    }
+
+    private function listed(?User $user): Builder
     {
         $audience = new Audience($user);
         $allowed = array_values(array_filter(array_keys(Audience::options()), $audience->allows(...)));
 
         return Event::with('image')->where('published', true)
-            ->when(! $user?->role->editsContent(), fn ($query) => $query->whereIn('audience', $allowed))
-            // Those over and done are not loaded at all.
-            ->where(fn ($query) => $query
-                ->where(fn ($query) => $query->whereNotNull('repeats')->where(fn ($query) => $query->whereNull('repeat_until')->orWhere('repeat_until', '>=', now()->subDay()->toDateString())))
-                ->orWhere('starts_at', '>=', now()->subDays(1))->orWhere('ends_at', '>=', now()->subDays(1)))
-            ->get()
-            ->flatMap(fn (Event $event) => array_map(fn (object $one) => (object) ['event' => $event, 'one' => $one], $event->occurrences(now(), $event->repeats ? $each : 1)))
-            ->sortBy(fn (object $row) => $row->one->start->getTimestamp())->take($most)->values();
+            ->when(! $user?->role->editsContent(), fn ($query) => $query->whereIn('audience', $allowed));
     }
 
     /** Those signed up for a date still to come follow it, or hear that it is off. */

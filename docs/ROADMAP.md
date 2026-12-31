@@ -282,7 +282,7 @@ Read this before starting work.
   - [x] 135d.2 An order can be refunded from the order screen, in whole or in part, through PayPal
   - [x] 135d.3 Every database change and test runs on MySQL 8 (MySQL 8.4.11; one setup-wizard check is skipped there)
 
-- [ ] 135e. Event pages look like the old site: pictures, dates and addresses in the list, the form boxed with a button down to it (owner, 2026-12-31)
+- [x] 135e. Event pages look like the old site: pictures, dates and addresses in the list, the form boxed with a button down to it (owner, 2026-12-31) (rebuilt to the old full-width layout, with search, past events and a page heading)
 
 ### Testing by the owner (last, after all building, and after the first site is rebuilt: owner, 2026-12-28)
 - [ ] 136. Owner runs the setup wizard on a fresh test site

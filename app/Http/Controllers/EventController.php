@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Concerns\ReadsContent;
 use App\Models\Event;
 use App\Models\EventSignup;
+use App\Models\Setting;
+use App\Support\Own;
+use Carbon\CarbonImmutable;
 use App\Services\Events;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -18,7 +21,18 @@ class EventController extends Controller
 
     public function index(Request $request, Events $events)
     {
-        return view('events.index', ['rows' => $events->upcoming($request->user())]);
+        $past = $request->boolean('past');
+        $find = trim((string) $request->string('q')->limit(100, ''));
+        $from = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $request->string('from')) ? rescue(fn () => CarbonImmutable::parse((string) $request->string('from')), null, false) : null;
+        $rows = $past ? $events->past($request->user()) : $events->upcoming($request->user(), from: $from);
+
+        if ($find !== '') {
+            $rows = $rows->filter(fn (object $row) => Str::contains(implode(' ', [$row->event->shown('title'), $row->event->shown('excerpt'), $row->event->place, $row->event->address]), $find, true))->values();
+        }
+
+        $heading = Setting::group('events')['title'] ?? null;
+
+        return view('events.index', ['rows' => $rows, 'past' => $past, 'find' => $find, 'from' => $from, 'heading' => filled($heading) ? Own::t($heading) : __('Events')]);
     }
 
     public function show(Request $request, string $slug)

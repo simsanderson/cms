@@ -1,5 +1,6 @@
 <x-templated :edit="'/admin/events/'.$event->id.'/edit'" type="event" :title="$event->shown('title')">
-    <p><a href="{{ url('/events') }}">{{ __('All events') }}</a></p>
+    <div class="event-page">
+    <p class="all-events"><a href="{{ url('/events') }}">&#171; {{ __('All events') }}</a></p>
     @if (session('left'))<p class="sent" role="status">{{ __('Your sign-up is cancelled.') }}</p>@endif
     @php($registration = $chosen && $event->published && $event->form_id ? \App\Models\Form::where('open', true)->find($event->form_id) : null)
     @if ($chosen)
@@ -65,4 +66,5 @@
             </form>
         </div>
     @endif
+    </div>
 </x-templated>

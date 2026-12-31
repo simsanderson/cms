@@ -108,3 +108,15 @@ test('export files are imported only on a test site, and are removed afterwards'
     expect(implode(' ', Setting::group('migration')['lines']))->toContain('added 1')
         ->and(Illuminate\Support\Facades\File::allFiles(storage_path('app/imports'), true))->toBe([]);
 });
+
+test('the events page has its own heading, finds events and looks back', function () {
+    $make = fn (string $title, $at) => App\Models\Event::create(['title' => $title, 'slug' => Illuminate\Support\Str::slug($title), 'starts_at' => $at, 'timezone' => 'UTC', 'audience' => 'all', 'published' => true, 'party' => 1]);
+    $make('Summer Camp', now()->addMonth());
+    $make('Old Retreat', now()->subMonth());
+
+    $this->actingAs(person(Role::Admin))->post('/admin/events/heading', ['title' => 'Training Events'])->assertSessionHasNoErrors();
+
+    $this->get('/events')->assertSee('Training Events')->assertSee('Summer Camp')->assertDontSee('Old Retreat');
+    $this->get('/events?past=1')->assertSee('Old Retreat')->assertDontSee('Summer Camp');
+    $this->get('/events?q=nothing-here')->assertDontSee('Summer Camp')->assertSee('No events match that.');
+});
