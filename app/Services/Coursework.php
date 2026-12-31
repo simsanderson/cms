@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\OwnStudents;
 use App\Models\Submission;
 use App\Models\User;
 use App\Models\Work;
@@ -46,7 +47,8 @@ class Coursework
     public function tellMarkers(Submission $submission): void
     {
         $course = $submission->work->course;
-        $may = fn (User $user) => Gate::forUser($user)->allows('mark');
+        // Only those who can open it are told.
+        $may = fn (User $user) => Gate::forUser($user)->allows('mark') && (OwnStudents::for($user)?->has($course->id, $submission->user_id) ?? true);
         $chosen = User::whereIn('id', $course->markers ?? [])->get()->filter($may);
 
         if ($chosen->isEmpty()) {

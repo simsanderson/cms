@@ -73,3 +73,28 @@ test('a person can hold several jobs, and a member holds none', function () {
     expect(User::find($secretary->id)->also)->toBeNull();
     $this->actingAs(User::find($secretary->id))->get('/admin/orders')->assertForbidden();
 });
+
+test('a teacher sees the work and questions of their own students only', function () {
+    Setting::saveGroup('academy', ['on' => true]);
+    [$teacher, $editor] = [person(Role::Instructor), person(Role::Editor)];
+    [$mine, $other] = [person(Role::Member), person(Role::Member)];
+    $course = Course::create(['title' => 'Shared', 'slug' => 'shared', 'audience' => 'members', 'published' => true]);
+    $term = Term::create(['name' => 'Now', 'starts_on' => now()->subDay()->toDateString(), 'ends_on' => now()->addMonth()->toDateString()]);
+    $class = SchoolClass::create(['term_id' => $term->id, 'course_id' => $course->id, 'teachers' => [$teacher->id], 'published' => true]);
+    app(\App\Services\Academy::class)->register($class, $mine, byStaff: true);
+    $work = $course->works()->create(['kind' => 'assignment', 'title' => 'Essay', 'published' => true]);
+    [$ours, $theirs] = [$work->submissions()->create(['user_id' => $mine->id, 'status' => 'waiting']), $work->submissions()->create(['user_id' => $other->id, 'status' => 'waiting'])];
+    [$asked, $elsewhere] = collect([$mine, $other])->map(fn (User $one) => \App\Models\CourseQuestion::create(['course_id' => $course->id, 'user_id' => $one->id, 'name' => $one->name, 'body' => 'Why?']))->all();
+
+    $this->actingAs($teacher)->get("/admin/marking/{$ours->id}")->assertOk();
+    $this->actingAs($teacher)->get("/admin/marking/{$theirs->id}")->assertNotFound();
+    $this->actingAs($teacher)->put("/admin/marking/{$theirs->id}", ['status' => 'passed'])->assertNotFound();
+    $this->actingAs($teacher)->get("/admin/questions/{$asked->id}")->assertOk();
+    $this->actingAs($teacher)->get("/admin/questions/{$elsewhere->id}")->assertNotFound();
+    $this->actingAs($teacher)->delete("/admin/questions/{$elsewhere->id}")->assertNotFound();
+    $this->actingAs($editor)->get("/admin/marking/{$theirs->id}")->assertOk();
+
+    // A course that names them to grade it is theirs too.
+    $course->forceFill(['markers' => [$teacher->id]])->save();
+    $this->actingAs($teacher)->get("/admin/marking/{$theirs->id}")->assertOk();
+});

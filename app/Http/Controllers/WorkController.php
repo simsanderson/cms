@@ -100,7 +100,7 @@ class WorkController extends Controller
     /** What was handed in, for the one who did and those who mark it. */
     public function file(Request $request, Submission $submission)
     {
-        abort_unless($submission->user_id === $request->user()->id || Gate::allows('mark'), 404);
+        abort_unless($submission->user_id === $request->user()->id || (Gate::allows('mark') && (\App\Support\OwnStudents::for($request->user())?->has($submission->work->course_id, $submission->user_id) ?? true)), 404);
         abort_unless($submission->file && Storage::disk('local')->exists($submission->file), 404);
         $extension = pathinfo($submission->file, PATHINFO_EXTENSION);
         $name = (Str::slug(pathinfo($submission->file_name, PATHINFO_FILENAME)) ?: 'file').'.'.$extension;

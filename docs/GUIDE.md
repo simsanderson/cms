@@ -361,7 +361,8 @@ Staff roles, chosen under Users (Other jobs adds more than one):
 
 - Principal: courses and programs, applications, enrollments, classes, terms, grading, certificates, forms and announcements.
 - Secretary: applications, enrollments, classes and their lists, terms, transcripts, certificates, forms and announcements.
-- Teacher: their own classes (attendance, grades, lessons, tests), plus grading and students' questions.
+- Teacher: their own classes (attendance, grades, lessons, tests), and the grading and questions of the students in them,
+  or of a course that names them to grade it.
 - Bursar: orders, payment plans and library subscriptions.
 - Store manager: products, orders and discount codes.
 

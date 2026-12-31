@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\OwnStudents;
 use App\Models\Submission;
 use App\Services\Coursework;
 use App\Support\Act;
@@ -32,7 +33,7 @@ class MarkingController extends ListController
 
     protected function query(Request $request): Builder
     {
-        return Submission::query()->with(['user', 'work.course']);
+        return OwnStudents::submissions(Submission::query()->with(['user', 'work.course']), $request->user());
     }
 
     protected function searchMore(Builder $query, string $search): void
@@ -62,7 +63,7 @@ class MarkingController extends ListController
                 'options' => ['waiting' => __('Waiting to be graded'), 'done' => __('Graded')],
                 'apply' => fn ($query, string $value) => $value === 'waiting' ? $query->where('status', 'waiting') : $query->where('status', '!=', 'waiting')],
             'course' => ['label' => __('Course'),
-                'options' => Course::whereIn('id', Work::whereIn('id', Submission::select('work_id'))->select('course_id'))->orderBy('title')->pluck('title', 'id')->all(),
+                'options' => Course::whereIn('id', Work::whereIn('id', OwnStudents::submissions(Submission::query(), auth()->user())->select('work_id'))->select('course_id'))->orderBy('title')->pluck('title', 'id')->all(),
                 'apply' => fn ($query, string $value) => $query->whereHas('work', fn ($work) => $work->where('course_id', (int) $value))],
         ];
     }
@@ -74,7 +75,7 @@ class MarkingController extends ListController
 
     public function show(int $id)
     {
-        $one = Submission::with(['user', 'work.course'])->findOrFail($id);
+        $one = OwnStudents::submissions(Submission::with(['user', 'work.course']), auth()->user())->findOrFail($id);
 
         return Inertia::render('mark', [
             'title' => $one->work->title,
@@ -100,7 +101,7 @@ class MarkingController extends ListController
 
     public function update(Request $request, int $id, Coursework $coursework)
     {
-        $one = Submission::with(['user', 'work.course'])->findOrFail($id);
+        $one = OwnStudents::submissions(Submission::with(['user', 'work.course']), auth()->user())->findOrFail($id);
         $data = $request->validate([
             'status' => ['required', Rule::in(['passed', 'redo'])],
             'score' => ['nullable', 'integer', 'min:0', 'max:100'],

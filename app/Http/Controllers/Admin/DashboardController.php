@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\OwnStudents;
 use App\Http\Controllers\Controller;
 use App\Models\Application;
 use App\Models\CourseQuestion;
@@ -20,8 +21,8 @@ class DashboardController extends Controller
         $user = $request->user();
         $waiting = [
             ['learning', __('Applications to answer'), '/admin/applications', fn () => Application::where('status', 'waiting')->count()],
-            ['mark', __('Work to grade'), '/admin/marking', fn () => Submission::where('status', 'waiting')->count()],
-            ['mark', __('Questions to answer'), '/admin/questions', fn () => CourseQuestion::whereNull('parent_id')->whereNull('answered_at')->count()],
+            ['mark', __('Work to grade'), '/admin/marking', fn () => OwnStudents::submissions(Submission::where('status', 'waiting'), $user)->count()],
+            ['mark', __('Questions to answer'), '/admin/questions', fn () => OwnStudents::questions(CourseQuestion::whereNull('parent_id')->whereNull('answered_at'), $user)->count()],
             ['orders', __('Orders to send'), '/admin/orders?status=paid', fn () => Order::real()->with('items')->where('status', 'paid')->get()->filter->shipped()->count()],
             ['forms', __('New form entries'), '/admin/forms', fn () => FormEntry::whereNull('read_at')->count()],
             ['users', __('Accounts to approve'), '/admin/users?status=approval', fn () => User::where('pending', 'approval')->count()],

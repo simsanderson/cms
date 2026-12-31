@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\OwnStudents;
 use App\Http\Controllers\Concerns\OpensCourses;
 use App\Models\Course;
 use App\Models\CourseQuestion;
@@ -41,7 +42,8 @@ class CourseQuestionController extends Controller
         $root = $under ?? $said;
         $root->update(['answered_at' => null]);
 
-        $staff = User::all()->filter(fn (User $one) => $one->id !== $user->id && Gate::forUser($one)->allows('mark'));
+        $staff = User::all()->filter(fn (User $one) => $one->id !== $user->id && Gate::forUser($one)->allows('mark')
+            && (OwnStudents::for($one)?->has($course->id, $user->id) ?? true));
         $notifier->send($staff, fn () => __('A question about :course', ['course' => $course->title]),
             $user->name.': '.Str::limit($said->body, 500), url("/admin/questions/{$root->id}"), [], 'question');
 

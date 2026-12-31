@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\OwnStudents;
 use App\Models\CourseQuestion;
 use App\Services\Notifier;
 use App\Support\Act;
@@ -30,7 +31,7 @@ class QuestionsController extends ListController
 
     protected function query(Request $request): Builder
     {
-        return CourseQuestion::query()->with('course')->whereNull('parent_id');
+        return OwnStudents::questions(CourseQuestion::query()->with('course')->whereNull('parent_id'), $request->user());
     }
 
     protected function columns(): array
@@ -53,7 +54,7 @@ class QuestionsController extends ListController
                 'options' => ['waiting' => __('Waiting'), 'answered' => __('Answered')],
                 'apply' => fn ($query, string $value) => $value === 'waiting' ? $query->whereNull('answered_at') : $query->whereNotNull('answered_at')],
             'course' => ['label' => __('Course'),
-                'options' => Course::whereIn('id', CourseQuestion::select('course_id'))->orderBy('title')->pluck('title', 'id')->all(),
+                'options' => Course::whereIn('id', OwnStudents::questions(CourseQuestion::query(), auth()->user())->select('course_id'))->orderBy('title')->pluck('title', 'id')->all(),
                 'apply' => fn ($query, string $value) => $query->where('course_id', (int) $value)],
         ];
     }
@@ -68,7 +69,7 @@ class QuestionsController extends ListController
 
     public function show(int $id)
     {
-        $one = CourseQuestion::with(['course', 'lesson', 'user', 'replies'])->whereNull('parent_id')->findOrFail($id);
+        $one = OwnStudents::questions(CourseQuestion::with(['course', 'lesson', 'user', 'replies'])->whereNull('parent_id'), auth()->user())->findOrFail($id);
 
         return Inertia::render('question', [
             'title' => __('Question'),
@@ -85,7 +86,7 @@ class QuestionsController extends ListController
 
     public function answer(Request $request, int $id, Notifier $notifier)
     {
-        $one = CourseQuestion::with(['course', 'user'])->whereNull('parent_id')->findOrFail($id);
+        $one = OwnStudents::questions(CourseQuestion::with(['course', 'user'])->whereNull('parent_id'), $request->user())->findOrFail($id);
         $body = trim($request->validate(['answer' => ['required', 'string', 'max:5000']])['answer']);
 
         $one->replies()->create([
@@ -106,7 +107,7 @@ class QuestionsController extends ListController
 
     public function destroy(int $id)
     {
-        CourseQuestion::whereNull('parent_id')->findOrFail($id)->delete();
+        OwnStudents::questions(CourseQuestion::whereNull('parent_id'), auth()->user())->findOrFail($id)->delete();
         Notice::success(__('Deleted'));
 
         return redirect('/admin/questions');
