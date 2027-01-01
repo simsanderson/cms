@@ -28,7 +28,15 @@
             @if ($order->status !== 'waiting' && $order->tax)
                 <li><span class="cart-what">{{ \App\Support\Own::t($order->tax_name) }}</span> <span>{{ $order->money($order->tax) }}</span></li>
             @endif
+            @if ($order->status !== 'waiting' && $order->gift_amount)
+                <li><span class="cart-what">{{ __('Gift card') }}</span> <span>-{{ $order->money($order->gift_amount) }}</span></li>
+            @endif
         </ul>
+        @if ($order->open())
+            @foreach (\App\Models\GiftCard::where('order_id', $order->id)->where('void', false)->get() as $made)
+                <p class="sent">{{ __('Gift card code: :code (:amount)', ['code' => $made->code, 'amount' => $order->money($made->amount)]) }}</p>
+            @endforeach
+        @endif
         @if (\App\Services\Payments::unconfirmed($order))
             <p class="note">{{ __('We are still checking your last payment. Please do not pay again.') }}</p>
             <form method="post" action="{{ url('/order/'.$order->token.'/pay') }}">
@@ -36,7 +44,18 @@
                 <button type="submit">{{ __('Check my payment') }}</button>
             </form>
         @elseif ($order->status === 'waiting')
-            @php($free = $order->subtotal === $order->discount)
+            @php($left = fn (int $due) => $due - ($card ? min($card->balance, $due) : 0))
+            @php($free = $left($order->subtotal - $order->discount) === 0)
+            @if ($gifts)
+                <form method="post" action="{{ url('/order/'.$order->token.'/gift') }}">
+                    @csrf
+                    <label for="gift">{{ __('Gift card code') }}</label>
+                    <input id="gift" name="gift" maxlength="40" autocomplete="off" value="{{ $order->gift_code }}">
+                    @error('gift')<p class="errors" role="alert">{{ $message }}</p>@enderror
+                    @if ($card)<p class="sent" role="status">{{ __('This card has :amount on it. It is taken off what you pay.', ['amount' => $order->money($card->balance)]) }}</p>@endif
+                    <button type="submit">{{ __('Use gift card') }}</button>
+                </form>
+            @endif
             @if ($order->enrolls() && auth()->id() === $order->user_id)
                 <form method="post" action="{{ url('/order/'.$order->token.'/code') }}">
                     @csrf
@@ -53,13 +72,13 @@
                         <legend>{{ __('How should we send it?') }}</legend>
                         @foreach ($methods as $i => $method)
                             <label class="check"><input type="radio" name="method" value="{{ $method['name'] }}" @checked($i === 0)>
-                                {{ \App\Support\Own::t($method['name']) }} — {{ $order->money($method['price']) }} · @if ($tax = $order->taxWith($method['price'])){{ \App\Support\Own::t(\App\Support\Tax::name()) }} {{ $order->money($tax) }} · @endif{{ __('Total: :total', ['total' => $order->money($order->subtotal - $order->discount + $method['price'] + $tax)]) }}</label>
+                                {{ \App\Support\Own::t($method['name']) }} — {{ $order->money($method['price']) }} · @if ($tax = $order->taxWith($method['price'])){{ \App\Support\Own::t(\App\Support\Tax::name()) }} {{ $order->money($tax) }} · @endif{{ __('Total: :total', ['total' => $order->money($left($order->subtotal - $order->discount + $method['price'] + $tax))]) }}</label>
                         @endforeach
                     </fieldset>
                 @else
                     @php($tax = $order->taxWith(0))
                     @if ($tax)<p>{{ \App\Support\Own::t(\App\Support\Tax::name()) }}: {{ $order->money($tax) }}</p>@endif
-                    <p class="price">{{ __('Total: :total', ['total' => $order->money($order->subtotal - $order->discount + $tax)]) }}</p>
+                    <p class="price">{{ __('Total: :total', ['total' => $order->money($left($order->subtotal - $order->discount + $tax))]) }}</p>
                 @endif
                 @if ($free && ! $methods)
                     <button type="submit">{{ __('Finish, nothing to pay') }}</button>

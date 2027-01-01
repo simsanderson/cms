@@ -88,6 +88,31 @@ class AccountController extends Controller
         $coming = EventSignup::where(fn (Builder $query) => $query->where('user_id', $user->id)->orWhere('email', mb_strtolower($user->email)))
             ->where('starts_at', '>', now()->utc())->with('event')->orderBy('starts_at')->get();
 
-        return response()->view('account', compact('coming', 'library', 'subscriptions', 'hasVideos', 'memberships', 'canJoin', 'certificates', 'plans', 'applications', 'user', 'downloads', 'orders', 'courses', 'anyCourses', 'programs', 'work'))->header('Cache-Control', 'private, no-store');
+        $repeating = \App\Models\FormEntry::with('form')->where('user_id', $user->id)->where('recurring', 'active')->latest('id')->get();
+
+        return response()->view('account', compact('repeating', 'coming', 'library', 'subscriptions', 'hasVideos', 'memberships', 'canJoin', 'certificates', 'plans', 'applications', 'user', 'downloads', 'orders', 'courses', 'anyCourses', 'programs', 'work'))->header('Cache-Control', 'private, no-store');
+    }
+
+    /** Asked first, on a page of its own. */
+    public function repeating(Request $request, int $entry)
+    {
+        $entry = $this->theirs($request, $entry);
+
+        return response()->view('confirm-action', [
+            'heading' => __('Stop taking payments'),
+            'lines' => [\App\Support\Own::t($entry->form->name), $entry->payment['amount'].' '.$entry->payment['currency'].' '.$entry->every()],
+            'action' => url('/account/repeating/'.$entry->id), 'button' => __('Stop taking payments'),
+        ]);
+    }
+
+    public function stopRepeating(Request $request, int $entry, \App\Services\Recurring $recurring)
+    {
+        return redirect('/account')->with('repeating_said', $recurring->stop($this->theirs($request, $entry))
+            ? __('Stopped. No more will be taken.') : __('PayPal could not be asked') .'. '.__('Try again later.'));
+    }
+
+    private function theirs(Request $request, int $entry): \App\Models\FormEntry
+    {
+        return \App\Models\FormEntry::with('form')->where('user_id', $request->user()->id)->where('recurring', 'active')->findOrFail($entry);
     }
 }

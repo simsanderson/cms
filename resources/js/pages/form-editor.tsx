@@ -19,7 +19,7 @@ type Props = {
         group: { id: string; field: string };
         webhook: string;
         also: string;
-        payment: { on: boolean; type: string; amount: string; currency: string; description: string; later?: boolean };
+        payment: { on: boolean; type: string; amount: string; currency: string; description: string; later?: boolean; every?: string | null };
     };
     people: { id: number; name: string }[];
     manager: boolean;
@@ -207,6 +207,14 @@ export default function FormEditor({ title, id, record, people, manager, groups,
                                 <option value="count">{__('Added up from the numbers asked for')}</option>
                             </select>
                         </Row>
+                        <Row label={__('How often')} htmlFor="pay-every" help={__('A repeating payment is taken by PayPal until it is stopped, for memberships, retainers or monthly gifts.')}>
+                            <select id="pay-every" className={boxed} value={payment.every ?? ''} onChange={(e) => form.setData('payment', { ...payment, every: e.target.value })}>
+                                <option value="">{__('Once')}</option>
+                                <option value="month">{__('Every month')}</option>
+                                <option value="year">{__('Every year')}</option>
+                                <option value="ask">{__('The sender chooses: once, monthly or yearly')}</option>
+                            </select>
+                        </Row>
                         {payment.type === 'count' && <p className="text-muted-foreground text-sm">{__('Give a question the kind “Number” and a price for each. The total is what the numbers come to.')}</p>}
                         <div className="flex gap-2">
                             {payment.type !== 'count' && <Row label={payment.type === 'choose' ? __('Smallest amount') : __('Amount')} htmlFor="pay-amount" error={errors['payment.amount']}>
@@ -221,7 +229,7 @@ export default function FormEditor({ title, id, record, people, manager, groups,
                         <Row label={__('What the payment is for')} htmlFor="pay-description" help={__('Shown on PayPal.')}>
                             <Input id="pay-description" maxLength={127} value={payment.description ?? ''} onChange={(e) => form.setData('payment', { ...payment, description: e.target.value })} />
                         </Row>
-                        <Toggle label={__('Also offer paying later')} help={__('Such as at the door. The entry says what is owed.')} checked={!!payment.later} onChange={(later) => form.setData('payment', { ...payment, later })} />
+                        {!payment.every && <Toggle label={__('Also offer paying later')} help={__('Such as at the door. The entry says what is owed.')} checked={!!payment.later} onChange={(later) => form.setData('payment', { ...payment, later })} />}
                         <p className="text-muted-foreground text-sm">{__('With a payment, people are told and the sender answered only once the money arrives.')}</p>
                     </>
                 )}

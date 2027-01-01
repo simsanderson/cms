@@ -111,10 +111,15 @@ class Orders
                     }
                 }
 
+                if (! app(GiftCards::class)->take($order)) {
+                    throw new \UnderflowException;
+                }
+
                 $order->update(['stock_taken' => true]);
             });
         } catch (\UnderflowException) {
             $order->stock_taken = false;
+            $order->gift_taken = false;
 
             return false;
         }
@@ -137,6 +142,7 @@ class Orders
                 DiscountCode::where('code', $order->code)->where('uses', '>', 0)->decrement('uses');
             }
 
+            app(GiftCards::class)->giveBack($order);
             $order->update(['stock_taken' => false]);
         });
     }
@@ -231,7 +237,16 @@ class Orders
             $lines->push(Own::t($order->tax_name).' — '.$order->money($order->tax));
         }
 
+        if ($order->gift_amount) {
+            $lines->push(__('Gift card').' — -'.$order->money($order->gift_amount));
+        }
+
         $lines->push(__('Total: :total', ['total' => $order->money($order->total)]));
+
+        // The cards bought, for whoever is to have them.
+        foreach (\App\Models\GiftCard::where('order_id', $order->id)->where('void', false)->get() as $card) {
+            $lines->push(__('Gift card code: :code (:amount)', ['code' => $card->code, 'amount' => $order->money($card->amount)]));
+        }
 
         if ($plan = $order->plan()->first()) {
             $lines->push($plan->progress());

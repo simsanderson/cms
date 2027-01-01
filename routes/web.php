@@ -66,6 +66,15 @@ Route::get('/language/{code}', function (string $code) {
 
 // A member's own things; they have no admin.
 Route::get('/account', [AccountController::class, 'show'])->middleware('auth');
+Route::get('/book', [\App\Http\Controllers\AppointmentController::class, 'index']);
+Route::get('/book/cancel/{token}', [\App\Http\Controllers\AppointmentController::class, 'cancelling']);
+Route::post('/book/cancel/{token}', [\App\Http\Controllers\AppointmentController::class, 'cancel'])->middleware('throttle:10,1');
+Route::get('/book/{slug}', [\App\Http\Controllers\AppointmentController::class, 'show']);
+Route::post('/book/{slug}', [\App\Http\Controllers\AppointmentController::class, 'book'])->middleware('throttle:6,1');
+Route::post('/order/{token}/gift', [\App\Http\Controllers\CheckoutController::class, 'gift'])->middleware('throttle:10,1');
+Route::post('/shop/{slug}/review', [\App\Http\Controllers\ShopController::class, 'review'])->middleware(['auth', 'throttle:6,1']);
+Route::get('/account/repeating/{entry}', [AccountController::class, 'repeating'])->middleware('auth')->whereNumber('entry');
+Route::post('/account/repeating/{entry}', [AccountController::class, 'stopRepeating'])->middleware(['auth', 'throttle:10,1'])->whereNumber('entry');
 Route::post('/account/picture', [AccountPictureController::class, 'store'])->middleware(['auth', 'throttle:10,1']);
 Route::delete('/account/picture', [AccountPictureController::class, 'destroy'])->middleware('auth');
 

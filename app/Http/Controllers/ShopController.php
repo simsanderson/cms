@@ -4,6 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\ReadsContent;
 use App\Models\Product;
+use App\Models\ProductReview;
+use App\Models\User;
+use App\Services\Notifier;
+use Illuminate\Support\Facades\Gate;
 use App\Models\Setting;
 use App\Support\Audience;
 use Illuminate\Http\Request;
@@ -77,6 +81,25 @@ class ShopController extends Controller
         return $product->published && ($product->show_to_all || (new Audience(auth()->user()))->allows($product->audience))
             ? view('shop.show', ['product' => $product])
             : $this->refuse($product);
+    }
+
+    /** From someone who bought it; shown once staff have let it through. */
+    public function review(Request $request, string $slug, Notifier $notifier)
+    {
+        $product = Product::where('slug', $slug)->where('published', true)->firstOrFail();
+        $user = $request->user();
+        abort_unless(ProductReview::bought($user, $product), 403);
+        $data = $request->validate(['stars' => ['required', 'integer', 'min:1', 'max:5'], 'body' => ['nullable', 'string', 'max:2000']], [], ['stars' => __('Stars'), 'body' => __('Review')]);
+        $new = ! ProductReview::where('product_id', $product->id)->where('user_id', $user->id)->exists();
+        // Changed words are looked at again.
+        ProductReview::updateOrCreate(['product_id' => $product->id, 'user_id' => $user->id], ['stars' => $data['stars'], 'body' => $data['body'] ?? null, 'approved' => false]);
+
+        if ($new) {
+            $notifier->send(User::all()->filter(fn (User $staff) => Gate::forUser($staff)->allows('store')), fn () => __('A review is waiting'),
+                fn () => $product->title, url('/admin/reviews'), [], 'order');
+        }
+
+        return redirect('/shop/'.$product->slug)->with('reviewed', true)->withFragment('reviews');
     }
 
     /** What is for sale to whoever is looking. */

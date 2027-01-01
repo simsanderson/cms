@@ -48,7 +48,7 @@ class EventController extends Controller
         // Once it has begun it is too late to sign up.
         $open = array_values(array_filter($dates, fn (object $one) => $one->start->isFuture()));
         $taken = $event->signup && $event->capacity
-            ? $event->signups()->whereIn('starts_at', array_map(fn (object $one) => $one->start->utc(), $open))->get()->groupBy(fn (EventSignup $one) => $one->starts_at->getTimestamp())->map->sum('people')
+            ? $event->signups()->where('waiting', false)->whereIn('starts_at', array_map(fn (object $one) => $one->start->utc(), $open))->get()->groupBy(fn (EventSignup $one) => $one->starts_at->getTimestamp())->map->sum('people')
             : collect();
         $left = fn (object $one) => $event->capacity ? max(0, $event->capacity - ($taken[$one->start->getTimestamp()] ?? 0)) : null;
         $mine = $request->user() ? $event->signups()->where('user_id', $request->user()->id)->where('starts_at', '>', now()->utc())->orderBy('starts_at')->get() : collect();
@@ -88,17 +88,22 @@ class EventController extends Controller
         $email = mb_strtolower($user?->email ?? $data['email']);
 
         return Cache::lock('event:'.$event->id, 30)->block(10, function () use ($event, $one, $email, $user, $data, $back, $events) {
+            // Anyone already waiting who now fits goes first.
+            $events->moveUp($event);
+
             $signup = $event->signups()->where('email', $email)->where('starts_at', $one->start->utc())->first();
 
             // Asked again, they are only sent their confirmation again: no one else can change it.
             if (! $signup) {
-                if ($event->capacity && $event->signups()->where('starts_at', $one->start->utc())->sum('people') + $data['people'] > $event->capacity) {
+                // More than the whole event holds can never be let in.
+                if ($event->capacity && $data['people'] > $event->capacity) {
                     return $back->withErrors(['people' => __('There is not room for that many on this date.')])->withInput();
                 }
 
                 $signup = $event->signups()->create([
                     'user_id' => $user?->id, 'name' => $user?->name ?? $data['name'], 'email' => $email, 'people' => $data['people'],
                     'note' => $data['note'] ?? null, 'starts_at' => $one->start->utc(), 'language' => app()->getLocale(), 'token' => Str::random(40),
+                    'waiting' => $event->capacity && $events->taken($event, $one->start->utc()) + $data['people'] > $event->capacity,
                     // Too close for a reminder to add anything.
                     'reminded_at' => $one->start->lessThan(now()->addDay()) ? now() : null,
                 ]);
@@ -108,7 +113,7 @@ class EventController extends Controller
             // Sending the form again and again must not fill someone's inbox.
             RateLimiter::attempt('event-mail:'.sha1($event->id.$email), 3, fn () => $events->confirm($signup), 3600);
 
-            return $back->with('signed', true);
+            return $back->with('signed', $signup->waiting ? 'waiting' : true);
         });
     }
 
@@ -124,11 +129,12 @@ class EventController extends Controller
         ])->header('Referrer-Policy', 'no-referrer');
     }
 
-    public function leave(string $token)
+    public function leave(string $token, Events $events)
     {
         $signup = EventSignup::with('event')->where('token', $token)->firstOrFail();
         $slug = $signup->event->slug;
         $signup->delete();
+        $events->moveUp($signup->event);
 
         return redirect('/events/'.$slug)->with('left', true);
     }

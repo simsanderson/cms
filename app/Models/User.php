@@ -136,6 +136,9 @@ class User extends Authenticatable implements HasLocalePreference
             }
         });
         static::deleted(fn (User $user) => self::remember($user->number));
+        // Nothing goes on being taken from someone who has no account here to stop it from.
+        static::deleting(fn (User $user) => \App\Models\FormEntry::where('user_id', $user->id)->whereIn('recurring', ['pending', 'active'])->get()
+            ->each(fn (\App\Models\FormEntry $entry) => app(\App\Services\Recurring::class)->stop($entry)));
         static::deleted(function (User $user) {
             if ($user->avatar) {
                 Storage::disk('uploads')->delete($user->avatar);

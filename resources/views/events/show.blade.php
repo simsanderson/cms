@@ -38,10 +38,10 @@
     @if ($event->signup && $event->published && $open)
         <div class="form event-register" id="signup">
             <h2>{{ __('Sign up') }}</h2>
-            @if (session('signed'))<p class="sent" role="status">{{ __('You are signed up. A confirmation has been sent to you.') }}</p>@endif
+            @if (session('signed'))<p class="sent" role="status">{{ session('signed') === 'waiting' ? __('That date is full. You are on the waiting list, and we will tell you if a place opens.') : __('You are signed up. A confirmation has been sent to you.') }}</p>@endif
             @if ($errors->any())<p class="errors" role="alert">{{ $errors->first() }}</p>@endif
             @foreach ($mine as $one)
-                <p>{{ __('You are down for :date.', ['date' => $one->starts_at->copy()->setTimezone($event->timezone)->translatedFormat('l, j F')]) }} <a href="{{ url('/events/signup/'.$one->token) }}">{{ __('Cancel your sign-up') }}</a></p>
+                <p>{{ $one->waiting ? __('You are on the waiting list for :date.', ['date' => $one->starts_at->copy()->setTimezone($event->timezone)->translatedFormat('l, j F')]) : __('You are down for :date.', ['date' => $one->starts_at->copy()->setTimezone($event->timezone)->translatedFormat('l, j F')]) }} <a href="{{ url('/events/signup/'.$one->token) }}">{{ __('Cancel your sign-up') }}</a></p>
             @endforeach
             <form method="post" action="{{ url('/events/'.$event->slug.'/signup') }}">
                 @csrf
@@ -50,13 +50,13 @@
                     <label>{{ __('Date') }}
                         <select name="date">
                             @foreach ($open as $one)
-                                <option value="{{ $one->date }}" @selected(old('date', $chosen?->date) === $one->date)>{{ $one->start->translatedFormat('l, j F') }}@if ($left($one) !== null) · {{ $left($one) ? __('Places left: :count', ['count' => $left($one)]) : __('Full') }}@endif</option>
+                                <option value="{{ $one->date }}" @selected(old('date', $chosen?->date) === $one->date)>{{ $one->start->translatedFormat('l, j F') }}@if ($left($one) !== null) · {{ $left($one) ? __('Places left: :count', ['count' => $left($one)]) : __('Full: join the waiting list') }}@endif</option>
                             @endforeach
                         </select>
                     </label>
                 @else
                     <input type="hidden" name="date" value="{{ $open[0]->date }}">
-                    @if ($left($open[0]) !== null)<p class="note">{{ $left($open[0]) ? __('Places left: :count', ['count' => $left($open[0])]) : __('Full') }}</p>@endif
+                    @if ($left($open[0]) !== null)<p class="note">{{ $left($open[0]) ? __('Places left: :count', ['count' => $left($open[0])]) : __('Full: join the waiting list') }}</p>@endif
                 @endif
                 @guest
                     <label>{{ __('Name') }} <input type="text" name="name" value="{{ old('name') }}" required maxlength="150" autocomplete="name"></label>

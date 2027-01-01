@@ -53,7 +53,10 @@ test('a visitor signs up, is told, is reminded the day before, and can cancel', 
 
     $send()->assertRedirect()->assertSessionHas('signed');
     $send(['people' => 1])->assertSessionHas('signed');
-    $send(['email' => 'other@example.test'])->assertSessionHasErrors('people');
+    // Full now: they wait, and take no place.
+    $send(['email' => 'other@example.test'])->assertSessionHas('signed', 'waiting');
+    EventSignup::where('waiting', true)->sole()->delete();
+    $send(['email' => 'big@example.test', 'people' => 4])->assertSessionHasErrors('people');
     $send(['email' => 'bot@example.test', 'hp_web' => 'x']);
     $send(['date' => '2027-03-05'])->assertSessionHasErrors('date');
     expect(EventSignup::sole()->people)->toBe(2);

@@ -10,7 +10,7 @@ class FormEntry extends Model
 
     protected $fillable = ['answers', 'payment', 'order_id'];
 
-    protected $casts = ['answers' => 'array', 'read_at' => 'datetime', 'payment' => 'array'];
+    protected $casts = ['answers' => 'array', 'read_at' => 'datetime', 'payment' => 'array', 'checked_at' => 'datetime'];
 
     protected static function booted(): void
     {
@@ -56,8 +56,26 @@ class FormEntry extends Model
         return true;
     }
 
+    /** 'every month' or 'every year', for one PayPal takes again; null for a payment made once. */
+    public function every(): ?string
+    {
+        return match ($this->payment['every'] ?? null) {
+            'month' => __('every month'),
+            'year' => __('every year'),
+            default => null,
+        };
+    }
+
     public function paymentLabel(): ?string
     {
+        if ($this->recurring === 'ended') {
+            return __('Stopped');
+        }
+
+        if (! empty($this->payment['missed'])) {
+            return __('A payment was missed');
+        }
+
         return match ($this->payment['status'] ?? null) {
             null => null,
             'paid' => __('Paid'),

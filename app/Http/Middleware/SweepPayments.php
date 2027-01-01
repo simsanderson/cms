@@ -27,6 +27,8 @@ class SweepPayments
                     app(Payments::class)->sweep();
                     app(PaymentPlans::class)->sweep();
                     app(Subscriptions::class)->sweep();
+                    app(\App\Services\Recurring::class)->sweep();
+                    app(\App\Services\Appointments::class)->remind();
                     // Not a payment, but due the same way: reminders of tomorrow's events.
                     app(Events::class)->remind();
                     app(\App\Services\Tuition::class)->remind();

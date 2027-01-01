@@ -10,12 +10,13 @@ import { __ } from '@/lib/words';
 type Entry = {
     id: number; when: string; unread: boolean; answers: { label: string; value: string; url: string | null }[];
     standing: 'no' | 'invited' | 'in' | null;
-    payment: { amount: string; status: string; label: string; test: boolean } | null;
+    payment: { amount: string; status: string; label: string; test: boolean; every: string | null; stoppable: boolean } | null;
 };
 
 export default function FormEntries({ code, form, group, entries, page, lastPage }: { form: { id: number; name: string }; group: string | null; entries: Entry[]; page: number; lastPage: number; code: { label: string; copy: string } }) {
     const [joining, setJoining] = useState<number | null>(null);
     const [removing, setRemoving] = useState<number | null>(null);
+    const [stopping, setStopping] = useState<number | null>(null);
 
     return (
         <div className="grid max-w-2xl gap-4">
@@ -41,11 +42,13 @@ export default function FormEntries({ code, form, group, entries, page, lastPage
                     {entry.payment && (
                         <p className="flex flex-wrap items-center gap-2">
                             <strong>{entry.payment.amount}</strong>
+                            {entry.payment.every && <span>{entry.payment.every}</span>}
                             <Badge variant={entry.payment.status === 'paid' ? 'default' : 'outline'}>{entry.payment.label}</Badge>
                             {entry.payment.test && <Badge variant="secondary">{__('Test')}</Badge>}
                             {entry.payment.status !== 'paid' && (
                                 <Button variant="outline" size="sm" onClick={() => router.post(`/admin/forms/${form.id}/entries/${entry.id}/payment`, {}, { preserveScroll: true })}>{__('Ask PayPal')}</Button>
                             )}
+                            {entry.payment.stoppable && <Button variant="outline" size="sm" onClick={() => setStopping(entry.id)}>{__('Stop taking payments')}</Button>}
                         </p>
                     )}
                     <dl className="grid gap-2">
@@ -74,6 +77,8 @@ export default function FormEntries({ code, form, group, entries, page, lastPage
             <Pager page={page} lastPage={lastPage} />
             <Confirm open={joining !== null} title={__('Add the sender to a group')} question={__('Let them into :group? Someone with no account is emailed an invitation.', { group: group ?? '' })}
                 onClose={() => setJoining(null)} onYes={() => router.post(`/admin/forms/${form.id}/entries/${joining}/join`, {}, { preserveScroll: true })} />
+            <Confirm open={stopping !== null} danger title={__('Stop taking payments')} question={__('No more will be taken. This cannot be started again from here.')}
+                onClose={() => setStopping(null)} onYes={() => router.post(`/admin/forms/${form.id}/entries/${stopping}/stop`, {}, { preserveScroll: true })} />
             <Confirm open={removing !== null} danger title={__('Delete')} question={__('Delete this entry?')}
                 onClose={() => setRemoving(null)} onYes={() => router.delete(`/admin/forms/${form.id}/entries/${removing}`, { preserveScroll: true })} />
         </div>

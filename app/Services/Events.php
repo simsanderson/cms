@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Support\Audience;
 use Closure;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
@@ -110,17 +111,52 @@ class Events
         }
     }
 
-    public function confirm(EventSignup $signup): void
+    public function confirm(EventSignup $signup, bool $moved = false): void
     {
         $event = $signup->event;
         $at = $this->date($signup);
 
-        $this->tell($signup, fn () => __('You are signed up for “:what”', ['what' => $event->shown('title')]),
+        if ($signup->waiting) {
+            $this->tell($signup, fn () => __('You are on the waiting list for “:what”', ['what' => $event->shown('title')]),
+                fn () => implode("\n", array_filter([
+                    $event->when($at), $event->place,
+                    __('People: :count', ['count' => $signup->people]),
+                    __('We will tell you if a place opens. To leave the list, open the link.'),
+                ])), url('/events/signup/'.$signup->token));
+
+            return;
+        }
+
+        $this->tell($signup, fn () => $moved ? __('A place has opened at “:what”', ['what' => $event->shown('title')]) : __('You are signed up for “:what”', ['what' => $event->shown('title')]),
             fn () => implode("\n", array_filter([
                 $event->when($at), $event->place, $event->address,
                 __('People: :count', ['count' => $signup->people]),
                 __('If you cannot come, open the link to cancel.'),
             ])), url('/events/signup/'.$signup->token));
+    }
+
+    /** People taken, and so not open, on one date. Those waiting take none. */
+    public function taken(Event $event, \DateTimeInterface $start): int
+    {
+        return (int) $event->signups()->where('starts_at', $start)->where('waiting', false)->sum('people');
+    }
+
+    /** Moves those waiting into any places now free, the longest waiting first. */
+    public function moveUp(Event $event): void
+    {
+        Cache::lock('event-list:'.$event->id, 30)->block(10, function () use ($event) {
+            $waiting = $event->signups()->where('waiting', true)->where('starts_at', '>', now()->utc())->orderBy('id')->get();
+
+            foreach ($waiting as $signup) {
+                if ($event->capacity && $this->taken($event, $signup->starts_at) + $signup->people > $event->capacity) {
+                    continue;
+                }
+
+                $signup->update(['waiting' => false, 'reminded_at' => $signup->starts_at->lessThan(now()->addDay()) ? now() : null]);
+                $signup->setRelation('event', $event);
+                $this->confirm($signup, true);
+            }
+        });
     }
 
     public function tellStaff(EventSignup $signup): void
@@ -133,7 +169,7 @@ class Events
             return;
         }
 
-        $this->notifier->send($chosen, fn () => __('Someone signed up for an event'),
+        $this->notifier->send($chosen, fn () => $signup->waiting ? __('Someone joined the waiting list for an event') : __('Someone signed up for an event'),
             fn () => $event->title."\n".$event->when($this->date($signup))."\n".$signup->name.' <'.$signup->email.'> ('.$signup->people.')'.($signup->note ? "\n".$signup->note : ''),
             url("/admin/events/{$event->id}/signups"), $addresses, 'event-signup');
     }
@@ -151,7 +187,7 @@ class Events
     /** The day before, a few at a time as visits come in: no scheduled task is needed on the host. */
     public function remind(): void
     {
-        $due = EventSignup::with(['event', 'user'])->whereNull('reminded_at')
+        $due = EventSignup::with(['event', 'user'])->whereNull('reminded_at')->where('waiting', false)
             ->whereBetween('starts_at', [now()->utc(), now()->utc()->addDay()])
             ->whereHas('event', fn ($query) => $query->where('published', true))->limit(20)->get();
 

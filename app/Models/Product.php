@@ -20,7 +20,7 @@ class Product extends Model
 
     use HasMainImage, HasTranslations, Searchable;
 
-    public const KINDS = ['physical', 'download'];
+    public const KINDS = ['physical', 'download', 'giftcard'];
 
     protected $fillable = ['library', 'library_months', 'audience', 'show_to_all', 'title', 'slug', 'category', 'also', 'excerpt', 'body', 'kind', 'price', 'was_price', 'sku', 'stock', 'image_id', 'pictures', 'file_id', 'published', 'taxable', 'weight', 'media_mail', 'ship_class'];
 

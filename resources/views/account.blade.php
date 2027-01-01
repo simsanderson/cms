@@ -67,6 +67,21 @@
             @if ($canJoin)<p><a href="{{ url('/membership') }}">{{ $memberships->isEmpty() ? __('See memberships') : __('Renew or change') }}</a></p>@endif
             </section>
         @endif
+        @if ($repeating->isNotEmpty() || session('repeating_said'))
+            <section class="card-box">
+            <h2>{{ __('Repeating payments') }}</h2>
+            @if (session('repeating_said'))<p class="sent" role="status">{{ session('repeating_said') }}</p>@endif
+            <ul class="cart">
+                @foreach ($repeating as $one)
+                    <li>
+                        <span class="cart-what">{{ \App\Support\Own::t($one->form->name) }}</span>
+                        <span>{{ $one->payment['amount'] }} {{ $one->payment['currency'] }} {{ $one->every() }}</span>
+                        <a href="{{ url('/account/repeating/'.$one->id) }}">{{ __('Stop taking payments') }}</a>
+                    </li>
+                @endforeach
+            </ul>
+            </section>
+        @endif
         @if ($coming->isNotEmpty())
             <section class="card-box">
             <h2>{{ __('My events') }}</h2>
@@ -74,7 +89,7 @@
                 @foreach ($coming as $one)
                     <li>
                         <span class="cart-what"><a href="{{ url('/events/'.$one->event->slug) }}">{{ $one->event->shown('title') }}</a></span>
-                        <span>{{ $one->starts_at->copy()->setTimezone($one->event->timezone)->translatedFormat('j F Y') }}</span>
+                        <span>{{ $one->starts_at->copy()->setTimezone($one->event->timezone)->translatedFormat('j F Y') }}@if ($one->waiting) · {{ __('On the waiting list') }}@endif</span>
                         <a href="{{ url('/events/signup/'.$one->token) }}">{{ __('Cancel your sign-up') }}</a>
                     </li>
                 @endforeach

@@ -32,6 +32,7 @@ class Menu
             ]],
             [__('Reaching people'), [
                 $item('forms', __('Forms'), '/admin/forms', 'inbox'),
+                $item('forms', __('Appointments'), '/admin/appointments', 'booking'),
                 $item('forms', __('Announcements'), '/admin/announcements', 'megaphone'),
                 $item('content', __('Newsletters'), '/admin/newsletters', 'mail'),
                 $item('content', __('Ads'), '/admin/ads', 'ad'),
@@ -40,6 +41,8 @@ class Menu
                 $item('orders', __('Orders'), '/admin/orders', 'receipt'),
                 $item('store', __('Products'), '/admin/products', 'package'),
                 $item('store', __('Discount codes'), '/admin/discounts', 'percent'),
+                $item('store', __('Gift cards'), '/admin/gift-cards', 'gift'),
+                $item('store', __('Reviews'), '/admin/reviews', 'star'),
             ]],
             [__('Learning'), [
                 $item('learning', __('Applications'), '/admin/applications', 'applicant'),

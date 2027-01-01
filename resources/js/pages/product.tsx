@@ -187,6 +187,7 @@ export default function ProductEditor({ title, id, currency, view, source, machi
                 <Row label={__('Type')} htmlFor="kind" error={errors.kind}>
                     <select id="kind" className={boxed} value={form.data.kind} onChange={(e) => form.setData('kind', e.target.value)}>
                         <option value="physical">{__('Something to send')}</option>
+                        <option value="giftcard">{__('A gift card')}</option>
                         <option value="download">{__('A file to download')}</option>
                     </select>
                 </Row>

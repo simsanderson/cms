@@ -44,7 +44,7 @@ class EventsController extends ListController
 
     protected function query(Request $request): Builder
     {
-        return Event::query()->withSum(['signups as coming' => fn ($query) => $query->where('starts_at', '>', now()->utc())], 'people');
+        return Event::query()->withSum(['signups as coming' => fn ($query) => $query->where('starts_at', '>', now()->utc())->where('waiting', false)], 'people');
     }
 
     protected function columns(): array
@@ -106,13 +106,14 @@ class EventsController extends ListController
 
         return Inertia::render('list', [
             'title' => __('Signed up: :name', ['name' => $event->title]),
-            'columns' => collect(['date' => __('Date'), 'name' => __('Name'), 'email' => __('Email'), 'people' => __('People'), 'note' => __('Note')])
+            'columns' => collect(['date' => __('Date'), 'name' => __('Name'), 'email' => __('Email'), 'people' => __('People'), 'place' => __('Place'), 'note' => __('Note')])
                 ->map(fn ($label, $key) => ['key' => $key, 'label' => $label, 'sortable' => false])->values(),
             'rows' => collect($found->items())->map(fn (EventSignup $one) => [
                 'id' => $one->id,
                 'cells' => [
                     'date' => $one->starts_at->copy()->setTimezone($event->timezone)->translatedFormat('j M Y'), 'name' => $one->name,
                     'email' => $one->email, 'people' => (string) $one->people, 'note' => $one->note,
+                    'place' => $one->waiting ? __('Waiting list') : __('Signed up'),
                 ],
                 'actions' => [Act::send(__('Remove'), "/admin/events/{$event->id}/signups/{$one->id}", 'delete', __('Remove :name? They are not told.', ['name' => $one->name]), true)],
             ]),
@@ -125,10 +126,10 @@ class EventsController extends ListController
     {
         $event = Event::findOrFail($id);
         $rows = $event->signups()->orderByDesc('starts_at')->orderBy('name')->get()->map(fn (EventSignup $one) => [
-            $one->starts_at->copy()->setTimezone($event->timezone)->format('Y-m-d'), $one->name, $one->email, $one->people, $one->note,
+            $one->starts_at->copy()->setTimezone($event->timezone)->format('Y-m-d'), $one->name, $one->email, $one->people, $one->note, $one->waiting ? __('Waiting list') : __('Signed up'),
         ]);
 
-        return Csv::download("{$event->slug}-signups.csv", [__('Date'), __('Name'), __('Email'), __('People'), __('Note')], $rows);
+        return Csv::download("{$event->slug}-signups.csv", [__('Date'), __('Name'), __('Email'), __('People'), __('Note'), __('Place')], $rows);
     }
 
     public function copy(int $id)
@@ -149,9 +150,10 @@ class EventsController extends ListController
         return redirect("/admin/events/{$copy->id}/edit");
     }
 
-    public function remove(int $id, int $signup)
+    public function remove(int $id, int $signup, Events $events)
     {
         EventSignup::where('event_id', $id)->findOrFail($signup)->delete();
+        $events->moveUp(Event::findOrFail($id));
         Notice::success(__('Removed'));
 
         return back();
@@ -293,6 +295,9 @@ class EventsController extends ListController
         }
 
         Notice::success(__('Saved'));
+
+        // More places may open some to those waiting.
+        $events->moveUp($event);
 
         return $event;
     }

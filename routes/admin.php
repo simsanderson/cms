@@ -183,6 +183,12 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::post('/products/front', [ProductsController::class, 'front']);
         Route::post('/products/send-all', [ProductsController::class, 'sendAll'])->middleware('can:sites');
         Route::post('/products/{id}/send', [ProductsController::class, 'send'])->middleware('can:sites');
+        Route::get('/gift-cards', [\App\Http\Controllers\Admin\GiftCardsController::class, 'index']);
+        Route::post('/gift-cards', [\App\Http\Controllers\Admin\GiftCardsController::class, 'store']);
+        Route::post('/gift-cards/{id}', [\App\Http\Controllers\Admin\GiftCardsController::class, 'turn'])->whereNumber('id');
+        Route::get('/reviews', [\App\Http\Controllers\Admin\ReviewsController::class, 'index']);
+        Route::post('/reviews/{id}', [\App\Http\Controllers\Admin\ReviewsController::class, 'turn'])->whereNumber('id');
+        Route::delete('/reviews/{id}', [\App\Http\Controllers\Admin\ReviewsController::class, 'destroy'])->whereNumber('id');
         Route::resource('discounts', DiscountsController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['discounts' => 'id']);
         Route::resource('products', ProductsController::class)->except('show')->parameters(['products' => 'id']);
         Route::get('/products/{id}/history', [HistoryController::class, 'index'])->whereNumber('id');
@@ -307,11 +313,15 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::post('/lessons/{id}/history/{revision}', [HistoryController::class, 'restore'])->whereNumber(['id', 'revision']);
     });
     Route::middleware('can:forms')->group(function () {
+        Route::get('/appointments', [\App\Http\Controllers\Admin\AppointmentsController::class, 'index']);
+        Route::delete('/appointments/{id}', [\App\Http\Controllers\Admin\AppointmentsController::class, 'destroy'])->whereNumber('id');
+        Route::resource('appointment-types', \App\Http\Controllers\Admin\AppointmentTypesController::class)->only('index', 'store', 'update', 'destroy')->parameters(['appointment-types' => 'id']);
         Route::resource('forms', FormsController::class)->except('show')->parameters(['forms' => 'id']);
         Route::get('/forms/{id}/entries', [FormsController::class, 'entries']);
         Route::get('/forms/{id}/export', [FormsController::class, 'export']);
         Route::get('/forms/{id}/entries/{entry}/files/{key}', [FormsController::class, 'file']);
         Route::post('/forms/{id}/entries/{entry}/payment', [FormsController::class, 'checkPayment']);
+        Route::post('/forms/{id}/entries/{entry}/stop', [FormsController::class, 'stopPayment']);
         Route::delete('/forms/{id}/entries/{entry}', [FormsController::class, 'deleteEntry']);
         Route::post('/forms/{id}/entries/{entry}/join', [FormsController::class, 'join'])->middleware(['can:users', 'throttle:30,1']);
         Route::resource('announcements', AnnouncementsController::class)->only('index', 'store', 'update', 'destroy')->parameters(['announcements' => 'id']);

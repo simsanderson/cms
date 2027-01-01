@@ -36,6 +36,20 @@
                     <p><strong>{{ __('Amount') }}: {{ $money['amount'] }} {{ $money['currency'] }}</strong></p>
                 @endif
                 @php($online = app(\App\Services\PayPal::class)->configured())
+                @php($every = $money['every'] ?? null)
+                @if ($every === 'ask' && $online)
+                    <fieldset>
+                        <legend>{{ __('How often') }}</legend>
+                        @foreach (['' => __('Once'), 'month' => __('Every month'), 'year' => __('Every year')] as $value => $label)
+                            <label class="check"><input type="radio" name="every" value="{{ $value }}" @checked(($mine ? old('every', '') : '') === $value)> {{ $label }}</label>
+                        @endforeach
+                    </fieldset>
+                @elseif (in_array($every, ['month', 'year'], true))
+                    <p class="note"><strong>{{ $every === 'month' ? __('Taken every month') : __('Taken every year') }}.</strong></p>
+                @endif
+                @if ($every)
+                    <p class="note">{{ __('A repeating payment can be stopped at any time in your PayPal account, or under My account if you are signed in.') }}</p>
+                @endif
                 @if (! empty($money['later']) && $online)
                     <label class="check"><input type="radio" name="when" value="now" @checked(! $mine || old('when') !== 'later')> {{ __('Pay now with PayPal') }}</label>
                     <label class="check"><input type="radio" name="when" value="later" @checked($mine && old('when') === 'later')> {{ __('Pay later') }}</label>

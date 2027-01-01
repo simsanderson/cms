@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Cache;
 use App\Models\Form;
 use App\Services\FormActions;
 use App\Services\PayPal;
+use App\Services\Recurring;
 use App\Support\Own;
 use App\Support\Questions;
 use App\Support\Uploads;
@@ -75,8 +76,15 @@ class FormController extends Controller
         // Nothing comes to nothing: it is taken like any other entry.
         $owed = $form->payment && ($form->payment['type'] !== 'count' || $form->total($sent) > 0);
 
+        $every = $owed ? match ($form->payment['every'] ?? null) {
+            'month', 'year' => $form->payment['every'],
+            // The giver says which.
+            'ask' => in_array($request->input('every'), ['month', 'year'], true) ? $request->input('every') : null,
+            default => null,
+        } : null;
+
         // Where paying later is offered, it is also what happens while PayPal is not set up.
-        if ($owed && ! empty($form->payment['later']) && ($request->input('when') === 'later' || ! $paypal->configured())) {
+        if ($owed && ! $every && ! empty($form->payment['later']) && ($request->input('when') === 'later' || ! $paypal->configured())) {
             $amount = match ($form->payment['type']) {
                 'count' => $form->total($sent),
                 'choose' => (float) $this->chosen($request, $form),
@@ -90,7 +98,7 @@ class FormController extends Controller
         }
 
         if ($owed) {
-            return $this->pay($request, $form, $answers, $paypal, $sent);
+            return $this->pay($request, $form, $answers, $paypal, $sent, $every);
         }
 
         FormActions::after($form, $form->entries()->create(['answers' => Uploads::keep($answers)]));
@@ -109,7 +117,7 @@ class FormController extends Controller
         )['amount'];
     }
 
-    private function pay(Request $request, Form $form, array $answers, PayPal $paypal, array $sent)
+    private function pay(Request $request, Form $form, array $answers, PayPal $paypal, array $sent, ?string $every)
     {
         $currency = $form->payment['currency'];
         $amount = $form->payment['type'] === 'count' ? $form->total($sent) : $form->payment['amount'];
@@ -125,7 +133,19 @@ class FormController extends Controller
         }
 
         $amount = PayPal::amount((float) $amount, $currency);
-        $entry = $form->entries()->create(['answers' => Uploads::keep($answers), 'payment' => ['status' => 'unpaid', 'amount' => $amount, 'currency' => $currency, 'live' => $paypal->live(), 'language' => app()->getLocale()]]);
+        $entry = $form->entries()->create(['answers' => Uploads::keep($answers), 'payment' => ['status' => 'unpaid', 'amount' => $amount, 'currency' => $currency, 'live' => $paypal->live(), 'language' => app()->getLocale()] + ($every ? ['every' => $every] : [])]);
+        $entry->forceFill(['user_id' => $request->user()?->id])->save();
+
+        if ($every) {
+            try {
+                return redirect()->away(app(Recurring::class)->start($form, $entry));
+            } catch (Throwable $e) {
+                report($e);
+                $entry->delete();
+
+                return $failed();
+            }
+        }
 
         try {
             $order = $paypal->createOrder($amount, $currency, Own::t($form->payment['description'] ?: $form->name),
@@ -146,9 +166,18 @@ class FormController extends Controller
     public function paid(Request $request, string $slug, PayPal $paypal)
     {
         $form = Form::where('slug', $slug)->firstOrFail();
-        $entry = $form->entries()->whereNotNull('order_id')->where('order_id', (string) $request->query('token'))->firstOrFail();
+        // A payment taken again each month comes back under its subscription's own number.
+        $theirs = (string) ($request->query('subscription_id') ?: $request->query('token'));
+        $entry = $form->entries()->whereNotNull('order_id')->where('order_id', $theirs)->firstOrFail();
         $page = redirect('/form/'.$form->slug);
         $done = fn () => $page->with('form_sent', $form->slug);
+
+        if ($entry->recurring !== null) {
+            app(Recurring::class)->check($entry);
+            $form->forgetDraft($request->user());
+
+            return $done();
+        }
 
         // One request at a time for an entry, or a double load would tell everyone twice.
         $lock = Cache::lock('paid:'.$entry->id, 60);

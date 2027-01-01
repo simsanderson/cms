@@ -16,12 +16,12 @@ class Order extends Model
 {
     protected $fillable = [
         'token', 'user_id', 'name', 'email', 'phone', 'address', 'language', 'status', 'currency', 'subtotal', 'shipping',
-        'shipping_name', 'total', 'paypal_order', 'capture', 'live', 'stock_taken', 'tracking', 'paid_at', 'sent_at', 'tax', 'tax_name', 'discount', 'code', 'untold_since', 'checked_at', 'money_back', 'old_number',
+        'shipping_name', 'total', 'paypal_order', 'capture', 'live', 'stock_taken', 'tracking', 'paid_at', 'sent_at', 'tax', 'tax_name', 'discount', 'code', 'untold_since', 'checked_at', 'money_back', 'old_number', 'gift_code', 'gift_amount', 'gift_taken',
     ];
 
     protected $casts = [
         'address' => 'array', 'subtotal' => 'integer', 'shipping' => 'integer', 'total' => 'integer', 'tax' => 'integer', 'discount' => 'integer', 'untold_since' => 'datetime',
-        'live' => 'boolean', 'stock_taken' => 'boolean', 'paid_at' => 'datetime', 'sent_at' => 'datetime',
+        'live' => 'boolean', 'stock_taken' => 'boolean', 'gift_amount' => 'integer', 'gift_taken' => 'boolean', 'paid_at' => 'datetime', 'sent_at' => 'datetime',
     ];
 
     protected static function booted(): void
@@ -43,6 +43,12 @@ class Order extends Model
             if ($order->wasChanged('status')) {
                 app(\App\Services\Enrollment::class)->follow($order);
                 app(\App\Services\Tuition::class)->post($order);
+
+                if (in_array($order->status, ['paid', 'sent'], true)) {
+                    app(\App\Services\GiftCards::class)->issue($order);
+                } elseif ($order->status === 'cancelled') {
+                    app(\App\Services\GiftCards::class)->cancelled($order);
+                }
 
                 if ($order->status === 'cancelled' && $order->plan) {
                     app(\App\Services\PaymentPlans::class)->stop($order->plan);

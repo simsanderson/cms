@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\Languages;
 use App\Services\FormActions;
 use App\Services\PayPal;
+use App\Services\Recurring;
 use App\Support\Addresses;
 use App\Support\Questions;
 use App\Support\Uploads;
@@ -110,7 +111,18 @@ class FormsController extends ListController
 
     public function destroy(int $id)
     {
-        Form::findOrFail($id)->delete();
+        $form = Form::findOrFail($id);
+
+        // Nothing may go on being taken with no record of it here.
+        foreach ($form->entries()->whereIn('recurring', ['pending', 'active'])->get() as $entry) {
+            if (! app(Recurring::class)->stop($entry)) {
+                Notice::error(__('Not deleted'), __('PayPal could not be asked to stop a repeating payment. Try again later.'));
+
+                return back();
+            }
+        }
+
+        $form->delete();
         Notice::success(__('Deleted'));
 
         return redirect('/admin/forms');
@@ -145,6 +157,8 @@ class FormsController extends ListController
                 'status' => $entry->payment['status'],
                 'label' => $entry->paymentLabel(),
                 'test' => ! $entry->payment['live'],
+                'every' => $entry->every(),
+                'stoppable' => in_array($entry->recurring, ['pending', 'active'], true),
             ] : null,
         ]);
 
@@ -184,7 +198,15 @@ class FormsController extends ListController
 
     public function deleteEntry(int $id, int $entry)
     {
-        Form::findOrFail($id)->entries()->findOrFail($entry)->delete();
+        $entry = Form::findOrFail($id)->entries()->findOrFail($entry);
+
+        if (! app(Recurring::class)->stop($entry)) {
+            Notice::error(__('Not deleted'), __('PayPal could not be asked to stop a repeating payment. Try again later.'));
+
+            return back();
+        }
+
+        $entry->delete();
         Notice::success(__('Deleted'));
 
         return back();
@@ -194,6 +216,13 @@ class FormsController extends ListController
     public function checkPayment(int $id, int $entry, PayPal $paypal)
     {
         $entry = Form::findOrFail($id)->entries()->whereNotNull('order_id')->findOrFail($entry);
+
+        if ($entry->recurring !== null) {
+            app(Recurring::class)->check($entry);
+            Notice::success($entry->fresh()->paymentLabel());
+
+            return back();
+        }
 
         $wasSettled = in_array($entry->payment['status'] ?? null, ['paid', 'pending'], true);
 
@@ -212,6 +241,17 @@ class FormsController extends ListController
         if (! $wasSettled && in_array($entry->payment['status'] ?? null, ['paid', 'pending'], true)) {
             FormActions::after($entry->form()->firstOrFail(), $entry, $entry->payment['language'] ?? Languages::site());
         }
+
+        return back();
+    }
+
+    public function stopPayment(int $id, int $entry, Recurring $recurring)
+    {
+        $entry = Form::findOrFail($id)->entries()->whereNotNull('recurring')->findOrFail($entry);
+
+        $recurring->stop($entry)
+            ? Notice::success(__('Stopped. No more will be taken.'))
+            : Notice::error(__('PayPal could not be asked'), __('Try again later.'));
 
         return back();
     }
@@ -328,6 +368,7 @@ class FormsController extends ListController
             'payment.currency' => ['required_if_accepted:payment.on', 'nullable', Rule::in(PayPal::CURRENCIES)],
             'payment.description' => ['nullable', 'string', 'max:127'],
             'payment.later' => ['boolean'],
+            'payment.every' => ['nullable', 'in:month,year,ask'],
         ]);
 
         $data['fields'] = Questions::clean($data['fields']);
@@ -382,7 +423,9 @@ class FormsController extends ListController
         $money = $data['payment'] ?? [];
         $data['payment'] = ($money['on'] ?? false) ? [
             'type' => $money['type'], 'currency' => $money['currency'], 'description' => $money['description'] ?? '',
-            'amount' => PayPal::amount((float) ($money['amount'] ?? 0), $money['currency']), 'later' => ! empty($money['later']),
+            'amount' => PayPal::amount((float) ($money['amount'] ?? 0), $money['currency']),
+            // What repeats is taken by PayPal from the start.
+            'every' => $money['every'] ?? null, 'later' => ! empty($money['later']) && empty($money['every']),
         ] : null;
         $data['automations'] = $automations ?: null;
 

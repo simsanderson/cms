@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\DiscountCode;
+use App\Models\GiftCard;
 use App\Models\Order;
 use App\Models\Product;
 use App\Services\Orders;
@@ -135,7 +136,7 @@ class CheckoutController extends Controller
             $order->fill([
                 'user_id' => $request->user()?->id, 'name' => $data['name'], 'email' => $data['email'], 'phone' => $data['phone'] ?? null,
                 'address' => $data['address'] ?? null, 'language' => app()->getLocale(), 'status' => 'waiting', 'currency' => Money::currency(),
-                'subtotal' => $subtotal, 'shipping' => 0, 'shipping_name' => null, 'tax' => 0, 'tax_name' => null, 'discount' => $discount, 'code' => $code, 'total' => $subtotal - $discount, 'paypal_order' => null,
+                'gift_amount' => 0, 'subtotal' => $subtotal, 'shipping' => 0, 'shipping_name' => null, 'tax' => 0, 'tax_name' => null, 'discount' => $discount, 'code' => $code, 'total' => $subtotal - $discount, 'paypal_order' => null,
             ])->save();
             $order->items()->delete();
 
@@ -162,7 +163,7 @@ class CheckoutController extends Controller
 
         $offer = $order->status === 'waiting' && ($order->enrolls() || $order->tuition()) ? app(PaymentPlans::class)->offer($order) : null;
 
-        return response()->view('shop.order', ['order' => $order, 'methods' => $this->methods($order), 'offer' => $offer])
+        return response()->view('shop.order', ['card' => $order->status === 'waiting' && $this->takesGifts($order) ? GiftCard::usable($order->gift_code, $order->currency) : null, 'gifts' => $order->status === 'waiting' && $this->takesGifts($order), 'order' => $order, 'methods' => $this->methods($order), 'offer' => $offer])
             // The address is the only key to it, so it is passed on to no one.
             ->header('Referrer-Policy', 'no-referrer')->header('Cache-Control', 'private, no-store');
     }
@@ -209,6 +210,36 @@ class CheckoutController extends Controller
         }
 
         return $page;
+    }
+
+    /** A gift card's code, typed on the order; left empty it is taken off again. */
+    public function gift(Request $request, string $token)
+    {
+        $order = $this->find($token);
+        $page = redirect('/order/'.$order->token);
+        abort_unless($this->takesGifts($order), 404);
+        $typed = (string) $request->validate(['gift' => ['nullable', 'string', 'max:40']])['gift'];
+
+        if ($order->status !== 'waiting' || $order->stock_taken) {
+            return $page;
+        }
+
+        $card = GiftCard::usable($typed, $order->currency);
+
+        if (filled($typed) && ! $card) {
+            return $page->withErrors(['gift' => __('That gift card cannot be used here.')]);
+        }
+
+        // A payment already started was for the old amount.
+        $order->update(['gift_code' => $card?->code, 'gift_amount' => 0, 'total' => $order->subtotal - $order->discount, 'shipping' => 0, 'shipping_name' => null, 'tax' => 0, 'tax_name' => null, 'paypal_order' => null]);
+
+        return $page;
+    }
+
+    /** Goods only: not courses or tuition, and a card is not bought with a card. */
+    private function takesGifts(Order $order): bool
+    {
+        return ! $order->enrolls() && ! $order->tuition() && ! $order->items->contains('kind', 'giftcard');
     }
 
     public function pay(Request $request, string $token, Orders $orders, PayPal $paypal)
@@ -274,7 +305,11 @@ class CheckoutController extends Controller
         }
 
         $tax = $order->taxWith($order->shipping);
-        $order->fill(['tax' => $tax, 'tax_name' => $tax ? Tax::name() : null, 'total' => $order->subtotal - $order->discount + $order->shipping + $tax])->save();
+        $due = $order->subtotal - $order->discount + $order->shipping + $tax;
+        // A card pays what it can; set payments are for the whole price.
+        $card = $this->takesGifts($order) && $request->input('how') !== 'parts' ? GiftCard::usable($order->gift_code, $order->currency) : null;
+        $gift = $card ? min($card->balance, $due) : 0;
+        $order->fill(['tax' => $tax, 'tax_name' => $tax ? Tax::name() : null, 'gift_amount' => $gift, 'total' => $due - $gift])->save();
 
         // Nothing to pay: it is done.
         if ($order->total === 0) {
@@ -368,7 +403,7 @@ class CheckoutController extends Controller
             }
 
             if (! $orders->takeStock($order)) {
-                return $page->withErrors(['order' => __('Sorry, something in your order has just sold out. You have not been charged.')]);
+                return $page->withErrors(['order' => __('Sorry, something in your order has just sold out, or the gift card has been used. You have not been charged.')]);
             }
 
             try {
