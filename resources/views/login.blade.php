@@ -17,7 +17,7 @@
             <button type="submit">{{ __('Sign in') }}</button>
         </form>
         @if (\App\Services\MailConfig::ready())
-            <details>
+            <details style="margin-block: var(--space-4)">
                 <summary>{{ __('Email me a link to sign in instead') }}</summary>
                 <form method="post" action="{{ url('/login/link') }}">
                     @csrf

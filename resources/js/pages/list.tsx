@@ -42,7 +42,7 @@ function Cell({ value }: { value: any }) {
 
 const empty = (value: any) => value === null || value === undefined || value === '' || (Array.isArray(value) && value.length === 0);
 
-export default function List({ empty: nothing, aboutLink, title, about, columns, rows, headerActions, filters, bulk, searchable, search, sort, direction, page, lastPage }: Props) {
+export default function List({ empty: nothing, aboutLink, title, about, columns, rows, headerActions = [], filters = [], bulk = [], searchable, search, sort, direction, page, lastPage }: Props) {
     const [term, setTerm] = useState(search);
     const path = window.location.pathname;
 

@@ -131,4 +131,11 @@ class WorkflowTest extends TestCase
         \App\Support\Cart::put($product->id.':0', 0);
         $this->assertSame(0, \App\Models\SavedCart::count());
     }
+
+    public function test_lists_built_outside_the_list_controller_carry_what_the_screen_needs(): void
+    {
+        // The screen defaults the rest; these are the ones it cannot do without.
+        $page = file_get_contents(resource_path('js/pages/list.tsx'));
+        $this->assertStringContainsString('headerActions = [], filters = [], bulk = []', $page);
+    }
 }

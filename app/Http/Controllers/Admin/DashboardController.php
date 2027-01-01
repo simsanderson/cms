@@ -54,6 +54,11 @@ class DashboardController extends Controller
             ->filter(fn (array $one) => $one['items']->isNotEmpty())->values();
         $soon = $user->can('forms') ? Appointment::with('type')->whereBetween('starts_at', [now()->utc()->subHour(), now()->utc()->addDays(2)])->orderBy('starts_at')->limit(10)->get()
             ->map(fn (Appointment $one) => ['id' => $one->id, 'title' => $one->name.' · '.$one->type->name, 'when' => $one->when()])->values() : [];
+        // What is listed below in full needs no card counting it as well.
+        $listed = $answer->filter(fn (array $one) => count($one['items']) < 5)->map(fn (array $one) => match ($one['label']) {
+            __('Comments') => __('Comments to approve'), __('Reviews') => __('Reviews to approve'),
+            __('Accounts') => __('Accounts to approve'), default => __('Applications to answer'),
+        })->all();
         $start = [
             ['content', __('New page'), '/admin/pages/create'],
             ['content', __('New post'), '/admin/posts/create'],
@@ -67,7 +72,7 @@ class DashboardController extends Controller
         return Inertia::render('dashboard', [
             'steps' => \App\Support\FirstSteps::for($user),
             'waiting' => collect($waiting)->filter(fn (array $one) => $user->can($one[0]))
-                ->map(fn (array $one) => ['label' => $one[1], 'url' => $one[2], 'count' => $one[3]()])->filter(fn (array $one) => $one['count'] > 0)->values(),
+                ->map(fn (array $one) => ['label' => $one[1], 'url' => $one[2], 'count' => $one[3]()])->filter(fn (array $one) => $one['count'] > 0 && ! in_array($one['label'], $listed, true))->values(),
             // Those who teach but do not run the school get their own classes, one press from the register and the grades.
             'classes' => $user->can('classes') && ! $user->can('learning') && Academy::on()
                 ? SchoolClass::with(['course', 'term'])->whereJsonContains('teachers', $user->id)->whereIn('term_id', Term::current()->select('id'))->get()

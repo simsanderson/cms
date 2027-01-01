@@ -11,7 +11,7 @@ test('the dashboard says what is waiting, and applications are filtered and answ
     $two = Application::create(['user_id' => person(Role::Member)->id, 'course_id' => $course->id, 'status' => 'declined']);
 
     $this->actingAs($editor)->get('/admin')->assertOk()
-        ->assertInertia(fn ($page) => $page->component('dashboard')->where('waiting.0.url', '/admin/applications')->where('waiting.0.count', 1));
+        ->assertInertia(fn ($page) => $page->component('dashboard')->has('answer.0.items', 1));
     $this->actingAs($editor)->get('/admin/applications')->assertInertia(fn ($page) => $page->has('rows', 1)->where('filters.0.value', 'waiting'));
     $this->actingAs($editor)->get('/admin/applications?status=all&for=c'.$course->id)->assertInertia(fn ($page) => $page->has('rows', 2));
     $this->actingAs($editor)->get('/admin/applications?status=nonsense')->assertInertia(fn ($page) => $page->has('rows', 2));

@@ -47,7 +47,7 @@
                 @elseif (in_array($every, ['month', 'year'], true))
                     <p class="note"><strong>{{ $every === 'month' ? __('Taken every month') : __('Taken every year') }}.</strong></p>
                 @endif
-                @if ($every)
+                @if ($every && $online)
                     <p class="note">{{ __('A repeating payment can be stopped at any time in your PayPal account, or under My account if you are signed in.') }}</p>
                 @endif
                 @if (! empty($money['later']) && $online)
@@ -55,7 +55,7 @@
                     <label class="check"><input type="radio" name="when" value="later" @checked($mine && old('when') === 'later')> {{ __('Pay later') }}</label>
                 @elseif (! empty($money['later']))
                     <p class="note">{{ __('Payment is made later.') }}</p>
-                @else
+                @elseif ($online)
                     <p class="note">{{ __('You will pay on PayPal and then come back here.') }}</p>
                 @endif
             @endif
