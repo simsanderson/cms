@@ -15,7 +15,7 @@ class Give extends Block
 
     public function label(): string
     {
-        return __('Giving');
+        return __('Donations');
     }
 
     public function group(): string

@@ -51,7 +51,7 @@ class ThemeLayouts
     private static function church(): array
     {
         return [
-            [__('Church home page'), __('A welcome, the next event and service times, latest sermons, three ways in and giving.'), [
+            [__('Church home page'), __('A welcome, the next event and service times, latest sermons, three ways in and donations.'), [
                 self::banner(__('Welcome home'), __('A church family. Come as you are, and bring your questions.'), __('Plan a visit')),
                 self::block('columns', ['count' => '2'], ['background' => 'tint', 'width' => 'wide', 'space' => 'large'], [
                     'col1' => [self::block('events', ['title' => __('Coming up'), 'count' => '1'])],
@@ -67,7 +67,7 @@ class ThemeLayouts
                     ['title' => __('Belong'), 'text' => __('Small groups that meet through the week.'), 'button' => __('Contact us'), 'url' => '#contact'],
                     ['title' => __('Serve'), 'text' => __('Find a place to use what you have been given.'), 'button' => __('Contact us'), 'url' => '#contact'],
                 ]], ['width' => 'wide', 'space' => 'large']),
-                self::block('give', ['title' => __('Give'), 'text' => __('Thank you for supporting the work.'), 'amounts' => '10, 25, 50, 100'], ['background' => 'tint', 'width' => 'full', 'space' => 'large']),
+                self::block('give', ['title' => __('Donate'), 'text' => __('Thank you for supporting the work.'), 'amounts' => '10, 25, 50, 100'], ['background' => 'tint', 'width' => 'full', 'space' => 'large']),
             ]],
             [__('Plan a visit'), __('Service times, the address, common questions and a place to write.'), [
                 self::block('times', ['title' => __('When we meet'), 'items' => [['name' => __('Worship'), 'when' => __('Sunday, 11am')]], 'address' => __('Your address')]),
@@ -131,13 +131,13 @@ class ThemeLayouts
     {
         $numbers = self::block('numbers', ['items' => [['number' => '1,200', 'label' => __('meals shared')], ['number' => '45', 'label' => __('volunteers')], ['number' => '10', 'label' => __('years')]]], ['background' => 'accent', 'width' => 'full', 'space' => 'large']);
         $stories = self::block('stories', ['title' => __('Stories'), 'items' => [['quote' => __('What someone says about how they were helped.'), 'name' => __('A name')]]], ['space' => 'large']);
-        $give = self::block('give', ['title' => __('Give'), 'text' => __('Every gift goes to the work.'), 'amounts' => '25, 50, 100, 250'], ['background' => 'tint', 'width' => 'full', 'space' => 'large']);
+        $give = self::block('give', ['title' => __('Donate'), 'text' => __('Every donation goes to the work.'), 'amounts' => '25, 50, 100, 250'], ['background' => 'tint', 'width' => 'full', 'space' => 'large']);
 
         return [
-            [__('Nonprofit home page'), __('A full-width banner, three ways in over its edge, numbers, stories and giving.'), [
+            [__('Nonprofit home page'), __('A full-width banner, three ways in over its edge, numbers, stories and donations.'), [
                 self::banner(__('Together we can do this'), __('Say in a sentence what you do and who it helps.'), __('Get involved'), ['width' => 'full', 'space' => 'none']),
                 self::block('cards', ['items' => [
-                    ['title' => __('Give'), 'text' => __('Your gift keeps the work going.'), 'button' => __('Give'), 'url' => '#give'],
+                    ['title' => __('Donate'), 'text' => __('Your donation keeps the work going.'), 'button' => __('Donate'), 'url' => '#give'],
                     ['title' => __('Volunteer'), 'text' => __('Lend your hands and your time.'), 'button' => __('Get involved'), 'url' => '#start'],
                     ['title' => __('Get help'), 'text' => __('If you need us, start here.'), 'button' => __('Contact us'), 'url' => '#contact'],
                 ]], ['width' => 'wide']),
@@ -155,7 +155,7 @@ class ThemeLayouts
                 self::block('form'),
                 self::block('questions', ['title' => __('Questions people ask'), 'items' => [['question' => __('Do I need experience?'), 'answer' => __('No. We will show you.')]]]),
             ]],
-            [__('Our impact'), __('Numbers, stories, your people and giving.'), [
+            [__('Our impact'), __('Numbers, stories, your people and donations.'), [
                 self::text(__('Tell your story: how it began, and what you hope for.')),
                 $numbers,
                 $stories,

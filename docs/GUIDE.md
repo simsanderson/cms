@@ -275,7 +275,7 @@ and search go by, and a lesson can say how many minutes it takes.
 
 A starter site, chosen in the setup wizard or under Settings, Appearance, adds a theme with its pages, menus, a contact
 form and a few entries marked "Sample". On a site that already has content it only changes the theme and adds drafts. A
-giving button is added where payments are already set up.
+donate button is added where payments are already set up.
 
 Members have a profile too, linked from My account: name, email, password, two-step sign-in, language and which notices
 they get.
@@ -411,11 +411,11 @@ On the public site, the staff bar's **See as** shows it as a visitor, a member o
 
 Anyone can sign in without their password: the sign-in page emails a link that works once, for 15 minutes. Two-step sign-in is still asked for.
 
-## Money, giving, check-in and the cart
+## Money, donations, check-in and the cart
 
 **Money** (top of the menu) shows what came in each month and from where, with refunds taken off and test payments left out. **Download** gives the bookkeeper every line.
 
-A gift is a form with **the payer chooses the amount**, once or repeating; the Give block shows it. Each person prints their year under My account, and staff from their page under Users.
+A donation is a form with **the payer chooses the amount**, once or repeating; the Donations block shows it. Each person prints their year under My account, and staff from their page under Users.
 
 At an event, open **Sign-ups** on a phone and press **Check in**.
 

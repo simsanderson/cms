@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <title>{{ __('Giving in :year', ['year' => $year]) }}</title>
+    <title>{{ __('Donations in :year', ['year' => $year]) }}</title>
     <style>
         body { font: 1rem/1.5 system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; color: #18181b; background: #fff; }
         table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; }
@@ -17,10 +17,10 @@
 </head>
 <body>
     <h1>{{ config('app.name') }}</h1>
-    <h2>{{ __('Giving in :year', ['year' => $year]) }}</h2>
+    <h2>{{ __('Donations in :year', ['year' => $year]) }}</h2>
     <p>{{ $person->name }}<br>{{ $person->email }}</p>
     @if ($lines->isEmpty())
-        <p>{{ __('No gifts are recorded for this year.') }}</p>
+        <p>{{ __('No donations are recorded for this year.') }}</p>
     @else
         <table>
             <thead><tr><th>{{ __('Date') }}</th><th>{{ __('What') }}</th><th>{{ __('Amount') }}</th></tr></thead>

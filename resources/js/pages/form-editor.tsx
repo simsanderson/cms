@@ -203,7 +203,7 @@ export default function FormEditor({ title, id, record, people, manager, groups,
                         <Row label={__('Amount is')} htmlFor="pay-type">
                             <select id="pay-type" className={boxed} value={payment.type} onChange={(e) => form.setData('payment', { ...payment, type: e.target.value })}>
                                 <option value="fixed">{__('Set by me')}</option>
-                                <option value="choose">{__('Chosen by the sender, such as a gift')}</option>
+                                <option value="choose">{__('Chosen by the sender, such as a donation')}</option>
                                 <option value="count">{__('Added up from the numbers asked for')}</option>
                             </select>
                         </Row>

@@ -141,7 +141,7 @@ class Theme
     {
         $known = [
             'plain' => [__('Plain'), __('Simple and quiet, for any site.')],
-            'church' => [__('Church'), __('Warm and steady: the next event, sermons, service times and giving.')],
+            'church' => [__('Church'), __('Warm and steady: the next event, sermons, service times and donations.')],
             'recovery' => [__('Recovery ministry'), __('Hopeful and calm: a help line always in reach, steps and weekly meetings.')],
             'nonprofit' => [__('Nonprofit'), __('Bold: one clear call, three ways in, numbers and stories.')],
             'store' => [__('Store'), __('Clean and roomy, with the products in front.')],

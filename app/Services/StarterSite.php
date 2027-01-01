@@ -85,7 +85,7 @@ class StarterSite
         }
 
         return Form::firstOrCreate(['slug' => 'give'], [
-            'name' => __('Give'), 'fields' => [['key' => 'name', 'label' => __('Your name'), 'type' => 'text', 'required' => true]], 'notify' => [$owner->id], 'open' => true,
+            'name' => __('Donate'), 'fields' => [['key' => 'name', 'label' => __('Your name'), 'type' => 'text', 'required' => true]], 'notify' => [$owner->id], 'open' => true,
             'payment' => ['type' => 'choose', 'amount' => '5', 'currency' => Money::currency(), 'description' => ''],
         ]);
     }
@@ -188,7 +188,7 @@ class StarterSite
         }, $page('contact')];
 
         $buttons = match (true) {
-            $give !== null => [$link(__('Give'), '/form/'.$give->slug)],
+            $give !== null => [$link(__('Donate'), '/form/'.$give->slug)],
             $key === 'recovery' => [$page('more')],
             default => [],
         };

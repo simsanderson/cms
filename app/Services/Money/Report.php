@@ -22,7 +22,7 @@ class Report
     {
         return [
             'shop' => __('Shop'), 'learning' => __('Courses and memberships'), 'tuition' => __('Tuition'), 'giftcard' => __('Gift cards'),
-            'plan' => __('Set payments'), 'library' => __('Video library'), 'giving' => __('Giving'), 'form' => __('Forms'),
+            'plan' => __('Set payments'), 'library' => __('Video library'), 'donations' => __('Donations'), 'form' => __('Forms'),
         ];
     }
 
@@ -37,14 +37,14 @@ class Report
             ->sortBy('at')->values();
     }
 
-    /** Gifts one person gave in a year, for their records. */
-    public static function gifts(User $user, int $year): Collection
+    /** What one person donated in a year, for their records. */
+    public static function donations(User $user, int $year): Collection
     {
         $from = Carbon::create($year)->startOfYear();
         $email = mb_strtolower($user->email);
 
         return self::lines($from, $from->copy()->endOfYear())
-            ->filter(fn (array $line) => $line['source'] === 'giving' && ($line['user'] === $user->id || $line['email'] === $email))->values();
+            ->filter(fn (array $line) => $line['source'] === 'donations' && ($line['user'] === $user->id || $line['email'] === $email))->values();
     }
 
     private static function line(Carbon $at, string $source, string $what, ?string $name, ?string $email, ?int $user, int $amount, string $currency): array
@@ -76,7 +76,7 @@ class Report
         return $rows->map(function (object $row) use ($users, $entries) {
             $form = $row->kind === 'form' ? $entries->get($row->source_id)?->form : null;
 
-            return self::line(Carbon::parse($row->received_at), $row->kind === 'form' ? (($form?->payment['type'] ?? null) === 'choose' ? 'giving' : 'form') : $row->kind,
+            return self::line(Carbon::parse($row->received_at), $row->kind === 'form' ? (($form?->payment['type'] ?? null) === 'choose' ? 'donations' : 'form') : $row->kind,
                 $form?->name ?? self::sources()[$row->kind] ?? '', $users->get($row->user_id)?->name, $row->email ?: $users->get($row->user_id)?->email,
                 $row->user_id, (int) $row->amount, $row->currency);
         });
@@ -86,7 +86,7 @@ class Report
     {
         return FormEntry::with('form')->whereNull('recurring')->whereNotNull('payment')->whereBetween('created_at', [$from, $to])->get()
             ->filter(fn (FormEntry $entry) => ($entry->payment['status'] ?? null) === 'paid' && ! empty($entry->payment['live']))
-            ->map(fn (FormEntry $entry) => self::line($entry->created_at, ($entry->form?->payment['type'] ?? null) === 'choose' ? 'giving' : 'form',
+            ->map(fn (FormEntry $entry) => self::line($entry->created_at, ($entry->form?->payment['type'] ?? null) === 'choose' ? 'donations' : 'form',
                 (string) $entry->form?->name, collect($entry->answers)->first()['value'] ?? '', self::emailIn($entry), $entry->user_id,
                 Money::keep($entry->payment['amount'], $entry->payment['currency']), $entry->payment['currency']));
     }

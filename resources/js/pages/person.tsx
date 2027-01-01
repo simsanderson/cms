@@ -3,12 +3,12 @@ import { Button } from '@/components/ui/button';
 import { __ } from '@/lib/words';
 
 type Props = {
-    back: string; giving: string | null;
+    back: string; donations: string | null;
     person: { name: string; email: string; facts: [string, string][] };
     parts: { label: string; rows: { text: string; note: string; url: string | null }[] }[];
 };
 
-export default function Person({ back, giving, person, parts }: Props) {
+export default function Person({ back, donations, person, parts }: Props) {
     return (
         <div className="grid gap-6">
             <Head title={person.name} />
@@ -17,7 +17,7 @@ export default function Person({ back, giving, person, parts }: Props) {
                     <h1 className="text-2xl font-bold break-words">{person.name}</h1>
                     <a className="text-primary break-all underline" href={`mailto:${person.email}`}>{person.email}</a>
                 </div>
-                {giving && <Button asChild variant="outline"><a href={giving} target="_blank" rel="noreferrer">{__('Giving this year')}</a></Button>}
+                {donations && <Button asChild variant="outline"><a href={donations} target="_blank" rel="noreferrer">{__('Donations this year')}</a></Button>}
                 <Button asChild variant="outline"><Link href={back}>{__('Back to Users')}</Link></Button>
             </div>
             <dl className="bg-card flex flex-wrap gap-x-8 gap-y-2 rounded-xl border p-4">

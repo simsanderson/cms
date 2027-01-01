@@ -77,7 +77,7 @@ class WorkflowTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_money_counts_what_came_in_and_gifts_make_a_statement(): void
+    public function test_money_counts_what_came_in_and_donations_make_a_statement(): void
     {
         $owner = User::factory()->create(['role' => Role::Owner]);
         $giver = User::factory()->create(['role' => Role::Member]);
@@ -93,8 +93,8 @@ class WorkflowTest extends TestCase
         $this->actingAs($owner)->get('/admin/money')->assertOk()->assertInertia(fn ($page) => $page
             ->component('money')->where('tables.0.total', fn (string $total) => str_contains($total, '35')));
         $this->assertStringContainsString('25.00', $this->get('/admin/money/download')->assertOk()->streamedContent());
-        $this->actingAs($giver)->get('/account/giving')->assertOk()->assertSee('35')->assertDontSee('99');
-        $this->get('/account')->assertSee('My giving');
+        $this->actingAs($giver)->get('/account/donations')->assertOk()->assertSee('35')->assertDontSee('99');
+        $this->get('/account')->assertSee('My donations');
         $this->get('/admin/money')->assertForbidden();
     }
 
