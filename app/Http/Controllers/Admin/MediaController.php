@@ -42,7 +42,7 @@ class MediaController extends Controller
         ], ['files.*.mimetypes' => __('That kind of file cannot be uploaded.'), 'files.*.max' => __('That file is too large.'),
             'files.*.uploaded' => __('That file is bigger than this server accepts (:size).', ['size' => ini_get('upload_max_filesize')])]);
 
-        $added = array_map(fn ($file) => $this->shape($library->add($file)), array_values($request->file('files')));
+        $added = array_map(fn ($file) => $this->shape($library->add($file, fit: true)), array_values($request->file('files')));
 
         if ($request->expectsJson()) {
             return response()->json(['added' => $added]);
@@ -59,7 +59,7 @@ class MediaController extends Controller
         $data = $request->validate([
             'id' => ['required', 'uuid'], 'name' => ['required', 'string', 'max:255'],
             'offset' => ['required', 'integer', 'min:0'], 'total' => ['required', 'integer', 'min:1', 'max:'.(MediaLibrary::MAX_LARGE_KILOBYTES * 1024)],
-            'piece' => ['required', 'file', 'max:2048'],
+            'piece' => ['required', 'file', 'max:2048'], 'replace' => ['nullable', 'integer'],
         ], ['total.max' => __('That file is too large.')]);
 
         $folder = storage_path('app/private/pieces');
@@ -100,7 +100,19 @@ class MediaController extends Controller
                 throw ValidationException::withMessages(['piece' => __('That file is too large.')]);
             }
 
-            return response()->json(['added' => $this->shape($library->add($file))]);
+            if (! empty($data['replace'])) {
+                abort_unless($request->user()->role->editsContent(), 403);
+                $old = Media::findOrFail($data['replace']);
+
+                // The address ends as it did, so what is sent must be the same kind.
+                if ($old->type !== $type) {
+                    throw ValidationException::withMessages(['piece' => __('Choose a file of the same kind (:kind), so its address can stay.', ['kind' => $old->ext])]);
+                }
+
+                return response()->json(['added' => $this->shape($library->replace($old, $file))]);
+            }
+
+            return response()->json(['added' => $this->shape($library->add($file, fit: true))]);
         } finally {
             File::delete($path);
         }

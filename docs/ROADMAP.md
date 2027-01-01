@@ -277,7 +277,7 @@ Read this before starting work.
   - [x] 135c.10 The orders screen no longer says an order can be refunded from it
   - [x] 135c.11 Old web addresses lead to the new pages: the means is built now; trying it waits for the switch (150)
 
-- [ ] 135d. Asked for before testing (owner, 2026-12-31):
+- [x] 135d. Asked for before testing (owner, 2026-12-31):
   - [x] 135d.1 Courses, past form entries and lesson notes, payments and ticks can be uploaded and imported from the admin
   - [x] 135d.2 An order can be refunded from the order screen, in whole or in part, through PayPal
   - [x] 135d.3 Every database change and test runs on MySQL 8 (MySQL 8.4.11; one setup-wizard check is skipped there)
@@ -290,6 +290,7 @@ Read this before starting work.
 - [x] 135j. Admin walked through again for people not used to computers, and the AI companion reaching further: course applications, student questions, newsletter drafts (owner, 2026-12-31)
 - [x] 135k. Admin walked as teacher, secretary and editor; from a comparison with other builders: add a block by pressing, a warning before unsaved work is lost, copy a page, old addresses kept when one changes (owner, 2027-01-01)
 - [x] 135l. A trash for pages, posts and files; where a picture is used; changing a picture on the page; a warning when someone else is editing the same thing (owner, 2027-01-01)
+- [x] 135m. Easier everyday work, from a second walk and comparison with other builders: big photos made smaller, drag files in to upload, pick a page when making a link, search the whole admin (Ctrl+K), a preview link for a draft, replace a file keeping its address, copy an event or product, download sign-ups and people (owner, 2027-01-01)
 
 ### Testing by the owner (last, after all building, and after the first site is rebuilt: owner, 2026-12-28)
 - [ ] 136. Owner runs the setup wizard on a fresh test site

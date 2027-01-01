@@ -17,6 +17,7 @@ use App\Support\Notice;
 use Carbon\CarbonImmutable;
 use Closure;
 use DateTimeZone;
+use App\Support\Csv;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -87,6 +88,7 @@ class EventsController extends ListController
             Act::go(__('Edit'), "/admin/events/{$event->id}/edit"),
             $event->signup ? Act::go(__('Sign-ups'), "/admin/events/{$event->id}/signups") : null,
             Act::go(__('View'), url("events/{$event->slug}"), true),
+            Act::send(__('Copy'), "/admin/events/{$event->id}/copy"),
             Act::delete("/admin/events/{$event->id}", $event->coming
                 ? __('Delete :name? Those signed up are told it is off.', ['name' => $event->title])
                 : __('Delete :name?', ['name' => $event->title])),
@@ -114,9 +116,37 @@ class EventsController extends ListController
                 ],
                 'actions' => [Act::send(__('Remove'), "/admin/events/{$event->id}/signups/{$one->id}", 'delete', __('Remove :name? They are not told.', ['name' => $one->name]), true)],
             ]),
-            'headerActions' => [Act::go(__('Back'), '/admin/events')],
+            'headerActions' => [Act::go(__('Download (spreadsheet)'), "/admin/events/{$event->id}/signups/download", true), Act::go(__('Back'), '/admin/events')],
             'searchable' => true, 'search' => $search, 'sort' => '', 'direction' => 'desc', 'page' => $found->currentPage(), 'lastPage' => $found->lastPage(),
         ]);
+    }
+
+    public function download(int $id)
+    {
+        $event = Event::findOrFail($id);
+        $rows = $event->signups()->orderByDesc('starts_at')->orderBy('name')->get()->map(fn (EventSignup $one) => [
+            $one->starts_at->copy()->setTimezone($event->timezone)->format('Y-m-d'), $one->name, $one->email, $one->people, $one->note,
+        ]);
+
+        return Csv::download("{$event->slug}-signups.csv", [__('Date'), __('Name'), __('Email'), __('People'), __('Note')], $rows);
+    }
+
+    public function copy(int $id)
+    {
+        $event = Event::findOrFail($id);
+        $copy = $event->replicate();
+        $copy->title = mb_substr(__(':name (copy)', ['name' => $event->title]), 0, 200);
+        $copy->published = false;
+        $base = mb_substr($event->slug, 0, 180).'-copy';
+
+        for ($copy->slug = $base, $n = 2; Event::where('slug', $copy->slug)->exists(); $n++) {
+            $copy->slug = "$base-$n";
+        }
+
+        $copy->save();
+        Notice::success(__('Copied. The copy is a draft.'));
+
+        return redirect("/admin/events/{$copy->id}/edit");
     }
 
     public function remove(int $id, int $signup)

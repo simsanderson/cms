@@ -81,6 +81,8 @@ abstract class ContentController extends ListController
                 Field::make('about', __('What happens'), 'note', help: __('A new copy arrives there as a draft. Sending again replaces the words and pictures of their copy.')),
                 Field::make('sites', __('Sites'), 'multiselect', $sites),
             ], ['sites' => []], submit: __('Send')) : null,
+            // For someone to read it before it is public, without signing in.
+            ! $record->published || $record->draft !== null ? Act::copy(__('Copy preview link'), \Illuminate\Support\Facades\URL::temporarySignedRoute('preview.'.trim(basename($this->path)), now()->addDays(14), ['id' => $record->id])) : null,
             Act::send(__('Copy'), "{$this->path}/{$record->id}/copy"),
             Act::delete("{$this->path}/{$record->id}", __('Move :name to the trash? It can be brought back from there.', ['name' => $record->title])),
         ];

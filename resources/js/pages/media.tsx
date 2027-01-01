@@ -2,6 +2,7 @@ import { Head, Link, router, useForm } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import { boxed, Row } from '@/components/field';
+import { DropZone } from '@/components/drop-zone';
 import { Thumb, type Media } from '@/components/media-picker';
 import { Confirm, Modal } from '@/components/modal';
 import { Pager } from '@/components/pager';
@@ -16,6 +17,23 @@ type Choice = { value: string; label: string };
 function Details({ file, audiences, onClose }: { file: Media; audiences: Choice[]; onClose: () => void }) {
     const form = useForm({ title: file.title ?? '', alt: file.alt ?? '', audience: file.audience ?? 'all' });
     const [asking, setAsking] = useState(false);
+    const [sending, setSending] = useState<number | null>(null);
+    const [problem, setProblem] = useState('');
+    const replace = async (chosen: File) => {
+        setProblem('');
+        setSending(0);
+
+        try {
+            await upload([chosen], setSending, file.id);
+            // The address is the same, so the browser is made to fetch it afresh.
+            await Promise.all([file.url, file.thumb_url].map((url) => url && fetch(url, { cache: 'reload' })));
+            router.reload({ onSuccess: onClose });
+        } catch (e) {
+            setProblem((e as Error).message);
+        } finally {
+            setSending(null);
+        }
+    };
     const [used, setUsed] = useState<{ kind: string; name: string; url: string | null }[] | null>(null);
 
     useEffect(() => {
@@ -46,6 +64,16 @@ function Details({ file, audiences, onClose }: { file: Media; audiences: Choice[
                         </ul>
                     </div>
                 )}
+                <div>
+                    <Button asChild variant="outline" size="sm">
+                        <label>
+                            {sending === null ? __('Replace this file') : `${__('Uploading')} ${sending}%`}
+                            <input type="file" className="sr-only" disabled={sending !== null} onChange={(e) => { const chosen = e.target.files?.[0]; e.target.value = ''; if (chosen) replace(chosen); }} />
+                        </label>
+                    </Button>
+                    <p className="text-muted-foreground mt-1 text-xs">{__('The address stays the same, so every page that shows it gets the new one.')}</p>
+                    {problem && <p className="text-destructive text-sm">{problem}</p>}
+                </div>
                 <div className="flex justify-between gap-2">
                     <Button type="button" variant="ghost" className="text-destructive" onClick={() => setAsking(true)}>{__('Delete')}</Button>
                     <Button type="submit" disabled={form.processing}>{__('Save')}</Button>
@@ -80,6 +108,7 @@ export default function MediaLibrary({ files, audiences, page, lastPage, search,
     return (
         <>
             <Head title={__('Media')} />
+            <DropZone take={(chosen) => { if (percent === null) take(chosen); }}>
             <div className="flex flex-wrap items-center gap-2">
                 <h1 className="me-auto text-2xl font-bold">{__('Media')}</h1>
                 {canMake && <Button variant="outline" onClick={() => setMaking(true)}>{__('Make a picture')}</Button>}
@@ -109,7 +138,9 @@ export default function MediaLibrary({ files, audiences, page, lastPage, search,
                     </button>
                 ))}
             </div>
+            <p className="text-muted-foreground mt-4 text-sm">{__('You can also drag files from your computer onto this screen.')}</p>
             <Pager page={page} lastPage={lastPage} />
+            </DropZone>
             {making && <PictureMaker onClose={() => setMaking(false)} onKept={() => { setMaking(false); router.reload(); }} />}
             {open && <Details key={open.id} file={open} audiences={audiences} onClose={() => setOpen(null)} />}
         </>

@@ -56,6 +56,10 @@ use Inertia\Inertia;
 
 // Sign-in, password reset and two-step addresses (also under /admin) come from Fortify.
 // Anyone signed in has a password, two-step sign-in and notices of their own, members too.
+// A draft shown to whoever was given its link, for two weeks.
+Route::get('/admin/shared/pages/{id}', [PagesController::class, 'preview'])->middleware(['signed', 'throttle:60,1'])->whereNumber('id')->name('preview.pages');
+Route::get('/admin/shared/posts/{id}', [PostsController::class, 'preview'])->middleware(['signed', 'throttle:60,1'])->whereNumber('id')->name('preview.posts');
+
 Route::prefix('admin')->middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'show']);
     Route::put('/profile/notices', [ProfileController::class, 'notices']);
@@ -65,6 +69,8 @@ Route::prefix('admin')->middleware('auth')->group(function () {
 
 Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
     Route::post('/editing', \App\Http\Controllers\Admin\EditingController::class)->middleware('throttle:120,1');
+    Route::get('/search', [\App\Http\Controllers\Admin\FindController::class, 'search'])->middleware('throttle:240,1');
+    Route::get('/links', [\App\Http\Controllers\Admin\FindController::class, 'links'])->middleware('throttle:240,1');
     Route::get('/', \App\Http\Controllers\Admin\DashboardController::class)->name('dashboard');
     Route::get('/settings', [SettingsController::class, 'index']);
     Route::post('/settings/test-notification', [SettingsController::class, 'testNotification']);
@@ -165,6 +171,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::delete('/orders/{id}', [OrdersController::class, 'destroy']);
     });
     Route::middleware('can:store')->group(function () {
+        Route::post('/products/{id}/copy', [ProductsController::class, 'copy'])->whereNumber('id');
         Route::post('/products/front', [ProductsController::class, 'front']);
         Route::post('/products/send-all', [ProductsController::class, 'sendAll'])->middleware('can:sites');
         Route::post('/products/{id}/send', [ProductsController::class, 'send'])->middleware('can:sites');
@@ -339,6 +346,8 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::get('/events/{id}/history', [HistoryController::class, 'index'])->whereNumber('id');
         Route::post('/events/{id}/history/{revision}', [HistoryController::class, 'restore'])->whereNumber(['id', 'revision']);
         Route::get('/events/{id}/signups', [EventsController::class, 'signups'])->whereNumber('id');
+        Route::get('/events/{id}/signups/download', [EventsController::class, 'download'])->whereNumber('id');
+        Route::post('/events/{id}/copy', [EventsController::class, 'copy'])->whereNumber('id');
         Route::delete('/events/{id}/signups/{signup}', [EventsController::class, 'remove'])->whereNumber(['id', 'signup']);
         Route::get('/sermons', [SermonsController::class, 'index']);
         Route::get('/sermons/create', [SermonsController::class, 'create']);
@@ -384,6 +393,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
     });
 
     Route::middleware('can:users')->group(function () {
+        Route::get('/users/download', [UsersController::class, 'download']);
         Route::resource('users', UsersController::class)->only('index', 'store', 'update', 'destroy');
         Route::resource('groups', GroupsController::class)->only('index', 'store', 'update', 'destroy')->parameters(['groups' => 'id']);
         Route::resource('member-levels', MemberLevelsController::class)->only('index', 'store', 'update', 'destroy')->parameters(['member-levels' => 'id']);

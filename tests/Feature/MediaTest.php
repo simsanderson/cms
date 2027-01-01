@@ -45,3 +45,14 @@ test('only people who edit content reach the library', function () {
     $this->actingAs(person(Role::Member))->get('/admin/media')->assertForbidden();
     $this->actingAs(person(Role::Editor))->get('/admin/media')->assertOk();
 });
+
+test('a photograph larger than any screen is made smaller when uploaded', function () {
+    Storage::fake('uploads');
+    $this->actingAs(person(Role::Editor));
+
+    $this->post('/admin/media', ['files' => [UploadedFile::fake()->image('phone.jpg', 4000, 3000)]])->assertSessionHasNoErrors();
+
+    $media = Media::sole();
+    expect($media->only('width', 'height'))->toBe(['width' => 2560, 'height' => 1920])
+        ->and($media->size)->toBe(Storage::disk('uploads')->size($media->path));
+});

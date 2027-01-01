@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { MediaPicker } from '@/components/media-picker';
 import { Modal } from '@/components/modal';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { LinkInput } from '@/components/link-input';
 import { __ } from '@/lib/words';
 
 // Lives inside the preview, which is a page of its own with the site's styles, not ours.
@@ -150,7 +150,7 @@ export function InlineBlock({ html, label, selected, onSelect, onWrite }: Props)
             {link && (
                 <Modal open onClose={() => setLink(null)} title={__('Link')}>
                     <form onSubmit={saveLink} className="grid gap-4">
-                        <Input value={link.url} autoFocus placeholder="https://" aria-label={__('Address')} onChange={(e) => setLink({ ...link, url: e.target.value })} />
+                        <LinkInput value={link.url} autoFocus aria-label={__('Address')} onChange={(url) => setLink({ ...link, url })} />
                         <p className="text-muted-foreground text-xs">{__('Leave empty to remove the link.')}</p>
                         <div className="flex justify-end"><Button type="submit">{__('Save')}</Button></div>
                     </form>

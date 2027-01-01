@@ -153,11 +153,39 @@ class ProductsController extends ListController
         return [
             Act::go(__('Edit'), "/admin/products/{$product->id}/edit"),
             Act::go(__('View'), url("shop/{$product->slug}"), true),
+            Act::send(__('Copy'), "/admin/products/{$product->id}/copy"),
             ($sites = $this->sites()) ? Act::form(__('Send to sites'), "/admin/products/{$product->id}/send", [
                 Field::make('sites', __('Sites'), 'multiselect', $sites),
             ], ['sites' => []], submit: __('Send')) : null,
             Act::delete("/admin/products/{$product->id}", __('Delete :name?', ['name' => $product->title])),
         ];
+    }
+
+    public function copy(int $id)
+    {
+        $product = Product::findOrFail($id);
+        // What ties it to another site or an old shop stays with the one it came from.
+        $own = fn (array $columns) => array_values(array_filter($columns, fn (string $column) => str_starts_with($column, 'source')));
+        $copy = $product->replicate($own(array_keys($product->getAttributes())));
+        $copy->title = mb_substr(__(':name (copy)', ['name' => $product->title]), 0, 200);
+        $copy->published = false;
+        $copy->sku = null;
+        $base = mb_substr($product->slug, 0, 180).'-copy';
+
+        for ($copy->slug = $base, $n = 2; Product::where('slug', $copy->slug)->exists(); $n++) {
+            $copy->slug = "$base-$n";
+        }
+
+        $copy->save();
+
+        foreach ($product->variants as $variant) {
+            $again = $variant->replicate([...$own(array_keys($variant->getAttributes())), 'product_id', 'sku']);
+            $copy->variants()->save($again);
+        }
+
+        Notice::success(__('Copied. The copy is a draft.'));
+
+        return redirect("/admin/products/{$copy->id}/edit");
     }
 
     public function create()

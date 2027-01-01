@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { MediaPicker } from '@/components/media-picker';
 import { Modal } from '@/components/modal';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { LinkInput } from '@/components/link-input';
 import { __ } from '@/lib/words';
 
 type Choice = { name: string; slug: string };
@@ -89,7 +89,7 @@ export function RichText({ value, onChange, forms = [], images = true }: { value
             {link !== null && (
                 <Modal open onClose={() => setLink(null)} title={__('Link')}>
                     <form onSubmit={saveLink} className="grid gap-4">
-                        <Input value={link} autoFocus placeholder="https://" aria-label={__('Address')} onChange={(e) => setLink(e.target.value)} />
+                        <LinkInput value={link} autoFocus aria-label={__('Address')} onChange={setLink} />
                         <p className="text-muted-foreground text-xs">{__('Leave empty to remove the link.')}</p>
                         <div className="flex justify-end"><Button type="submit">{__('Save')}</Button></div>
                     </form>

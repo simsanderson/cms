@@ -1,6 +1,7 @@
 import { ChevronDown, ChevronUp, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { boxed, Row } from '@/components/field';
+import { LinkInput } from '@/components/link-input';
 import { MediaPicker } from '@/components/media-picker';
 import { RichText } from '@/components/rich-text';
 import { Button } from '@/components/ui/button';
@@ -98,7 +99,7 @@ export function BlockFields({ fields, props, onChange, id, forms }: {
                         ) : field.type === 'file' ? (
                             <FileInput id={name} value={value} onChange={set} />
                         ) : (
-                            <Input id={name} value={value} placeholder={field.type === 'url' ? 'https://' : undefined} onChange={(e) => set(e.target.value)} />
+                            field.type === 'url' ? <LinkInput id={name} value={value} onChange={set} /> : <Input id={name} value={value} onChange={(e) => set(e.target.value)} />
                         )}
                     </Row>
                 );

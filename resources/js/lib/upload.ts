@@ -5,7 +5,7 @@ import type { Media } from '@/components/media-picker';
 const PIECE = 1.5 * 1024 * 1024;
 
 /** Sends files to the media library a piece at a time, so large ones get through any host. */
-export async function upload(files: File[], progress: (percent: number) => void): Promise<Media[]> {
+export async function upload(files: File[], progress: (percent: number) => void, replace?: number): Promise<Media[]> {
     const all = files.reduce((sum, file) => sum + file.size, 0) || 1;
     const added: Media[] = [];
     let sent = 0;
@@ -21,6 +21,7 @@ export async function upload(files: File[], progress: (percent: number) => void)
             body.append('offset', String(offset));
             body.append('total', String(file.size));
             body.append('piece', piece, 'piece');
+            if (replace) body.append('replace', String(replace));
 
             const done = await api<{ added?: Media }>('/admin/media/piece', { method: 'POST', body });
 

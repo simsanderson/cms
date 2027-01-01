@@ -72,7 +72,19 @@ class UsersController extends ListController
 
     protected function headerActions(): array
     {
-        return [Act::form(__('New user'), '/admin/users', $this->fields(true), ['role' => Role::Member->value])];
+        return [
+            Act::go(__('Download (spreadsheet)'), '/admin/users/download', true),
+            Act::form(__('New user'), '/admin/users', $this->fields(true), ['role' => Role::Member->value]),
+        ];
+    }
+
+    public function download()
+    {
+        $rows = User::query()->orderBy('name')->lazy()->map(fn (User $user) => [
+            $user->name, $user->email, $user->number, $user->role->label(), $user->created_at?->format('Y-m-d'),
+        ]);
+
+        return \App\Support\Csv::download('people.csv', [__('Name'), __('Email'), __('Member number'), __('Role'), __('Joined')], $rows);
     }
 
     protected function actions(Model $user): array

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { DropZone } from '@/components/drop-zone';
 import { Modal } from '@/components/modal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -37,8 +38,8 @@ export function MediaPicker({ onClose, onPick, any = false }: { onClose: () => v
         return () => clearTimeout(timer);
     }, [search, page]);
 
-    const upload = async (chosen: FileList | null) => {
-        if (!chosen?.length) return;
+    const upload = async (chosen: FileList | File[] | null) => {
+        if (!chosen?.length || busy) return;
         setBusy(true);
         setPercent(0);
         setError('');
@@ -55,6 +56,8 @@ export function MediaPicker({ onClose, onPick, any = false }: { onClose: () => v
 
     return (
         <Modal open wide onClose={onClose} title={any ? __('Choose a file') : __('Choose image')}>
+            <DropZone take={upload}>
+            <div className="grid gap-4">
             <div className="flex flex-wrap gap-2">
                 <Input type="search" className="max-w-xs" placeholder={__('Search')} aria-label={__('Search')} value={search}
                     onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
@@ -80,6 +83,8 @@ export function MediaPicker({ onClose, onPick, any = false }: { onClose: () => v
                     <Button variant="outline" size="sm" disabled={page >= lastPage} onClick={() => setPage(page + 1)}>{__('Next')}</Button>
                 </div>
             )}
+            </div>
+            </DropZone>
         </Modal>
     );
 }
