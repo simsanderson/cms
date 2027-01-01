@@ -1,5 +1,16 @@
 {{-- For those who edit the site: what they are looking at, one press from changing it. Its own colours, so no design can hide it. --}}
-@if (auth()->user()?->role->editsContent() && ! request()->is('admin/*'))
+@if (\App\Support\ViewAs::$showing)
+    <form class="staff-bar" method="post" action="{{ url('/view-as') }}">
+        @csrf
+        <strong>{{ __('Seeing the site as: :who', ['who' => \App\Support\ViewAs::options()[\App\Support\ViewAs::$showing] ?? '']) }}</strong>
+        <button type="submit" name="as" value="">{{ __('Back to myself') }}</button>
+    </form>
+    <style>
+        .staff-bar { position: relative; z-index: 70; display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; padding: .3rem 1rem; background: #7c2d12; color: #fff; font: 600 .875rem/1.6 system-ui, sans-serif; }
+        .staff-bar button { font: inherit; background: #fff; color: #7c2d12; border: 0; border-radius: 6px; padding: 0 .7rem; cursor: pointer; }
+        @media print { .staff-bar { display: none; } }
+    </style>
+@elseif (auth()->user()?->role->editsContent() && ! request()->is('admin/*'))
     @php($staff = auth()->user())
     @php($waiting = \App\Models\Submission::where('status', 'waiting')->count())
     <nav class="staff-bar" aria-label="{{ __('Staff tools') }}">
@@ -29,6 +40,13 @@
                 <a href="{{ url('/admin/products/create') }}">{{ __('Product') }}</a>
             </div>
         </details>
+        <details>
+            <summary>{{ __('See as') }}</summary>
+            <form method="post" action="{{ url('/view-as') }}">
+                @csrf
+                @foreach (\App\Support\ViewAs::options() as $value => $label)<button type="submit" name="as" value="{{ $value }}">{{ $label }}</button>@endforeach
+            </form>
+        </details>
         @if ($waiting)<a href="{{ url('/admin/marking') }}">{{ __('To grade: :count', ['count' => $waiting]) }}</a>@endif
         <span class="staff-who">{{ $staff->name }}</span>
     </nav>
@@ -51,6 +69,9 @@
         .staff-bar summary { cursor: pointer; }
         .staff-bar details > div { position: absolute; inset-inline-start: 0; top: 100%; display: grid; min-width: 9rem; padding: .35rem 0; background: #18181b; border: 1px solid #52525b; border-radius: 6px; }
         .staff-bar details a { padding: .25rem .9rem; }
+        .staff-bar details > form { position: absolute; inset-inline-start: 0; top: 100%; display: grid; min-width: 11rem; padding: .35rem 0; background: #18181b; border: 1px solid #52525b; border-radius: 6px; }
+        .staff-bar details button { font: inherit; color: inherit; background: none; border: 0; text-align: start; padding: .25rem .9rem; cursor: pointer; }
+        .staff-bar details button:hover { text-decoration: underline; }
         @media print { .staff-bar { display: none; } }
     </style>
 @endif

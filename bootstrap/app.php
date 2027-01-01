@@ -83,7 +83,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // A changed password signs the account out everywhere else.
         $middleware->authenticateSessions();
         // Again once the session is read, so the language kept with an account counts.
-        $middleware->web(append: [SetLocale::class, HandleInertiaRequests::class, PreviewDesign::class, SweepPayments::class, \App\Http\Middleware\PublishDue::class, \App\Http\Middleware\SmallerPicturesInPages::class]);
+        $middleware->web(append: [\App\Http\Middleware\ShowAs::class, SetLocale::class, HandleInertiaRequests::class, PreviewDesign::class, SweepPayments::class, \App\Http\Middleware\PublishDue::class, \App\Http\Middleware\SmallerPicturesInPages::class]);
         // Signed in already: from the admin's sign-in to the admin, from the site's pages to their account.
         $middleware->redirectUsersTo(fn (Request $request) => $request->is('admin/*') ? ($request->user()?->can('staff') ? '/admin' : '/') : '/account');
     })

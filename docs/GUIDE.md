@@ -402,3 +402,11 @@ Buyers can review what they bought. Reviews show once approved under **Store** �
 **Settings** → **Community** turns on comments under posts (each is approved before it shows) and the member directory at `/member-directory`, where only those who choose are listed. Under My account each person can download what the site holds about them and ask to be removed.
 
 The sermons (or episodes) section is also a podcast: give podcast apps its address followed by `/feed`.
+
+## Everyday shortcuts
+
+The dashboard lists what is waiting; comments, reviews, new accounts and applications can be approved right there. **Users** → **Open** shows one person's orders, courses, forms, appointments and event sign-ups together.
+
+On the public site, the staff bar's **See as** shows it as a visitor, a member or a member level does. **Back to myself** returns.
+
+Anyone can sign in without their password: the sign-in page emails a link that works once, for 15 minutes. Two-step sign-in is still asked for.

@@ -16,6 +16,18 @@
             <x-captcha />
             <button type="submit">{{ __('Sign in') }}</button>
         </form>
+        @if (\App\Services\MailConfig::ready())
+            <details>
+                <summary>{{ __('Email me a link to sign in instead') }}</summary>
+                <form method="post" action="{{ url('/login/link') }}">
+                    @csrf
+                    <label for="link-email">{{ __('Email') }}</label>
+                    <input id="link-email" name="email" type="email" required autocomplete="email">
+                    <x-captcha />
+                    <button type="submit">{{ __('Send the link') }}</button>
+                </form>
+            </details>
+        @endif
         <p><a href="{{ url('/admin/forgot-password') }}">{{ __('Forgot your password?') }}</a></p>
         @if (\App\Support\Registration::allowed())<p><a href="{{ url('/register') }}">{{ __('Create account') }}</a></p>@endif
     </div>

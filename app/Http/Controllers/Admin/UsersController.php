@@ -28,6 +28,7 @@ use App\Support\Registration;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -78,6 +79,14 @@ class UsersController extends ListController
         ];
     }
 
+    /** Everything about one person, on one page. */
+    public function show(User $user)
+    {
+        return Inertia::render('person', \App\Services\Person::about($user, auth()->user()) + [
+            'back' => '/admin/users',
+        ]);
+    }
+
     public function download()
     {
         $rows = User::query()->orderBy('name')->lazy()->map(fn (User $user) => [
@@ -101,6 +110,7 @@ class UsersController extends ListController
             ->map(fn (array $answer) => Act::go(__('Download :name', ['name' => $answer['value']]), "/admin/users/{$user->id}/files/{$answer['key']}", true))->values()->all();
 
         return [
+            Act::go(__('Open'), "/admin/users/{$user->id}"),
             ...(\App\Services\Academy::on() && $mine->can('learning') && \App\Models\Grade::where('user_id', $user->id)->exists()
                 ? [Act::go(__('Transcript'), "/admin/academy/transcripts/{$user->id}", true)] : []),
             ...($mayChange ? $files : []),
@@ -486,8 +496,12 @@ class UsersController extends ListController
         return [
             'role' => ['label' => __('Role'), 'options' => collect(Role::cases())->mapWithKeys(fn (Role $role) => [$role->value => $role->label()])->all(),
                 'apply' => fn ($query, string $value) => $query->where(fn ($query) => $query->where('role', $value)->orWhereJsonContains('also', $value))],
-            'status' => ['label' => __('Status'), 'options' => ['active' => __('Active'), 'approval' => __('Waiting for approval'), 'invite' => __('Invited')],
-                'apply' => fn ($query, string $value) => $value === 'active' ? $query->whereNull('pending') : $query->where('pending', $value)],
+            'status' => ['label' => __('Status'), 'options' => ['active' => __('Active'), 'approval' => __('Waiting for approval'), 'invite' => __('Invited'), 'removal' => __('Asked to be removed')],
+                'apply' => fn ($query, string $value) => match ($value) {
+                    'active' => $query->whereNull('pending'),
+                    'removal' => $query->whereNotNull('removal_asked_at'),
+                    default => $query->where('pending', $value),
+                }],
         ];
     }
 

@@ -194,6 +194,22 @@ Route::post('/form/{slug}', [FormController::class, 'send'])->middleware('thrott
 Route::get('/form/{slug}/paid', [FormController::class, 'paid'])->middleware('throttle:20,1');
 Route::get('/form/{slug}/cancelled', [FormController::class, 'cancelled']);
 
+// Staff looking at the site as a visitor or member would; an empty choice goes back.
+Route::post('/view-as', function (\Illuminate\Http\Request $request) {
+    abort_unless($request->user()->can('content'), 403);
+    $as = (string) $request->input('as');
+    isset(\App\Support\ViewAs::options()[$as]) ? $request->session()->put('view_as', $as) : $request->session()->forget('view_as');
+
+    return back();
+})->middleware('auth');
+
+// Signing in by a link sent to your email.
+Route::middleware('guest')->group(function () {
+    Route::post('/login/link', [\App\Http\Controllers\LinkSignInController::class, 'send'])->middleware('throttle:5,10');
+    Route::get('/login/link/{token}', [\App\Http\Controllers\LinkSignInController::class, 'show'])->middleware('throttle:20,1');
+    Route::post('/login/link/{token}', [\App\Http\Controllers\LinkSignInController::class, 'enter'])->middleware('throttle:10,1');
+});
+
 // The site's own sign-in page; it sends what is typed to the same place the admin's does.
 Route::view('/login', 'login')->middleware('guest');
 

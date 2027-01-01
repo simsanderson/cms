@@ -8,9 +8,11 @@ type Props = {
     waiting: { label: string; url: string; count: number }[]; start: { label: string; url: string }[];
     classes: { id: number; name: string; about: string; grades: boolean }[];
     steps: { label: string; url: string; done: boolean }[];
+    answer: { label: string; items: { title: string; text: string; approve: string; open: string }[] }[];
+    soon: { id: number; title: string; when: string }[];
 };
 
-export default function Dashboard({ waiting, start, classes, steps }: Props) {
+export default function Dashboard({ waiting, start, classes, steps, answer, soon }: Props) {
     const { user } = usePage<Shared>().props;
 
     return (
@@ -50,6 +52,35 @@ export default function Dashboard({ waiting, start, classes, steps }: Props) {
                     </div>
                 )}
             </section>
+            {answer.map((group) => (
+                <section key={group.label} className="grid gap-2">
+                    <h2 className="text-lg font-semibold">{group.label}</h2>
+                    <ul className="bg-card divide-y rounded-xl border">
+                        {group.items.map((one) => (
+                            <li key={one.approve} className="flex flex-wrap items-center gap-3 p-3">
+                                <div className="min-w-0 flex-1 basis-64">
+                                    <p className="font-medium break-words">{one.title}</p>
+                                    <p className="text-muted-foreground text-sm break-words">{one.text}</p>
+                                </div>
+                                <Button type="button" size="sm" onClick={() => router.post(one.approve, {}, { preserveScroll: true })}>{__('Approve')}</Button>
+                                <Button asChild size="sm" variant="outline"><Link href={one.open}>{__('Open')}</Link></Button>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            ))}
+            {soon.length > 0 && (
+                <section className="grid gap-2">
+                    <h2 className="text-lg font-semibold">{__('Appointments in the next two days')}</h2>
+                    <ul className="bg-card divide-y rounded-xl border">
+                        {soon.map((one) => (
+                            <li key={one.id} className="flex flex-wrap justify-between gap-2 p-3">
+                                <span className="font-medium">{one.title}</span><span className="text-muted-foreground text-sm">{one.when}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
             {classes.length > 0 && (
                 <section className="grid gap-3">
                     <h2 className="text-lg font-semibold">{__('Your classes')}</h2>
