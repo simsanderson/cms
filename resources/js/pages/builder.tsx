@@ -17,6 +17,7 @@ import { type Block, type BlockField, type BlockStyle, type BlockType, className
 import { AddBlock } from '@/components/block-editor';
 import { useUnsavedWarning } from '@/components/leave-guard';
 import { OthersEditing } from '@/components/others-editing';
+import { Recover } from '@/components/recover';
 import { type Data, fromEditor, type Item, toEditor } from '@/lib/builder';
 import { setWords, __ } from '@/lib/words';
 import type { Shared } from '@/types';
@@ -200,6 +201,13 @@ export default function Builder({ title, path, view, published, drafted, blocks,
 
     const [discarding, setDiscarding] = useState(false);
     useUnsavedWarning(changed);
+    // The editor takes its blocks only when it is made, so bringing some back makes it again.
+    const [round, setRound] = useState(0);
+    const restore = (kept: string) => {
+        start.content = toEditor(JSON.parse(kept), blockTypes);
+        setContent(start.content);
+        setRound((n) => n + 1);
+    };
     const save = (publish: boolean) => {
         setBusy(true);
         router.put(`${path}/blocks`, { blocks: JSON.parse(now), publish }, {
@@ -223,6 +231,7 @@ export default function Builder({ title, path, view, published, drafted, blocks,
             <div className="builder relative">
                 {content.length === 0 && <p className="bg-card text-muted-foreground pointer-events-none absolute start-1/2 top-1/2 z-10 w-72 -translate-x-1/2 rounded-lg border p-4 text-center text-sm shadow-sm">{__('This page is empty. Press Add a block above, or drag one from the left. Layouts gives you a ready-made page.')}</p>}
                 <Puck
+                    key={round}
                     config={config}
                     data={start as any}
                     onChange={(data: any) => setContent(data.content)}
@@ -239,7 +248,8 @@ export default function Builder({ title, path, view, published, drafted, blocks,
                     overrides={overrides}
                 />
             </div>
-            <Confirm open={leaving !== null} danger title={__('Leave without saving')} question={__('What you changed here is not saved and will be lost.')} onClose={() => setLeaving(null)} onYes={() => leaving?.()} />
+            <div className="fixed start-1/2 top-16 z-40 w-[min(40rem,90vw)] -translate-x-1/2 empty:hidden [&>div]:bg-background [&>div]:shadow-lg"><Recover data={now} dirty={changed} restore={restore} /></div>
+            <Confirm open={leaving !== null} danger title={__('Leave without saving')} question={__('What you changed here is not saved and will be lost.')} onClose={() => setLeaving(null)} onYes={() => { window.dispatchEvent(new Event('unsaved:forget')); leaving?.(); }} />
             <Confirm open={discarding} danger title={__('Discard draft')} question={__('The unpublished changes are thrown away and the page stays as it is now public.')}
                 onClose={() => setDiscarding(false)} onYes={() => router.delete(`${path}/draft`, { preserveState: false })} />
             <div className="fixed start-1/2 bottom-3 z-40 w-[min(32rem,90vw)] -translate-x-1/2 empty:hidden"><OthersEditing at={`${path}/builder`} /></div>

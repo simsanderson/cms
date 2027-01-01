@@ -7,6 +7,7 @@ import { MediaPicker } from '@/components/media-picker';
 import { Modal } from '@/components/modal';
 import { Button } from '@/components/ui/button';
 import { LinkInput } from '@/components/link-input';
+import { tidyPaste } from '@/lib/paste';
 import { __ } from '@/lib/words';
 
 type Choice = { name: string; slug: string };
@@ -19,7 +20,7 @@ export function RichText({ value, onChange, forms = [], images = true }: { value
     const editor = useEditor({
         extensions: [StarterKit.configure({ link: { openOnClick: false } }), Image],
         content: value,
-        editorProps: { attributes: { class: 'rich min-h-64 px-3 py-2 outline-none', 'aria-label': __('Body') } },
+        editorProps: { attributes: { class: 'rich min-h-64 px-3 py-2 outline-none', 'aria-label': __('Body') }, transformPastedHTML: tidyPaste },
         onUpdate: ({ editor }) => onChange(editor.isEmpty ? '' : editor.getHTML()),
     });
 

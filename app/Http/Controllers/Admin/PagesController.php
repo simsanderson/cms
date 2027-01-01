@@ -33,14 +33,14 @@ class PagesController extends ContentController
     protected function cells(Model $page): array
     {
         return [
-            'title' => $page->title, 'slug' => '/'.$page->slug, 'published' => $page->published, 'audience' => $this->who($page),
+            'title' => $page->title, 'slug' => '/'.$page->slug, 'published' => $page->publish_at ? __('On :when', ['when' => $page->publish_at->copy()->setTimezone(\App\Support\Today::zone())->translatedFormat('j M Y, H:i')]) : $page->published, 'audience' => $this->who($page),
             'home' => $page->is_home, 'updated_at' => $page->updated_at->diffForHumans(),
         ];
     }
 
     protected function extraRules(): array
     {
-        return ['is_home' => ['boolean']];
+        return ['is_home' => ['boolean'], 'publish_at' => ['sometimes', 'nullable', 'date']];
     }
 
     protected function about(): ?string

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import { boxed, Row } from '@/components/field';
 import { DropZone } from '@/components/drop-zone';
+import { CropModal, FocalPoint } from '@/components/picture-edit';
 import { Thumb, type Media } from '@/components/media-picker';
 import { Confirm, Modal } from '@/components/modal';
 import { Pager } from '@/components/pager';
@@ -14,8 +15,17 @@ import { __ } from '@/lib/words';
 
 type Choice = { value: string; label: string };
 
-function Details({ file, audiences, onClose }: { file: Media; audiences: Choice[]; onClose: () => void }) {
-    const form = useForm({ title: file.title ?? '', alt: file.alt ?? '', audience: file.audience ?? 'all' });
+function Details({ file, audiences, onClose, onChanged }: { file: Media; audiences: Choice[]; onClose: () => void; onChanged: (file: Media) => void }) {
+    const form = useForm({ title: file.title ?? '', alt: file.alt ?? '', audience: file.audience ?? 'all', focal_x: file.focal_x ?? null, focal_y: file.focal_y ?? null });
+    const [cropping, setCropping] = useState(false);
+    // The address stays the same, so the browser is made to fetch it afresh.
+    const fetchAgain = () => Promise.all([file.url, file.thumb_url].map((url) => url && fetch(url, { cache: 'reload' })));
+    const changed = async (next: Media) => {
+        await fetchAgain();
+        form.setData((data) => ({ ...data, focal_x: null, focal_y: null }));
+        onChanged(next);
+        router.reload();
+    };
     const [asking, setAsking] = useState(false);
     const [sending, setSending] = useState<number | null>(null);
     const [problem, setProblem] = useState('');
@@ -25,8 +35,7 @@ function Details({ file, audiences, onClose }: { file: Media; audiences: Choice[
 
         try {
             await upload([chosen], setSending, file.id);
-            // The address is the same, so the browser is made to fetch it afresh.
-            await Promise.all([file.url, file.thumb_url].map((url) => url && fetch(url, { cache: 'reload' })));
+            await fetchAgain();
             router.reload({ onSuccess: onClose });
         } catch (e) {
             setProblem((e as Error).message);
@@ -44,7 +53,16 @@ function Details({ file, audiences, onClose }: { file: Media; audiences: Choice[
     return (
         <Modal open onClose={onClose} title={__('File')}>
             <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.put('/admin/media/' + file.id, { preserveScroll: true, onSuccess: onClose }); }}>
-                <div className="mx-auto w-40"><Thumb file={file} /></div>
+                {file.type.startsWith('image/')
+                    ? <FocalPoint key={`${file.size}-${file.width}`} file={file} x={form.data.focal_x} y={form.data.focal_y} onChange={(x, y) => form.setData((data) => ({ ...data, focal_x: x, focal_y: y }))} />
+                    : <div className="mx-auto w-40"><Thumb file={file} /></div>}
+                {file.adjustable && (
+                    <div className="flex flex-wrap gap-2">
+                        <Button type="button" variant="outline" size="sm" onClick={() => setCropping(true)}>{__('Crop or turn')}</Button>
+                        {file.changed && <Button type="button" variant="ghost" size="sm" onClick={() => api<{ file: Media }>(`/admin/media/${file.id}/original`, { method: 'POST' }).then((data) => changed(data.file)).catch((e) => setProblem(e.message))}>{__('Undo cropping and turning')}</Button>}
+                    </div>
+                )}
+                {cropping && <CropModal file={file} onClose={() => setCropping(false)} onDone={(next) => { setCropping(false); changed(next); }} />}
                 <a href={file.url} target="_blank" rel="noopener" className="text-primary text-sm break-all">{file.url}</a>
                 <p className="text-muted-foreground text-xs">{file.type} · {__(':size KB', { size: Math.ceil(file.size / 1024) })}{file.width ? ` · ${file.width}×${file.height}` : ''}</p>
                 <Row label={__('Title')} htmlFor="title" error={form.errors.title}><Input id="title" value={form.data.title} onChange={(e) => form.setData('title', e.target.value)} /></Row>
@@ -142,7 +160,7 @@ export default function MediaLibrary({ files, audiences, page, lastPage, search,
             <Pager page={page} lastPage={lastPage} />
             </DropZone>
             {making && <PictureMaker onClose={() => setMaking(false)} onKept={() => { setMaking(false); router.reload(); }} />}
-            {open && <Details key={open.id} file={open} audiences={audiences} onClose={() => setOpen(null)} />}
+            {open && <Details key={open.id} file={open} audiences={audiences} onClose={() => setOpen(null)} onChanged={setOpen} />}
         </>
     );
 }

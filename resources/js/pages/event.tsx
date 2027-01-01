@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { __ } from '@/lib/words';
 import { LeaveGuard } from '@/components/leave-guard';
+import { Recover } from '@/components/recover';
 
 type Props = {
     title: string; id: number | null; view: string | null; machine: boolean; zones: string[]; forms: { id: number; name: string }[]; staff: { id: number; name: string }[];
@@ -48,6 +49,7 @@ export default function EventEditor({ title, id, view, machine, zones, staff, au
         <form onSubmit={save} className="grid max-w-3xl gap-4">
             <Head title={title} />
             <LeaveGuard dirty={form.isDirty} />
+            <Recover data={form.data} extra={{ still }} dirty={form.isDirty} restore={(data, e) => { form.setData((now) => ({ ...now, ...data })); setStill(e?.still ?? null); }} />
             <EditorHeader title={title} back={{ href: '/admin/events', label: __('All events') }} history={id ? `/admin/events/${id}/history` : null} view={view} published={record.published} saving={form.processing} />
             <LanguageTabs languages={languages} value={language} onChange={setLanguage} />
             {words && <Translated key={language} language={language} words={words} original={form.data} summary machine={machine} errors={errors}

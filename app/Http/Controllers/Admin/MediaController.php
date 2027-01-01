@@ -15,6 +15,7 @@ use App\Support\Notice;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
@@ -121,7 +122,8 @@ class MediaController extends Controller
     public function update(Request $request, Media $media, FileAccess $access)
     {
         $data = $request->validate(['title' => ['nullable', 'string', 'max:200'], 'alt' => ['nullable', 'string', 'max:200'],
-            'audience' => ['sometimes', Rule::in([...array_keys(Audience::options()), $media->audience ?? 'all'])]]);
+            'audience' => ['sometimes', Rule::in([...array_keys(Audience::options()), $media->audience ?? 'all'])],
+            'focal_x' => ['sometimes', 'nullable', 'integer', 'between:0,100'], 'focal_y' => ['sometimes', 'nullable', 'integer', 'between:0,100', 'required_with:focal_x']]);
         $media->update(Arr::except($data, 'audience'));
 
         if (isset($data['audience'])) {
@@ -137,6 +139,27 @@ class MediaController extends Controller
         Notice::success(__('Saved'));
 
         return back();
+    }
+
+    /** Crops or turns a picture where it is. */
+    public function adjust(Request $request, Media $media, MediaLibrary $library)
+    {
+        abort_unless($request->user()->role->editsContent() && $media->adjustable(), 403);
+        $data = $request->validate([
+            'turn' => ['required', 'integer', 'between:0,3'],
+            'x' => ['required', 'numeric', 'between:0,0.99'], 'y' => ['required', 'numeric', 'between:0,0.99'],
+            'w' => ['required', 'numeric', 'between:0.01,1'], 'h' => ['required', 'numeric', 'between:0.01,1'],
+        ]);
+        $library->adjust($media, (int) $data['turn'], array_map('floatval', Arr::only($data, ['x', 'y', 'w', 'h'])));
+
+        return response()->json(['file' => $this->shape($media)]);
+    }
+
+    public function original(Request $request, Media $media, MediaLibrary $library)
+    {
+        abort_unless($request->user()->role->editsContent(), 403);
+
+        return response()->json(['file' => $this->shape($library->original($media))]);
     }
 
     public function used(Request $request, Media $media, \App\Services\MediaUsage $usage)
@@ -212,6 +235,7 @@ class MediaController extends Controller
     /** @return array<string, mixed> */
     private function shape(Media $media): array
     {
-        return $media->only(['id', 'title', 'alt', 'type', 'ext', 'url', 'thumb_url', 'width', 'height', 'size', 'audience']);
+        return $media->only(['id', 'title', 'alt', 'type', 'ext', 'url', 'thumb_url', 'width', 'height', 'size', 'audience', 'focal_x', 'focal_y'])
+            + ['adjustable' => $media->adjustable(), 'changed' => $media->adjustable() && Storage::disk('local')->exists($media->originalPath())];
     }
 }

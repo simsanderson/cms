@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input';
 import { arrayMove } from '@dnd-kit/sortable';
 import { Sortable } from '@/components/sortable';
 import { LeaveGuard } from '@/components/leave-guard';
+import { api } from '@/lib/api';
 import { __ } from '@/lib/words';
 
 type Mail = Record<'host' | 'port' | 'username' | 'password' | 'from_address' | 'from_name', string | number>;
@@ -34,6 +35,7 @@ type Props = {
     templates: { key: string; label: string; changed: boolean; drafted: boolean; history: Version[]; at: string | null }[] | null;
     stickyHeader: boolean;
     statistics: { number: string } | null;
+    backup: boolean;
     store: {
         currency: string; currencies: string[]; priced: boolean; people: { id: number; name: string }[]; notify: number[]; emails: string;
         shipping: { name: string; price: string; extra: string; free_over: string; countries: string; only: string }[];
@@ -1126,7 +1128,41 @@ function UpdatesTab({ updates }: { updates: NonNullable<Props['updates']> }) {
     );
 }
 
-export default function Settings({ migration, redirects, told, academy, copy, sermons, library, certificate, store, stickyHeader, templates, appearance, ads, newsletter, icon, statistics, github, exposed, tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
+function BackupTab() {
+    const [password, setPassword] = useState('');
+    const [busy, setBusy] = useState(false);
+    const [problem, setProblem] = useState('');
+    const fetchIt = async (what: 'database' | 'files') => {
+        setProblem('');
+        setBusy(true);
+
+        try {
+            const { url } = await api<{ url: string }>(`/admin/settings/backup/${what}`, { method: 'POST', body: JSON.stringify({ password }) });
+            window.location.href = url;
+        } catch (error) {
+            setProblem((error as Error).message);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    return (
+        <Card>
+            <p className="text-sm">{__('Keep a copy of the site somewhere else. It holds everyone’s details, so store it safely.')}</p>
+            <Row label={__('Your password')} htmlFor="backup-password">
+                <Input id="backup-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+            </Row>
+            <div className="flex flex-wrap gap-2">
+                <Button type="button" disabled={busy || !password} onClick={() => fetchIt('database')}>{__('Download the database')}</Button>
+                <Button type="button" variant="outline" disabled={busy || !password} onClick={() => fetchIt('files')}>{__('Download pictures and files')}</Button>
+            </div>
+            <p className="text-muted-foreground text-xs">{__('Pictures and files can be large and take a while to start. Keep the file site.php from the site folder too, apart from these.')}</p>
+            {problem && <p role="alert" className="text-destructive text-sm">{problem}</p>}
+        </Card>
+    );
+}
+
+export default function Settings({ migration, redirects, told, academy, backup, copy, sermons, library, certificate, store, stickyHeader, templates, appearance, ads, newsletter, icon, statistics, github, exposed, tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
     const tabs = [
         ['notifications', __('Notifications'), true],
         ['appearance', __('Appearance'), appearance !== null],
@@ -1150,6 +1186,7 @@ export default function Settings({ migration, redirects, told, academy, copy, se
         ['migration', __('Bring a site over'), migration !== null],
         ['testsite', __('Test site'), mail !== null],
         ['updates', __('Updates'), updates !== null],
+        ['backup', __('Backup'), backup],
     ] as const;
     const shown = tabs.filter(([, , allowed]) => allowed);
     const current = shown.some(([key]) => key === tab) ? tab : (shown.some(([key]) => key === 'appearance') ? 'appearance' : 'notifications');
@@ -1158,7 +1195,7 @@ export default function Settings({ migration, redirects, told, academy, copy, se
         [__('Your site'), ['appearance', 'templates', 'icon', 'languages', 'redirects']],
         [__('What the site does'), ['ai', 'store', 'payments', 'certificates', 'academy', 'library', 'sermons', 'ads', 'newsletter', 'statistics']],
         [__('People and messages'), ['accounts', 'told', 'mail', 'notifications']],
-        [__('System'), ['migration', 'testsite', 'updates']],
+        [__('System'), ['backup', 'migration', 'testsite', 'updates']],
     ];
 
     return (
@@ -1212,6 +1249,7 @@ export default function Settings({ migration, redirects, told, academy, copy, se
             {current === 'told' && told && <ToldTab told={told} />}
             {current === 'redirects' && redirects && <RedirectsTab redirects={redirects} />}
             {current === 'testsite' && mail && <CopyCard on={copy} />}
+            {current === 'backup' && backup && <BackupTab />}
             {current === 'migration' && migration && <MigrationTab migration={migration} />}
             {current === 'accounts' && accounts && <AccountsTab accounts={accounts} />}
             {current === 'payments' && paypal && <PaymentsTab paypal={paypal} />}

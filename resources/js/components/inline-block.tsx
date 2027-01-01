@@ -5,6 +5,7 @@ import { MediaPicker } from '@/components/media-picker';
 import { Modal } from '@/components/modal';
 import { Button } from '@/components/ui/button';
 import { LinkInput } from '@/components/link-input';
+import { plainTags } from '@/lib/paste';
 import { __ } from '@/lib/words';
 
 // Lives inside the preview, which is a page of its own with the site's styles, not ours.
@@ -80,8 +81,13 @@ export function InlineBlock({ html, label, selected, onSelect, onWrite }: Props)
                 if (e.key === ' ' && el.closest('summary')) { e.preventDefault(); el.ownerDocument.execCommand('insertText', false, ' '); }
             };
             el.onkeyup = (e) => { e.stopPropagation(); e.preventDefault(); };
-            // Words only, so another page's styling does not come along.
-            el.onpaste = isRich ? (e) => { e.preventDefault(); el.ownerDocument.execCommand('insertText', false, e.clipboardData?.getData('text/plain') ?? ''); } : null;
+            // Headings, lists and links come along; another page's styling does not.
+            el.onpaste = isRich ? (e) => {
+                e.preventDefault();
+                const html = e.clipboardData?.getData('text/html');
+                if (html) el.ownerDocument.execCommand('insertHTML', false, plainTags(html));
+                else el.ownerDocument.execCommand('insertText', false, e.clipboardData?.getData('text/plain') ?? '');
+            } : null;
             el.onfocus = () => { if (isRich) { el.ownerDocument.execCommand('defaultParagraphSeparator', false, 'p'); setRich(el); } };
             el.onblur = (e) => {
                 if (holder.parentElement?.contains(e.relatedTarget as Node)) return;

@@ -1,5 +1,8 @@
 {{-- How public pages look. The builder's preview uses the same. --}}
     <style>
+        @foreach (\App\Models\Media::focalPoints() as $end => $place)
+        img[src$="{{ $end }}"] { object-position: {{ $place }}; }
+        @endforeach
         html { background: var(--color-surround, var(--color-background)); }
         /* A page narrower than the window stands on the surround colour. */
         body { max-width: var(--width-page, 100%); margin-inline: auto !important; min-height: 100vh; }
@@ -193,7 +196,7 @@
         .event-register h2 { margin-top: 0; text-align: center; color: var(--color-accent); }
         .shop-categories { list-style: none; padding: 0; display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fill, minmax(min(16rem, 45%), 1fr)); text-align: center; }
         .shop-categories a { display: block; color: inherit; text-decoration: none; font-weight: 600; }
-        .shop-categories img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; margin-bottom: var(--space-2); }
+        .shop-categories img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; object-position: center; margin-bottom: var(--space-2); }
         .shop-categories a:hover span { text-decoration: underline; }
         .shop-every { text-align: center; }
         .shop.course-cards img { aspect-ratio: 16 / 9; }
@@ -215,7 +218,7 @@
         .shop-filter [aria-current] span { color: inherit; }
         /* Covers are shown whole, and a long description does not stretch its row. */
         .shop.products li { display: flex; flex-direction: column; }
-        .shop.products img { object-fit: contain; background: #fff; border: 1px solid var(--color-line); border-radius: var(--corner-small); }
+        .shop.products img { object-fit: contain; object-position: center; background: #fff; border: 1px solid var(--color-line); border-radius: var(--corner-small); }
         .shop.products li > p:not(.price) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; color: var(--color-muted); }
         .product-picture img { display: block; max-width: 100%; max-height: min(28rem, 60vh); width: auto; height: auto; margin-inline: auto; }
         .shop-pictures { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }

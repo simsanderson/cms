@@ -14,6 +14,7 @@ import { Sortable } from '@/components/sortable';
 import { LibraryFields } from '@/components/library-fields';
 import { __ } from '@/lib/words';
 import { LeaveGuard } from '@/components/leave-guard';
+import { Recover } from '@/components/recover';
 
 type Words = { title: string; excerpt: string; body: string };
 type Variant = { id: number | null; name: string; price: string; sku: string; stock: number | string; weight: number | string; file_id: number | null; digital: boolean };
@@ -84,6 +85,7 @@ export default function ProductEditor({ title, id, currency, view, source, machi
         <form onSubmit={save} className="grid max-w-3xl gap-4">
             <Head title={title} />
             <LeaveGuard dirty={form.isDirty} />
+            <Recover data={form.data} extra={{ picture, more, download, named }} dirty={form.isDirty} restore={(data, e) => { form.setData((now) => ({ ...now, ...data })); if (e) { setPicture(e.picture); setMore(e.more); setDownload(e.download); setNamed(e.named); } }} />
             <EditorHeader title={title} back={{ href: '/admin/products', label: __('All products') }} history={id ? `/admin/products/${id}/history` : null} view={view} published={record.published} saving={form.processing} />
             {source && (
                 <p className="bg-muted rounded-md p-3 text-sm">

@@ -11,6 +11,7 @@ import { Sortable, useKeptOrder } from '@/components/sortable';
 import { LibraryFields } from '@/components/library-fields';
 import { __ } from '@/lib/words';
 import { LeaveGuard } from '@/components/leave-guard';
+import { Recover } from '@/components/recover';
 import { EditorHeader, publishing } from '@/components/editor-header';
 import { slugify } from '@/lib/slug';
 
@@ -57,6 +58,7 @@ export default function CourseEditor({ categories, title, id, currency, view, ma
             <form onSubmit={save} className="grid gap-4">
                 <Head title={title} />
                 <LeaveGuard dirty={form.isDirty} />
+                <Recover data={form.data} extra={{ picture }} dirty={form.isDirty} restore={(data, e) => { form.setData((now) => ({ ...now, ...data })); setPicture(e?.picture ?? null); }} />
                 <EditorHeader title={title} back={teaching ? { href: '/admin/academy/classes', label: __('All classes') } : { href: '/admin/courses', label: __('All courses') }}
                     history={id && !teaching ? `/admin/courses/${id}/history` : null} view={view} published={teaching ? undefined : record.published} saving={form.processing} save={!teaching} />
                 {id && (

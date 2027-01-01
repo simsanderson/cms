@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { __ } from '@/lib/words';
 import { LeaveGuard } from '@/components/leave-guard';
+import { Recover } from '@/components/recover';
 import { EditorHeader } from '@/components/editor-header';
 
 type Props = {
@@ -45,6 +46,7 @@ export default function VideoEditor({ title, id, view, machine, topics, speakers
         <form onSubmit={save} className="grid max-w-3xl gap-4">
             <Head title={title} />
             <LeaveGuard dirty={form.isDirty} />
+            <Recover data={form.data} extra={{ film, still }} dirty={form.isDirty} restore={(data, e) => { form.setData((now) => ({ ...now, ...data })); if (e) { setFilm(e.film); setStill(e.still); } }} />
             <EditorHeader title={title} back={{ href: '/admin/videos', label: __('All videos') }} view={view} saving={form.processing} />
             <LanguageTabs languages={languages} value={language} onChange={setLanguage} />
             {words && <Translated key={language} language={language} words={words} original={form.data} machine={machine} errors={errors}

@@ -12,6 +12,7 @@ import { Sortable } from '@/components/sortable';
 import { LibraryFields } from '@/components/library-fields';
 import { __ } from '@/lib/words';
 import { LeaveGuard } from '@/components/leave-guard';
+import { Recover } from '@/components/recover';
 import { EditorHeader } from '@/components/editor-header';
 import { PersonPicker } from '@/components/person-picker';
 import { slugify } from '@/lib/slug';
@@ -61,6 +62,7 @@ export default function ProgramEditor({ title, id, currency, view, machine, reco
             <form onSubmit={save} className="grid gap-4">
                 <Head title={title} />
                 <LeaveGuard dirty={form.isDirty} />
+                <Recover data={form.data} extra={{ picture }} dirty={form.isDirty} restore={(data, e) => { form.setData((now) => ({ ...now, ...data })); setPicture(e?.picture ?? null); }} />
                 <EditorHeader title={title} back={{ href: '/admin/programs', label: __('All programs') }} view={view} saving={form.processing} />
                 <LanguageTabs languages={languages} value={language} onChange={setLanguage} />
                 {words && <Translated key={language} language={language} words={words} original={form.data} summary machine={machine} errors={errors}

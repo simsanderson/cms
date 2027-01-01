@@ -291,6 +291,9 @@ Read this before starting work.
 - [x] 135k. Admin walked as teacher, secretary and editor; from a comparison with other builders: add a block by pressing, a warning before unsaved work is lost, copy a page, old addresses kept when one changes (owner, 2027-01-01)
 - [x] 135l. A trash for pages, posts and files; where a picture is used; changing a picture on the page; a warning when someone else is editing the same thing (owner, 2027-01-01)
 - [x] 135m. Easier everyday work, from a second walk and comparison with other builders: big photos made smaller, drag files in to upload, pick a page when making a link, search the whole admin (Ctrl+K), a preview link for a draft, replace a file keeping its address, copy an event or product, download sign-ups and people (owner, 2027-01-01)
+- [x] 135n. Work is not lost: changes not saved are kept on the device and offered back, and pasting from Word keeps headings, lists and links (owner, 2026-12-31)
+- [x] 135o. Pictures: crop, turn, undo, and choose the part that stays in view (owner, 2026-12-31)
+- [x] 135p. Site upkeep: pages published at a set time, a broken link check, a backup to download and a first-steps list (owner, 2026-12-31)
 
 ### Testing by the owner (last, after all building, and after the first site is rebuilt: owner, 2026-12-28)
 - [ ] 136. Owner runs the setup wizard on a fresh test site

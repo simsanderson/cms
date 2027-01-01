@@ -92,7 +92,7 @@ abstract class ContentController extends ListController
     public function copy(int $id)
     {
         $record = $this->model::findOrFail($id);
-        $copy = $record->replicate(['is_home', 'source_site_id', 'source_id', 'draft', 'design_draft', 'published_at']);
+        $copy = $record->replicate(['is_home', 'source_site_id', 'source_id', 'draft', 'design_draft', 'published_at', 'publish_at']);
         $copy->title = mb_substr(__(':name (copy)', ['name' => $record->title]), 0, 200);
         // Work not yet published is what the writer last saw, so it goes with the copy.
         $copy->blocks = $record->draft ?? $record->blocks;
@@ -223,6 +223,11 @@ abstract class ContentController extends ListController
             } else {
                 unset($data['published_at']);
             }
+        }
+
+        // Pages wait in the same way, but leaving it empty means no time at all.
+        if (array_key_exists('publish_at', $data)) {
+            $data['publish_at'] = filled($data['publish_at']) ? Carbon::parse($data['publish_at'])->setTimezone(config('app.timezone')) : null;
         }
 
         $record->fill($data);
@@ -469,6 +474,7 @@ abstract class ContentController extends ListController
                 'design_later' => $record->design_draft !== null,
                 'excerpt' => $record->excerpt ?? '',
                 'section_id' => (string) $record->section_id, 'byline_id' => (string) $record->byline_id, 'published_at' => $record->published_at?->toIso8601String() ?? '',
+                'publish_at' => $record->publish_at?->toIso8601String() ?? '',
                 'published' => (bool) $record->published,
                 'is_home' => (bool) $record->is_home, 'image_id' => $record->image_id, 'audience' => $record->audience ?? 'all',
                 'translations' => (object) collect(Languages::others())->map(fn ($name, $code) => [

@@ -16,12 +16,13 @@ import { api } from '@/lib/api';
 import { type Block, type BlockType, newId, wording } from '@/lib/blocks';
 import { __ } from '@/lib/words';
 import { LeaveGuard } from '@/components/leave-guard';
+import { Recover } from '@/components/recover';
 
 type Words = { title: string; excerpt: string; body: string; blocks: Record<string, string>; current: boolean };
 
 type Props = {
     title: string; path: string; prefix: string; kind: 'page' | 'post'; id: number | null;
-    record: { title: string; slug: string; body: string; blocks: Block[] | null; excerpt: string; section_id: string; byline_id: string; published_at: string; published: boolean; is_home: boolean; image_id: number | null; audience: string; design: Design; design_later: boolean; translations: Record<string, Words> };
+    record: { title: string; slug: string; body: string; blocks: Block[] | null; excerpt: string; section_id: string; byline_id: string; published_at: string; publish_at: string; published: boolean; is_home: boolean; image_id: number | null; audience: string; design: Design; design_later: boolean; translations: Record<string, Words> };
     designFields: DesignField[];
     designInherited: Design;
     audiences: { value: string; label: string }[]; languages: Record<string, string>;
@@ -126,7 +127,11 @@ export default function Editor({ title, path, prefix, kind, id, record, image, v
         form.transform((data) => {
             const sent = build && !data.blocks ? asBlocks(data) : data;
 
-            return publish === undefined ? sent : { ...sent, published: publish };
+            // Posts have their own date; only a page waits with this one.
+            const { publish_at, ...rest } = sent;
+            const page = kind === 'page' ? { ...rest, publish_at } : rest;
+
+            return publish === undefined ? page : { ...page, published: publish } as typeof sent;
         });
         if (id) form.put(`${path}/${id}`, options);
         else form.post(path, options);
@@ -136,8 +141,9 @@ export default function Editor({ title, path, prefix, kind, id, record, image, v
         <form onSubmit={save} className="grid max-w-3xl gap-4">
             <Head title={title} />
             <LeaveGuard dirty={form.isDirty} />
+            <Recover data={form.data} extra={{ picked }} dirty={form.isDirty} restore={(data, e) => { form.setData((now) => ({ ...now, ...data })); setPicked(e?.picked ?? null); setRound((n) => n + 1); }} />
             <EditorHeader title={title} back={{ href: path, label: kind === 'page' ? __('All pages') : __('All posts') }} view={view} saving={form.processing}
-                published={record.published} scheduled={kind === 'post' && record.published_at !== '' && new Date(record.published_at) > new Date()}>
+                published={record.published} scheduled={kind === 'post' ? record.published_at !== '' && new Date(record.published_at) > new Date() : !record.published && !!record.publish_at}>
                 {history.length > 0 && <Button type="button" variant="ghost" onClick={() => setLooking(true)}>{__('History')}</Button>}
                 {history.length > 1 && <Button asChild variant="ghost"><Link href={`${path}/${id}/history`}>{__('What changed')}</Link></Button>}
             </EditorHeader>
@@ -265,6 +271,11 @@ export default function Editor({ title, path, prefix, kind, id, record, image, v
                 </Row>
             )}
             <Toggle label={__('Published')} help={__('Leave off to keep it as a draft.')} checked={form.data.published} onChange={(value) => form.setData('published', value)} />
+            {kind === 'page' && !form.data.published && (
+                <Row label={__('Publish on')} htmlFor="publish_at" help={__('Pick a later time to publish it then, or leave empty.')} error={(form.errors as Record<string, string>).publish_at}>
+                    <Input id="publish_at" type="datetime-local" value={local(form.data.publish_at)} onChange={(e) => form.setData('publish_at', e.target.value ? new Date(e.target.value).toISOString() : '')} />
+                </Row>
+            )}
             <Row label={__('Who can read it')} htmlFor="audience" error={form.errors.audience}>
                 <select id="audience" className={boxed} value={form.data.audience} onChange={(e) => form.setData('audience', e.target.value)}>
                     {audiences.map((choice) => <option key={choice.value} value={choice.value}>{choice.label}</option>)}

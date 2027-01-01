@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { __ } from '@/lib/words';
 import { LeaveGuard } from '@/components/leave-guard';
+import { Recover } from '@/components/recover';
 
 type FileName = 'audio_id' | 'video_id' | 'pdf_id';
 type File = Pick<Media, 'id' | 'title' | 'ext'> | null;
@@ -68,6 +69,7 @@ export default function SermonEditor({ labels, shows, usualService, title, id, v
         <form onSubmit={save} className="grid max-w-3xl gap-4">
             <Head title={title} />
             <LeaveGuard dirty={form.isDirty} />
+            <Recover data={form.data} extra={{ chosen, still }} dirty={form.isDirty} restore={(data, e) => { form.setData((now) => ({ ...now, ...data })); if (e) { setChosen(e.chosen); setStill(e.still); } }} />
             <EditorHeader title={title} back={{ href: '/admin/sermons', label: __('Back to the list') }} view={view} published={record.published} saving={form.processing} />
             <LanguageTabs languages={languages} value={language} onChange={setLanguage} />
             {words && <Translated key={language} language={language} words={words} original={form.data} summary machine={machine} errors={errors}

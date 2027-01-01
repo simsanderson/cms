@@ -34,7 +34,7 @@ export function EditorHeader({ title, kicker, back, history, view, published, sc
                 {kicker && <p className="text-muted-foreground text-sm">{kicker}</p>}
                 <div className="flex flex-wrap items-center gap-2">
                     <h1 className="text-2xl font-bold">{title}</h1>
-                    {publishes && <Badge variant={published ? 'default' : 'outline'}>{published ? (scheduled ? __('Scheduled') : __('Published')) : __('Draft')}</Badge>}
+                    {publishes && <Badge variant={published ? 'default' : 'outline'}>{scheduled ? __('Scheduled') : published ? __('Published') : __('Draft')}</Badge>}
                 </div>
             </div>
             <Button asChild variant="ghost"><Link href={back.href}>{back.label}</Link></Button>

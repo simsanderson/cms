@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { __ } from '@/lib/words';
 import { LeaveGuard } from '@/components/leave-guard';
+import { Recover } from '@/components/recover';
 import { EditorHeader } from '@/components/editor-header';
 
 type File = Pick<Media, 'id' | 'title' | 'ext'>;
@@ -56,6 +57,7 @@ export default function LessonEditor({ title, id, course, view, machine, record,
         <form onSubmit={save} className="grid max-w-3xl gap-4">
             <Head title={title} />
             <LeaveGuard dirty={form.isDirty} />
+            <Recover data={form.data} extra={{ film, sound, papers }} dirty={form.isDirty} restore={(data, e) => { form.setData((now) => ({ ...now, ...data })); if (e) { setFilm(e.film); setSound(e.sound); setPapers(e.papers); } }} />
             <EditorHeader title={title} back={{ href: `/admin/courses/${course.id}/edit`, label: __('Back to the course') }} history={id ? `/admin/lessons/${id}/history` : null} view={view} saving={form.processing} />
             <p className="text-muted-foreground text-sm">{course.title}</p>
             <LanguageTabs languages={languages} value={language} onChange={setLanguage} />

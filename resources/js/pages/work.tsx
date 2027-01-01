@@ -9,6 +9,7 @@ import { arrayMove } from '@dnd-kit/sortable';
 import { Sortable } from '@/components/sortable';
 import { __ } from '@/lib/words';
 import { LeaveGuard } from '@/components/leave-guard';
+import { Recover } from '@/components/recover';
 import { EditorHeader } from '@/components/editor-header';
 
 type Question = { id: string | null; q: string; type: string; options: string[]; right: number[]; answers: string[] };
@@ -38,6 +39,7 @@ export default function WorkEditor({ title, id, course, lessons, view, machine, 
         <form onSubmit={save} className="grid max-w-3xl gap-4">
             <Head title={title} />
             <LeaveGuard dirty={form.isDirty} />
+            <Recover data={form.data} dirty={form.isDirty} restore={(data) => form.setData((now) => ({ ...now, ...data }))} />
             <EditorHeader title={title} back={{ href: `/admin/courses/${course.id}/edit`, label: __('Back to the course') }} view={view} saving={form.processing} />
             <p className="text-muted-foreground text-sm">{course.title}</p>
             <LanguageTabs languages={languages} value={language} onChange={setLanguage} />

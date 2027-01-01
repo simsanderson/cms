@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { __ } from '@/lib/words';
 import { LeaveGuard } from '@/components/leave-guard';
+import { Recover } from '@/components/recover';
 
 type Route = { field: string; match?: string; value: string; user: number | '' | null; email?: string | null };
 type Props = {
@@ -52,6 +53,7 @@ export default function FormEditor({ title, id, record, people, manager, groups,
         <form onSubmit={save} className="grid max-w-2xl gap-4">
             <Head title={title} />
             <LeaveGuard dirty={form.isDirty} />
+            <Recover data={form.data} dirty={form.isDirty} restore={(data) => form.setData((now) => ({ ...now, ...data }))} />
             <div className="bg-background sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-2 border-b px-1 py-2">
                 <h1 className="me-auto text-2xl font-bold">{title}</h1>
                 <Button asChild variant="ghost"><Link href="/admin/forms">{__('All forms')}</Link></Button>

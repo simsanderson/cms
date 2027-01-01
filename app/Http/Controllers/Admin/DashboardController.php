@@ -41,6 +41,7 @@ class DashboardController extends Controller
         ];
 
         return Inertia::render('dashboard', [
+            'steps' => \App\Support\FirstSteps::for($user),
             'waiting' => collect($waiting)->filter(fn (array $one) => $user->can($one[0]))
                 ->map(fn (array $one) => ['label' => $one[1], 'url' => $one[2], 'count' => $one[3]()])->filter(fn (array $one) => $one['count'] > 0)->values(),
             // Those who teach but do not run the school get their own classes, one press from the register and the grades.

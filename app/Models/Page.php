@@ -18,9 +18,9 @@ class Page extends Model
 
     use HasHistory, HasMainImage, HasTranslations, Searchable, Trashable;
 
-    protected $fillable = ['audience', 'image_id', 'title', 'slug', 'body', 'blocks', 'design', 'published', 'is_home'];
+    protected $fillable = ['audience', 'image_id', 'title', 'slug', 'body', 'blocks', 'design', 'published', 'is_home', 'publish_at'];
 
-    protected $casts = ['blocks' => 'array', 'design' => 'array', 'design_draft' => 'array', 'published' => 'boolean', 'is_home' => 'boolean'];
+    protected $casts = ['blocks' => 'array', 'design' => 'array', 'design_draft' => 'array', 'published' => 'boolean', 'is_home' => 'boolean', 'publish_at' => 'datetime'];
 
     protected static function booted(): void
     {
@@ -29,6 +29,17 @@ class Page extends Model
         static::restoring(function (Page $page) {
             if ($page->is_home && static::where('is_home', true)->exists()) {
                 $page->is_home = false;
+            }
+        });
+
+        // A time already past means now; once it is out there is nothing left to wait for.
+        static::saving(function (Page $page) {
+            if ($page->publish_at && $page->publish_at->isPast()) {
+                $page->published = true;
+            }
+
+            if ($page->published) {
+                $page->publish_at = null;
             }
         });
 

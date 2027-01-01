@@ -36,5 +36,5 @@ export function LeaveGuard({ dirty }: { dirty: boolean }) {
     }), []);
 
     return <Confirm open={leaving !== null} danger title={__('Leave without saving')} question={__('What you changed here is not saved and will be lost.')}
-        onClose={() => setLeaving(null)} onYes={() => leaving?.()} />;
+        onClose={() => setLeaving(null)} onYes={() => { window.dispatchEvent(new Event('unsaved:forget')); leaving?.(); }} />;
 }

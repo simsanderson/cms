@@ -67,6 +67,7 @@ class Menu
             ]],
             [__('Site'), [
                 $item('content', __('Menus'), '/admin/menus', 'menu'),
+                $item('content', __('Broken links'), '/admin/broken-links', 'unlink'),
                 $item('users', __('Translations'), '/admin/translations', 'languages'),
             ]],
             [__('Connected sites'), [

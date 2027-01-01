@@ -125,6 +125,13 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::post('/settings/newsletter/choose', [NewsletterSetupController::class, 'choose']);
         Route::post('/settings/newsletter/disconnect', [NewsletterSetupController::class, 'disconnect']);
         Route::post('/settings/ads', [SettingsController::class, 'saveAds']);
+        Route::post('/settings/backup/{what}', [\App\Http\Controllers\Admin\BackupController::class, 'ask'])->whereIn('what', ['database', 'files'])->middleware('throttle:6,1');
+        Route::get('/settings/backup/{what}', [\App\Http\Controllers\Admin\BackupController::class, 'download'])->whereIn('what', ['database', 'files'])->middleware('signed')->name('backup.download');
+        Route::post('/checklist/hide', function () {
+            \App\Models\Setting::saveGroup('checklist', ['hidden' => true] + \App\Models\Setting::group('checklist'));
+
+            return back();
+        });
         Route::post('/settings/starter', [DesignController::class, 'starter']);
         Route::get('/settings/theme/export', [ThemeShareController::class, 'export']);
         Route::post('/settings/theme/import', [ThemeShareController::class, 'import']);
@@ -386,8 +393,13 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::get('/menus', [MenusController::class, 'index']);
         Route::put('/menus/{location}', [MenusController::class, 'update']);
 
+        Route::get('/broken-links', [\App\Http\Controllers\Admin\BrokenLinksController::class, 'index']);
+        Route::post('/broken-links/find', [\App\Http\Controllers\Admin\BrokenLinksController::class, 'find'])->middleware('throttle:10,1');
+        Route::post('/broken-links/ask', [\App\Http\Controllers\Admin\BrokenLinksController::class, 'ask'])->middleware('throttle:300,1');
         Route::get('/media', [MediaController::class, 'index']);
         Route::put('/media/{media}', [MediaController::class, 'update']);
+        Route::post('/media/{media}/adjust', [MediaController::class, 'adjust'])->middleware('throttle:30,1');
+        Route::post('/media/{media}/original', [MediaController::class, 'original'])->middleware('throttle:30,1');
         Route::get('/media/{media}/used', [MediaController::class, 'used']);
         Route::delete('/media/{media}', [MediaController::class, 'destroy']);
     });

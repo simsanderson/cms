@@ -68,8 +68,77 @@ class MediaLibrary
         $size = getimagesize($file->getRealPath()) ?: [null, null];
         $disk = Storage::disk($media->disk);
         $disk->put($media->path, file_get_contents($file->getRealPath()));
-        $media->forceFill(['size' => $disk->size($media->path), 'width' => $size[0], 'height' => $size[1]])->save();
+        // A different picture: what was kept of the old one and the chosen part no longer apply.
+        Storage::disk('local')->delete($media->originalPath());
+        $media->forceFill(['size' => $disk->size($media->path), 'width' => $size[0], 'height' => $size[1], 'focal_x' => null, 'focal_y' => null])->save();
         $this->thumb($media, $file);
+
+        return $media;
+    }
+
+    /**
+     * Turns a picture and keeps part of it, at the same address. The first time, the picture as it
+     * was is put aside so it can be brought back.
+     *
+     * @param  int  $turn  quarter turns clockwise
+     * @param  array{x: float, y: float, w: float, h: float}  $part  fractions of the turned picture
+     */
+    public function adjust(Media $media, int $turn, array $part): Media
+    {
+        $disk = Storage::disk($media->disk);
+        $image = (new ImageManager(new Driver))->read($disk->get($media->path));
+
+        if ($turn % 4) {
+            // Rotation here counts anticlockwise.
+            $image->rotate(-90 * ($turn % 4));
+        }
+
+        [$width, $height] = [$image->width(), $image->height()];
+        $x = (int) round($part['x'] * $width);
+        $y = (int) round($part['y'] * $height);
+        $w = max(1, min($width - $x, (int) round($part['w'] * $width)));
+        $h = max(1, min($height - $y, (int) round($part['h'] * $height)));
+
+        if ([$w, $h] !== [$width, $height]) {
+            $image->crop($w, $h, $x, $y);
+        }
+
+        $written = (string) match ($media->type) {
+            'image/png' => $image->toPng(),
+            'image/webp' => $image->toWebp(90),
+            default => $image->toJpeg(90),
+        };
+
+        if (! Storage::disk('local')->exists($media->originalPath())) {
+            Storage::disk('local')->put($media->originalPath(), $disk->get($media->path));
+        }
+
+        return $this->rewrite($media, $written);
+    }
+
+    /** Back to how it was before any cropping or turning. */
+    public function original(Media $media): Media
+    {
+        $kept = Storage::disk('local')->get($media->originalPath());
+        abort_if($kept === null, 404);
+        $this->rewrite($media, $kept);
+        Storage::disk('local')->delete($media->originalPath());
+
+        return $media;
+    }
+
+    private function rewrite(Media $media, string $contents): Media
+    {
+        $disk = Storage::disk($media->disk);
+        $disk->put($media->path, $contents);
+        $size = getimagesizefromstring($contents) ?: [null, null];
+        $media->forceFill(['size' => strlen($contents), 'width' => $size[0], 'height' => $size[1], 'focal_x' => null, 'focal_y' => null])->save();
+
+        try {
+            $disk->put($media->thumbPath(), (string) (new ImageManager(new Driver))->read($contents)->scaleDown(400, 400)->toWebp(80));
+        } catch (Throwable $e) {
+            report($e);
+        }
 
         return $media;
     }
@@ -112,6 +181,7 @@ class MediaLibrary
     public function remove(Media $media): void
     {
         Storage::disk($media->disk)->delete([$media->path, $media->thumbPath()]);
+        Storage::disk('local')->delete($media->originalPath());
         $media->forceDelete();
     }
 }

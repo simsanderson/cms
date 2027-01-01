@@ -3,6 +3,7 @@ import { boxed, Row, Toggle } from '@/components/field';
 import { Input } from '@/components/ui/input';
 import { __ } from '@/lib/words';
 import { LeaveGuard } from '@/components/leave-guard';
+import { Recover } from '@/components/recover';
 import { EditorHeader } from '@/components/editor-header';
 
 type Props = {
@@ -25,6 +26,7 @@ export default function BlogEditor({ title, id, view, editor, picture, staff, re
         <form onSubmit={save} className="grid max-w-3xl gap-4">
             <Head title={title} />
             <LeaveGuard dirty={form.isDirty} />
+            <Recover data={form.data} dirty={form.isDirty} restore={(data) => form.setData((now) => ({ ...now, ...data }))} />
             <EditorHeader title={title} back={{ href: '/admin/blogs', label: __('All blogs') }} view={view} saving={form.processing} />
             <Row label={__('Name')} htmlFor="name" error={errors.name}>
                 <Input id="name" required value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} />

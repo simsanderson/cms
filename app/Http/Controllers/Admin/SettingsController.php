@@ -72,6 +72,7 @@ class SettingsController extends Controller
             // Looked at once a day: a site moved or set up by hand may be showing its own folder.
             'exposed' => $user->can('owner') && ! app()->environment('local', 'testing')
                 && Cache::remember('folder-on-show', 86400, fn () => Installer::folderIsOnShow((string) config('app.url'))),
+            'backup' => $user->can('owner'),
             'statistics' => $user->can('owner') ? ['number' => (string) \App\Support\Statistics::number()] : null,
             'icon' => $user->can('owner') ? [
                 'name' => config('app.name'),
