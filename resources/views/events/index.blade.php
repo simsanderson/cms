@@ -4,8 +4,12 @@
         <input type="search" name="q" value="{{ $find }}" maxlength="100" placeholder="{{ __('Search for events') }}" aria-label="{{ __('Search for events') }}">
         @if ($past)<input type="hidden" name="past" value="1">@endif
         <button type="submit">{{ __('Find events') }}</button>
-        <a href="{{ url('/events') }}" aria-current="page">{{ __('List') }}</a>
+        <a href="{{ url('/events') }}" @empty($month) aria-current="page" @endempty>{{ __('List') }}</a>
+        <a href="{{ url('/events?view=month') }}" @isset($month) aria-current="page" @endisset>{{ __('Month') }}</a>
     </form>
+    @isset($month)
+        @include('events.month')
+    @else
     <div class="events-turn">
         <a class="arrow" href="{{ url('/events?past=1') }}" aria-label="{{ __('Past events') }}">&#8249;</a>
         <a class="arrow" @if ($past || $from) href="{{ url('/events') }}" @else aria-disabled="true" @endif aria-label="{{ __('Coming events') }}">&#8250;</a>
@@ -39,5 +43,6 @@
             @endforeach
         </ul>
     @endforeach
+    @endisset
     </div>
 </x-templated>

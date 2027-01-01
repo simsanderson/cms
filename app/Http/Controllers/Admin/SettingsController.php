@@ -103,6 +103,7 @@ class SettingsController extends Controller
             'certificate' => $user->can('users') ? $this->certificate() : null,
             'library' => $user->can('users') ? $this->library() : null,
             'sermons' => $user->can('users') ? $this->sermons() : null,
+            'community' => $user->can('owner') ? ['comments' => \App\Support\Community::comments(), 'guests' => \App\Support\Community::guests(), 'directory' => \App\Support\Community::directory()] : null,
             'academy' => $user->can('users') ? ['on' => \App\Services\Academy::on(), 'scale' => \App\Services\Gradebook::scaleText(), 'pass' => \App\Services\Gradebook::pass(),
                 'by' => Setting::group('academy')['by'] ?? '', 'rate' => (string) (Setting::group('academy')['rate'] ?? ''), 'fee' => (string) (Setting::group('academy')['fee'] ?? ''),
                 'parts' => (string) (Setting::group('academy')['parts'] ?? ''), 'remind' => (string) (Setting::group('academy')['remind'] ?? 14), 'hold' => (bool) (Setting::group('academy')['hold'] ?? false),
@@ -355,6 +356,14 @@ class SettingsController extends Controller
         return back();
     }
 
+    public function saveCommunity(Request $request)
+    {
+        Setting::saveGroup('community', $request->validate(['comments' => ['required', 'boolean'], 'guests' => ['required', 'boolean'], 'directory' => ['required', 'boolean']]));
+        Notice::success(__('Saved'));
+
+        return back();
+    }
+
     public function saveCookies(Request $request)
     {
         $data = $request->validate([
@@ -515,6 +524,7 @@ class SettingsController extends Controller
 
         return [
             ...collect(SermonSection::LABELS)->mapWithKeys(fn (string $key) => [$key => $saved[$key] ?? ''])->all(),
+            'podcast_about' => $saved['podcast_about'] ?? '', 'podcast_image' => $saved['podcast_image'] ?? '',
             'path' => SermonSection::path(), 'passage_on' => SermonSection::shows('passage'), 'service_on' => SermonSection::shows('service'),
             'defaults' => SermonSection::defaults(), 'address' => url('/'),
         ];
@@ -574,6 +584,8 @@ class SettingsController extends Controller
             ...array_fill_keys(SermonSection::LABELS, $label),
             'passage_on' => ['boolean'],
             'service_on' => ['boolean'],
+            'podcast_about' => ['nullable', 'string', 'max:1000'],
+            'podcast_image' => ['nullable', 'string', 'max:500', 'regex:~^(/|https://)~'],
             'path' => ['required', 'string', 'max:60', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/', function (string $name, mixed $value, Closure $fail) {
                 // Whatever the site already answers at, and any page's own address, is taken.
                 $taken = collect(Route::getRoutes()->getRoutes())->map(fn ($route) => explode('/', $route->uri())[0])->contains($value)

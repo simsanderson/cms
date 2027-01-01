@@ -66,7 +66,7 @@ class UsersController extends ListController
             'approval' => collect([__('Waiting for approval'), $this->duplicates->line($user)])->filter()->implode(' · '),
             'email' => __('Email not confirmed'),
             'invite' => __('Invited'),
-            default => __('Active'),
+            default => $user->removal_asked_at ? __('Asked to be removed') : __('Active'),
         }];
     }
 

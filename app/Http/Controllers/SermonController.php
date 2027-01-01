@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Sermon;
+use App\Models\Setting;
+use App\Support\Own;
 use App\Support\Bible;
 use App\Support\Search;
 use App\Support\SermonSection;
@@ -55,10 +57,37 @@ class SermonController extends Controller
         ]);
     }
 
+    /** Every one with sound, for podcast apps; ?series= gives a show of one series. */
+    public function feed(Request $request)
+    {
+        $series = is_string($value = $request->query('series')) && $value !== '' ? $value : null;
+        $saved = Setting::group('sermons');
+        $items = Sermon::where('published', true)->with(['audio', 'image'])->when($series, fn ($query) => $query->where('series', $series))
+            ->latest('preached_on')->latest('id')->limit(300)->get()
+            ->map(function (Sermon $sermon) {
+                // A file kept for members is not given to everyone.
+                $file = $sermon->audio && $sermon->audio->disk !== 'local' ? $sermon->audio : null;
+                $url = $file ? url($file->url) : ($sermon->audio_id ? null : $sermon->audio_url);
+
+                return $url ? ['sermon' => $sermon, 'url' => $url, 'size' => (int) $file?->size, 'type' => $file?->type ?: 'audio/mpeg'] : null;
+            })->filter()->values();
+        $title = ($series ? Own::t($series) : SermonSection::name()).' — '.config('app.name');
+        $picture = ($saved['podcast_image'] ?? null) ?: $items->map(fn (array $item) => $item['sermon']->image)->filter(fn ($image) => $image && $image->disk !== 'local')->first()?->url;
+
+        return response()->view('sermons.feed', [
+            'items' => $items, 'title' => $title, 'about' => ($saved['podcast_about'] ?? null) ? Own::t($saved['podcast_about']) : $title,
+            'image' => $picture ? url($picture) : null, 'self' => $request->fullUrl(),
+        ])->header('Content-Type', 'application/rss+xml; charset=utf-8');
+    }
+
     /** The same page at the address the site chose. */
     public function under(Request $request, string $section, string $slug)
     {
         abort_unless($section === SermonSection::path(), 404);
+
+        if ($slug === 'feed') {
+            return $this->feed($request);
+        }
 
         return $this->show($request, $slug);
     }

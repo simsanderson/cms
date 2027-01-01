@@ -17,6 +17,8 @@ What is built and what is left: [ROADMAP.md](ROADMAP.md).
 | Store | Products, cart, checkout, payments, shipping, orders |
 | LMS | Programs of courses, assignments and tests ([LMS.md](LMS.md)), progress that survives re-enrollment, enrollment, approvals that send the payment link and enroll, certificates |
 | Memberships | Paid and free access to content and video; a subscription video library; one-time, installment and recurring payments |
+| Bookings and extras | Appointment booking, waiting lists, gift cards, product reviews (owner, 2026-12-31) |
+| Community | Podcast feeds, month calendar, related items, moderated comments, opt-in member directory, own-data download and removal requests (owner, 2026-12-31) |
 | Ministry pieces | Events; sermons; prayer letters and several blogs, one for each missionary or evangelist |
 | Newspaper and magazine | Sections, bylines, scheduled publishing, front and section pages, feed; newsletter sent through an email service such as Constant Contact; ads sold directly or from a network (owner, 2026-12-28) |
 | AI companion | OpenRouter; can modify anything, code included; log every change with undo; works across the circle in use |

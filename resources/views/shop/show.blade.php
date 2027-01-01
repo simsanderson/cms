@@ -6,5 +6,8 @@
 @php($schema = $schema && $reviews->isNotEmpty() ? $schema + ['aggregateRating' => ['@type' => 'AggregateRating', 'ratingValue' => round($reviews->avg('stars'), 1), 'reviewCount' => $reviews->count()]] : $schema)
 <x-site :schema="$schema" :edit="'/admin/products/'.$product->id.'/edit'" :title="$product->shown('title')" :draft="! $product->published" :blocks="true" :image="$product->image && $product->image->disk !== 'local' ? $product->image->url : null" :description="$product->shown('excerpt')">
     {!! \App\Blocks\Templates::render('product', ['record' => $product]) !!}
+    <div class="blk after"><div class="in">
     @include('shop.reviews')
+    @include('shop.related')
+    </div></div>
 </x-site>

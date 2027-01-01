@@ -143,6 +143,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::post('/settings/name', [SettingsController::class, 'saveName']);
         Route::post('/settings/statistics', [SettingsController::class, 'saveStatistics']);
         Route::post('/settings/cookies', [SettingsController::class, 'saveCookies']);
+        Route::post('/settings/community', [SettingsController::class, 'saveCommunity']);
         Route::post('/settings/icon', [SettingsController::class, 'saveIcon']);
         Route::delete('/settings/icon', [SettingsController::class, 'removeIcon']);
         Route::post('/settings/mail', [SettingsController::class, 'saveMail']);
@@ -367,6 +368,9 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::get('/events/{id}/signups/download', [EventsController::class, 'download'])->whereNumber('id');
         Route::post('/events/{id}/copy', [EventsController::class, 'copy'])->whereNumber('id');
         Route::delete('/events/{id}/signups/{signup}', [EventsController::class, 'remove'])->whereNumber(['id', 'signup']);
+        Route::get('/comments', [\App\Http\Controllers\Admin\CommentsController::class, 'index']);
+        Route::post('/comments/{id}', [\App\Http\Controllers\Admin\CommentsController::class, 'turn'])->whereNumber('id');
+        Route::delete('/comments/{id}', [\App\Http\Controllers\Admin\CommentsController::class, 'destroy'])->whereNumber('id');
         Route::get('/sermons', [SermonsController::class, 'index']);
         Route::get('/sermons/create', [SermonsController::class, 'create']);
         Route::post('/sermons', [SermonsController::class, 'store']);

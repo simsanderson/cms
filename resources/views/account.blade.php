@@ -196,6 +196,29 @@
         </div>
         <p><a class="account-go quiet" href="{{ url('/admin/profile') }}">{{ __('Password, two-step sign-in and notices') }}</a></p>
             </section>
+            @if (\App\Support\Community::directory())
+            <section class="card-box" id="directory">
+        <h2>{{ __('Member directory') }}</h2>
+        @if (session('listing_saved'))<p class="sent" role="status">{{ __('Saved') }}</p>@endif
+        <form class="form" method="post" action="{{ url('/account/listing') }}">
+            @csrf
+            <label class="check"><input type="checkbox" name="listed" value="1" @checked($user->listed)> {{ __('List me, with my name and picture') }}</label>
+            <label class="check"><input type="checkbox" name="listed_email" value="1" @checked($user->listed_email)> {{ __('Show my email address too') }}</label>
+            <label>{{ __('A few words about you') }} <textarea name="about" rows="2" maxlength="500">{{ $user->about }}</textarea></label>
+            <button type="submit">{{ __('Save') }}</button>
+        </form>
+        <p><a href="{{ url('/member-directory') }}">{{ __('See the directory') }}</a></p>
+            </section>
+            @endif
+            <section class="card-box" id="my-data">
+        <h2>{{ __('My information') }}</h2>
+        <p><a href="{{ url('/account/data') }}">{{ __('Download what this site holds about me') }}</a></p>
+        @if (session('removal_asked') || $user->removal_asked_at)
+            <p class="sent" role="status">{{ __('You asked for your account to be removed. Staff have been told.') }}</p>
+        @else
+            <p><a href="{{ url('/account/removal') }}">{{ __('Ask for my account to be removed') }}</a></p>
+        @endif
+            </section>
             <section class="card-box">
         <h2>{{ __('Notifications') }}</h2>
         {{-- Whether this device gets them is something only the browser knows, so the script says which line to show. --}}

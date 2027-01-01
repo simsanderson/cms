@@ -21,6 +21,14 @@ class EventController extends Controller
 
     public function index(Request $request, Events $events)
     {
+        if ($request->query('view') === 'month') {
+            $asked = (string) $request->string('month');
+            $month = (preg_match('/^(19|20)\d\d-(0[1-9]|1[0-2])$/', $asked) ? CarbonImmutable::parse($asked.'-01') : CarbonImmutable::now())->startOfMonth();
+            $heading = Setting::group('events')['title'] ?? null;
+
+            return view('events.index', ['month' => $month, 'days' => $events->month($request->user(), $month), 'past' => false, 'find' => '', 'from' => null, 'rows' => collect(), 'heading' => filled($heading) ? Own::t($heading) : __('Events')]);
+        }
+
         $past = $request->boolean('past');
         $find = trim((string) $request->string('q')->limit(100, ''));
         $from = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $request->string('from')) ? rescue(fn () => CarbonImmutable::parse((string) $request->string('from')), null, false) : null;

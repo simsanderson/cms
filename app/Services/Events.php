@@ -40,6 +40,19 @@ class Events
             ->sortBy(fn (object $row) => $row->one->start->getTimestamp())->take($most)->values();
     }
 
+    /** What is on each day of one month, past or to come. @return Collection<string, Collection<int, object{event: Event, one: object}>> */
+    public function month(?User $user, CarbonImmutable $first): Collection
+    {
+        return $this->listed($user)
+            ->where(fn ($query) => $query->whereNotNull('repeats')->orWhereBetween('starts_at', [$first->subDays(2), $first->endOfMonth()->addDays(2)]))
+            ->get()
+            // Sixty-two dates is more than a month of daily ones.
+            ->flatMap(fn (Event $event) => array_map(fn (object $one) => (object) ['event' => $event, 'one' => $one], $event->occurrences($first, $event->repeats ? 62 : 1)))
+            ->filter(fn (object $row) => $row->one->start->format('Y-m') === $first->format('Y-m'))
+            ->sortBy(fn (object $row) => $row->one->start->getTimestamp())
+            ->groupBy(fn (object $row) => $row->one->start->toDateString());
+    }
+
 /** Those that are over, the latest first. A repeating one shows the dates it has had this past year. */
     public function past(?User $user, int $most = 40): Collection
     {

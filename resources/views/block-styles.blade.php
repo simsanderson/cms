@@ -4,6 +4,8 @@
     main.blocks { max-width: none; padding-inline: 0; }
     main.blocks > h1, main.blocks > .lead { max-width: var(--width-content); margin-inline: auto; padding-inline: var(--space-5); }
     .blk { padding-block: var(--space-3); }
+    /* What follows a post or product: read next, comments, reviews. */
+    .blk.after .card-box { margin-top: var(--space-6); padding-top: var(--space-4); border-top: 1px solid var(--color-line); }
     .blk > .in { max-width: var(--width-content); margin-inline: auto; padding-inline: var(--space-5); }
     .blk .blk > .in { max-width: none; padding-inline: 0; }
     .blk .in > :first-child { margin-top: 0; }

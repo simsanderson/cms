@@ -162,7 +162,8 @@
         .events-bar { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--space-2); padding: var(--space-2); background: var(--color-surface); border: 1px solid var(--color-line); }
         .events-bar input[type=search] { flex: 1 1 14rem; min-width: 0; font: inherit; padding: var(--space-2) var(--space-3); border: 0; background: none; color: var(--color-text); }
         .events-bar button, .events-turn button { font: inherit; font-size: var(--text-tiny); text-transform: uppercase; letter-spacing: .05em; padding: var(--space-2) var(--space-5); border: 0; border-radius: var(--corner-small); background: var(--color-accent); color: var(--color-on-accent); cursor: pointer; }
-        .events-bar > a { align-self: center; padding: var(--space-2) var(--space-4); color: inherit; text-decoration: none; border-bottom: 2px solid var(--color-text); }
+        .events-bar > a { align-self: center; padding: var(--space-2) var(--space-4); color: inherit; text-decoration: none; border-bottom: 2px solid transparent; }
+        .events-bar > a[aria-current] { border-bottom-color: var(--color-text); }
         .events-turn { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); margin-block: var(--space-5); }
         .events-turn .arrow { color: inherit; text-decoration: none; font-size: 1.8rem; line-height: 1; padding-inline: var(--space-2); }
         .events-turn .arrow[aria-disabled] { opacity: .35; }

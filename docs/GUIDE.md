@@ -384,3 +384,21 @@ Grades: open a class and press Grades. Add the course's assignments and tests, a
 a paper exam), each with a weight. What students handed in fills itself in; type over a score to change it. Release
 final grades puts them on transcripts and tells the students; take them back to correct one. Students see their scores
 and grades at `/academy/grades` and print a transcript there. Settings, Academy sets the letter scale and the pass mark.
+
+## Appointments
+
+**Appointments** → **What can be booked**: add each kind with its length and the hours it is open each day. Visitors book at `/book`. Those booking are sent a confirmation with a link to cancel, and a reminder the day before.
+
+## Repeating payments, gift cards and reviews
+
+A form with a payment can take it every month or every year (**How often**). A person stops it in PayPal or under My account; staff can stop it from the form's entries.
+
+A product of the kind **A gift card** sends a code once paid; its choices are the amounts. The code is typed on the order when paying. **Store** → **Gift cards** shows what is left on each.
+
+Buyers can review what they bought. Reviews show once approved under **Store** → **Reviews**.
+
+## Comments, directory and podcast
+
+**Settings** → **Community** turns on comments under posts (each is approved before it shows) and the member directory at `/member-directory`, where only those who choose are listed. Under My account each person can download what the site holds about them and ask to be removed.
+
+The sermons (or episodes) section is also a podcast: give podcast apps its address followed by `/feed`.

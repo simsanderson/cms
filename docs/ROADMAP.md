@@ -296,7 +296,7 @@ Read this before starting work.
 - [x] 135p. Site upkeep: pages published at a set time, a broken link check, a backup to download and a first-steps list (owner, 2026-12-31)
 - [x] 135q. Any website: a photo gallery, smaller pictures for small screens, own search wording per page, search-engine tags for events, articles and products, and a cookie notice (owner, 2026-12-31)
 - [x] 135r. Selling and booking: recurring payments through any form, appointment booking, waiting lists, gift cards and product reviews (owner, 2026-12-31)
-- [ ] 135s. Content and community: a podcast feed, a month calendar of events, related posts and products, moderated comments, a member directory people opt into, and members downloading their data or asking to be removed (owner, 2026-12-31)
+- [x] 135s. Content and community: a podcast feed, a month calendar of events, related posts and products, moderated comments, a member directory people opt into, and members downloading their data or asking to be removed (owner, 2026-12-31)
 
 ### Testing by the owner (last, after all building, and after the first site is rebuilt: owner, 2026-12-28)
 - [ ] 136. Owner runs the setup wizard on a fresh test site

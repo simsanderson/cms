@@ -14,6 +14,7 @@
         @endif
         <button type="submit">{{ __('Find') }}</button>
     </form>
+    <p class="note"><a href="{{ \App\Support\SermonSection::url('/feed'.($chosen['series'] !== '' ? '?series='.urlencode($chosen['series']) : '')) }}">{{ __('Follow in a podcast app') }}</a></p>
     @if (array_filter($chosen))<p><a href="{{ \App\Support\SermonSection::url() }}">{{ __('Show all') }}</a></p>@endif
     @if ($sermons->isEmpty())
         <p>{{ __('Nothing was found.') }}</p>

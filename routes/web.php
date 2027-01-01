@@ -73,6 +73,12 @@ Route::get('/book/{slug}', [\App\Http\Controllers\AppointmentController::class, 
 Route::post('/book/{slug}', [\App\Http\Controllers\AppointmentController::class, 'book'])->middleware('throttle:6,1');
 Route::post('/order/{token}/gift', [\App\Http\Controllers\CheckoutController::class, 'gift'])->middleware('throttle:10,1');
 Route::post('/shop/{slug}/review', [\App\Http\Controllers\ShopController::class, 'review'])->middleware(['auth', 'throttle:6,1']);
+Route::post('/blog/{slug}/comment', [\App\Http\Controllers\CommunityController::class, 'comment'])->middleware('throttle:5,1');
+Route::get('/member-directory', [\App\Http\Controllers\CommunityController::class, 'directory'])->middleware('auth');
+Route::post('/account/listing', [\App\Http\Controllers\CommunityController::class, 'listing'])->middleware('auth');
+Route::get('/account/data', [\App\Http\Controllers\CommunityController::class, 'download'])->middleware(['auth', 'throttle:6,1']);
+Route::get('/account/removal', [\App\Http\Controllers\CommunityController::class, 'removal'])->middleware('auth');
+Route::post('/account/removal', [\App\Http\Controllers\CommunityController::class, 'askRemoval'])->middleware(['auth', 'throttle:6,1']);
 Route::get('/account/repeating/{entry}', [AccountController::class, 'repeating'])->middleware('auth')->whereNumber('entry');
 Route::post('/account/repeating/{entry}', [AccountController::class, 'stopRepeating'])->middleware(['auth', 'throttle:10,1'])->whereNumber('entry');
 Route::post('/account/picture', [AccountPictureController::class, 'store'])->middleware(['auth', 'throttle:10,1']);
@@ -97,6 +103,7 @@ Route::post('/blogs/{slug}/follow', [BlogPagesController::class, 'follow'])->mid
 Route::post('/blogs/{slug}/unfollow', [BlogPagesController::class, 'unfollow'])->middleware(['auth', 'throttle:10,1']);
 Route::get('/blogs/{slug}/{entry}', [BlogPagesController::class, 'entry']);
 Route::get('/sermons', [SermonController::class, 'index']);
+Route::get('/sermons/feed', [SermonController::class, 'feed']);
 Route::get('/sermons/{slug}', [SermonController::class, 'show']);
 Route::get('/events', [EventController::class, 'index']);
 Route::get('/events/signup/{token}', [EventController::class, 'leaving'])->middleware('throttle:30,1');

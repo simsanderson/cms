@@ -29,7 +29,7 @@ type Props = {
     copy: boolean;
     certificate: CertificateWords | null;
     library: LibraryValues | null;
-    sermons: SermonValues | null;
+    sermons: SermonValues | null; community: Community | null;
     tab: string;
     academy: AcademyValues | null;
     templates: { key: string; label: string; changed: boolean; drafted: boolean; history: Version[]; at: string | null }[] | null;
@@ -891,8 +891,9 @@ function LibraryTab({ library }: { library: LibraryValues }) {
     );
 }
 
+type Community = { comments: boolean; guests: boolean; directory: boolean };
 type SermonValues = {
-    name: string; speaker: string; passage: string; series: string; service: string; path: string; passage_on: boolean; service_on: boolean;
+    name: string; speaker: string; passage: string; series: string; service: string; path: string; passage_on: boolean; service_on: boolean; podcast_about: string; podcast_image: string;
     defaults: Record<'name' | 'speaker' | 'passage' | 'series' | 'service', string>; address: string;
 };
 
@@ -964,10 +965,27 @@ function AcademyTab({ academy }: { academy: AcademyValues }) {
     );
 }
 
+function CommunityTab({ community }: { community: Community }) {
+    const form = useForm(community);
+
+    return (
+        <Card>
+            <LeaveGuard dirty={form.isDirty} />
+            <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/community', { preserveScroll: true }); }}>
+                <Toggle label={__('Comments under posts')} help={__('Nothing shows until someone on staff approves it.')} checked={form.data.comments} onChange={(on) => form.setData('comments', on)} />
+                {form.data.comments && <Toggle label={__('People without an account may comment')} checked={form.data.guests} onChange={(on) => form.setData('guests', on)} />}
+                <Toggle label={__('Member directory')} help={__('At /member-directory, for signed-in people. Each person chooses under My account whether to be listed.')} checked={form.data.directory} onChange={(on) => form.setData('directory', on)} />
+                <div><Button type="submit" disabled={form.processing}>{__('Save')}</Button></div>
+            </form>
+        </Card>
+    );
+}
+
 function SermonsTab({ sermons }: { sermons: SermonValues }) {
     const form = useForm({
         name: sermons.name, speaker: sermons.speaker, passage: sermons.passage, series: sermons.series, service: sermons.service,
         path: sermons.path, passage_on: sermons.passage_on, service_on: sermons.service_on,
+        podcast_about: sermons.podcast_about, podcast_image: sermons.podcast_image,
     });
     const errors = form.errors as Record<string, string>;
 
@@ -992,6 +1010,12 @@ function SermonsTab({ sermons }: { sermons: SermonValues }) {
                 {form.data.passage_on && word('passage', __('Name of the passage field'))}
                 <Toggle label={__('Use a service')} help={__('Off hides the service and its filter.')} checked={form.data.service_on} onChange={(on) => form.setData('service_on', on)} />
                 {form.data.service_on && word('service', __('Name of the service field'))}
+                <Row label={__('What the podcast is about')} htmlFor="podcast_about" help={__('Shown in podcast apps. The address to give them is the section’s, followed by /feed.')} error={errors.podcast_about}>
+                    <textarea id="podcast_about" className={boxed} rows={2} maxLength={1000} value={form.data.podcast_about} onChange={(e) => form.setData('podcast_about', e.target.value)} />
+                </Row>
+                <Row label={__('Podcast picture address')} htmlFor="podcast_image" help={__('A square picture of at least 1400 × 1400. Copy its address from Media.')} error={errors.podcast_image}>
+                    <Input id="podcast_image" maxLength={500} value={form.data.podcast_image} onChange={(e) => form.setData('podcast_image', e.target.value)} />
+                </Row>
                 <div><Button type="submit" disabled={form.processing}>{__('Save')}</Button></div>
             </form>
         </Card>
@@ -1184,7 +1208,7 @@ function BackupTab() {
     );
 }
 
-export default function Settings({ migration, redirects, told, academy, backup, copy, sermons, library, certificate, store, stickyHeader, templates, appearance, ads, newsletter, icon, statistics, github, exposed, tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
+export default function Settings({ community, migration, redirects, told, academy, backup, copy, sermons, library, certificate, store, stickyHeader, templates, appearance, ads, newsletter, icon, statistics, github, exposed, tab, devices, mail, languageChoices, translator, paypal, accounts, updates }: Props) {
     const tabs = [
         ['notifications', __('Notifications'), true],
         ['appearance', __('Appearance'), appearance !== null],
@@ -1194,6 +1218,7 @@ export default function Settings({ migration, redirects, told, academy, backup, 
         ['library', __('Video library'), library !== null],
         ['sermons', sermons?.name || sermons?.defaults.name || '', sermons !== null],
         ['academy', __('Academy'), academy !== null],
+        ['community', __('Community'), community !== null],
         ['ads', __('Ads'), ads !== null],
         ['newsletter', __('Newsletter'), newsletter !== null],
         ['icon', __('Name and icon'), icon !== null],
@@ -1215,7 +1240,7 @@ export default function Settings({ migration, redirects, told, academy, backup, 
 
     const groups: [string, string[]][] = [
         [__('Your site'), ['appearance', 'templates', 'icon', 'languages', 'redirects']],
-        [__('What the site does'), ['ai', 'store', 'payments', 'certificates', 'academy', 'library', 'sermons', 'ads', 'newsletter', 'statistics']],
+        [__('What the site does'), ['ai', 'store', 'payments', 'certificates', 'academy', 'library', 'sermons', 'community', 'ads', 'newsletter', 'statistics']],
         [__('People and messages'), ['accounts', 'told', 'mail', 'notifications']],
         [__('System'), ['backup', 'migration', 'testsite', 'updates']],
     ];
@@ -1266,6 +1291,7 @@ export default function Settings({ migration, redirects, told, academy, backup, 
             {current === 'academy' && academy && <AcademyTab academy={academy} />}
             {current === 'library' && library && <LibraryTab library={library} />}
             {current === 'sermons' && sermons && <SermonsTab sermons={sermons} />}
+            {current === 'community' && community && <CommunityTab community={community} />}
             {current === 'icon' && icon && <IconTab icon={icon} />}
             {current === 'mail' && mail && <MailTab mail={mail} />}
             {current === 'told' && told && <ToldTab told={told} />}
