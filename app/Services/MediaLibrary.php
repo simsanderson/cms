@@ -70,6 +70,7 @@ class MediaLibrary
         $disk->put($media->path, file_get_contents($file->getRealPath()));
         // A different picture: what was kept of the old one and the chosen part no longer apply.
         Storage::disk('local')->delete($media->originalPath());
+        SmallerPictures::forget($media);
         $media->forceFill(['size' => $disk->size($media->path), 'width' => $size[0], 'height' => $size[1], 'focal_x' => null, 'focal_y' => null])->save();
         $this->thumb($media, $file);
 
@@ -131,6 +132,7 @@ class MediaLibrary
     {
         $disk = Storage::disk($media->disk);
         $disk->put($media->path, $contents);
+        SmallerPictures::forget($media);
         $size = getimagesizefromstring($contents) ?: [null, null];
         $media->forceFill(['size' => strlen($contents), 'width' => $size[0], 'height' => $size[1], 'focal_x' => null, 'focal_y' => null])->save();
 
@@ -182,6 +184,7 @@ class MediaLibrary
     {
         Storage::disk($media->disk)->delete([$media->path, $media->thumbPath()]);
         Storage::disk('local')->delete($media->originalPath());
+        SmallerPictures::forget($media);
         $media->forceDelete();
     }
 }

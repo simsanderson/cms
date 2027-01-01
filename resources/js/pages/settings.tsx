@@ -34,7 +34,7 @@ type Props = {
     academy: AcademyValues | null;
     templates: { key: string; label: string; changed: boolean; drafted: boolean; history: Version[]; at: string | null }[] | null;
     stickyHeader: boolean;
-    statistics: { number: string } | null;
+    statistics: { number: string; cookies: { on: boolean; text: string; link: string } } | null;
     backup: boolean;
     store: {
         currency: string; currencies: string[]; priced: boolean; people: { id: number; name: string }[]; notify: number[]; emails: string;
@@ -1088,6 +1088,28 @@ function IconTab({ icon }: { icon: Icon }) {
     );
 }
 
+function CookieCard({ cookies }: { cookies: { on: boolean; text: string; link: string } }) {
+    const form = useForm(cookies);
+    const errors = form.errors as Record<string, string>;
+
+    return (
+        <Card>
+            <h3 className="font-semibold">{__('Cookie notice')}</h3>
+            <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/cookies', { preserveScroll: true }); }}>
+                <LeaveGuard dirty={form.isDirty} />
+                <Toggle label={__('Ask visitors about cookies')} help={__('Statistics and advertising code then load only for those who agree.')} checked={form.data.on} onChange={(on) => form.setData('on', on)} />
+                <Row label={__('What the notice says')} htmlFor="cookie-text" help={__('Leave empty for the usual words.')} error={errors.text}>
+                    <textarea id="cookie-text" className={boxed} rows={2} maxLength={300} value={form.data.text} onChange={(e) => form.setData('text', e.target.value)} />
+                </Row>
+                <Row label={__('Privacy page address')} htmlFor="cookie-link" error={errors.link}>
+                    <Input id="cookie-link" value={form.data.link} placeholder="/privacy" onChange={(e) => form.setData('link', e.target.value)} />
+                </Row>
+                <div><Button type="submit" disabled={form.processing}>{__('Save')}</Button></div>
+            </form>
+        </Card>
+    );
+}
+
 function StatisticsTab({ statistics, copy }: { statistics: { number: string }; copy: boolean }) {
     const form = useForm({ ...statistics });
 
@@ -1235,7 +1257,7 @@ export default function Settings({ migration, redirects, told, academy, backup, 
                 </Card>
             )}
             {current === 'appearance' && appearance && <><AppearanceTab appearance={appearance} /><ThemeShare appearance={appearance} /></>}
-            {current === 'statistics' && statistics && <StatisticsTab statistics={statistics} copy={copy} />}
+            {current === 'statistics' && statistics && <><StatisticsTab statistics={statistics} copy={copy} /><CookieCard cookies={statistics.cookies} /></>}
             {current === 'templates' && templates && <TemplatesTab templates={templates} stickyHeader={stickyHeader} />}
             {current === 'store' && store && <StoreTab store={store} />}
             {current === 'ads' && ads && <AdsTab ads={ads} />}

@@ -10,7 +10,7 @@ class Post extends Model
 {
     use HasHistory, HasMainImage, HasTranslations, Searchable, Trashable;
 
-    protected $fillable = ['audience', 'image_id', 'title', 'slug', 'excerpt', 'body', 'blocks', 'design', 'published', 'published_at', 'section_id', 'byline_id'];
+    protected $fillable = ['audience', 'image_id', 'title', 'slug', 'excerpt', 'body', 'blocks', 'design', 'published', 'published_at', 'section_id', 'byline_id', 'search_title', 'search_description'];
 
     protected $casts = ['blocks' => 'array', 'design' => 'array', 'design_draft' => 'array', 'published' => 'boolean', 'published_at' => 'datetime'];
 

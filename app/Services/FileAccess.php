@@ -53,6 +53,8 @@ class FileAccess
         }
 
         $from = $media->disk;
+        // The smaller copies are public ones, so they do not outlast a move to members.
+        SmallerPictures::forget($media);
 
         // All or nothing, so that saving again can finish what failed. The originals go last.
         DB::transaction(function () use ($media, $audience, $disk, $before) {

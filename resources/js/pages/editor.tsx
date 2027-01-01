@@ -22,7 +22,7 @@ type Words = { title: string; excerpt: string; body: string; blocks: Record<stri
 
 type Props = {
     title: string; path: string; prefix: string; kind: 'page' | 'post'; id: number | null;
-    record: { title: string; slug: string; body: string; blocks: Block[] | null; excerpt: string; section_id: string; byline_id: string; published_at: string; publish_at: string; published: boolean; is_home: boolean; image_id: number | null; audience: string; design: Design; design_later: boolean; translations: Record<string, Words> };
+    record: { title: string; slug: string; body: string; blocks: Block[] | null; excerpt: string; search_title: string; search_description: string; section_id: string; byline_id: string; published_at: string; publish_at: string; published: boolean; is_home: boolean; image_id: number | null; audience: string; design: Design; design_later: boolean; translations: Record<string, Words> };
     designFields: DesignField[];
     designInherited: Design;
     audiences: { value: string; label: string }[]; languages: Record<string, string>;
@@ -282,6 +282,21 @@ export default function Editor({ title, path, prefix, kind, id, record, image, v
                     {!audiences.some((choice) => choice.value === form.data.audience) && <option value={form.data.audience}>{__('a level that was removed')}</option>}
                 </select>
             </Row>
+            <details className="border-input rounded-md border p-3" open={errors.search_title || errors.search_description ? true : undefined}>
+                <summary className="cursor-pointer text-sm font-medium">{__('Search engines and shared links')}</summary>
+                <div className="mt-3 grid gap-4">
+                    <div className="bg-muted rounded-md p-3 text-sm">
+                        <p className="text-primary truncate font-medium">{form.data.search_title || form.data.title || title}</p>
+                        <p className="text-muted-foreground line-clamp-2">{form.data.search_description || form.data.excerpt || __('The first words of the page are used.')}</p>
+                    </div>
+                    <Row label={__('Title shown in search results')} htmlFor="search_title" help={__('Leave empty to use the title. Up to 70 letters.')} error={errors.search_title}>
+                        <Input id="search_title" maxLength={70} value={form.data.search_title} onChange={(e) => form.setData('search_title', e.target.value)} />
+                    </Row>
+                    <Row label={__('Description shown in search results')} htmlFor="search_description" help={__('One or two sentences, up to 200 letters.')} error={errors.search_description}>
+                        <textarea id="search_description" className={boxed} rows={2} maxLength={200} value={form.data.search_description} onChange={(e) => form.setData('search_description', e.target.value)} />
+                    </Row>
+                </div>
+            </details>
             <details className="border-input rounded-md border p-3" open={Object.keys(errors).some((key) => key.startsWith('design.')) || undefined} onToggle={(event) => setDesigning(event.currentTarget.open)}>
                 <summary className="cursor-pointer text-sm font-medium">{__('Design of this page')}</summary>
                 <div className="mt-3 grid gap-4">

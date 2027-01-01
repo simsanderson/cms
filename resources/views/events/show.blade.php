@@ -1,4 +1,7 @@
-<x-templated :edit="'/admin/events/'.$event->id.'/edit'" type="event" :title="$event->shown('title')">
+@php($schema = $chosen && $event->published ? ['@type' => 'Event', 'name' => $event->shown('title'), 'startDate' => $event->all_day ? $chosen->date : $chosen->start->toIso8601String(), 'endDate' => $chosen->end ? ($event->all_day ? $chosen->end->toDateString() : $chosen->end->toIso8601String()) : null,
+    'location' => $event->place || $event->address ? ['@type' => 'Place', 'name' => $event->place ?: $event->address, 'address' => $event->address ?: $event->place] : ($event->online_url ? ['@type' => 'VirtualLocation', 'url' => $event->online_url] : null),
+    'image' => $event->image && $event->image->disk !== 'local' ? url($event->image->url) : null] : null)
+<x-templated :schema="$schema" :edit="'/admin/events/'.$event->id.'/edit'" type="event" :title="$event->shown('title')">
     <div class="event-page">
     <p class="all-events"><a href="{{ url('/events') }}">&#171; {{ __('All events') }}</a></p>
     @if (session('left'))<p class="sent" role="status">{{ __('Your sign-up is cancelled.') }}</p>@endif

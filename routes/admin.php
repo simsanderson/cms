@@ -142,6 +142,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::delete('/settings/look/draft', [DesignController::class, 'discard']);
         Route::post('/settings/name', [SettingsController::class, 'saveName']);
         Route::post('/settings/statistics', [SettingsController::class, 'saveStatistics']);
+        Route::post('/settings/cookies', [SettingsController::class, 'saveCookies']);
         Route::post('/settings/icon', [SettingsController::class, 'saveIcon']);
         Route::delete('/settings/icon', [SettingsController::class, 'removeIcon']);
         Route::post('/settings/mail', [SettingsController::class, 'saveMail']);

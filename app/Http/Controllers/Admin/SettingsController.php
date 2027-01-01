@@ -73,7 +73,8 @@ class SettingsController extends Controller
             'exposed' => $user->can('owner') && ! app()->environment('local', 'testing')
                 && Cache::remember('folder-on-show', 86400, fn () => Installer::folderIsOnShow((string) config('app.url'))),
             'backup' => $user->can('owner'),
-            'statistics' => $user->can('owner') ? ['number' => (string) \App\Support\Statistics::number()] : null,
+            'statistics' => $user->can('owner') ? ['number' => (string) \App\Support\Statistics::number(),
+                'cookies' => ['on' => ! empty(Setting::group('cookies')['on']), 'text' => (string) (Setting::group('cookies')['text'] ?? ''), 'link' => (string) (Setting::group('cookies')['link'] ?? '')]] : null,
             'icon' => $user->can('owner') ? [
                 'name' => config('app.name'),
                 'timezone' => \App\Support\Today::zone(),
@@ -349,6 +350,18 @@ class SettingsController extends Controller
         $request->merge(['number' => mb_strtoupper(trim((string) $request->input('number'))) ?: null]);
         $data = $request->validate(['number' => ['nullable', 'regex:/^G-[A-Z0-9]{4,20}$/']], ['number.regex' => __('The number starts with G- and has only letters and digits after it.')]);
         Setting::saveGroup('statistics', ['number' => $data['number'] ?? null]);
+        Notice::success(__('Saved'));
+
+        return back();
+    }
+
+    public function saveCookies(Request $request)
+    {
+        $data = $request->validate([
+            'on' => ['required', 'boolean'], 'text' => ['nullable', 'string', 'max:300'],
+            'link' => ['nullable', 'string', 'max:500', 'regex:~^(/|https?://)~'],
+        ], ['link.regex' => __('The address starts with / or https://')]);
+        Setting::saveGroup('cookies', $data);
         Notice::success(__('Saved'));
 
         return back();

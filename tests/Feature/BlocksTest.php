@@ -17,6 +17,7 @@ function everyBlock(): array
 {
     return [
         block('quote', ['text' => 'A saying', 'name' => 'Someone']),
+        block('gallery', ['across' => '3', 'items' => [['image' => '/uploads/one.jpg', 'alt' => 'One', 'caption' => 'In the gallery']]]),
         block('audio', ['url' => '/uploads/talk.mp3', 'title' => 'A talk']),
         block('document', ['url' => '/uploads/letter.pdf', 'title' => 'A letter']),
         block('slideshow', ['items' => [['image' => '/banner.jpg', 'alt' => 'A banner', 'url' => '']]]),

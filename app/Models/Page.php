@@ -18,7 +18,7 @@ class Page extends Model
 
     use HasHistory, HasMainImage, HasTranslations, Searchable, Trashable;
 
-    protected $fillable = ['audience', 'image_id', 'title', 'slug', 'body', 'blocks', 'design', 'published', 'is_home', 'publish_at'];
+    protected $fillable = ['audience', 'image_id', 'title', 'slug', 'body', 'blocks', 'design', 'published', 'is_home', 'publish_at', 'search_title', 'search_description'];
 
     protected $casts = ['blocks' => 'array', 'design' => 'array', 'design_draft' => 'array', 'published' => 'boolean', 'is_home' => 'boolean', 'publish_at' => 'datetime'];
 

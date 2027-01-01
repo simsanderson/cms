@@ -76,14 +76,14 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(LowercaseEmail::class);
         $middleware->append(ApplyUpdates::class);
         $middleware->append(LoadCustomCode::class);
-        $middleware->encryptCookies(except: ['locale']);
+        $middleware->encryptCookies(except: ['locale', 'consent']);
         // A visitor on the site signs in on the site's own page; the admin keeps its own.
         $middleware->redirectGuestsTo(fn (Request $request) => url($request->is('admin', 'admin/*') ? '/admin/login' : '/login'));
         $middleware->web(append: \App\Http\Middleware\CheckCaptcha::class);
         // A changed password signs the account out everywhere else.
         $middleware->authenticateSessions();
         // Again once the session is read, so the language kept with an account counts.
-        $middleware->web(append: [SetLocale::class, HandleInertiaRequests::class, PreviewDesign::class, SweepPayments::class, \App\Http\Middleware\PublishDue::class]);
+        $middleware->web(append: [SetLocale::class, HandleInertiaRequests::class, PreviewDesign::class, SweepPayments::class, \App\Http\Middleware\PublishDue::class, \App\Http\Middleware\SmallerPicturesInPages::class]);
         // Signed in already: from the admin's sign-in to the admin, from the site's pages to their account.
         $middleware->redirectUsersTo(fn (Request $request) => $request->is('admin/*') ? ($request->user()?->can('staff') ? '/admin' : '/') : '/account');
     })

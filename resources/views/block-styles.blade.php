@@ -78,6 +78,18 @@
     .blk .card { margin: 0; padding: var(--space-4); border: 1px solid var(--color-line); border-radius: var(--corner-large); background: var(--color-surface); color: var(--color-text); }
     .blk .card img { display: block; width: 100%; border-radius: var(--corner-small); }
     .blk .card.person img { aspect-ratio: 1; object-fit: cover; }
+    .gallery { display: grid; gap: var(--space-3); grid-template-columns: repeat(var(--across, 3), minmax(0, 1fr)); }
+    .gallery.across-2 { --across: 2; } .gallery.across-4 { --across: 4; }
+    .gallery figure { margin: 0; }
+    .gallery img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--corner-small); }
+    .gallery figcaption { font-size: var(--text-small); margin-top: var(--space-1, .25rem); }
+    @media (max-width: 40rem) { .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    dialog.viewer { width: 100vw; height: 100vh; max-width: 100vw; max-height: 100vh; margin: 0; padding: 3rem .5rem; box-sizing: border-box; border: 0; background: rgb(0 0 0 / .92); color: #fff; }
+    dialog.viewer[open] { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+    dialog.viewer figure { flex: 1; min-width: 0; margin: 0; text-align: center; }
+    dialog.viewer img { max-width: 100%; max-height: calc(100vh - 8rem); }
+    dialog.viewer button { flex: none; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: rgb(255 255 255 / .15); color: #fff; font-size: 1.5rem; cursor: pointer; }
+    dialog.viewer [data-close] { position: absolute; top: .5rem; inset-inline-end: .5rem; font-size: 1.1rem; }
     .blk blockquote footer { font-weight: var(--button-weight); border: 0; margin: 0; padding: 0; max-width: none; }
     .steps { list-style: none; padding: 0; counter-reset: step; }
     .steps li { counter-increment: step; position: relative; padding-inline-start: 3rem; margin-block: var(--space-4); text-align: start; }
