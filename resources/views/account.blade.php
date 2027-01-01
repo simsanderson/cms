@@ -212,6 +212,9 @@
             @endif
             <section class="card-box" id="my-data">
         <h2>{{ __('My information') }}</h2>
+        @if (\App\Services\Money\Report::gifts($user, now()->year)->isNotEmpty() || \App\Services\Money\Report::gifts($user, now()->year - 1)->isNotEmpty())
+            <p>{{ __('My giving') }}: <a href="{{ url('/account/giving?year=' . now()->year) }}">{{ now()->year }}</a> · <a href="{{ url('/account/giving?year=' . (now()->year - 1)) }}">{{ now()->year - 1 }}</a></p>
+        @endif
         <p><a href="{{ url('/account/data') }}">{{ __('Download what this site holds about me') }}</a></p>
         @if (session('removal_asked') || $user->removal_asked_at)
             <p class="sent" role="status">{{ __('You asked for your account to be removed. Staff have been told.') }}</p>

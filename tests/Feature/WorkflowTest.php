@@ -76,4 +76,59 @@ class WorkflowTest extends TestCase
         $this->post($path)->assertRedirect('/login');
         $this->assertGuest();
     }
+
+    public function test_money_counts_what_came_in_and_gifts_make_a_statement(): void
+    {
+        $owner = User::factory()->create(['role' => Role::Owner]);
+        $giver = User::factory()->create(['role' => Role::Member]);
+        $form = \App\Models\Form::create(['name' => 'Give', 'slug' => 'give', 'fields' => [], 'notify' => [], 'payment' => ['type' => 'choose', 'amount' => '5', 'currency' => 'USD']]);
+        $entry = $form->entries()->create(['answers' => [], 'payment' => ['status' => 'paid', 'amount' => '25.00', 'currency' => 'USD', 'live' => true]]);
+        $entry->forceFill(['user_id' => $giver->id])->save();
+        $test = $form->entries()->create(['answers' => [], 'payment' => ['status' => 'paid', 'amount' => '99.00', 'currency' => 'USD', 'live' => false]]);
+        $test->forceFill(['user_id' => $giver->id])->save();
+        $made = [['id' => 'T1', 'status' => 'COMPLETED', 'time' => now()->toIso8601String(), 'amount_with_breakdown' => ['gross_amount' => ['value' => '10.00']]]];
+        \App\Services\Money\Received::keep('form', $entry->id, $giver->id, null, 'USD', $made);
+        \App\Services\Money\Received::keep('form', $entry->id, $giver->id, null, 'USD', $made);
+
+        $this->actingAs($owner)->get('/admin/money')->assertOk()->assertInertia(fn ($page) => $page
+            ->component('money')->where('tables.0.total', fn (string $total) => str_contains($total, '35')));
+        $this->assertStringContainsString('25.00', $this->get('/admin/money/download')->assertOk()->streamedContent());
+        $this->actingAs($giver)->get('/account/giving')->assertOk()->assertSee('35')->assertDontSee('99');
+        $this->get('/account')->assertSee('My giving');
+        $this->get('/admin/money')->assertForbidden();
+    }
+
+    public function test_someone_can_be_checked_in_at_an_event(): void
+    {
+        $owner = User::factory()->create(['role' => Role::Owner]);
+        $event = \App\Models\Event::create(['title' => 'Supper', 'slug' => 'supper', 'published' => true, 'audience' => 'all', 'timezone' => 'UTC', 'starts_at' => now()->addDay(), 'signup' => true]);
+        $one = $event->signups()->create(['name' => 'Guest', 'email' => 'guest@example.test', 'people' => 1, 'starts_at' => now()->addDay(), 'token' => str_repeat('a', 40), 'language' => 'en']);
+
+        $this->actingAs($owner)->post("/admin/events/{$event->id}/signups/{$one->id}/check-in")->assertRedirect();
+        $this->assertNotNull($one->fresh()->checked_in_at);
+        $this->post("/admin/events/{$event->id}/signups/{$one->id}/check-in");
+        $this->assertNull($one->fresh()->checked_in_at);
+    }
+
+    public function test_a_cart_left_behind_is_kept_and_reminded_of_once(): void
+    {
+        Mail::fake();
+        \App\Models\Setting::saveGroup('reminders', ['cart' => true, 'low_stock' => 2]);
+        $member = User::factory()->create(['role' => Role::Member]);
+        $product = \App\Models\Product::create(['title' => 'Mug', 'slug' => 'mug', 'price' => 900, 'published' => true, 'audience' => 'all', 'kind' => 'physical', 'stock' => 5]);
+
+        $this->actingAs($member);
+        \App\Support\Cart::put($product->id.':0', 2);
+        $this->assertSame(1, \App\Models\SavedCart::where('user_id', $member->id)->count());
+
+        app(\App\Services\CartReminders::class)->send();
+        Mail::assertNothingSent();
+        $this->travel(2)->days();
+        app(\App\Services\CartReminders::class)->send();
+        app(\App\Services\CartReminders::class)->send();
+        Mail::assertSent(SiteNotice::class, 1);
+
+        \App\Support\Cart::put($product->id.':0', 0);
+        $this->assertSame(0, \App\Models\SavedCart::count());
+    }
 }

@@ -18,7 +18,7 @@ class Menu
         $item = fn (string $ability, string $label, string $path, string $icon) => $gate->allows($ability) ? ['label' => $label, 'url' => $path, 'icon' => $icon] : null;
 
         $groups = [
-            [null, [$item('staff', __('Dashboard'), '/admin', 'home'), $item('owner', __('Companion'), '/admin/companion', 'bot')]],
+            [null, [$item('staff', __('Dashboard'), '/admin', 'home'), $item('money', __('Money'), '/admin/money', 'wallet'), $item('owner', __('Companion'), '/admin/companion', 'bot')]],
             [__('Content'), [
                 $item('content', __('Pages'), '/admin/pages', 'file'),
                 $item('content', __('Posts'), '/admin/posts', 'newspaper'),

@@ -84,6 +84,7 @@ class UsersController extends ListController
     {
         return Inertia::render('person', \App\Services\Person::about($user, auth()->user()) + [
             'back' => '/admin/users',
+            'giving' => auth()->user()->can('money') ? "/admin/users/{$user->id}/giving" : null,
         ]);
     }
 

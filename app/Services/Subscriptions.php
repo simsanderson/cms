@@ -160,7 +160,13 @@ class Subscriptions
     {
         $from = max($one->created_at->copy()->subDay(), now()->subMonthsNoOverflow(13));
 
-        return collect($this->paypal->transactions($one->subscription, $from, now()))
+        $all = $this->paypal->transactions($one->subscription, $from, now());
+
+        if ($one->live) {
+            \App\Services\Money\Received::keep('library', $one->id, $one->user_id, null, $one->currency, $all);
+        }
+
+        return collect($all)
             ->filter(fn (array $made) => ($made['status'] ?? null) === 'COMPLETED' && isset($made['time'])
                 && Money::keep($made['amount_with_breakdown']['gross_amount']['value'] ?? 0, $one->currency) >= min($one->amount, $one->first_amount ?? $one->amount))
             ->map(fn (array $made) => Carbon::parse($made['time']))->max();

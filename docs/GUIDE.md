@@ -410,3 +410,13 @@ The dashboard lists what is waiting; comments, reviews, new accounts and applica
 On the public site, the staff bar's **See as** shows it as a visitor, a member or a member level does. **Back to myself** returns.
 
 Anyone can sign in without their password: the sign-in page emails a link that works once, for 15 minutes. Two-step sign-in is still asked for.
+
+## Money, giving, check-in and the cart
+
+**Money** (top of the menu) shows what came in each month and from where, with refunds taken off and test payments left out. **Download** gives the bookkeeper every line.
+
+A gift is a form with **the payer chooses the amount**, once or repeating; the Give block shows it. Each person prints their year under My account, and staff from their page under Users.
+
+At an event, open **Sign-ups** on a phone and press **Check in**.
+
+Under **Settings** → **Store**, turn on the one-time cart reminder and choose when staff are warned that stock is low.

@@ -194,6 +194,8 @@ Route::post('/form/{slug}', [FormController::class, 'send'])->middleware('thrott
 Route::get('/form/{slug}/paid', [FormController::class, 'paid'])->middleware('throttle:20,1');
 Route::get('/form/{slug}/cancelled', [FormController::class, 'cancelled']);
 
+Route::get('/account/giving', [\App\Http\Controllers\GivingController::class, 'mine'])->middleware('auth');
+
 // Staff looking at the site as a visitor or member would; an empty choice goes back.
 Route::post('/view-as', function (\Illuminate\Http\Request $request) {
     abort_unless($request->user()->can('content'), 403);

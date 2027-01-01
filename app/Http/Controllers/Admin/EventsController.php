@@ -113,13 +113,26 @@ class EventsController extends ListController
                 'cells' => [
                     'date' => $one->starts_at->copy()->setTimezone($event->timezone)->translatedFormat('j M Y'), 'name' => $one->name,
                     'email' => $one->email, 'people' => (string) $one->people, 'note' => $one->note,
-                    'place' => $one->waiting ? __('Waiting list') : __('Signed up'),
+                    'place' => $one->checked_in_at ? __('Here') : ($one->waiting ? __('Waiting list') : __('Signed up')),
                 ],
-                'actions' => [Act::send(__('Remove'), "/admin/events/{$event->id}/signups/{$one->id}", 'delete', __('Remove :name? They are not told.', ['name' => $one->name]), true)],
+                'actions' => [
+                    Act::send($one->checked_in_at ? __('Not here') : __('Check in'), "/admin/events/{$event->id}/signups/{$one->id}/check-in"),
+                    Act::send(__('Remove'), "/admin/events/{$event->id}/signups/{$one->id}", 'delete', __('Remove :name? They are not told.', ['name' => $one->name]), true),
+                ],
             ]),
             'headerActions' => [Act::go(__('Download (spreadsheet)'), "/admin/events/{$event->id}/signups/download", true), Act::go(__('Back'), '/admin/events')],
             'searchable' => true, 'search' => $search, 'sort' => '', 'direction' => 'desc', 'page' => $found->currentPage(), 'lastPage' => $found->lastPage(),
         ]);
+    }
+
+    /** Ticks someone off at the door, or takes the tick away. */
+    public function checkIn(int $id, int $signup)
+    {
+        $one = Event::findOrFail($id)->signups()->findOrFail($signup);
+        $one->update(['checked_in_at' => $one->checked_in_at ? null : now()]);
+        Notice::success($one->checked_in_at ? __(':name is checked in', ['name' => $one->name]) : __('Saved'));
+
+        return back();
     }
 
     public function download(int $id)

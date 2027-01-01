@@ -77,7 +77,14 @@ class Recurring
         }
 
         $from = max($entry->created_at->copy()->subDay(), now()->subMonthsNoOverflow(13));
-        $paid = collect($this->paypal->transactions($entry->order_id, $from, now()))
+        $all = $this->paypal->transactions($entry->order_id, $from, now());
+
+        if (! empty($entry->payment['live'])) {
+            $email = collect($entry->answers)->pluck('value')->first(fn ($value) => is_string($value) && filter_var($value, FILTER_VALIDATE_EMAIL));
+            \App\Services\Money\Received::keep('form', $entry->id, $entry->user_id, $email, $entry->payment['currency'], $all);
+        }
+
+        $paid = collect($all)
             ->filter(fn (array $made) => ($made['status'] ?? null) === 'COMPLETED' && isset($made['time'])
                 && (float) ($made['amount_with_breakdown']['gross_amount']['value'] ?? 0) >= (float) $entry->payment['amount'])
             ->map(fn (array $made) => Carbon::parse($made['time']))->max();

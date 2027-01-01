@@ -144,7 +144,13 @@ class PaymentPlans
         }
 
         // What arrived is counted, not what PayPal tried to take.
-        $money = collect($this->paypal->transactions($plan->subscription, $plan->created_at->subDay(), now()))
+        $made = $this->paypal->transactions($plan->subscription, $plan->created_at->subDay(), now());
+
+        if ($plan->live) {
+            \App\Services\Money\Received::keep('plan', $plan->id, $plan->user_id, null, $plan->currency, $made);
+        }
+
+        $money = collect($made)
             ->where('status', 'COMPLETED')
             ->sum(fn (array $one) => Money::keep($one['amount_with_breakdown']['gross_amount']['value'] ?? 0, $plan->currency));
         $paid = min($plan->count, intdiv($money, max(1, $plan->amount)));

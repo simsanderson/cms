@@ -33,6 +33,7 @@ class SweepPayments
                     app(Events::class)->remind();
                     app(\App\Services\Tuition::class)->remind();
                     app(Blogs::class)->send();
+                    app(\App\Services\CartReminders::class)->send();
                     app(TaxFiles::class)->refresh();
                     app()->forgetInstance('sweeping');
                 });

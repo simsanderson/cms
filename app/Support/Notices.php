@@ -29,6 +29,7 @@ class Notices
             'answered' => __('My question is answered'),
             'certificate' => __('I earn a certificate'),
             'reminder' => __('An event I signed up for is coming'),
+            'cart' => \App\Services\CartReminders::on() ? __('I leave something in my cart') : null,
         ]);
     }
 

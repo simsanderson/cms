@@ -176,6 +176,7 @@ class SettingsController extends Controller
         $saved = Setting::group('store');
 
         return [
+            'reminders' => Gate::allows('owner') ? ['cart' => \App\Services\CartReminders::on(), 'low_stock' => (int) (Setting::group('reminders')['low_stock'] ?? 0)] : null,
             'pirate' => Gate::allows('owner') ? [
                 'url' => url('/'), 'made' => session('new_key'), 'calls' => Woo::calls(),
                 'keys' => ShopKey::latest('id')->get()->map(fn (ShopKey $key) => ['id' => $key->id, 'name' => $key->name, 'used' => $key->last_used_at?->diffForHumans()])->all(),
@@ -351,6 +352,14 @@ class SettingsController extends Controller
         $request->merge(['number' => mb_strtoupper(trim((string) $request->input('number'))) ?: null]);
         $data = $request->validate(['number' => ['nullable', 'regex:/^G-[A-Z0-9]{4,20}$/']], ['number.regex' => __('The number starts with G- and has only letters and digits after it.')]);
         Setting::saveGroup('statistics', ['number' => $data['number'] ?? null]);
+        Notice::success(__('Saved'));
+
+        return back();
+    }
+
+    public function saveReminders(Request $request)
+    {
+        Setting::saveGroup('reminders', $request->validate(['cart' => ['required', 'boolean'], 'low_stock' => ['required', 'integer', 'min:0', 'max:10000']]));
         Notice::success(__('Saved'));
 
         return back();

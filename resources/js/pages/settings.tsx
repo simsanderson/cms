@@ -40,6 +40,7 @@ type Props = {
         currency: string; currencies: string[]; priced: boolean; people: { id: number; name: string }[]; notify: number[]; emails: string;
         shipping: { name: string; price: string; extra: string; free_over: string; countries: string; only: string }[];
         tax_rates: string; tax_name: string; tax_shipping: boolean;
+        reminders: { cart: boolean; low_stock: number } | null;
         usps: { origin: string; services: string[]; abroad: string[]; length: number | string; width: number | string; height: number | string; packing: number | string };
         services: Record<string, string>; abroad: Record<string, string>; taxFiles: { state: string; fetched: string; areas: number }[]; taxStates: string[]; keys: { client_id: string; saved: boolean } | null;
         pirate: { url: string; made: { key: string; secret: string } | null; keys: { id: number; name: string; used: string | null }[]; calls: { at: string; method: string; path: string; status: number }[] } | null;
@@ -232,6 +233,23 @@ function MigrationTab({ migration }: { migration: NonNullable<Props['migration']
                 </Card>
             )}
         </>
+    );
+}
+
+function RemindersCard({ reminders }: { reminders: { cart: boolean; low_stock: number } }) {
+    const form = useForm(reminders);
+
+    return (
+        <Card>
+            <LeaveGuard dirty={form.isDirty} />
+            <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/reminders', { preserveScroll: true }); }}>
+                <Toggle label={__('Remind people of what they left in the cart')} help={__('One message, a day later, to people who were signed in. They can turn it off under their notices.')} checked={form.data.cart} onChange={(on) => form.setData('cart', on)} />
+                <Row label={__('Warn staff when stock drops to')} htmlFor="low_stock" help={__('0 for no warning.')} error={form.errors.low_stock}>
+                    <Input id="low_stock" type="number" min={0} max={10000} value={form.data.low_stock} onChange={(e) => form.setData('low_stock', Number(e.target.value))} />
+                </Row>
+                <div><Button type="submit" disabled={form.processing}>{__('Save')}</Button></div>
+            </form>
+        </Card>
     );
 }
 
@@ -1285,6 +1303,7 @@ export default function Settings({ community, migration, redirects, told, academ
             {current === 'statistics' && statistics && <><StatisticsTab statistics={statistics} copy={copy} /><CookieCard cookies={statistics.cookies} /></>}
             {current === 'templates' && templates && <TemplatesTab templates={templates} stickyHeader={stickyHeader} />}
             {current === 'store' && store && <StoreTab store={store} />}
+            {current === 'store' && store?.reminders && <RemindersCard reminders={store.reminders} />}
             {current === 'ads' && ads && <AdsTab ads={ads} />}
             {current === 'newsletter' && newsletter && <NewsletterTab newsletter={newsletter} />}
             {current === 'certificates' && certificate && <CertificatesTab certificate={certificate} />}

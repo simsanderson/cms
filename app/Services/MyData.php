@@ -15,7 +15,7 @@ class MyData
         'product_reviews' => null, 'form_entries' => null, 'form_drafts' => null, 'enrollments' => null, 'applications' => null, 'certificates' => null,
         'submissions' => null, 'course_questions' => null, 'course_finishes' => null, 'lesson_progress' => null, 'lesson_notes' => null, 'video_watching' => null,
         'library_subscriptions' => null, 'payment_plans' => null, 'academy_registrations' => null, 'academy_grades' => null, 'academy_attendance' => null,
-        'academy_scores' => null, 'dorm_assignments' => null, 'tuition_entries' => null, 'tuition_discounts' => null,
+        'academy_scores' => null, 'dorm_assignments' => null, 'tuition_entries' => null, 'tuition_discounts' => null, 'money_received' => 'email', 'saved_carts' => null,
     ];
 
     /** Keys to things, and what is staff's own. */

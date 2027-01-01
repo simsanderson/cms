@@ -117,6 +117,7 @@ class Orders
 
                 $order->update(['stock_taken' => true]);
             });
+            $this->warnLowStock($order);
         } catch (\UnderflowException) {
             $order->stock_taken = false;
             $order->gift_taken = false;
@@ -125,6 +126,28 @@ class Orders
         }
 
         return true;
+    }
+
+    /** Told once, as what is left drops to the number the site chose. */
+    private function warnLowStock(Order $order): void
+    {
+        $low = (int) (\App\Models\Setting::group('reminders')['low_stock'] ?? 0);
+
+        if ($low < 1) {
+            return;
+        }
+
+        rescue(function () use ($order, $low) {
+            foreach ($order->items as $item) {
+                $left = ($row = $this->stockRow($item)) ? (clone $row)->value('stock') : null;
+
+                if ($left !== null && $left <= $low && $left + $item->quantity > $low) {
+                    $staff = \App\Models\User::all()->filter(fn ($user) => \Illuminate\Support\Facades\Gate::forUser($user)->allows('store'));
+                    app(Notifier::class)->send($staff, fn () => __('Running low: :name', ['name' => $item->title]),
+                        fn () => __(':count left of :name.', ['count' => (int) $left, 'name' => $item->title]), url('/admin/products'), kind: 'order');
+                }
+            }
+        });
     }
 
     public function giveStockBack(Order $order): void

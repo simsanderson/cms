@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\DiscountCode;
 use App\Models\Product;
+use App\Models\SavedCart;
 use App\Models\User;
 use Illuminate\Support\Collection;
 
@@ -17,7 +18,17 @@ class Cart
     /** @return array<string, int> */
     public static function raw(): array
     {
-        return session('cart', []);
+        $cart = session('cart');
+
+        // Signed in again later: what was left is still there.
+        if ($cart === null && ($user = auth()->user()) && $user->id) {
+            $cart = SavedCart::where('user_id', $user->id)->first()?->items;
+            if ($cart) {
+                session(['cart' => $cart]);
+            }
+        }
+
+        return $cart ?? [];
     }
 
     public static function put(string $key, int $quantity): void
@@ -31,11 +42,25 @@ class Cart
         }
 
         session(['cart' => $cart]);
+        self::remember($cart);
     }
 
     public static function clear(): void
     {
         session()->forget(['cart', 'order', 'code']);
+        self::remember([]);
+    }
+
+    /** @param  array<string, int>  $cart */
+    private static function remember(array $cart): void
+    {
+        if (! ($id = auth()->user()?->id)) {
+            return;
+        }
+
+        $cart === []
+            ? SavedCart::where('user_id', $id)->delete()
+            : SavedCart::updateOrCreate(['user_id' => $id], ['items' => $cart, 'changed_at' => now(), 'reminded_at' => null]);
     }
 
     /** The discount code this visitor has given, if it is still one. */

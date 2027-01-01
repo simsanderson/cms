@@ -144,6 +144,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::post('/settings/statistics', [SettingsController::class, 'saveStatistics']);
         Route::post('/settings/cookies', [SettingsController::class, 'saveCookies']);
         Route::post('/settings/community', [SettingsController::class, 'saveCommunity']);
+        Route::post('/settings/reminders', [SettingsController::class, 'saveReminders']);
         Route::post('/settings/icon', [SettingsController::class, 'saveIcon']);
         Route::delete('/settings/icon', [SettingsController::class, 'removeIcon']);
         Route::post('/settings/mail', [SettingsController::class, 'saveMail']);
@@ -187,6 +188,8 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::get('/gift-cards', [\App\Http\Controllers\Admin\GiftCardsController::class, 'index']);
         Route::post('/gift-cards', [\App\Http\Controllers\Admin\GiftCardsController::class, 'store']);
         Route::post('/gift-cards/{id}', [\App\Http\Controllers\Admin\GiftCardsController::class, 'turn'])->whereNumber('id');
+        Route::get('/money', [\App\Http\Controllers\Admin\MoneyController::class, 'index'])->middleware('can:money');
+        Route::get('/money/download', [\App\Http\Controllers\Admin\MoneyController::class, 'download'])->middleware('can:money');
         Route::get('/reviews', [\App\Http\Controllers\Admin\ReviewsController::class, 'index']);
         Route::post('/reviews/{id}', [\App\Http\Controllers\Admin\ReviewsController::class, 'turn'])->whereNumber('id');
         Route::delete('/reviews/{id}', [\App\Http\Controllers\Admin\ReviewsController::class, 'destroy'])->whereNumber('id');
@@ -367,6 +370,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
         Route::get('/events/{id}/signups', [EventsController::class, 'signups'])->whereNumber('id');
         Route::get('/events/{id}/signups/download', [EventsController::class, 'download'])->whereNumber('id');
         Route::post('/events/{id}/copy', [EventsController::class, 'copy'])->whereNumber('id');
+        Route::post('/events/{id}/signups/{signup}/check-in', [EventsController::class, 'checkIn'])->whereNumber(['id', 'signup']);
         Route::delete('/events/{id}/signups/{signup}', [EventsController::class, 'remove'])->whereNumber(['id', 'signup']);
         Route::get('/comments', [\App\Http\Controllers\Admin\CommentsController::class, 'index']);
         Route::post('/comments/{id}', [\App\Http\Controllers\Admin\CommentsController::class, 'turn'])->whereNumber('id');
@@ -422,6 +426,7 @@ Route::prefix('admin')->middleware(['auth', 'can:staff'])->group(function () {
     Route::middleware('can:users')->group(function () {
         Route::get('/users/download', [UsersController::class, 'download']);
         Route::get('/users/{user}', [UsersController::class, 'show'])->whereNumber('user');
+        Route::get('/users/{user}/giving', [\App\Http\Controllers\GivingController::class, 'theirs'])->whereNumber('user')->middleware('can:money');
         Route::resource('users', UsersController::class)->only('index', 'store', 'update', 'destroy');
         Route::resource('groups', GroupsController::class)->only('index', 'store', 'update', 'destroy')->parameters(['groups' => 'id']);
         Route::resource('member-levels', MemberLevelsController::class)->only('index', 'store', 'update', 'destroy')->parameters(['member-levels' => 'id']);
