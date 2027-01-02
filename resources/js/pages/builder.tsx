@@ -243,7 +243,7 @@ export default function Builder({ title, path, view, published, drafted, blocks,
                         { width: 768, height: 'auto', label: __('Tablet'), icon: <Tablet size={16} /> },
                         { width: 1280, height: 'auto', label: __('Computer'), icon: <Monitor size={16} /> },
                     ]}
-                    ui={{ viewports: { current: { width: 1280, height: 'auto' }, controlsVisible: true, options: [] } } as any}
+                    ui={{ viewports: { current: { width: window.innerWidth < 768 ? 390 : 1280, height: 'auto' }, controlsVisible: true, options: [] } } as any}
                     dictionary={wording}
                     overrides={overrides}
                 />

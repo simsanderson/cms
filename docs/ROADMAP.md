@@ -300,6 +300,7 @@ Read this before starting work.
 - [x] 135t. Workflow (owner, 2027-01-01): act on everything waiting from the dashboard, one page per person, see the site as a visitor or member, sign in by an emailed link
 - [x] 135u. More (owner, 2027-01-01): money and sales report, donations with yearly statements, unfinished cart reminder, low stock notice, event check-in
 - [x] 135v. Walk the newest screens as a new user, at desktop and phone size, and fix what is awkward (owner, 2027-01-01)
+- [x] 135w. Walk every other screen, the builder and dark mode included, and fix what is found (owner, 2027-01-01)
 
 ### Testing by the owner (last, after all building, and after the first site is rebuilt: owner, 2026-12-28)
 - [ ] 136. Owner runs the setup wizard on a fresh test site

@@ -1107,7 +1107,7 @@ function IconTab({ icon }: { icon: Icon }) {
             <p className="text-sm">{__('Shown on the home screen where the site is installed as an app, on the browser tab and on notifications.')}</p>
             <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); form.post('/admin/settings/icon', { preserveScroll: true, onSuccess: () => setPicked(null) }); }}>
                 <Row label={__('Picture')} help={__('Square works best, at least :size pixels on each side.', { size: icon.smallest })} error={form.errors.media}>
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
                         <img src={picked?.thumb_url ?? icon.preview} alt="" className="size-20 rounded-xl border object-contain" />
                         <Button type="button" variant="outline" onClick={() => setPicking(true)}>{__('Choose image')}</Button>
                         <Button type="button" variant="outline" onClick={() => setMaking(true)}>{__('Make with AI')}</Button>

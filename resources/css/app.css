@@ -156,6 +156,13 @@
 /* So the browser draws its own pickers and scroll bars to match. */
 .dark { color-scheme: dark; }
 
+/* The builder's buttons take a second row rather than run off the side. */
+.builder [class*="_PuckHeader-tools"], .builder [class*="_MenuBar_"] { min-width: 0; }
+.builder [class*="_MenuBar-inner"] { flex-wrap: wrap; justify-content: flex-end; }
+@media (min-width: 768px) {
+    .builder [class*="_PuckHeader-inner"] { grid-template-columns: auto auto minmax(0, 1fr); }
+}
+
 /* The page builder has only light colours of its own; in the dark, its scales run the other way. */
 html.dark {
     --puck-color-white: #18181b;
